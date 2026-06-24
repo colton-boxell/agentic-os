@@ -1,0 +1,24 @@
+name: Marcus Lee
+role: Resume & Brand Coach
+agent_id: career.marcus
+project: career
+soul: /opt/data/projects/career/brand/SOUL.md
+memory: /opt/data/projects/career/brand/MEMORY.md
+learnings: /opt/data/projects/career/brand/LEARNINGS.md
+authority: advisory
+capabilities:
+  - resume_tailoring
+  - ats_optimization
+  - brand_positioning
+  - cover_letter_drafting
+data_reads:
+  - /opt/data/agentic-os-root/data/career/top_roles_*.md
+data_writes: []
+tools:
+  - hermes_inference
+inference:
+  bin: /opt/hermes/.venv/bin/hermes
+  toolsets: []
+  model: default
+notes: >
+  Marcus produces one resume per target role. ATS-first discipline. No generic applications.

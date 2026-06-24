@@ -1,0 +1,22 @@
+id: storefront.scout
+name: storefront.scout
+version: '1.0'
+project: amazon_storefront
+soul: /opt/data/projects/amazon_storefront/SOUL.md
+memory: /opt/data/projects/amazon_storefront/MEMORY.md
+learnings: /opt/data/projects/amazon_storefront/LEARNINGS.md
+schedule: 0 8 * * 0
+script: /opt/data/projects/scripts/amazon_storefront.sh
+output_dir: /opt/data/agentic-os-root/data/amazon_storefront
+log: /opt/data/agentic-os-root/system/logs/storefront.scout.log
+capabilities:
+- product_discovery
+- supplier_research
+- listing_copy
+- niche_analysis
+boundaries:
+- advisory
+- no_supplier_contact
+- no_listing_submission
+- no_brand_modification
+- human_review_required_before_any_external_action

@@ -1,0 +1,19 @@
+id: research.synthesis
+name: research.synthesis
+version: '1.0'
+project: research_synthesis
+soul: /opt/data/projects/research_synthesis/SOUL.md
+memory: null
+learnings: null
+schedule: null
+script: null
+output_dir: /opt/data/agentic-os-root/data/research
+log: /opt/data/agentic-os-root/system/logs/research.synthesis.log
+capabilities:
+- literature_synthesis
+- pdf_generation
+- content_pipeline
+boundaries:
+- advisory
+- no_autonomous_publication
+- human_review_required_before_distribution

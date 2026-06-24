@@ -1,0 +1,49 @@
+[2026-06-24 05:39:02] [INFO] === sync_workspace start ===
+[2026-06-24 05:39:02] [INFO] symlink created: /opt/data/agentic-os-root/workspace/.claude -> /opt/data/projects/.claude
+[2026-06-24 05:39:02] [WARN] no PROJECT.yaml: .claude -> pending
+[2026-06-24 05:39:02] [INFO] symlink created: /opt/data/agentic-os-root/workspace/.git -> /opt/data/projects/.git
+[2026-06-24 05:39:02] [WARN] no PROJECT.yaml: .git -> pending
+[2026-06-24 05:39:02] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-24 05:39:02] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/accounting_and_forecast.md
+[2026-06-24 05:39:02] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/storefront_scout.yaml
+[2026-06-24 05:39:02] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/career_jordan.yaml
+[2026-06-24 05:39:02] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/career_priya.yaml
+[2026-06-24 05:39:02] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/career_marcus.yaml
+[2026-06-24 05:39:02] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/career_dana.yaml
+[2026-06-24 05:39:02] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/career_sam.yaml
+[2026-06-24 05:39:02] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/cuisine.md
+[2026-06-24 05:39:02] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/education.md
+[2026-06-24 05:39:02] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/grocery_planning.md
+[2026-06-24 05:39:02] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/home_improvement.md
+[2026-06-24 05:39:02] [WARN] no PROJECT.yaml: martial_arts -> pending
+[2026-06-24 05:39:02] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/research_synthesis.yaml
+[2026-06-24 05:39:02] [WARN] no PROJECT.yaml: social -> pending
+[2026-06-24 05:39:02] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/trading_counsel.yaml
+[2026-06-24 05:39:02] [INFO] pending registration: 4 project(s) need manual handling
+[2026-06-24 05:39:02] [INFO] SUMMARY: 2 symlinks created, 0 data dirs created, 9 agents registered, 0 manifest entries added, 5 memory stubs, 4 pending, 0 errors
+[2026-06-24 05:39:02] [INFO] === sync_workspace end ===
+[2026-06-24 05:39:47] [INFO] === sync_workspace start ===
+[2026-06-24 05:39:47] [INFO] symlink created: /opt/data/agentic-os-root/workspace/.claude -> /opt/data/projects/.claude
+[2026-06-24 05:39:47] [WARN] no PROJECT.yaml: .claude -> pending
+[2026-06-24 05:39:47] [INFO] symlink created: /opt/data/agentic-os-root/workspace/.git -> /opt/data/projects/.git
+[2026-06-24 05:39:47] [WARN] no PROJECT.yaml: .git -> pending
+[2026-06-24 05:39:47] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/martial_arts.md
+[2026-06-24 05:39:47] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/social.md
+[2026-06-24 05:39:47] [INFO] pending registration: 2 project(s) need manual handling
+[2026-06-24 05:39:47] [INFO] SUMMARY: 2 symlinks created, 0 data dirs created, 0 agents registered, 0 manifest entries added, 2 memory stubs, 2 pending, 0 errors
+[2026-06-24 05:39:47] [INFO] === sync_workspace end ===
+[2026-06-24 05:39:59] [INFO] === sync_workspace start ===
+[2026-06-24 05:39:59] [INFO] SUMMARY: 0 symlinks created, 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-06-24 05:39:59] [INFO] === sync_workspace end ===
+[2026-06-24 05:39:59] [INFO] === sync_workspace start ===
+[2026-06-24 05:39:59] [INFO] SUMMARY: 0 symlinks created, 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-06-24 05:39:59] [INFO] === sync_workspace end ===
+[2026-06-24 05:41:08] [INFO] === sync_workspace start ===
+[2026-06-24 05:41:08] [INFO] SUMMARY: 0 symlinks created, 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-06-24 05:41:08] [INFO] === sync_workspace end ===
+[2026-06-24 05:57:42] [INFO] === sync_workspace start ===
+[2026-06-24 05:57:42] [INFO] symlink created: /opt/data/agentic-os-root/workspace/code_audit -> /opt/data/projects/code_audit
+[2026-06-24 05:57:42] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/code_audit_cass.yaml
+[2026-06-24 05:57:42] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/code_audit.md
+[2026-06-24 05:57:42] [INFO] SUMMARY: 1 symlinks created, 0 data dirs created, 1 agents registered, 0 manifest entries added, 1 memory stubs, 0 pending, 0 errors
+[2026-06-24 05:57:42] [INFO] === sync_workspace end ===

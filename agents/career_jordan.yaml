@@ -1,0 +1,17 @@
+id: career.jordan
+name: Jordan Walsh
+version: '1.0'
+project: career
+soul: /opt/data/projects/career/strategy/SOUL.md
+memory: /opt/data/projects/career/strategy/MEMORY.md
+learnings: /opt/data/projects/career/strategy/LEARNINGS.md
+schedule: null
+script: null
+output_dir: /opt/data/agentic-os-root/data/career
+log: /opt/data/agentic-os-root/system/logs/career.jordan.log
+capabilities:
+- role_selection
+- application_sequencing
+- strategic_prioritization
+boundaries:
+- advisory

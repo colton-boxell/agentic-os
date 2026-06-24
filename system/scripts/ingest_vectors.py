@@ -1,0 +1,233 @@
+#!/usr/bin/python3
+"""
+ingest_vectors.py — Agentic OS shared document store ingestion.
+
+Indexes SOUL.md, MEMORY.md, LEARNINGS.md, and career data files from all
+registered agents into a SQLite FTS5 database at memory/vectors/index.db.
+
+Keyword-based full-text search across all agent memory. Semantic embeddings
+are deferred until dedicated inference capacity is available.
+
+Usage:
+    python3 ingest_vectors.py              # ingest all collections
+    python3 ingest_vectors.py --collection agent_souls
+    python3 ingest_vectors.py --dry-run    # show what would be ingested
+    python3 ingest_vectors.py --query "instrumentation alberta" [--collection agent_memory]
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import sqlite3
+import sys
+from datetime import datetime
+from pathlib import Path
+
+_OS_ROOT     = Path(os.environ.get('OS_ROOT', os.environ.get('HERMES_HOME', '/opt/data') + '/agentic-os-root'))
+VECTORS_DIR  = _OS_ROOT / 'memory' / 'vectors'
+PROJECTS_DIR = Path('/opt/data/projects')
+DATA_DIR     = _OS_ROOT / 'data'
+DB_PATH      = VECTORS_DIR / 'index.db'
+
+
+def get_db() -> sqlite3.Connection:
+    VECTORS_DIR.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute('''
+        CREATE VIRTUAL TABLE IF NOT EXISTS docs USING fts5(
+            doc_id,
+            collection,
+            agent_id,
+            project,
+            doc_type,
+            source_path,
+            content,
+            ingested_at,
+            tokenize = "porter unicode61"
+        )
+    ''')
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS docs_meta (
+            doc_id TEXT PRIMARY KEY,
+            collection TEXT,
+            agent_id TEXT,
+            project TEXT,
+            doc_type TEXT,
+            source_path TEXT,
+            ingested_at TEXT
+        )
+    ''')
+    conn.commit()
+    return conn
+
+
+def doc_id(path: str, chunk_idx: int = 0) -> str:
+    h = hashlib.md5(f"{path}:{chunk_idx}".encode()).hexdigest()[:12]
+    return f"{Path(path).stem}_{h}"
+
+
+def chunk_text(text: str, max_chars: int = 3000) -> list[str]:
+    if len(text) <= max_chars:
+        return [text]
+    chunks, start = [], 0
+    while start < len(text):
+        end = min(start + max_chars, len(text))
+        if end < len(text):
+            break_at = text.rfind('\n', start + max_chars // 2, end)
+            if break_at > start:
+                end = break_at
+        chunks.append(text[start:end])
+        next_start = end - 300
+        start = next_start if next_start > start else end  # guarantee forward progress
+    return chunks
+
+
+def ingest_file(conn, collection: str, path: Path, metadata: dict, dry_run: bool = False) -> int:
+    if not path.exists():
+        print(f"  SKIP (not found): {path}")
+        return 0
+    text = path.read_text(encoding='utf-8', errors='ignore').strip()
+    if not text:
+        print(f"  SKIP (empty): {path}")
+        return 0
+    chunks = chunk_text(text)
+    if dry_run:
+        print(f"  WOULD ingest: {path} ({len(chunks)} chunks, {len(text)} chars)")
+        return len(chunks)
+    now = datetime.utcnow().isoformat()
+    for i, chunk in enumerate(chunks):
+        did = doc_id(str(path), i)
+        conn.execute('DELETE FROM docs WHERE doc_id = ?', (did,))
+        conn.execute('DELETE FROM docs_meta WHERE doc_id = ?', (did,))
+        conn.execute(
+            'INSERT INTO docs VALUES (?,?,?,?,?,?,?,?)',
+            (did, collection, metadata.get('agent',''), metadata.get('project',''),
+             metadata.get('doc_type',''), str(path), chunk, now)
+        )
+        conn.execute(
+            'INSERT INTO docs_meta VALUES (?,?,?,?,?,?,?)',
+            (did, collection, metadata.get('agent',''), metadata.get('project',''),
+             metadata.get('doc_type',''), str(path), now)
+        )
+    conn.commit()
+    print(f"  OK: {path} ({len(chunks)} chunks)")
+    return len(chunks)
+
+
+def ingest_agent_souls(conn, dry_run=False):
+    print("\n[agent_souls] Ingesting SOUL.md files...")
+    soul_files = [
+        (PROJECTS_DIR / 'career/strategy/SOUL.md',         {'agent': 'career.jordan',   'project': 'career', 'doc_type': 'soul'}),
+        (PROJECTS_DIR / 'career/market/SOUL.md',           {'agent': 'career.priya',    'project': 'career', 'doc_type': 'soul'}),
+        (PROJECTS_DIR / 'career/brand/SOUL.md',            {'agent': 'career.marcus',   'project': 'career', 'doc_type': 'soul'}),
+        (PROJECTS_DIR / 'career/credentials/SOUL.md',      {'agent': 'career.dana',     'project': 'career', 'doc_type': 'soul'}),
+        (PROJECTS_DIR / 'career/compensation/SOUL.md',     {'agent': 'career.sam',      'project': 'career', 'doc_type': 'soul'}),
+        (PROJECTS_DIR / 'career/SOUL.md',                  {'agent': 'career.root',     'project': 'career', 'doc_type': 'soul'}),
+        (PROJECTS_DIR / 'trading/SOUL.md',                 {'agent': 'trading.counsel', 'project': 'trading','doc_type': 'soul'}),
+        (PROJECTS_DIR / 'accounting_and_forecast/SOUL.md', {'agent': 'finance.pipeline','project': 'finance','doc_type': 'soul'}),
+        (PROJECTS_DIR / 'research_synthesis/SOUL.md',      {'agent': 'research.synthesis','project': 'research','doc_type': 'soul'}),
+    ]
+    count = sum(ingest_file(conn, 'agent_souls', p, m, dry_run) for p, m in soul_files)
+    print(f"[agent_souls] Done — {count} chunks")
+    return count
+
+
+def ingest_agent_memory(conn, dry_run=False):
+    print("\n[agent_memory] Ingesting MEMORY.md and LEARNINGS.md files...")
+    memory_files = [
+        (PROJECTS_DIR / 'career/strategy/MEMORY.md',        {'agent': 'career.jordan', 'project': 'career', 'doc_type': 'memory'}),
+        (PROJECTS_DIR / 'career/strategy/LEARNINGS.md',     {'agent': 'career.jordan', 'project': 'career', 'doc_type': 'learnings'}),
+        (PROJECTS_DIR / 'career/market/MEMORY.md',          {'agent': 'career.priya',  'project': 'career', 'doc_type': 'memory'}),
+        (PROJECTS_DIR / 'career/market/LEARNINGS.md',       {'agent': 'career.priya',  'project': 'career', 'doc_type': 'learnings'}),
+        (PROJECTS_DIR / 'career/brand/MEMORY.md',           {'agent': 'career.marcus', 'project': 'career', 'doc_type': 'memory'}),
+        (PROJECTS_DIR / 'career/brand/LEARNINGS.md',        {'agent': 'career.marcus', 'project': 'career', 'doc_type': 'learnings'}),
+        (PROJECTS_DIR / 'career/credentials/MEMORY.md',     {'agent': 'career.dana',   'project': 'career', 'doc_type': 'memory'}),
+        (PROJECTS_DIR / 'career/credentials/LEARNINGS.md',  {'agent': 'career.dana',   'project': 'career', 'doc_type': 'learnings'}),
+        (PROJECTS_DIR / 'career/compensation/MEMORY.md',    {'agent': 'career.sam',    'project': 'career', 'doc_type': 'memory'}),
+        (PROJECTS_DIR / 'career/compensation/LEARNINGS.md', {'agent': 'career.sam',    'project': 'career', 'doc_type': 'learnings'}),
+    ]
+    count = sum(ingest_file(conn, 'agent_memory', p, m, dry_run) for p, m in memory_files)
+    print(f"[agent_memory] Done — {count} chunks")
+    return count
+
+
+def ingest_career_postings(conn, dry_run=False):
+    print("\n[career_postings] Ingesting top_roles_*.md files...")
+    count = 0
+    for f in sorted((DATA_DIR / 'career').glob('top_roles_*.md')):
+        if 'today' in f.name:
+            continue
+        date_str = f.stem.replace('top_roles_', '')
+        count += ingest_file(conn, 'career_postings', f, {
+            'agent': 'career.priya', 'project': 'career',
+            'doc_type': 'job_postings', 'search_date': date_str,
+        }, dry_run)
+    print(f"[career_postings] Done — {count} chunks")
+    return count
+
+
+def ingest_research(conn, dry_run=False):
+    print("\n[research] Ingesting research synthesis outputs...")
+    count = 0
+    for f in (DATA_DIR / 'research').rglob('*.md'):
+        count += ingest_file(conn, 'research', f, {
+            'agent': 'research.synthesis', 'project': 'research', 'doc_type': 'research',
+        }, dry_run)
+    print(f"[research] Done — {count} chunks")
+    return count
+
+
+COLLECTIONS = {
+    'agent_souls':     ingest_agent_souls,
+    'agent_memory':    ingest_agent_memory,
+    'career_postings': ingest_career_postings,
+    'research':        ingest_research,
+}
+
+
+def run_query(conn, query: str, collection: str = None, n: int = 5):
+    where = f"AND collection = '{collection}'" if collection else ""
+    rows = conn.execute(f'''
+        SELECT collection, agent_id, doc_type, source_path,
+               snippet(docs, 6, "[", "]", "...", 30) as excerpt
+        FROM docs
+        WHERE docs MATCH ?
+        {where}
+        ORDER BY rank
+        LIMIT ?
+    ''', (query, n)).fetchall()
+    if not rows:
+        print("No results found.")
+        return
+    for i, (col, agent, dtype, src, excerpt) in enumerate(rows):
+        print(f"\n--- Result {i+1} [{col} / {agent} / {dtype}] ---")
+        print(f"Source: {src}")
+        print(f"Excerpt: {excerpt}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Agentic OS vector store ingestion and query')
+    parser.add_argument('--collection', choices=list(COLLECTIONS), help='Target a single collection')
+    parser.add_argument('--dry-run', action='store_true')
+    parser.add_argument('--query', help='Search query to run against the index')
+    parser.add_argument('--results', type=int, default=5, help='Number of results to return')
+    args = parser.parse_args()
+
+    conn = get_db()
+
+    if args.query:
+        run_query(conn, args.query, args.collection, args.results)
+        return
+
+    started = datetime.now()
+    targets = {args.collection: COLLECTIONS[args.collection]} if args.collection else COLLECTIONS
+    total = sum(fn(conn, args.dry_run) for fn in targets.values())
+    elapsed = (datetime.now() - started).total_seconds()
+    status = "DRY RUN" if args.dry_run else "COMPLETE"
+    print(f"\n[ingest_vectors] {status} — {total} total chunks in {elapsed:.1f}s")
+    print(f"[ingest_vectors] Index: {DB_PATH} ({DB_PATH.stat().st_size // 1024} KB)" if not args.dry_run and DB_PATH.exists() else "")
+
+
+if __name__ == '__main__':
+    main()

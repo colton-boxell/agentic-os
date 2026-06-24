@@ -1,0 +1,12 @@
+[preflight:career_market_search] Running pre-flight checks for career_market_search at Tue Jun 23 20:07:09 MDT 2026
+[preflight:career_market_search] OK: Vector index is 0 days old
+[preflight:career_market_search] OK: Hermes and API key available
+[preflight:career_market_search] OK: Disk space OK (165701MB free)
+[preflight:career_market_search] Pre-flight complete — proceeding
+[career_market_search] Starting search for 2026-06-23
+[career_market_search] Calling hermes with web_search toolset...
+[career_market_search] Search complete (2606 chars)
+[career_market_search] Written: /opt/data/agentic-os-root/data/career/top_roles_2026-06-23.md
+[career_market_search] Updated: /opt/data/agentic-os-root/data/career/top_roles_today.md
+[career_market_search] Updated MEMORY.md search timestamp
+[career_market_search] Done

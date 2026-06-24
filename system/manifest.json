@@ -1,0 +1,228 @@
+{
+  "os_version": "0.1.0",
+  "initialized": "2026-06-23",
+  "owner": "coltonboxell@gmail.com",
+  "description": "Agentic OS — portable, self-contained agentic environment for Colton Boxell. Serves as the single source of truth across all projects on this VPS. Designed so that copying this directory alone to a live-boot USB provides full access to the complete agentic structure on any machine with computing power.",
+
+  "agents": {
+
+    "career.jordan": {
+      "name": "Jordan Walsh",
+      "role": "Career Strategist",
+      "project": "career",
+      "soul": "/opt/data/projects/career/strategy/SOUL.md",
+      "memory": "/opt/data/projects/career/strategy/MEMORY.md",
+      "capabilities": ["role_selection", "application_sequencing", "strategic_prioritization"],
+      "authority": "advisory",
+      "data_reads": ["data/career/top_roles_*.md"],
+      "data_writes": [],
+      "status": "active"
+    },
+
+    "career.priya": {
+      "name": "Priya Sharma",
+      "role": "Market Intelligence",
+      "project": "career",
+      "soul": "/opt/data/projects/career/market/SOUL.md",
+      "memory": "/opt/data/projects/career/market/MEMORY.md",
+      "capabilities": ["job_board_search", "employer_research", "keyword_intelligence", "role_scoring"],
+      "authority": "advisory",
+      "data_reads": [],
+      "data_writes": ["data/career/top_roles_*.md"],
+      "automation": {
+        "script": "/opt/data/projects/scripts/career_market_search.sh",
+        "schedule": "0 10 * * *",
+        "log": "system/logs/career_market_search.log"
+      },
+      "status": "active"
+    },
+
+    "career.marcus": {
+      "name": "Marcus Lee",
+      "role": "Resume & Brand Coach",
+      "project": "career",
+      "soul": "/opt/data/projects/career/brand/SOUL.md",
+      "memory": "/opt/data/projects/career/brand/MEMORY.md",
+      "capabilities": ["resume_tailoring", "ats_optimization", "brand_positioning"],
+      "authority": "advisory",
+      "data_reads": ["data/career/top_roles_*.md"],
+      "data_writes": [],
+      "status": "active"
+    },
+
+    "career.dana": {
+      "name": "Dana Hill",
+      "role": "Credentials & Training Advisor",
+      "project": "career",
+      "soul": "/opt/data/projects/career/credentials/SOUL.md",
+      "memory": "/opt/data/projects/career/credentials/MEMORY.md",
+      "capabilities": ["credential_tracking", "apprenticeship_guidance", "training_planning"],
+      "authority": "advisory",
+      "data_reads": [],
+      "data_writes": [],
+      "status": "active"
+    },
+
+    "career.sam": {
+      "name": "Sam Reyes",
+      "role": "Compensation Coach",
+      "project": "career",
+      "soul": "/opt/data/projects/career/compensation/SOUL.md",
+      "memory": "/opt/data/projects/career/compensation/MEMORY.md",
+      "capabilities": ["salary_benchmarking", "negotiation_strategy", "offer_evaluation"],
+      "authority": "advisory",
+      "data_reads": [],
+      "data_writes": [],
+      "status": "active"
+    },
+
+    "trading.counsel": {
+      "name": "Trading Counsel",
+      "role": "Statistical Arbitrage System",
+      "project": "trading",
+      "soul": "/opt/data/projects/trading/SOUL.md",
+      "memory": null,
+      "capabilities": ["pair_discovery", "cointegration_analysis", "mean_reversion_trading", "risk_management", "sentiment_veto"],
+      "authority": "autonomous_paper_only",
+      "data_reads": ["data/trading/discovered_pairs.json", "data/trading/pairs_state.json", "data/trading/portfolio_state.json"],
+      "data_writes": ["data/trading/pairs_state.json", "data/trading/portfolio_state.json"],
+      "automation": {
+        "script": "/opt/data/projects/trading/run_cycle.sh",
+        "schedule": "*/5 7-13 * * 1-5",
+        "log": "system/logs/trading.log"
+      },
+      "constraints": ["paper_capital_only", "no_live_deployment_without_human_approval", "6_month_positive_sharpe_required"],
+      "status": "active"
+    },
+
+    "finance.pipeline": {
+      "name": "Finance Pipeline",
+      "role": "Personal Finance Aggregation & Analysis",
+      "project": "accounting_and_forecast",
+      "soul": "/opt/data/projects/accounting_and_forecast/SOUL.md",
+      "memory": null,
+      "capabilities": ["statement_ingestion", "transaction_categorization", "balance_sheet", "cash_flow", "forecasting"],
+      "authority": "read_only_advisory",
+      "data_reads": ["data/finance/raw/"],
+      "data_writes": ["data/finance/processed/"],
+      "status": "active"
+    },
+
+    "research.synthesis": {
+      "name": "Research Synthesis Council",
+      "role": "AI+Society Research Pipeline",
+      "project": "research_synthesis",
+      "soul": "/opt/data/projects/research_synthesis/SOUL.md",
+      "memory": null,
+      "capabilities": ["literature_synthesis", "pdf_generation", "content_pipeline"],
+      "authority": "advisory",
+      "data_reads": [],
+      "data_writes": ["data/research/"],
+      "constraints": ["no_autonomous_publication", "human_review_required_before_distribution"],
+      "status": "active"
+    },
+
+    "code_audit.cass": {
+      "name": "Cass",
+      "role": "Agentic Code Auditor",
+      "project": "code_audit",
+      "soul": "/opt/data/projects/code_audit/SOUL.md",
+      "memory": "/opt/data/projects/code_audit/MEMORY.md",
+      "capabilities": ["code_audit", "friction_point_detection", "schema_consistency_review", "error_handling_review", "token_efficiency_analysis", "financial_validation_check"],
+      "authority": "advisory",
+      "data_reads": [
+        "system/scripts/",
+        "workspace/trading/",
+        "workspace/amazon_storefront/"
+      ],
+      "data_writes": ["data/audit/SUGGESTIONS.md"],
+      "automation": {
+        "script": "/opt/data/projects/scripts/code_audit.sh",
+        "schedule": "0 3 1,15 * *",
+        "log": "system/logs/code_audit.log"
+      },
+      "constraints": ["advisory_only", "no_code_modification", "suggestions_require_human_review"],
+      "status": "active"
+    },
+
+    "storefront.scout": {
+      "name": "Amazon Storefront Scout",
+      "role": "FBA Product Discovery & Listing Pipeline",
+      "project": "amazon_storefront",
+      "soul": "/opt/data/projects/amazon_storefront/SOUL.md",
+      "memory": "/opt/data/projects/amazon_storefront/MEMORY.md",
+      "capabilities": ["product_discovery", "supplier_research", "listing_copy", "niche_analysis"],
+      "authority": "advisory",
+      "data_reads": [],
+      "data_writes": [
+        "data/amazon_storefront/latest_opportunity.md",
+        "amazon_storefront/products/",
+        "amazon_storefront/MEMORY.md"
+      ],
+      "automation": {
+        "script": "/opt/data/projects/scripts/amazon_storefront.sh",
+        "schedule": "0 8 * * 0",
+        "log": "system/logs/amazon_storefront.log"
+      },
+      "constraints": [
+        "no_supplier_contact",
+        "no_listing_submission",
+        "no_brand_modification",
+        "human_review_required_before_any_external_action"
+      ],
+      "status": "active"
+    },
+
+    "system.daily_brief": {
+      "name": "Daily Brief Orchestrator",
+      "role": "Cross-domain morning synthesis → Telegram",
+      "project": "system",
+      "soul": null,
+      "memory": null,
+      "capabilities": ["meal_plan_retrieval", "training_schedule_retrieval", "career_brief_retrieval", "trading_snapshot", "telegram_delivery"],
+      "authority": "read_only",
+      "data_reads": [
+        "data/career/top_roles_*.md",
+        "workspace/grocery_planning/weekly/",
+        "workspace/martial_arts/strength_and_conditioning/"
+      ],
+      "data_writes": [],
+      "automation": {
+        "script": "/opt/data/projects/scripts/daily_brief.sh",
+        "schedule": "0 6 * * *",
+        "log": "system/logs/daily_brief.log"
+      },
+      "status": "active"
+    }
+  },
+
+  "data_domains": {
+    "career":   "/opt/data/agentic-os-root/data/career/",
+    "trading":  "/opt/data/agentic-os-root/data/trading/",
+    "finance":  "/opt/data/agentic-os-root/data/finance/",
+    "grocery":  "/opt/data/agentic-os-root/data/grocery/",
+    "research": "/opt/data/agentic-os-root/data/research/",
+    "amazon_storefront": "/opt/data/agentic-os-root/data/amazon_storefront/",
+    "audit":             "/opt/data/agentic-os-root/data/audit/"
+  },
+
+  "memory": {
+    "vectors":    "/opt/data/agentic-os-root/memory/vectors/",
+    "short_term": "/opt/data/agentic-os-root/memory/short-term/",
+    "long_term":  "/opt/data/agentic-os-root/memory/long-term/"
+  },
+
+  "scheduler": {
+    "engine": "cron",
+    "timezone": "America/Edmonton",
+    "jobs": [
+      { "id": "daily_brief",          "agent": "system.daily_brief",   "schedule": "0 6 * * *" },
+      { "id": "career_market_search", "agent": "career.priya",         "schedule": "0 10 * * *" },
+      { "id": "trading_cycle",        "agent": "trading.counsel",      "schedule": "*/5 7-13 * * 1-5" },
+      { "id": "trading_close",        "agent": "trading.counsel",      "schedule": "5 14 * * 1-5" },
+      { "id": "amazon_storefront",    "agent": "storefront.scout",     "schedule": "0 8 * * 0" },
+      { "id": "sync_workspace",       "agent": "system.sync",          "schedule": "0 2 * * *" },
+      { "id": "code_audit",           "agent": "code_audit.cass",      "schedule": "0 3 1,15 * *" }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+EOD Snapshot — 2026-06-23
+Generated: Tue Jun 23 20:41:42 MDT 2026
+
+Equity: $100,017.68  ($-7.55 today)
+Open positions: 1  |  Open orders: 0
+Total unrealized P&L: $+17.68

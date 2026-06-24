@@ -1,0 +1,16 @@
+id: career.marcus
+name: Marcus
+version: '1.0'
+project: career
+soul: /opt/data/projects/career/brand/SOUL.md
+memory: /opt/data/projects/career/brand/MEMORY.md
+learnings: /opt/data/projects/career/brand/LEARNINGS.md
+schedule: null
+script: null
+output_dir: /opt/data/agentic-os-root/data/career
+log: /opt/data/agentic-os-root/system/logs/career.marcus.log
+capabilities:
+- resume_tailoring
+- ats_optimization
+- brand_positioning
+boundaries: []

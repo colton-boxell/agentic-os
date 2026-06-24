@@ -1,0 +1,17 @@
+id: career.priya
+name: Priya
+version: '1.0'
+project: career
+soul: /opt/data/projects/career/market/SOUL.md
+memory: /opt/data/projects/career/market/MEMORY.md
+learnings: /opt/data/projects/career/market/LEARNINGS.md
+schedule: 0 10 * * *
+script: /opt/data/projects/scripts/career_market_search.sh
+output_dir: /opt/data/agentic-os-root/data/career
+log: /opt/data/agentic-os-root/system/logs/career.priya.log
+capabilities:
+- job_board_search
+- employer_research
+- keyword_intelligence
+- role_scoring
+boundaries: []

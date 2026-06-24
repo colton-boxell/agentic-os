@@ -1,0 +1,11 @@
+[pipeline_status] Health check for 2026-06-23 (DOW=2)
+[pipeline_status] Message: ⚠️ Pipeline issues — 2026-06-23
+
+❌ career_market_search — ran today but success signal missing. Last: [career_market_search] ERROR: hermes exited with code 124
+❌ jordan_market_review — ran today but success signal missing. Last: [jordan_market_review] Done
+❌ ingest_vectors — no log file yet
+❌ trading_close — ran today but success signal missing. Last: [trading_close] Done
+
+Passed:
+✓ daily_brief
+[pipeline_status] Telegram OK (4 failures, 1 successes)

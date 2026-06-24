@@ -1,0 +1,29 @@
+name: Research Synthesis Council
+role: AI+Society Research Pipeline
+agent_id: research.synthesis
+project: research_synthesis
+soul: /opt/data/projects/research_synthesis/SOUL.md
+memory: null
+authority: advisory
+capabilities:
+  - literature_synthesis
+  - pdf_generation
+  - content_pipeline
+  - linkedin_content
+data_reads: []
+data_writes:
+  - /opt/data/agentic-os-root/data/research/
+tools:
+  - hermes_inference
+  - weasyprint
+inference:
+  bin: /opt/hermes/.venv/bin/hermes
+  toolsets: []
+  model: default
+constraints:
+  - no_autonomous_publication
+  - human_review_required_before_distribution
+  - all_claims_must_be_traceable
+notes: >
+  AI+Society Series. LIVE 2026-06-14. WeasyPrint PDF pipeline.
+  stop-slop mandatory on all PDF prose. Month-3 check-in 2026-09-08.

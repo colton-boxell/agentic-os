@@ -1,0 +1,40 @@
+name: Trading Counsel
+role: Statistical Arbitrage System
+agent_id: trading.counsel
+project: trading
+soul: /opt/data/projects/trading/SOUL.md
+memory: null
+authority: autonomous_paper_only
+capabilities:
+  - pair_discovery
+  - cointegration_analysis
+  - mean_reversion_trading
+  - risk_management
+  - sentiment_veto
+data_reads:
+  - /opt/data/agentic-os-root/data/trading/discovered_pairs.json
+  - /opt/data/agentic-os-root/data/trading/pairs_state.json
+  - /opt/data/agentic-os-root/data/trading/portfolio_state.json
+data_writes:
+  - /opt/data/agentic-os-root/data/trading/pairs_state.json
+  - /opt/data/agentic-os-root/data/trading/portfolio_state.json
+  - /opt/data/agentic-os-root/data/trading/discovered_pairs.json
+  - /opt/data/agentic-os-root/data/trading/cointegrated_pairs.csv
+tools:
+  - alpaca_paper_api
+  - openalice_sentiment
+automation:
+  run_cycle:
+    script: /opt/data/projects/trading/run_cycle.sh
+    schedule: "*/5 7-13 * * 1-5"
+    log: /opt/data/agentic-os-root/system/logs/trading.log
+  close:
+    script: /opt/data/projects/scripts/trading_close.sh
+    schedule: "5 14 * * 1-5"
+    log: /opt/data/agentic-os-root/system/logs/trading_close.log
+constraints:
+  - paper_capital_only
+  - no_live_deployment_without_human_approval
+  - requires_6_months_positive_sharpe_for_live
+  - sentiment_veto_is_veto_only
+  - every_trade_must_be_auditable

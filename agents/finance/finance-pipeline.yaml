@@ -1,0 +1,26 @@
+name: Finance Pipeline
+role: Personal Finance Aggregation & Analysis
+agent_id: finance.pipeline
+project: accounting_and_forecast
+soul: /opt/data/projects/accounting_and_forecast/SOUL.md
+memory: null
+authority: read_only_advisory
+capabilities:
+  - statement_ingestion
+  - transaction_categorization
+  - balance_sheet_generation
+  - cash_flow_analysis
+  - forecasting
+data_reads:
+  - /opt/data/agentic-os-root/data/finance/raw/
+data_writes:
+  - /opt/data/agentic-os-root/data/finance/processed/
+tools:
+  - hermes_inference
+inference:
+  bin: /opt/hermes/.venv/bin/hermes
+  toolsets: []
+  model: default
+notes: >
+  Ingests TD Bank CSV/PDF statements, categorizes transactions, produces balance
+  sheet and cash flow reports. Source of budget data for grocery_planning.

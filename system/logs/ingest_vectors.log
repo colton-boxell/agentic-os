@@ -1,0 +1,114 @@
+
+[agent_souls] Ingesting SOUL.md files...
+/opt/data/agentic-os-root/system/scripts/ingest_vectors.py:98: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  now = datetime.utcnow().isoformat()
+  OK: /opt/data/projects/career/strategy/SOUL.md (3 chunks)
+  OK: /opt/data/projects/career/market/SOUL.md (3 chunks)
+  OK: /opt/data/projects/career/brand/SOUL.md (3 chunks)
+  OK: /opt/data/projects/career/credentials/SOUL.md (3 chunks)
+  OK: /opt/data/projects/career/compensation/SOUL.md (3 chunks)
+  OK: /opt/data/projects/career/SOUL.md (3 chunks)
+  OK: /opt/data/projects/trading/SOUL.md (3 chunks)
+  OK: /opt/data/projects/accounting_and_forecast/SOUL.md (3 chunks)
+  OK: /opt/data/projects/research_synthesis/SOUL.md (4 chunks)
+[agent_souls] Done — 28 chunks
+
+[agent_memory] Ingesting MEMORY.md and LEARNINGS.md files...
+  OK: /opt/data/projects/career/strategy/MEMORY.md (3 chunks)
+  OK: /opt/data/projects/career/strategy/LEARNINGS.md (3 chunks)
+  OK: /opt/data/projects/career/market/MEMORY.md (3 chunks)
+  OK: /opt/data/projects/career/market/LEARNINGS.md (1 chunks)
+  OK: /opt/data/projects/career/brand/MEMORY.md (3 chunks)
+  OK: /opt/data/projects/career/brand/LEARNINGS.md (3 chunks)
+  OK: /opt/data/projects/career/credentials/MEMORY.md (3 chunks)
+  OK: /opt/data/projects/career/credentials/LEARNINGS.md (1 chunks)
+  OK: /opt/data/projects/career/compensation/MEMORY.md (3 chunks)
+  OK: /opt/data/projects/career/compensation/LEARNINGS.md (1 chunks)
+[agent_memory] Done — 24 chunks
+
+[career_postings] Ingesting top_roles_*.md files...
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-14.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-22.md (1 chunks)
+[career_postings] Done — 2 chunks
+
+[research] Ingesting research synthesis outputs...
+[research] Done — 0 chunks
+
+[ingest_vectors] COMPLETE — 54 total chunks in 0.1s
+[ingest_vectors] Index: /opt/data/agentic-os-root/memory/vectors/index.db (588 KB)
+/opt/data/agentic-os-root/system/scripts/ingest_vectors.py:98: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  now = datetime.utcnow().isoformat()
+
+[agent_souls] Ingesting SOUL.md files...
+  OK: /opt/data/projects/career/strategy/SOUL.md (3 chunks)
+  OK: /opt/data/projects/career/market/SOUL.md (3 chunks)
+  OK: /opt/data/projects/career/brand/SOUL.md (3 chunks)
+  OK: /opt/data/projects/career/credentials/SOUL.md (3 chunks)
+  OK: /opt/data/projects/career/compensation/SOUL.md (3 chunks)
+  OK: /opt/data/projects/career/SOUL.md (3 chunks)
+  OK: /opt/data/projects/trading/SOUL.md (3 chunks)
+  OK: /opt/data/projects/accounting_and_forecast/SOUL.md (3 chunks)
+  OK: /opt/data/projects/research_synthesis/SOUL.md (4 chunks)
+[agent_souls] Done — 28 chunks
+
+[agent_memory] Ingesting MEMORY.md and LEARNINGS.md files...
+  OK: /opt/data/projects/career/strategy/MEMORY.md (3 chunks)
+  OK: /opt/data/projects/career/strategy/LEARNINGS.md (3 chunks)
+  OK: /opt/data/projects/career/market/MEMORY.md (3 chunks)
+  OK: /opt/data/projects/career/market/LEARNINGS.md (1 chunks)
+  OK: /opt/data/projects/career/brand/MEMORY.md (3 chunks)
+  OK: /opt/data/projects/career/brand/LEARNINGS.md (3 chunks)
+  OK: /opt/data/projects/career/credentials/MEMORY.md (3 chunks)
+  OK: /opt/data/projects/career/credentials/LEARNINGS.md (1 chunks)
+  OK: /opt/data/projects/career/compensation/MEMORY.md (3 chunks)
+  OK: /opt/data/projects/career/compensation/LEARNINGS.md (1 chunks)
+[agent_memory] Done — 24 chunks
+
+[career_postings] Ingesting top_roles_*.md files...
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-14.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-22.md (1 chunks)
+[career_postings] Done — 2 chunks
+
+[research] Ingesting research synthesis outputs...
+[research] Done — 0 chunks
+
+[ingest_vectors] COMPLETE — 54 total chunks in 0.1s
+[ingest_vectors] Index: /opt/data/agentic-os-root/memory/vectors/index.db (588 KB)
+
+[agent_souls] Ingesting SOUL.md files...
+/opt/data/agentic-os-root/system/scripts/ingest_vectors.py:98: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  now = datetime.utcnow().isoformat()
+  OK: /opt/data/projects/career/strategy/SOUL.md (3 chunks)
+  OK: /opt/data/projects/career/market/SOUL.md (3 chunks)
+  OK: /opt/data/projects/career/brand/SOUL.md (3 chunks)
+  OK: /opt/data/projects/career/credentials/SOUL.md (3 chunks)
+  OK: /opt/data/projects/career/compensation/SOUL.md (3 chunks)
+  OK: /opt/data/projects/career/SOUL.md (3 chunks)
+  OK: /opt/data/projects/trading/SOUL.md (3 chunks)
+  OK: /opt/data/projects/accounting_and_forecast/SOUL.md (3 chunks)
+  OK: /opt/data/projects/research_synthesis/SOUL.md (4 chunks)
+[agent_souls] Done — 28 chunks
+
+[agent_memory] Ingesting MEMORY.md and LEARNINGS.md files...
+  OK: /opt/data/projects/career/strategy/MEMORY.md (3 chunks)
+  OK: /opt/data/projects/career/strategy/LEARNINGS.md (3 chunks)
+  OK: /opt/data/projects/career/market/MEMORY.md (3 chunks)
+  OK: /opt/data/projects/career/market/LEARNINGS.md (1 chunks)
+  OK: /opt/data/projects/career/brand/MEMORY.md (3 chunks)
+  OK: /opt/data/projects/career/brand/LEARNINGS.md (3 chunks)
+  OK: /opt/data/projects/career/credentials/MEMORY.md (3 chunks)
+  OK: /opt/data/projects/career/credentials/LEARNINGS.md (1 chunks)
+  OK: /opt/data/projects/career/compensation/MEMORY.md (3 chunks)
+  OK: /opt/data/projects/career/compensation/LEARNINGS.md (1 chunks)
+[agent_memory] Done — 24 chunks
+
+[career_postings] Ingesting top_roles_*.md files...
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-14.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-22.md (1 chunks)
+[career_postings] Done — 2 chunks
+
+[research] Ingesting research synthesis outputs...
+[research] Done — 0 chunks
+
+[ingest_vectors] COMPLETE — 54 total chunks in 0.1s
+[ingest_vectors] Index: /opt/data/agentic-os-root/memory/vectors/index.db (588 KB)

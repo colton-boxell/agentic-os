@@ -1,0 +1,16 @@
+id: career.sam
+name: Sam
+version: '1.0'
+project: career
+soul: /opt/data/projects/career/compensation/SOUL.md
+memory: /opt/data/projects/career/compensation/MEMORY.md
+learnings: /opt/data/projects/career/compensation/LEARNINGS.md
+schedule: null
+script: null
+output_dir: /opt/data/agentic-os-root/data/career
+log: /opt/data/agentic-os-root/system/logs/career.sam.log
+capabilities:
+- salary_benchmarking
+- negotiation_strategy
+- offer_evaluation
+boundaries: []

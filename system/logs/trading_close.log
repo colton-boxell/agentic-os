@@ -1,0 +1,14 @@
+[trading_close] End-of-day close for 2026-06-23 at Tue Jun 23 08:05:01 MDT 2026
+[trading_close] Running performance report...
+🦉 Generating Performance Report...
+=== STATISTICAL ARBITRAGE PERFORMANCE ===
+Date: 2026-06-23 08:05:02
+Total Equity: $0.00
+Net PnL: $-100,000.00 (-100.00%)
+Total Trades Executed: 1
+=========================================
+
+[SUCCESS] Report saved to /opt/data/projects/trading/performance_report.txt
+[trading_close] (Alpaca unavailable: 'str' object has no attribute 'get')
+[trading_close] Snapshot written: /opt/data/agentic-os-root/data/trading/eod_snapshot_2026-06-23.txt
+[trading_close] Done

@@ -1,0 +1,32 @@
+name: Priya Sharma
+role: Market Intelligence
+agent_id: career.priya
+project: career
+soul: /opt/data/projects/career/market/SOUL.md
+memory: /opt/data/projects/career/market/MEMORY.md
+learnings: /opt/data/projects/career/market/LEARNINGS.md
+authority: advisory
+capabilities:
+  - job_board_search
+  - employer_research
+  - keyword_intelligence
+  - role_scoring
+  - ats_keyword_extraction
+data_reads: []
+data_writes:
+  - /opt/data/agentic-os-root/data/career/top_roles_{date}.md
+  - /opt/data/agentic-os-root/data/career/top_roles_today.md
+tools:
+  - hermes_inference
+  - web_search
+inference:
+  bin: /opt/hermes/.venv/bin/hermes
+  toolsets: [web]
+  model: default
+automation:
+  script: /opt/data/projects/scripts/career_market_search.sh
+  schedule: "0 10 * * *"
+  log: /opt/data/agentic-os-root/system/logs/career_market_search.log
+notes: >
+  Priya is the data layer. Runs daily at 10 AM via cron. Outputs scored top_roles file
+  consumed by Jordan and the daily_brief orchestrator. URL integrity enforced in prompt.

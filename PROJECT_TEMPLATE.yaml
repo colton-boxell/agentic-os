@@ -1,0 +1,210 @@
+# =============================================================================
+# PROJECT_TEMPLATE.yaml  —  CANONICAL REFERENCE
+# =============================================================================
+#
+# Copy this file to the ROOT of a new project as `PROJECT.yaml`:
+#
+#     cp /opt/data/agentic-os-root/PROJECT_TEMPLATE.yaml \
+#        /opt/data/projects/<project_name>/PROJECT.yaml
+#
+# Then delete the variants you don't need and fill in the one you keep.
+#
+# WHAT HAPPENS NEXT
+# -----------------
+# The nightly sync script:
+#
+#     /opt/data/agentic-os-root/system/scripts/sync_workspace.py
+#
+# scans every project under /opt/data/projects/<project_name>/ for a
+# `PROJECT.yaml` at its root. For each one it found, it will:
+#
+#   1. Create a symlink in  workspace/<project_name>  ->  the project dir
+#   2. Create a data dir     data/<data_domain>/        (if data_domain is set)
+#   3. Write an agent config agents/<agent_id>.yaml     (one per agent)
+#   4. Patch                 system/manifest.json       (register the agent[s])
+#   5. Stub a memory file    memory/long-term/<project>.md  (if missing)
+#
+# IDEMPOTENT: sync_workspace.py is safe to re-run any number of times. Running
+# it again after you edit this file simply reconciles the OS state to match —
+# it will not duplicate symlinks, clobber your memory file, or create dupes in
+# the manifest. Edit PROJECT.yaml, run the sync, done.
+#
+# EXCLUSION LIST (never scanned, never registered — do NOT put a PROJECT.yaml
+# in these expecting it to be picked up):
+#   - scripts/
+#   - graphify-out/
+#   - curiosity_physics/
+#   - fractal-reflectarray-explorer/
+#   - accounting_and_forecast_logs/
+#   - accounting_and_forecast_raw/
+#
+# -----------------------------------------------------------------------------
+# FIELD SCHEMA (every field the sync understands)
+# -----------------------------------------------------------------------------
+#   agent_id      REQUIRED (per agent). Dot-namespaced string, globally unique.
+#                 e.g. "trading.counsel". Becomes agents/<agent_id>.yaml and the
+#                 manifest key. Convention: "<project>.<role>".
+#   name          REQUIRED (per agent). Human-readable display name.
+#   data_domain   OPTIONAL. Key under data/. e.g. "trading" -> data/trading/.
+#                 Set at PROJECT level (top of file) so all agents share it; or
+#                 omit entirely if the project writes no data.
+#   soul          OPTIONAL. Path to SOUL.md RELATIVE to the project root, or null.
+#   memory        OPTIONAL. Path to MEMORY.md relative to project root, or null.
+#   learnings     OPTIONAL. Path to LEARNINGS.md relative to project root.
+#                 Include ONLY if the file actually exists; omit otherwise.
+#   capabilities  OPTIONAL. List of strings — what the agent can do.
+#   boundaries    OPTIONAL. List of hard constraints — what it must NEVER do.
+#   schedule      OPTIONAL. Cron string for automation. OMIT for no automation.
+#   script        OPTIONAL. ABSOLUTE path to the automation script. OMIT if no
+#                 automation. Required if `schedule` is present (and vice versa).
+#   tools         OPTIONAL. List of tool identifiers the agent may use, e.g.
+#                 hermes_web, hermes_plain, playwright, firecrawl.
+#   status        OPTIONAL. "active" | "paused" | "workspace_only".
+#                 Defaults to "active" when an agent is defined.
+#                 Use "workspace_only" for the no-agent variant.
+#
+# Paths in `soul`/`memory`/`learnings` are relative to the project root.
+# Paths in `script` are absolute (it runs from cron, no implied cwd).
+# =============================================================================
+
+
+# ===========================================================================
+# --- VARIANT 1: FULL SINGLE-AGENT PROJECT ---
+# ===========================================================================
+# One agent, runs on a schedule, has soul/memory/learnings, declares
+# capabilities, boundaries, and tools. This is the most common shape — model a
+# new automated project on it (see the real example: the storefront.scout
+# agent registered from /opt/data/projects/amazon_storefront).
+#
+# Delete Variants 2 and 3 if you use this one.
+
+name: trading                      # REQUIRED. The project name. Should match the
+                                   # directory name under /opt/data/projects/.
+                                   # Drives the workspace symlink + memory stub.
+
+data_domain: trading               # OPTIONAL. Creates data/trading/. Omit if the
+                                   # project produces no persistent data output.
+
+agent_id: trading.counsel          # REQUIRED. Unique, dot-namespaced.
+name: Trading Counsel              # REQUIRED. Human-readable.
+
+soul: SOUL.md                      # OPTIONAL. Relative to project root. Use null
+                                   # if there is no SOUL.md.
+memory: MEMORY.md                  # OPTIONAL. Relative to project root, or null.
+learnings: LEARNINGS.md            # OPTIONAL. INCLUDE ONLY IF THE FILE EXISTS.
+                                   # If you have no LEARNINGS.md, delete this line.
+
+capabilities:                      # OPTIONAL. Free-form strings; keep them
+  - market_analysis                # snake_case for consistency with the manifest.
+  - risk_assessment
+  - strategy_backtesting
+
+boundaries:                        # OPTIONAL but STRONGLY recommended for any
+  - no_live_trades                 # agent with automation. Hard "never do this"
+  - no_capital_commitment          # constraints. Advisory-only agents often just
+  - advisory_only                  # carry "advisory_only".
+
+schedule: "0 6 * * 1-5"            # OPTIONAL. Cron (5-field). Here: 06:00 Mon-Fri.
+                                   # OMIT both schedule + script for no automation.
+script: /opt/data/projects/scripts/trading_counsel.sh
+                                   # OPTIONAL. ABSOLUTE path. Required when
+                                   # `schedule` is set. Note: shared automation
+                                   # scripts conventionally live in
+                                   # /opt/data/projects/scripts/ (which is itself
+                                   # excluded from scanning — it is not a project).
+
+tools:                             # OPTIONAL. Identifiers the agent is allowed
+  - hermes_web                     # to invoke. Common: hermes_web (web-enabled
+  - hermes_plain                   # hermes), hermes_plain (no tools), playwright,
+                                   # firecrawl.
+
+status: active                     # OPTIONAL. "active" | "paused" | "workspace_only".
+                                   # Defaults to "active". Set "paused" to keep the
+                                   # registration but skip the schedule.
+
+
+# ===========================================================================
+# --- VARIANT 2: MULTI-AGENT PROJECT ---
+# ===========================================================================
+# Several agents under ONE project. Use the `agents:` LIST form. The project
+# defines `name` and a shared `data_domain` ONCE at the top; every agent in the
+# list inherits that data_domain. Each list item carries its own agent_id /
+# name / soul / memory / etc. Per-agent automation is allowed — only the agents
+# that need a schedule carry one.
+#
+# This mirrors the real career project (career.jordan / .priya / .marcus /
+# .dana / .sam): see /opt/data/projects/career/PROJECT.yaml.
+#
+# Delete Variants 1 and 3 if you use this one.
+
+name: career                       # REQUIRED. Project name.
+data_domain: career                # OPTIONAL, project-level. Shared by ALL agents
+                                   # below -> data/career/. Define it ONCE here,
+                                   # not per-agent.
+
+agents:                            # REQUIRED for the multi-agent form: a LIST.
+                                   # Each "- agent_id:" item registers one agent
+                                   # (its own agents/<agent_id>.yaml + manifest
+                                   # entry). All fields from the schema are valid
+                                   # per-item EXCEPT data_domain (inherited).
+
+  # --- Agent A: advisory, no automation ------------------------------------
+  - agent_id: career.jordan
+    name: Jordan Walsh
+    soul: strategy/SOUL.md         # Relative paths can point into subdirs.
+    memory: strategy/MEMORY.md
+    learnings: strategy/LEARNINGS.md   # include only because the file exists
+    capabilities: [role_selection, application_sequencing, strategic_prioritization]
+    boundaries: [advisory]
+    # no schedule/script  -> this agent has no automation.
+    # status omitted       -> defaults to "active".
+
+  # --- Agent B: scheduled automation ---------------------------------------
+  - agent_id: career.priya
+    name: Priya Sharma
+    soul: market/SOUL.md
+    memory: market/MEMORY.md
+    learnings: market/LEARNINGS.md
+    capabilities: [job_board_search, employer_research, keyword_intelligence, role_scoring]
+    boundaries: [advisory]
+    schedule: "0 10 * * *"         # Only THIS agent runs on cron (10:00 daily).
+    script: /opt/data/projects/scripts/career_market_search.sh
+    tools: [hermes_web, hermes_plain]
+
+  # --- Agent C: advisory, minimal ------------------------------------------
+  - agent_id: career.marcus
+    name: Marcus Lee
+    soul: brand/SOUL.md
+    memory: brand/MEMORY.md
+    learnings: brand/LEARNINGS.md
+    capabilities: [resume_tailoring, ats_optimization, brand_positioning]
+    boundaries: [advisory]
+
+  # ... add as many agents as the project needs, same pattern ...
+
+
+# ===========================================================================
+# --- VARIANT 3: WORKSPACE-ONLY (NO AGENT) ---
+# ===========================================================================
+# The project just needs to show up in workspace/ (a symlink) and OPTIONALLY
+# get a data dir. NO agent is registered, NO manifest agent entry, NO
+# agents/<id>.yaml is written. Use this for reference repos, data corpora, or
+# tooling that you want visible inside the OS but that has no autonomous agent.
+#
+# To qualify as workspace-only: define NO agent_id and NO agents: list, and set
+# status: workspace_only.
+#
+# Delete Variants 1 and 2 if you use this one.
+
+name: my_reference_corpus          # REQUIRED. Creates workspace/my_reference_corpus.
+
+data_domain: reference             # OPTIONAL. Include to also get data/reference/.
+                                   # Delete this line if you only want the symlink
+                                   # and no data directory at all.
+
+status: workspace_only             # REQUIRED for this variant. Tells the sync to
+                                   # create the symlink (+ data dir if data_domain
+                                   # is set) and stop — no agent registration.
+
+# (No agent_id, no agents:, no soul/memory/schedule/script/tools/capabilities/
+#  boundaries — those are all ignored / irrelevant without an agent.)
