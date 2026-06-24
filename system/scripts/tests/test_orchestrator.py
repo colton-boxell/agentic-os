@@ -261,3 +261,65 @@ def test_decide_agent_failure_triggers_diagnosis(tmp_path):
     # params must identify the failing agent
     failure_actions = [a for a in actions if a.id == "agent_failure"]
     assert failure_actions[0].params.get("agent_id") == "career.priya"
+
+
+# ── Task 4: Action Executor Tests ─────────────────────────────────────────────
+
+def test_write_brief_flag_creates_file(tmp_path):
+    root = make_os_root(tmp_path)
+    orch.write_brief_flag(root, "test message")
+    flags_path = Path(root) / "system" / "vera" / "brief_flags.json"
+    assert flags_path.exists()
+    data = json.loads(flags_path.read_text())
+    assert "test message" in data["flags"]
+    assert "generated_at" in data
+
+
+def test_write_brief_flag_appends(tmp_path):
+    root = make_os_root(tmp_path)
+    orch.write_brief_flag(root, "message one")
+    orch.write_brief_flag(root, "message two")
+    flags_path = Path(root) / "system" / "vera" / "brief_flags.json"
+    data = json.loads(flags_path.read_text())
+    assert len(data["flags"]) == 2
+
+
+def test_append_to_md_creates_entry(tmp_path):
+    md_file = tmp_path / "MEMORY.md"
+    md_file.write_text("# Memory\n")
+    orch.append_to_md(str(md_file), "## Test Entry", "- line one\n- line two")
+    content = md_file.read_text()
+    assert "## Test Entry" in content
+    assert "line one" in content
+
+
+def test_act_executes_brief_flag(tmp_path):
+    root = make_os_root(tmp_path)
+    action = orch.Action(
+        id="pending_registration",
+        action_type="brief_flag",
+        params={"message": "Unregistered projects detected"},
+        reason="test",
+    )
+    state = make_state(tmp_path)
+    orch.act([action], state, root)
+    flags_path = Path(root) / "system" / "vera" / "brief_flags.json"
+    data = json.loads(flags_path.read_text())
+    assert any("Unregistered" in f for f in data["flags"])
+
+
+def test_act_executes_trigger_script(tmp_path):
+    root = make_os_root(tmp_path)
+    action = orch.Action(
+        id="sync_stale",
+        action_type="trigger_script",
+        params={"script": "/bin/echo", "agent": "system.sync"},
+        reason="test trigger",
+    )
+    state = make_state(tmp_path)
+    with patch("orchestrator.subprocess") as mock_sub:
+        mock_sub.run.return_value = type("R", (), {"returncode": 0})()
+        orch.act([action], state, root)
+        mock_sub.run.assert_called_once()
+        call_args = mock_sub.run.call_args[0][0]
+        assert "/bin/echo" in call_args

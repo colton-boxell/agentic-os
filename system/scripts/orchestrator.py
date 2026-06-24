@@ -2,7 +2,7 @@
 """Vera — Agentic OS Orchestrator. Stateless sense→decide→act loop."""
 
 from __future__ import annotations
-import json, os, sys, time, logging, yaml
+import json, os, subprocess, sys, time, logging, yaml
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -316,3 +316,87 @@ def sense(os_root: str) -> SystemState:
         current_time=time.time(),
         vera_state=vera_state,
     )
+
+
+def append_to_md(path: str, header: str, body: str) -> None:
+    """Append a dated section to a markdown file."""
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    existing = p.read_text() if p.exists() else ""
+    entry = f"\n{header}\n{body}\n"
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(existing + entry)
+    os.replace(tmp, p)
+
+
+def write_brief_flag(os_root: str, message: str) -> None:
+    """Append a message to system/vera/brief_flags.json."""
+    path = Path(os_root) / "system" / "vera" / "brief_flags.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    existing: dict = {"flags": [], "generated_at": ""}
+    if path.exists():
+        try:
+            existing = json.loads(path.read_text())
+        except Exception:
+            pass
+    existing["flags"].append(message)
+    existing["generated_at"] = datetime.now(EDMONTON).isoformat()
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(existing, indent=2))
+    os.replace(tmp, path)
+
+
+def act(actions: list[Action], state: SystemState, os_root: str) -> None:
+    """Execute each action. Import workflows lazily to avoid circular deps."""
+    from vera_workflows import WORKFLOW_HANDLERS
+
+    vera_state = state.vera_state
+
+    for action in actions:
+        log.info(f"{LOG_TAG} [{action.id}] {action.action_type} — {action.reason}")
+
+        if action.action_type == "brief_flag":
+            msg = action.params.get("message", action.reason)
+            write_brief_flag(os_root, msg)
+
+        elif action.action_type == "memory_flag":
+            memory_path = str(Path("/opt/data/projects/orchestrator/MEMORY.md"))
+            today = datetime.now(EDMONTON).strftime("%Y-%m-%d")
+            append_to_md(
+                memory_path,
+                f"## [{today}] {action.id}",
+                f"- {action.params.get('message', action.reason)}",
+            )
+
+        elif action.action_type == "trigger_script":
+            script = action.params["script"]
+            agent_id = action.params.get("agent", "unknown")
+            log.info(f"{LOG_TAG} Triggering {agent_id} via {script}")
+            result = subprocess.run(
+                [script],
+                env={**os.environ, "HERMES_HOME": "/opt/data", "OS_ROOT": os_root},
+                timeout=600,
+            )
+            if result.returncode != 0:
+                log.error(f"{LOG_TAG} {agent_id} script exited {result.returncode}")
+                vera_state.setdefault("throttle", {})[agent_id] = time.time()
+            else:
+                vera_state.get("throttle", {}).pop(agent_id, None)
+
+        elif action.action_type == "hermes_workflow":
+            workflow_name = action.params.get("workflow")
+            handler = WORKFLOW_HANDLERS.get(workflow_name)
+            if handler is None:
+                log.error(f"{LOG_TAG} Unknown workflow: {workflow_name}")
+                continue
+            try:
+                result = handler(state, vera_state, os_root, action.params)
+                log.info(f"{LOG_TAG} Workflow {workflow_name} complete: {result}")
+            except Exception as e:
+                log.error(f"{LOG_TAG} Workflow {workflow_name} failed: {e}")
+
+        vera_state.setdefault("triggers_issued", []).append({
+            "id": action.id,
+            "at": time.time(),
+            "reason": action.reason,
+        })
