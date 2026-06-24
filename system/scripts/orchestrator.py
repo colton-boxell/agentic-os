@@ -400,3 +400,45 @@ def act(actions: list[Action], state: SystemState, os_root: str) -> None:
             "at": time.time(),
             "reason": action.reason,
         })
+
+
+def main() -> int:
+    os_root = os.environ.get("OS_ROOT", OS_ROOT)
+    log.info(f"{LOG_TAG} === vera start ===")
+    log.info(f"{LOG_TAG} OS_ROOT={os_root}")
+
+    try:
+        state = sense(os_root)
+        log.info(
+            f"{LOG_TAG} Sensed {len(state.agents)} agents, "
+            f"audit_last_run={state.audit_last_run}, "
+            f"pending={state.pending_registration_nonempty}"
+        )
+    except Exception as e:
+        log.error(f"{LOG_TAG} sense() failed: {e}")
+        return 1
+
+    try:
+        rules = load_rules(os_root)
+        log.info(f"{LOG_TAG} Loaded {len(rules)} rule(s)")
+        actions = decide(state, rules, os_root)
+        log.info(f"{LOG_TAG} {len(actions)} action(s) queued: "
+                 f"{[a.id for a in actions]}")
+    except Exception as e:
+        log.error(f"{LOG_TAG} decide() failed: {e}")
+        return 1
+
+    try:
+        act(actions, state, os_root)
+    except Exception as e:
+        log.error(f"{LOG_TAG} act() failed: {e}")
+        return 1
+
+    state.vera_state["last_pass"] = time.time()
+    save_vera_state(os_root, state.vera_state)
+    log.info(f"{LOG_TAG} === vera end ===")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
