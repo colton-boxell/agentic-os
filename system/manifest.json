@@ -173,6 +173,25 @@
       "status": "active"
     },
 
+    "system.vera": {
+      "name": "Vera",
+      "role": "System Orchestrator",
+      "project": "orchestrator",
+      "soul": "/opt/data/projects/orchestrator/SOUL.md",
+      "memory": "/opt/data/projects/orchestrator/MEMORY.md",
+      "capabilities": ["system_orchestration", "agent_triggering", "failure_diagnosis", "cross_agent_synthesis", "health_reporting", "learnings_routing"],
+      "authority": "directive",
+      "data_reads": ["system/vera/state.json", "system/logs/", "data/*/"],
+      "data_writes": ["system/vera/state.json", "system/vera/brief_flags.json", "data/vera/"],
+      "automation": {
+        "script": "/opt/data/projects/scripts/orchestrator.sh",
+        "schedule": "*/10 6-14 * * *",
+        "log": "system/logs/vera.log"
+      },
+      "constraints": ["no_soul_modification", "no_script_modification", "no_external_platform_triggers", "no_live_capital_triggers"],
+      "status": "active"
+    },
+
     "system.daily_brief": {
       "name": "Daily Brief Orchestrator",
       "role": "Cross-domain morning synthesis → Telegram",
@@ -203,7 +222,8 @@
     "grocery":  "/opt/data/agentic-os-root/data/grocery/",
     "research": "/opt/data/agentic-os-root/data/research/",
     "amazon_storefront": "/opt/data/agentic-os-root/data/amazon_storefront/",
-    "audit":             "/opt/data/agentic-os-root/data/audit/"
+    "audit":             "/opt/data/agentic-os-root/data/audit/",
+    "vera":              "/opt/data/agentic-os-root/data/vera/"
   },
 
   "memory": {
@@ -222,7 +242,9 @@
       { "id": "trading_close",        "agent": "trading.counsel",      "schedule": "5 14 * * 1-5" },
       { "id": "amazon_storefront",    "agent": "storefront.scout",     "schedule": "0 8 * * 0" },
       { "id": "sync_workspace",       "agent": "system.sync",          "schedule": "0 2 * * *" },
-      { "id": "code_audit",           "agent": "code_audit.cass",      "schedule": "0 3 1,15 * *" }
+      { "id": "code_audit",           "agent": "code_audit.cass",      "schedule": "0 3 1,15 * *" },
+      { "id": "vera_active",          "agent": "system.vera",           "schedule": "*/10 6-14 * * *" },
+      { "id": "vera_heartbeat",       "agent": "system.vera",           "schedule": "0 * * * *" }
     ]
   }
 }
