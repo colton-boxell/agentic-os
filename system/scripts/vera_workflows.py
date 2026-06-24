@@ -295,8 +295,81 @@ def cross_agent_synthesis(state, vera_state: dict, os_root: str, params: dict) -
     return summary
 
 
+# ── Workflow 4: agent_health_report ───────────────────────────────────────────
+
+def _get_all_agent_learnings(os_root: str) -> dict[str, str]:
+    """Return {agent_id: learnings_file_path} for agents with a LEARNINGS.md."""
+    result = {}
+    for agent_id, path in MANIFEST_AGENT_LEARNINGS.items():
+        if Path(path).exists():
+            result[agent_id] = path
+    return result
+
+
+def agent_health_report(state, vera_state: dict, os_root: str, params: dict) -> str:
+    """Synthesise all LEARNINGS + prior syntheses into a monthly health report."""
+    today = _today()
+    soul = _load_soul()
+    agent_learnings = _get_all_agent_learnings(os_root)
+
+    learnings_block = ""
+    for agent_id, path in agent_learnings.items():
+        try:
+            content = Path(path).read_text()[:2000]
+            learnings_block += f"\n### {agent_id} LEARNINGS\n{content}\n"
+        except Exception:
+            continue
+
+    vera_memory = ""
+    if Path(MEMORY_PATH).exists():
+        vera_memory = Path(MEMORY_PATH).read_text()[:3000]
+
+    synthesis_block = ""
+    vera_data = Path(os_root) / "data" / "vera"
+    if vera_data.exists():
+        reports = sorted(vera_data.glob("synthesis_*.md"), reverse=True)[:3]
+        for r in reports:
+            try:
+                synthesis_block += f"\n{r.read_text()[:1500]}\n"
+            except Exception:
+                continue
+
+    prompt = (
+        f"{soul}\n\n---\n\n"
+        "TASK: Produce a monthly health report for the agentic OS. "
+        "Assess each agent (healthy / degrading / needs attention). "
+        "Identify 2-3 systemic patterns. Recommend 1-3 structural improvements. "
+        "Tone: executive summary, 400 words max.\n\n"
+        f"AGENT LEARNINGS:\n{learnings_block}\n\n"
+        f"VERA MEMORY (orchestration history):\n{vera_memory}\n\n"
+        f"RECENT SYNTHESIS REPORTS:\n{synthesis_block}\n\n"
+        "Format your response as markdown with these exact headers:\n"
+        "## System Status: [Healthy/Needs Attention/Degraded]\n"
+        "## Agent Assessments\n## Systemic Patterns\n## Recommendations (Next 30 Days)"
+    )
+
+    try:
+        report_body = call_hermes(prompt)
+    except Exception as e:
+        log.error(f"{LOG_TAG} agent_health_report: hermes failed — {e}")
+        vera_state["last_health_report"] = time.time()
+        return f"failed: {e}"
+
+    header = f"# Agentic OS — Health Report\n**Generated:** {today} | **Period:** Last 30 days\n\n"
+    report_path = Path(os_root) / "data" / "vera" / "health_report.md"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(header + report_body)
+
+    vera_state["last_health_report"] = time.time()
+    summary = f"Monthly health report written → data/vera/health_report.md"
+    _append_to_md(MEMORY_PATH, f"## [{today}] agent_health_report", f"- {summary}")
+    log.info(f"{LOG_TAG} {summary}")
+    return summary
+
+
 WORKFLOW_HANDLERS: dict = {
     "learnings_routing": learnings_routing,
     "failure_diagnosis": failure_diagnosis,
     "cross_agent_synthesis": cross_agent_synthesis,
+    "agent_health_report": agent_health_report,
 }

@@ -180,3 +180,41 @@ def test_cross_agent_synthesis_writes_report(tmp_path):
     assert "Cross-Agent Synthesis" in content
     assert "Drawdown" in content
     assert vera_state["last_synthesis"] is not None
+
+
+def test_agent_health_report_writes_report(tmp_path):
+    root = make_os_root(tmp_path)
+    vera_data_dir = Path(root) / "data" / "vera"
+    vera_data_dir.mkdir(parents=True, exist_ok=True)
+
+    learnings_file = tmp_path / "projects" / "trading" / "LEARNINGS.md"
+    learnings_file.parent.mkdir(parents=True)
+    learnings_file.write_text("# Learnings\n- Float arithmetic issue noted.\n")
+
+    synthesis = vera_data_dir / f"synthesis_2026-06-10.md"
+    synthesis.write_text("# Synthesis\nDrawdown correlates with thin postings.\n")
+
+    memory_file = tmp_path / "MEMORY.md"
+    memory_file.write_text("# Memory\n- Triggered Priya 3 times this week.\n")
+
+    hermes_response = (
+        "## System Status: Healthy\n\n"
+        "## Agent Assessments\n- trading.counsel: healthy\n\n"
+        "## Systemic Patterns\n- No critical patterns.\n\n"
+        "## Recommendations (Next 30 Days)\n- Monitor float arithmetic fix.\n"
+    )
+
+    agent_learnings = {"trading.counsel": str(learnings_file)}
+
+    with patch("vera_workflows.call_hermes", return_value=hermes_response), \
+         patch("vera_workflows.MEMORY_PATH", str(memory_file)), \
+         patch("vera_workflows._get_all_agent_learnings", return_value=agent_learnings):
+        vera_state = dict(orch.DEFAULT_VERA_STATE)
+        wf.agent_health_report(make_state(tmp_path), vera_state, root, {})
+
+    report = vera_data_dir / "health_report.md"
+    assert report.exists()
+    content = report.read_text()
+    assert "Health Report" in content
+    assert "System Status" in content
+    assert vera_state["last_health_report"] is not None
