@@ -131,6 +131,97 @@ def learnings_routing(state, vera_state: dict, os_root: str, params: dict) -> st
     return summary
 
 
+# ── Workflow 2: failure_diagnosis ──────────────────────────────────────────────
+
+def _get_agent_log_path(os_root: str, agent_id: str) -> str:
+    """Return absolute path to agent's log file."""
+    manifest_path = Path(os_root) / "system" / "manifest.json"
+    try:
+        manifest = json.loads(manifest_path.read_text())
+        cfg = manifest.get("agents", {}).get(agent_id, {})
+        log_rel = cfg.get("automation", {}).get("log", f"system/logs/{agent_id}.log")
+        return str(Path(os_root) / log_rel)
+    except Exception:
+        return str(Path(os_root) / f"system/logs/{agent_id}.log")
+
+
+def _get_agent_project_dir(os_root: str, agent_id: str) -> str:
+    """Return absolute path to agent's project directory (from SOUL.md path)."""
+    manifest_path = Path(os_root) / "system" / "manifest.json"
+    try:
+        manifest = json.loads(manifest_path.read_text())
+        cfg = manifest.get("agents", {}).get(agent_id, {})
+        soul = cfg.get("soul", "")
+        if soul:
+            return str(Path(soul).parent)
+    except Exception:
+        pass
+    return str(Path(PROJECTS_ROOT) / agent_id.split(".")[0])
+
+
+def failure_diagnosis(state, vera_state: dict, os_root: str, params: dict) -> str:
+    """Diagnose a failing agent using Hermes. Write to MEMORY.md. Update throttle."""
+    agent_id = params.get("agent_id", "unknown")
+    today = _today()
+    soul = _load_soul()
+
+    log_path = _get_agent_log_path(os_root, agent_id)
+    project_dir = _get_agent_project_dir(os_root, agent_id)
+
+    log_tail = ""
+    if Path(log_path).exists():
+        lines = Path(log_path).read_text().splitlines()
+        log_tail = "\n".join(lines[-50:])
+
+    agent_soul = ""
+    soul_path = Path(project_dir) / "SOUL.md"
+    if soul_path.exists():
+        agent_soul = soul_path.read_text()[:2000]
+
+    agent_project = ""
+    project_yaml = Path(project_dir) / "PROJECT.yaml"
+    if project_yaml.exists():
+        agent_project = project_yaml.read_text()[:500]
+
+    prompt = (
+        f"{soul}\n\n---\n\n"
+        f"TASK: Agent `{agent_id}` has failed 3 consecutive times. "
+        "Diagnose the failure from the log and agent context. "
+        "Return a JSON object with keys: agent_id, failure_mode, likely_cause, recommended_action. "
+        "One sentence per value. No padding.\n\n"
+        f"AGENT SOUL:\n{agent_soul}\n\n"
+        f"PROJECT.yaml:\n{agent_project}\n\n"
+        f"LOG (last 50 lines):\n{log_tail}\n\n"
+        "Return ONLY valid JSON."
+    )
+
+    try:
+        raw = call_hermes(prompt)
+        raw = raw.strip().lstrip("```json").lstrip("```").rstrip("```").strip()
+        diagnosis: dict = json.loads(raw)
+    except Exception as e:
+        log.error(f"{LOG_TAG} failure_diagnosis: hermes/parse failed — {e}")
+        vera_state.setdefault("throttle", {})[agent_id] = time.time()
+        return f"failed: {e}"
+
+    entry = (
+        f"- Failure mode: {diagnosis.get('failure_mode', 'unknown')}\n"
+        f"- Likely cause: {diagnosis.get('likely_cause', 'unknown')}\n"
+        f"- Recommended action: {diagnosis.get('recommended_action', 'investigate logs')}"
+    )
+    _append_to_md(
+        MEMORY_PATH,
+        f"## [Failure Diagnosis — {today} | Agent: {agent_id}]",
+        entry,
+    )
+
+    vera_state.setdefault("throttle", {})[agent_id] = time.time()
+    summary = f"Diagnosed {agent_id}: {diagnosis.get('failure_mode', 'unknown')}"
+    log.info(f"{LOG_TAG} failure_diagnosis: {summary}")
+    return summary
+
+
 WORKFLOW_HANDLERS: dict = {
     "learnings_routing": learnings_routing,
+    "failure_diagnosis": failure_diagnosis,
 }

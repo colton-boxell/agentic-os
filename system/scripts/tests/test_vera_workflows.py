@@ -79,3 +79,60 @@ def test_learnings_routing_updates_state_timestamp(tmp_path):
          patch("vera_workflows.MANIFEST_AGENT_LEARNINGS", {}):
         wf.learnings_routing(make_state(tmp_path), vera_state, root, {})
     assert vera_state["audit_last_processed"] is not None
+
+
+def test_failure_diagnosis_writes_to_memory(tmp_path):
+    root = make_os_root(tmp_path)
+
+    # create a fake agent log with errors
+    log_path = Path(root) / "system" / "logs" / "trading.log"
+    log_path.write_text(
+        "[2026-06-24 10:00:00] [INFO] === trading start ===\n"
+        "[2026-06-24 10:01:00] [ERROR] cointegration scan failed: timeout\n"
+    )
+
+    # fake soul and project yaml
+    project_dir = tmp_path / "projects" / "trading"
+    project_dir.mkdir(parents=True)
+    (project_dir / "SOUL.md").write_text("# Trading Counsel\nStatistical arb system.")
+    (project_dir / "PROJECT.yaml").write_text("agent_id: trading.counsel\n")
+
+    memory_file = tmp_path / "projects" / "orchestrator" / "MEMORY.md"
+    memory_file.parent.mkdir(parents=True)
+    memory_file.write_text("# Memory\n")
+
+    hermes_response = json.dumps({
+        "agent_id": "trading.counsel",
+        "failure_mode": "timeout",
+        "likely_cause": "cointegration scan exceeded time limit",
+        "recommended_action": "increase timeout or reduce universe size",
+    })
+
+    with patch("vera_workflows.call_hermes", return_value=hermes_response), \
+         patch("vera_workflows.MEMORY_PATH", str(memory_file)), \
+         patch("vera_workflows._get_agent_log_path",
+               return_value=str(log_path)), \
+         patch("vera_workflows._get_agent_project_dir",
+               return_value=str(project_dir)):
+        vera_state = dict(orch.DEFAULT_VERA_STATE)
+        params = {"agent_id": "trading.counsel"}
+        wf.failure_diagnosis(make_state(tmp_path), vera_state, root, params)
+
+    content = memory_file.read_text()
+    assert "Failure Diagnosis" in content
+    assert "trading.counsel" in content
+    assert vera_state["throttle"].get("trading.counsel") is not None
+
+
+def test_failure_diagnosis_handles_hermes_failure(tmp_path):
+    root = make_os_root(tmp_path)
+    memory_file = tmp_path / "MEMORY.md"
+    memory_file.write_text("# Memory\n")
+    with patch("vera_workflows.call_hermes", side_effect=RuntimeError("timeout")), \
+         patch("vera_workflows.MEMORY_PATH", str(memory_file)), \
+         patch("vera_workflows._get_agent_log_path", return_value="/nonexistent"), \
+         patch("vera_workflows._get_agent_project_dir", return_value="/nonexistent"):
+        vera_state = dict(orch.DEFAULT_VERA_STATE)
+        result = wf.failure_diagnosis(make_state(tmp_path), vera_state, root,
+                                      {"agent_id": "trading.counsel"})
+    assert "failed" in result.lower() or "error" in result.lower()
