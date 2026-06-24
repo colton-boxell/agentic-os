@@ -136,3 +136,47 @@ def test_failure_diagnosis_handles_hermes_failure(tmp_path):
         result = wf.failure_diagnosis(make_state(tmp_path), vera_state, root,
                                       {"agent_id": "trading.counsel"})
     assert "failed" in result.lower() or "error" in result.lower()
+
+
+def test_cross_agent_synthesis_writes_report(tmp_path):
+    root = make_os_root(tmp_path)
+    vera_data_dir = Path(root) / "data" / "vera"
+    vera_data_dir.mkdir(parents=True, exist_ok=True)
+
+    # fake agent memories
+    trading_memory = tmp_path / "projects" / "trading" / "MEMORY.md"
+    trading_memory.parent.mkdir(parents=True)
+    trading_memory.write_text("# Memory\nDrawdown week 1, 2, 3 all low-signal.\n")
+
+    career_memory = tmp_path / "projects" / "career" / "market" / "MEMORY.md"
+    career_memory.parent.mkdir(parents=True)
+    career_memory.write_text("# Memory\nJob postings thin in weeks 1, 2, 3.\n")
+
+    hermes_response = json.dumps([
+        {
+            "finding": "Drawdown weeks align with thin job posting weeks",
+            "agents_implicated": ["trading.counsel", "career.priya"],
+            "recommended_action": "Jordan to note market-week correlation"
+        }
+    ])
+
+    memory_file = tmp_path / "MEMORY.md"
+    memory_file.write_text("# Memory\n")
+
+    agent_memories = {
+        "trading.counsel": str(trading_memory),
+        "career.priya": str(career_memory),
+    }
+
+    with patch("vera_workflows.call_hermes", return_value=hermes_response), \
+         patch("vera_workflows.MEMORY_PATH", str(memory_file)), \
+         patch("vera_workflows._get_all_agent_memories", return_value=agent_memories):
+        vera_state = dict(orch.DEFAULT_VERA_STATE)
+        wf.cross_agent_synthesis(make_state(tmp_path), vera_state, root, {})
+
+    reports = list(vera_data_dir.glob("synthesis_*.md"))
+    assert len(reports) == 1
+    content = reports[0].read_text()
+    assert "Cross-Agent Synthesis" in content
+    assert "Drawdown" in content
+    assert vera_state["last_synthesis"] is not None

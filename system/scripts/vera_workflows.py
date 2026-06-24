@@ -221,7 +221,82 @@ def failure_diagnosis(state, vera_state: dict, os_root: str, params: dict) -> st
     return summary
 
 
+# ── Workflow 3: cross_agent_synthesis ─────────────────────────────────────────
+
+def _get_all_agent_memories(os_root: str) -> dict[str, str]:
+    """Return {agent_id: memory_file_path} for all agents with a MEMORY.md."""
+    manifest_path = Path(os_root) / "system" / "manifest.json"
+    result = {}
+    try:
+        manifest = json.loads(manifest_path.read_text())
+        for agent_id, cfg in manifest.get("agents", {}).items():
+            memory = cfg.get("memory")
+            if memory and Path(memory).exists():
+                result[agent_id] = memory
+    except Exception:
+        pass
+    return result
+
+
+def cross_agent_synthesis(state, vera_state: dict, os_root: str, params: dict) -> str:
+    """Read all agent MEMORY.md files. Synthesise cross-domain patterns via Hermes."""
+    today = _today()
+    soul = _load_soul()
+    agent_memories = _get_all_agent_memories(os_root)
+
+    if not agent_memories:
+        vera_state["last_synthesis"] = time.time()
+        return "no agent memories found"
+
+    memories_block = ""
+    for agent_id, mem_path in agent_memories.items():
+        try:
+            content = Path(mem_path).read_text()[:3000]
+            memories_block += f"\n### {agent_id}\n{content}\n"
+        except Exception:
+            continue
+
+    prompt = (
+        f"{soul}\n\n---\n\n"
+        "TASK: Read the MEMORY.md files from all active agents below. "
+        "Identify cross-domain patterns, correlations, or compounding risks that "
+        "no single agent can see. Return a JSON array of findings (max 3). "
+        "Each finding: {finding, agents_implicated, recommended_action}. "
+        "Only include genuinely cross-domain findings — skip single-agent issues.\n\n"
+        f"AGENT MEMORIES:\n{memories_block}\n\n"
+        "Return ONLY a valid JSON array."
+    )
+
+    try:
+        raw = call_hermes(prompt)
+        raw = raw.strip().lstrip("```json").lstrip("```").rstrip("```").strip()
+        findings: list[dict] = json.loads(raw)
+    except Exception as e:
+        log.error(f"{LOG_TAG} cross_agent_synthesis: hermes/parse failed — {e}")
+        vera_state["last_synthesis"] = time.time()
+        return f"failed: {e}"
+
+    lines = [f"# Cross-Agent Synthesis — {today}\n"]
+    for i, f in enumerate(findings[:3], 1):
+        lines.append(f"## Finding {i}")
+        lines.append(f"**Pattern:** {f.get('finding', '')}")
+        agents = ", ".join(f.get("agents_implicated", []))
+        lines.append(f"**Agents:** {agents}")
+        lines.append(f"**Recommended:** {f.get('recommended_action', '')}\n")
+
+    report_path = Path(os_root) / "data" / "vera" / f"synthesis_{today}.md"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text("\n".join(lines))
+
+    vera_state["last_synthesis"] = time.time()
+    summary = f"Synthesis complete — {len(findings)} finding(s) → {report_path.name}"
+    _append_to_md(MEMORY_PATH, f"## [{today}] cross_agent_synthesis", f"- {summary}")
+    log.info(f"{LOG_TAG} {summary}")
+    return summary
+
+
 WORKFLOW_HANDLERS: dict = {
     "learnings_routing": learnings_routing,
     "failure_diagnosis": failure_diagnosis,
+    "cross_agent_synthesis": cross_agent_synthesis,
 }
