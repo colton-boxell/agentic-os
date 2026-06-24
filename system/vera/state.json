@@ -1,8 +1,19 @@
 {
-  "last_pass": null,
+  "last_pass": 1782287184.6462252,
   "audit_last_processed": null,
-  "last_synthesis": null,
-  "last_health_report": null,
+  "last_synthesis": 1782286936.330413,
+  "last_health_report": 1782287173.317624,
   "throttle": {},
-  "triggers_issued": []
+  "triggers_issued": [
+    {
+      "id": "cross_agent_synthesis",
+      "at": 1782286936.3308916,
+      "reason": "Weekly cross-agent synthesis due"
+    },
+    {
+      "id": "agent_health_report",
+      "at": 1782287173.3180022,
+      "reason": "Monthly health report due"
+    }
+  ]
 }
