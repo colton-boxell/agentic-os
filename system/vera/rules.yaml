@@ -1,0 +1,108 @@
+rules:
+  - id: agent_failure
+    priority: 1
+    trigger:
+      type: log_failure
+      consecutive: 3
+    action:
+      type: hermes_workflow
+      workflow: failure_diagnosis
+    reason: "Agent has failed 3 consecutive times — diagnosing"
+
+  - id: audit_learnings
+    priority: 2
+    trigger:
+      type: flag_newer_than_state
+      flag: data/audit/.last_run
+      state_key: audit_last_processed
+    action:
+      type: hermes_workflow
+      workflow: learnings_routing
+    reason: "Audit findings unprocessed — routing to agent LEARNINGS"
+
+  - id: career_priya_stale
+    priority: 3
+    trigger:
+      type: data_stale
+      path: data/career/top_roles_today.md
+      max_age_hours: 25
+      time_window: "10:00-23:59"
+      timezone: America/Edmonton
+    action:
+      type: trigger_script
+      script: /opt/data/projects/scripts/career_market_search.sh
+      agent: career.priya
+    reason: "Priya output stale past search window"
+    throttle_minutes: 30
+
+  - id: career_jordan_ready
+    priority: 4
+    trigger:
+      type: dependency_ready
+      depends_on: career.priya
+      target_path: data/career/jordan_brief_today.md
+      target_stale_hours: 20
+    action:
+      type: trigger_script
+      script: /opt/data/projects/scripts/jordan_market_review.sh
+      agent: career.jordan
+    reason: "Priya succeeded and Jordan brief is missing"
+    throttle_minutes: 30
+
+  - id: vectors_stale
+    priority: 5
+    trigger:
+      type: data_stale
+      path: memory/vectors/index.db
+      max_age_hours: 168
+    action:
+      type: trigger_script
+      script: /opt/data/agentic-os-root/system/scripts/ingest_vectors.py
+      agent: system.vectors
+    reason: "Vector index older than 7 days"
+    throttle_minutes: 60
+
+  - id: pending_registration
+    priority: 6
+    trigger:
+      type: file_nonempty
+      path: system/pending_registration.json
+    action:
+      type: brief_flag
+      message: "Unregistered projects detected — PROJECT.yaml required"
+    reason: "Pending registrations need human attention"
+
+  - id: sync_stale
+    priority: 7
+    trigger:
+      type: data_stale
+      path: system/logs/sync_workspace.log
+      max_age_hours: 24
+    action:
+      type: trigger_script
+      script: /opt/data/agentic-os-root/system/scripts/sync_workspace.py
+      agent: system.sync
+    reason: "sync_workspace has not run today"
+    throttle_minutes: 60
+
+  - id: cross_agent_synthesis
+    priority: 8
+    trigger:
+      type: state_age
+      state_key: last_synthesis
+      max_age_hours: 168
+    action:
+      type: hermes_workflow
+      workflow: cross_agent_synthesis
+    reason: "Weekly cross-agent synthesis due"
+
+  - id: agent_health_report
+    priority: 9
+    trigger:
+      type: state_age
+      state_key: last_health_report
+      max_age_hours: 720
+    action:
+      type: hermes_workflow
+      workflow: agent_health_report
+    reason: "Monthly health report due"

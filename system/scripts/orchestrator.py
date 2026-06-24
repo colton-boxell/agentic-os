@@ -2,7 +2,7 @@
 """Vera — Agentic OS Orchestrator. Stateless sense→decide→act loop."""
 
 from __future__ import annotations
-import json, os, sys, time, logging
+import json, os, sys, time, logging, yaml
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -120,6 +120,143 @@ def _agent_output_age(os_root: str, agent_id: str, manifest_agent: dict) -> Opti
     if full.exists():
         return time.time() - full.stat().st_mtime
     return None
+
+
+@dataclass
+class Action:
+    id: str
+    action_type: str
+    params: dict
+    reason: str
+
+
+def load_rules(os_root: str) -> list[dict]:
+    path = Path(os_root) / "system" / "vera" / "rules.yaml"
+    if not path.exists():
+        return []
+    data = yaml.safe_load(path.read_text())
+    rules = data.get("rules", [])
+    return sorted(rules, key=lambda r: r.get("priority", 99))
+
+
+def _in_time_window(window: str, tz_name: str) -> bool:
+    """Check if current time is within 'HH:MM-HH:MM' window in given timezone."""
+    now = datetime.now(ZoneInfo(tz_name))
+    start_str, end_str = window.split("-")
+    sh, sm = map(int, start_str.split(":"))
+    eh, em = map(int, end_str.split(":"))
+    current = now.hour * 60 + now.minute
+    return sh * 60 + sm <= current <= eh * 60 + em
+
+
+def _is_throttled(agent_id: str, throttle_minutes: int, vera_state: dict) -> bool:
+    throttle = vera_state.get("throttle", {})
+    last_fail_ts = throttle.get(agent_id)
+    if last_fail_ts is None:
+        return False
+    return (time.time() - last_fail_ts) < throttle_minutes * 60
+
+
+def evaluate_trigger(trigger: dict, state: SystemState, os_root: str) -> tuple[bool, dict]:
+    """Return (fires, extra_params). extra_params passed into Action.params."""
+    t_type = trigger["type"]
+
+    if t_type == "file_nonempty":
+        path = Path(os_root) / trigger["path"]
+        if not path.exists():
+            return False, {}
+        try:
+            data = json.loads(path.read_text())
+            fires = bool(data.get("projects") or data.get("pending"))
+        except Exception:
+            fires = path.stat().st_size > 2
+        return fires, {}
+
+    if t_type == "flag_newer_than_state":
+        flag_rel = trigger.get("flag")
+        state_key = trigger["state_key"]
+        if not flag_rel:
+            return False, {}
+        flag_path = Path(os_root) / flag_rel
+        if not flag_path.exists():
+            return False, {}
+        flag_mtime = flag_path.stat().st_mtime
+        processed = state.vera_state.get(state_key)
+        if processed is None or flag_mtime > processed:
+            return True, {}
+        return False, {}
+
+    if t_type == "data_stale":
+        path = Path(os_root) / trigger["path"]
+        if not path.exists():
+            return False, {}
+        age_hours = (time.time() - path.stat().st_mtime) / 3600
+        if age_hours < trigger["max_age_hours"]:
+            return False, {}
+        if "time_window" in trigger:
+            tz = trigger.get("timezone", "America/Edmonton")
+            if not _in_time_window(trigger["time_window"], tz):
+                return False, {}
+        return True, {}
+
+    if t_type == "log_failure":
+        threshold = trigger.get("consecutive", 3)
+        failing = [
+            a for a in state.agents.values()
+            if a.consecutive_failures >= threshold
+        ]
+        if failing:
+            return True, {"agent_id": failing[0].agent_id,
+                          "all_failing": [a.agent_id for a in failing]}
+        return False, {}
+
+    if t_type == "dependency_ready":
+        upstream_id = trigger["depends_on"]
+        upstream = state.agents.get(upstream_id)
+        if not upstream or upstream.last_outcome != "success":
+            return False, {}
+        target = Path(os_root) / trigger["target_path"]
+        if target.exists():
+            age_hours = (time.time() - target.stat().st_mtime) / 3600
+            if age_hours < trigger["target_stale_hours"]:
+                return False, {}
+        return True, {}
+
+    if t_type == "state_age":
+        state_key = trigger["state_key"]
+        last_ts = state.vera_state.get(state_key)
+        max_age_hours = trigger["max_age_hours"]
+        if last_ts is None:
+            return True, {}
+        age_hours = (time.time() - last_ts) / 3600
+        return age_hours >= max_age_hours, {}
+
+    log.warning(f"{LOG_TAG} Unknown trigger type: {t_type}")
+    return False, {}
+
+
+def decide(state: SystemState, rules: list[dict], os_root: str) -> list[Action]:
+    """Evaluate rules against state. Return ordered ActionList."""
+    actions: list[Action] = []
+    for rule in rules:
+        fires, extra = evaluate_trigger(rule["trigger"], state, os_root)
+        if not fires:
+            continue
+        # throttle check
+        throttle_min = rule.get("throttle_minutes", 0)
+        agent_id = rule.get("action", {}).get("agent") or extra.get("agent_id")
+        if agent_id and throttle_min:
+            if _is_throttled(agent_id, throttle_min, state.vera_state):
+                log.info(f"{LOG_TAG} [{rule['id']}] throttled — skipping {agent_id}")
+                continue
+        params = {**rule.get("action", {}), **extra}
+        actions.append(Action(
+            id=rule["id"],
+            action_type=rule["action"]["type"],
+            params=params,
+            reason=rule.get("reason", ""),
+        ))
+    return actions
 
 
 def sense(os_root: str) -> SystemState:

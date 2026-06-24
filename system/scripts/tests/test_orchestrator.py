@@ -99,3 +99,165 @@ def test_sense_consecutive_failures_from_log(tmp_path):
     )
     state = orch.sense(root)
     assert state.agents["career.priya"].consecutive_failures == 3
+
+
+# ── Task 3: Rules Engine Tests ────────────────────────────────────────────────
+
+import yaml
+
+
+def make_state(tmp_path, **overrides):
+    """Build a minimal SystemState for testing."""
+    agents = overrides.pop("agents", {
+        "career.priya": orch.AgentState(
+            agent_id="career.priya",
+            last_run=time.time() - 90000,  # 25h ago
+            last_outcome="success",
+            output_age_seconds=90000,
+            consecutive_failures=0,
+        )
+    })
+    return orch.SystemState(
+        agents=agents,
+        vector_index_age_hours=overrides.pop("vector_index_age_hours", 1.0),
+        pending_registration_nonempty=overrides.pop("pending_registration_nonempty", False),
+        audit_last_run=overrides.pop("audit_last_run", None),
+        current_time=time.time(),
+        vera_state=overrides.pop("vera_state", dict(orch.DEFAULT_VERA_STATE)),
+    )
+
+
+def write_rules(tmp_path, rules: list) -> str:
+    root = make_os_root(tmp_path)
+    vera_dir = Path(root) / "system" / "vera"
+    vera_dir.mkdir(parents=True, exist_ok=True)
+    (vera_dir / "rules.yaml").write_text(yaml.dump({"rules": rules}))
+    return root
+
+
+def test_load_rules_returns_list(tmp_path):
+    root = write_rules(tmp_path, [
+        {"id": "test_rule", "priority": 1,
+         "trigger": {"type": "file_nonempty", "path": "system/pending_registration.json"},
+         "action": {"type": "brief_flag", "message": "test"},
+         "reason": "test rule"}
+    ])
+    rules = orch.load_rules(root)
+    assert len(rules) == 1
+    assert rules[0]["id"] == "test_rule"
+
+
+def test_decide_triggers_on_pending_registration(tmp_path):
+    root = write_rules(tmp_path, [
+        {"id": "pending_registration", "priority": 6,
+         "trigger": {"type": "file_nonempty", "path": "system/pending_registration.json"},
+         "action": {"type": "brief_flag", "message": "Unregistered projects detected"},
+         "reason": "Pending registrations need human attention"}
+    ])
+    pending = Path(root) / "system" / "pending_registration.json"
+    pending.write_text(json.dumps({"projects": ["foo"]}))
+    state = make_state(tmp_path, pending_registration_nonempty=True)
+    rules = orch.load_rules(root)
+    actions = orch.decide(state, rules, root)
+    assert any(a.id == "pending_registration" for a in actions)
+
+
+def test_decide_no_action_when_trigger_not_met(tmp_path):
+    root = write_rules(tmp_path, [
+        {"id": "pending_registration", "priority": 6,
+         "trigger": {"type": "file_nonempty", "path": "system/pending_registration.json"},
+         "action": {"type": "brief_flag", "message": "test"},
+         "reason": "test"}
+    ])
+    state = make_state(tmp_path, pending_registration_nonempty=False)
+    rules = orch.load_rules(root)
+    actions = orch.decide(state, rules, root)
+    assert len(actions) == 0
+
+
+def test_decide_triggers_audit_learnings_when_flag_newer(tmp_path):
+    root = write_rules(tmp_path, [
+        {"id": "audit_learnings", "priority": 2,
+         "trigger": {"type": "flag_newer_than_state",
+                     "flag": "data/audit/.last_run",
+                     "state_key": "audit_last_processed"},
+         "action": {"type": "hermes_workflow", "workflow": "learnings_routing"},
+         "reason": "Audit findings unprocessed"}
+    ])
+    audit_flag = Path(root) / "data" / "audit" / ".last_run"
+    audit_flag.write_text("2026-06-24")
+    vera_state = {**orch.DEFAULT_VERA_STATE, "audit_last_processed": None}
+    state = make_state(tmp_path,
+                       audit_last_run=audit_flag.stat().st_mtime,
+                       vera_state=vera_state)
+    rules = orch.load_rules(root)
+    actions = orch.decide(state, rules, root)
+    assert any(a.id == "audit_learnings" for a in actions)
+
+
+def test_decide_skips_audit_when_already_processed(tmp_path):
+    root = write_rules(tmp_path, [
+        {"id": "audit_learnings", "priority": 2,
+         "trigger": {"type": "flag_newer_than_state",
+                     "flag": "data/audit/.last_run",
+                     "state_key": "audit_last_processed"},
+         "action": {"type": "hermes_workflow", "workflow": "learnings_routing"},
+         "reason": "Audit findings unprocessed"}
+    ])
+    audit_flag = Path(root) / "data" / "audit" / ".last_run"
+    audit_flag.write_text("2026-06-24")
+    flag_mtime = audit_flag.stat().st_mtime
+    vera_state = {**orch.DEFAULT_VERA_STATE, "audit_last_processed": flag_mtime + 1}
+    state = make_state(tmp_path, audit_last_run=flag_mtime, vera_state=vera_state)
+    rules = orch.load_rules(root)
+    actions = orch.decide(state, rules, root)
+    assert not any(a.id == "audit_learnings" for a in actions)
+
+
+def test_decide_skips_throttled_agent(tmp_path):
+    root = write_rules(tmp_path, [
+        {"id": "career_priya_stale", "priority": 3,
+         "trigger": {"type": "data_stale",
+                     "path": "data/career/top_roles_today.md",
+                     "max_age_hours": 25},
+         "action": {"type": "trigger_script",
+                    "script": "/opt/data/projects/scripts/career_market_search.sh",
+                    "agent": "career.priya"},
+         "reason": "Priya output stale",
+         "throttle_minutes": 30}
+    ])
+    # create stale file
+    stale_file = Path(root) / "data" / "career" / "top_roles_today.md"
+    stale_file.parent.mkdir(parents=True, exist_ok=True)
+    stale_file.write_text("old data")
+    os.utime(stale_file, (time.time() - 90000, time.time() - 90000))
+    # mark as recently throttled
+    vera_state = {**orch.DEFAULT_VERA_STATE,
+                  "throttle": {"career.priya": time.time() - 60}}  # 1 min ago
+    state = make_state(tmp_path, vera_state=vera_state)
+    rules = orch.load_rules(root)
+    actions = orch.decide(state, rules, root)
+    assert not any(a.id == "career_priya_stale" for a in actions)
+
+
+def test_decide_agent_failure_triggers_diagnosis(tmp_path):
+    root = write_rules(tmp_path, [
+        {"id": "agent_failure", "priority": 1,
+         "trigger": {"type": "log_failure", "consecutive": 3},
+         "action": {"type": "hermes_workflow", "workflow": "failure_diagnosis"},
+         "reason": "Agent failed 3 consecutive times"}
+    ])
+    failing_agent = orch.AgentState(
+        agent_id="career.priya",
+        last_run=time.time() - 3600,
+        last_outcome="failure",
+        output_age_seconds=3600,
+        consecutive_failures=3,
+    )
+    state = make_state(tmp_path, agents={"career.priya": failing_agent})
+    rules = orch.load_rules(root)
+    actions = orch.decide(state, rules, root)
+    assert any(a.id == "agent_failure" for a in actions)
+    # params must identify the failing agent
+    failure_actions = [a for a in actions if a.id == "agent_failure"]
+    assert failure_actions[0].params.get("agent_id") == "career.priya"
