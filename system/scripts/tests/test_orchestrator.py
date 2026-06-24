@@ -318,8 +318,11 @@ def test_act_executes_trigger_script(tmp_path):
     )
     state = make_state(tmp_path)
     with patch("orchestrator.subprocess") as mock_sub:
-        mock_sub.run.return_value = type("R", (), {"returncode": 0})()
+        mock_sub.run.return_value = type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})()
         orch.act([action], state, root)
         mock_sub.run.assert_called_once()
         call_args = mock_sub.run.call_args[0][0]
         assert "/bin/echo" in call_args
+        kwargs = mock_sub.run.call_args[1]
+        assert kwargs.get("capture_output") is True
+        assert kwargs.get("text") is True

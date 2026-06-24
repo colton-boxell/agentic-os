@@ -15,6 +15,20 @@ MEMORY_PATH = f"{PROJECTS_ROOT}/orchestrator/MEMORY.md"
 log = logging.getLogger(__name__)
 
 
+def _strip_json_fences(raw: str) -> str:
+    """Remove markdown code fences from Hermes JSON responses."""
+    raw = raw.strip()
+    if raw.startswith("```"):
+        lines = raw.split("\n")
+        # remove first line (```json or ```) and last line (```)
+        if lines[-1].strip() == "```":
+            lines = lines[1:-1]
+        else:
+            lines = lines[1:]
+        raw = "\n".join(lines).strip()
+    return raw
+
+
 def call_hermes(prompt: str) -> str:
     """Call Hermes with plain mode. Returns stdout. Raises on failure."""
     hermes_bin = os.environ.get("HERMES_BIN", "/opt/hermes/.venv/bin/hermes")
@@ -102,7 +116,7 @@ def learnings_routing(state, vera_state: dict, os_root: str, params: dict) -> st
     try:
         raw = call_hermes(prompt)
         # strip markdown fences if present
-        raw = raw.strip().lstrip("```json").lstrip("```").rstrip("```").strip()
+        raw = _strip_json_fences(raw)
         routing: dict[str, list[str]] = json.loads(raw)
     except Exception as e:
         log.error(f"{LOG_TAG} learnings_routing: hermes/parse failed — {e}")
@@ -197,7 +211,7 @@ def failure_diagnosis(state, vera_state: dict, os_root: str, params: dict) -> st
 
     try:
         raw = call_hermes(prompt)
-        raw = raw.strip().lstrip("```json").lstrip("```").rstrip("```").strip()
+        raw = _strip_json_fences(raw)
         diagnosis: dict = json.loads(raw)
     except Exception as e:
         log.error(f"{LOG_TAG} failure_diagnosis: hermes/parse failed — {e}")
@@ -269,7 +283,7 @@ def cross_agent_synthesis(state, vera_state: dict, os_root: str, params: dict) -
 
     try:
         raw = call_hermes(prompt)
-        raw = raw.strip().lstrip("```json").lstrip("```").rstrip("```").strip()
+        raw = _strip_json_fences(raw)
         findings: list[dict] = json.loads(raw)
     except Exception as e:
         log.error(f"{LOG_TAG} cross_agent_synthesis: hermes/parse failed — {e}")

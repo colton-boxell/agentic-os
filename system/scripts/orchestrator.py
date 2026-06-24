@@ -346,11 +346,23 @@ def write_brief_flag(os_root: str, message: str) -> None:
     os.replace(tmp, path)
 
 
+def _clear_brief_flags(os_root: str) -> None:
+    """Reset brief_flags.json at start of each Vera pass."""
+    path = Path(os_root) / "system" / "vera" / "brief_flags.json"
+    if path.exists():
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"flags": [], "generated_at": ""}, indent=2))
+        os.replace(tmp, path)
+
+
 def act(actions: list[Action], state: SystemState, os_root: str) -> None:
     """Execute each action. Import workflows lazily to avoid circular deps."""
     from vera_workflows import WORKFLOW_HANDLERS
 
     vera_state = state.vera_state
+
+    # Clear brief flags at start of each pass — write_brief_flag accumulates within this pass only
+    _clear_brief_flags(os_root)
 
     for action in actions:
         log.info(f"{LOG_TAG} [{action.id}] {action.action_type} — {action.reason}")
@@ -372,16 +384,24 @@ def act(actions: list[Action], state: SystemState, os_root: str) -> None:
             script = action.params["script"]
             agent_id = action.params.get("agent", "unknown")
             log.info(f"{LOG_TAG} Triggering {agent_id} via {script}")
-            result = subprocess.run(
-                [script],
-                env={**os.environ, "HERMES_HOME": "/opt/data", "OS_ROOT": os_root},
-                timeout=600,
-            )
-            if result.returncode != 0:
-                log.error(f"{LOG_TAG} {agent_id} script exited {result.returncode}")
+            try:
+                result = subprocess.run(
+                    [script],
+                    env={**os.environ, "HERMES_HOME": "/opt/data", "OS_ROOT": os_root},
+                    timeout=600,
+                    capture_output=True,
+                    text=True,
+                )
+                if result.returncode != 0:
+                    log.error(f"{LOG_TAG} {agent_id} script exited {result.returncode}: {result.stderr[:200]}")
+                    vera_state.setdefault("throttle", {})[agent_id] = time.time()
+                else:
+                    vera_state.get("throttle", {}).pop(agent_id, None)
+                    if result.stdout.strip():
+                        log.info(f"{LOG_TAG} {agent_id} output: {result.stdout.strip()[:200]}")
+            except Exception as e:
+                log.error(f"{LOG_TAG} {agent_id} subprocess error: {e}")
                 vera_state.setdefault("throttle", {})[agent_id] = time.time()
-            else:
-                vera_state.get("throttle", {}).pop(agent_id, None)
 
         elif action.action_type == "hermes_workflow":
             workflow_name = action.params.get("workflow")
