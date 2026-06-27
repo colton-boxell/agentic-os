@@ -3,6 +3,7 @@
   "initialized": "2026-06-23",
   "owner": "coltonboxell@gmail.com",
   "description": "Agentic OS \u2014 portable, self-contained agentic environment for Colton Boxell. Serves as the single source of truth across all projects on this VPS. Designed so that copying this directory alone to a live-boot USB provides full access to the complete agentic structure on any machine with computing power.",
+  "goal": "/opt/data/agentic-os-root/GOAL.md",
   "agents": {
     "career.jordan": {
       "name": "Jordan Walsh",
@@ -128,6 +129,156 @@
         "paper_capital_only",
         "no_live_deployment_without_human_approval",
         "6_month_positive_sharpe_required"
+      ],
+      "status": "active"
+    },
+    "trading.quant": {
+      "name": "Quant Engine",
+      "role": "Signal Generation & Trade Execution",
+      "project": "trading",
+      "soul": "/opt/data/projects/trading/quant/SOUL.md",
+      "memory": "/opt/data/projects/trading/quant/MEMORY.md",
+      "learnings": "/opt/data/projects/trading/quant/LEARNINGS.md",
+      "capabilities": [
+        "cointegration_validation",
+        "zscore_signal_generation",
+        "regime_filtering",
+        "order_execution",
+        "backtesting"
+      ],
+      "authority": "autonomous_paper_only",
+      "data_reads": [
+        "data/trading/discovered_pairs.json",
+        "data/trading/sentiment_state.json"
+      ],
+      "data_writes": [
+        "data/trading/pairs_state.json",
+        "data/trading/portfolio_state.json"
+      ],
+      "constraints": [
+        "paper_capital_only",
+        "no_live_deployment_without_human_approval",
+        "6_month_positive_sharpe_required"
+      ],
+      "status": "active"
+    },
+    "trading.risk": {
+      "name": "Risk Engine",
+      "role": "Performance Monitoring & Drawdown Control",
+      "project": "trading",
+      "soul": "/opt/data/projects/trading/risk/SOUL.md",
+      "memory": "/opt/data/projects/trading/risk/MEMORY.md",
+      "learnings": "/opt/data/projects/trading/risk/LEARNINGS.md",
+      "capabilities": [
+        "drawdown_enforcement",
+        "performance_tracking",
+        "rolling_sharpe",
+        "system_health_monitoring"
+      ],
+      "authority": "autonomous_paper_only",
+      "data_reads": [
+        "data/trading/pairs_state.json",
+        "data/trading/portfolio_state.json"
+      ],
+      "data_writes": [
+        "data/trading/performance_log.csv"
+      ],
+      "constraints": [
+        "paper_capital_only",
+        "no_live_deployment_without_human_approval",
+        "hard_stop_overrides_quant_engine"
+      ],
+      "status": "active"
+    },
+    "trading.intel": {
+      "name": "Intelligence Engine",
+      "role": "News Sentiment & Trade Veto",
+      "project": "trading",
+      "soul": "/opt/data/projects/trading/intel/SOUL.md",
+      "memory": "/opt/data/projects/trading/intel/MEMORY.md",
+      "learnings": "/opt/data/projects/trading/intel/LEARNINGS.md",
+      "capabilities": [
+        "news_ingestion",
+        "sentiment_scoring",
+        "veto_signal_generation",
+        "ticker_alias_matching"
+      ],
+      "authority": "advisory",
+      "data_reads": [
+        "data/trading/discovered_pairs.json",
+        "data/trading/portfolio_state.json"
+      ],
+      "data_writes": [
+        "data/trading/sentiment_state.json"
+      ],
+      "constraints": [
+        "veto_only_no_trade_initiation",
+        "openalice_dependency_non_critical"
+      ],
+      "status": "active"
+    },
+    "trading.scanner": {
+      "name": "Discovery Engine",
+      "role": "Cointegrated Pair Discovery",
+      "project": "trading",
+      "soul": "/opt/data/projects/trading/scanner/SOUL.md",
+      "memory": "/opt/data/projects/trading/scanner/MEMORY.md",
+      "learnings": "/opt/data/projects/trading/scanner/LEARNINGS.md",
+      "capabilities": [
+        "universe_scanning",
+        "cointegration_testing",
+        "sector_diversification",
+        "pair_ranking"
+      ],
+      "authority": "autonomous_paper_only",
+      "data_reads": [],
+      "data_writes": [
+        "data/trading/discovered_pairs.json",
+        "data/trading/cointegrated_pairs.csv"
+      ],
+      "automation": {
+        "script": "/opt/data/projects/trading/scanner/scanner.py",
+        "schedule": "0 6 * * 0",
+        "log": "system/logs/trading_scanner.log"
+      },
+      "constraints": [
+        "paper_capital_only",
+        "no_live_deployment_without_human_approval"
+      ],
+      "status": "active"
+    },
+    "trading.strategies": {
+      "name": "Strategies Engine",
+      "role": "Market Strategy Research, Evaluation & Pipeline Management",
+      "project": "trading",
+      "soul": "/opt/data/projects/trading/strategies/SOUL.md",
+      "memory": "/opt/data/projects/trading/strategies/MEMORY.md",
+      "lessons": "/opt/data/projects/trading/strategies/LESSONS.md",
+      "capabilities": [
+        "deep_research",
+        "strategy_discovery",
+        "arbitrage_analysis",
+        "risk_profiling",
+        "performance_modelling",
+        "implementation_spec_writing",
+        "pipeline_management"
+      ],
+      "authority": "advisory",
+      "data_reads": [
+        "data/trading/portfolio_state.json",
+        "data/trading/performance_log.csv"
+      ],
+      "data_writes": [
+        "projects/trading/strategies/pipeline/"
+      ],
+      "constraints": [
+        "no_implementation_without_approval",
+        "no_live_capital_without_approval",
+        "no_modification_of_active_agents",
+        "sources_required_for_all_strategy_claims"
+      ],
+      "skills": [
+        "academic-research-skills:deep-research"
       ],
       "status": "active"
     },
@@ -466,6 +617,41 @@
       ],
       "status": "active"
     },
+    "petty_cash.scout": {
+      "name": "Petty Cash Scout",
+      "role": "Online Earning Opportunity Research & Verification",
+      "project": "petty_cash",
+      "soul": "/opt/data/projects/petty_cash/SOUL.md",
+      "memory": "/opt/data/projects/petty_cash/MEMORY.md",
+      "lessons": "/opt/data/projects/petty_cash/LESSONS.md",
+      "capabilities": [
+        "deep_research",
+        "web_scraping",
+        "site_interaction",
+        "opportunity_ranking",
+        "legitimacy_verification",
+        "earnings_tracking"
+      ],
+      "authority": "advisory",
+      "data_reads": [],
+      "data_writes": [
+        "data/petty_cash/opportunities.json",
+        "data/petty_cash/*.md"
+      ],
+      "skills": [
+        "academic-research-skills:deep-research",
+        "firecrawl:firecrawl-cli",
+        "playwright"
+      ],
+      "constraints": [
+        "no_account_creation_without_approval",
+        "no_payment_submission_without_approval",
+        "no_credential_storage",
+        "no_upfront_cost_platforms",
+        "sources_required_for_all_claims"
+      ],
+      "status": "active"
+    },
     "research.synthesis": {
       "name": "research.synthesis",
       "project": "research_synthesis",
@@ -486,6 +672,7 @@
     "grocery": "/opt/data/agentic-os-root/data/grocery/",
     "research": "/opt/data/agentic-os-root/data/research/",
     "amazon_storefront": "/opt/data/agentic-os-root/data/amazon_storefront/",
+    "petty_cash": "/opt/data/agentic-os-root/data/petty_cash/",
     "audit": "/opt/data/agentic-os-root/data/audit/",
     "vera": "/opt/data/agentic-os-root/data/vera/"
   },
@@ -517,6 +704,11 @@
         "id": "trading_close",
         "agent": "trading.counsel",
         "schedule": "5 14 * * 1-5"
+      },
+      {
+        "id": "trading_scanner",
+        "agent": "trading.scanner",
+        "schedule": "0 6 * * 0"
       },
       {
         "id": "amazon_storefront",
