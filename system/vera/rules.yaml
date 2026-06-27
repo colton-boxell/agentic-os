@@ -9,8 +9,32 @@ rules:
       workflow: failure_diagnosis
     reason: "Agent has failed 3 consecutive times — diagnosing"
 
-  - id: audit_learnings
+  - id: career_priya_failed_alert
     priority: 2
+    trigger:
+      type: log_failure
+      consecutive: 2
+      agent_filter: career.priya
+    action:
+      type: telegram_alert
+      message: "⚠️ Vera: Priya (career_market_search) has failed 2 consecutive runs — career section will be stale in tomorrow's brief."
+    reason: "Priya repeated failure — real-time alert"
+    throttle_minutes: 120
+
+  - id: career_jordan_failed_alert
+    priority: 3
+    trigger:
+      type: log_failure
+      consecutive: 2
+      agent_filter: career.jordan
+    action:
+      type: telegram_alert
+      message: "⚠️ Vera: Jordan (jordan_market_review) has failed 2 consecutive runs — career brief will be stale."
+    reason: "Jordan repeated failure — real-time alert"
+    throttle_minutes: 120
+
+  - id: audit_learnings
+    priority: 4
     trigger:
       type: flag_newer_than_state
       flag: data/audit/.last_run
@@ -21,7 +45,7 @@ rules:
     reason: "Audit findings unprocessed — routing to agent LEARNINGS"
 
   - id: career_priya_stale
-    priority: 3
+    priority: 5
     trigger:
       type: data_stale
       path: data/career/top_roles_today.md
@@ -36,7 +60,7 @@ rules:
     throttle_minutes: 30
 
   - id: career_jordan_ready
-    priority: 4
+    priority: 6
     trigger:
       type: dependency_ready
       depends_on: career.priya
@@ -50,7 +74,7 @@ rules:
     throttle_minutes: 30
 
   - id: vectors_stale
-    priority: 5
+    priority: 7
     trigger:
       type: data_stale
       path: memory/vectors/index.db
@@ -63,7 +87,7 @@ rules:
     throttle_minutes: 60
 
   - id: pending_registration
-    priority: 6
+    priority: 8
     trigger:
       type: file_nonempty
       path: system/pending_registration.json
@@ -73,7 +97,7 @@ rules:
     reason: "Pending registrations need human attention"
 
   - id: sync_stale
-    priority: 7
+    priority: 9
     trigger:
       type: data_stale
       path: system/logs/sync_workspace.log
@@ -86,7 +110,7 @@ rules:
     throttle_minutes: 60
 
   - id: cross_agent_synthesis
-    priority: 8
+    priority: 10
     trigger:
       type: state_age
       state_key: last_synthesis
@@ -97,7 +121,7 @@ rules:
     reason: "Weekly cross-agent synthesis due"
 
   - id: agent_health_report
-    priority: 9
+    priority: 11
     trigger:
       type: state_age
       state_key: last_health_report

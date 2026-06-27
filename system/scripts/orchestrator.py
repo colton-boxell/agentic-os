@@ -201,10 +201,13 @@ def evaluate_trigger(trigger: dict, state: SystemState, os_root: str) -> tuple[b
 
     if t_type == "log_failure":
         threshold = trigger.get("consecutive", 3)
-        failing = [
-            a for a in state.agents.values()
-            if a.consecutive_failures >= threshold
-        ]
+        agent_filter = trigger.get("agent_filter")
+        candidates = (
+            [state.agents[agent_filter]]
+            if agent_filter and agent_filter in state.agents
+            else list(state.agents.values())
+        )
+        failing = [a for a in candidates if a.consecutive_failures >= threshold]
         if failing:
             return True, {"agent_id": failing[0].agent_id,
                           "all_failing": [a.agent_id for a in failing]}
@@ -384,24 +387,13 @@ def act(actions: list[Action], state: SystemState, os_root: str) -> None:
             script = action.params["script"]
             agent_id = action.params.get("agent", "unknown")
             log.info(f"{LOG_TAG} Triggering {agent_id} via {script}")
-            try:
-                result = subprocess.run(
-                    [script],
-                    env={**os.environ, "HERMES_HOME": "/opt/data", "OS_ROOT": os_root},
-                    timeout=600,
-                    capture_output=True,
-                    text=True,
-                )
-                if result.returncode != 0:
-                    log.error(f"{LOG_TAG} {agent_id} script exited {result.returncode}: {result.stderr[:200]}")
-                    vera_state.setdefault("throttle", {})[agent_id] = time.time()
-                else:
-                    vera_state.get("throttle", {}).pop(agent_id, None)
-                    if result.stdout.strip():
-                        log.info(f"{LOG_TAG} {agent_id} output: {result.stdout.strip()[:200]}")
-            except Exception as e:
-                log.error(f"{LOG_TAG} {agent_id} subprocess error: {e}")
-                vera_state.setdefault("throttle", {})[agent_id] = time.time()
+            proc = subprocess.Popen(
+                [script],
+                env={**os.environ, "HERMES_HOME": "/opt/data", "OS_ROOT": os_root},
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            log.info(f"{LOG_TAG} {agent_id} launched in background (pid={proc.pid})")
 
         elif action.action_type == "hermes_workflow":
             workflow_name = action.params.get("workflow")
@@ -414,6 +406,18 @@ def act(actions: list[Action], state: SystemState, os_root: str) -> None:
                 log.info(f"{LOG_TAG} Workflow {workflow_name} complete: {result}")
             except Exception as e:
                 log.error(f"{LOG_TAG} Workflow {workflow_name} failed: {e}")
+
+        elif action.action_type == "telegram_alert":
+            msg = action.params.get("message", action.reason)
+            try:
+                subprocess.run(
+                    ["/opt/data/agentic-os-root/system/scripts/send_telegram.sh", msg],
+                    timeout=15,
+                    capture_output=True,
+                )
+                log.info(f"{LOG_TAG} Telegram alert sent: {msg[:100]}")
+            except Exception as e:
+                log.error(f"{LOG_TAG} Telegram alert failed: {e}")
 
         vera_state.setdefault("triggers_issued", []).append({
             "id": action.id,
