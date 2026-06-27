@@ -1,0 +1,22 @@
+{
+  "id": "research.dana",
+  "name": "Dana Kowalski",
+  "version": "1.0",
+  "project": "research_synthesis",
+  "soul": "/opt/data/projects/research_synthesis/operations/SOUL.md",
+  "memory": "/opt/data/projects/research_synthesis/operations/MEMORY.md",
+  "learnings": "/opt/data/projects/research_synthesis/operations/LEARNINGS.md",
+  "schedule": null,
+  "script": null,
+  "output_dir": "/opt/data/agentic-os-root/data/research",
+  "log": null,
+  "capabilities": [],
+  "boundaries": [
+    "advisory_only",
+    "no_autonomous_publication",
+    "human_review_required_before_distribution"
+  ],
+  "tools": [
+    "hermes_plain"
+  ]
+}

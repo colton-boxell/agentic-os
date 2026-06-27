@@ -2,33 +2,43 @@
   "os_version": "0.1.0",
   "initialized": "2026-06-23",
   "owner": "coltonboxell@gmail.com",
-  "description": "Agentic OS — portable, self-contained agentic environment for Colton Boxell. Serves as the single source of truth across all projects on this VPS. Designed so that copying this directory alone to a live-boot USB provides full access to the complete agentic structure on any machine with computing power.",
-
+  "description": "Agentic OS \u2014 portable, self-contained agentic environment for Colton Boxell. Serves as the single source of truth across all projects on this VPS. Designed so that copying this directory alone to a live-boot USB provides full access to the complete agentic structure on any machine with computing power.",
   "agents": {
-
     "career.jordan": {
       "name": "Jordan Walsh",
       "role": "Career Strategist",
       "project": "career",
       "soul": "/opt/data/projects/career/strategy/SOUL.md",
       "memory": "/opt/data/projects/career/strategy/MEMORY.md",
-      "capabilities": ["role_selection", "application_sequencing", "strategic_prioritization"],
+      "capabilities": [
+        "role_selection",
+        "application_sequencing",
+        "strategic_prioritization"
+      ],
       "authority": "advisory",
-      "data_reads": ["data/career/top_roles_*.md"],
+      "data_reads": [
+        "data/career/top_roles_*.md"
+      ],
       "data_writes": [],
       "status": "active"
     },
-
     "career.priya": {
       "name": "Priya Sharma",
       "role": "Market Intelligence",
       "project": "career",
       "soul": "/opt/data/projects/career/market/SOUL.md",
       "memory": "/opt/data/projects/career/market/MEMORY.md",
-      "capabilities": ["job_board_search", "employer_research", "keyword_intelligence", "role_scoring"],
+      "capabilities": [
+        "job_board_search",
+        "employer_research",
+        "keyword_intelligence",
+        "role_scoring"
+      ],
       "authority": "advisory",
       "data_reads": [],
-      "data_writes": ["data/career/top_roles_*.md"],
+      "data_writes": [
+        "data/career/top_roles_*.md"
+      ],
       "automation": {
         "script": "/opt/data/projects/scripts/career_market_search.sh",
         "schedule": "0 10 * * *",
@@ -36,122 +46,160 @@
       },
       "status": "active"
     },
-
     "career.marcus": {
       "name": "Marcus Lee",
       "role": "Resume & Brand Coach",
       "project": "career",
       "soul": "/opt/data/projects/career/brand/SOUL.md",
       "memory": "/opt/data/projects/career/brand/MEMORY.md",
-      "capabilities": ["resume_tailoring", "ats_optimization", "brand_positioning"],
+      "capabilities": [
+        "resume_tailoring",
+        "ats_optimization",
+        "brand_positioning"
+      ],
       "authority": "advisory",
-      "data_reads": ["data/career/top_roles_*.md"],
+      "data_reads": [
+        "data/career/top_roles_*.md"
+      ],
       "data_writes": [],
       "status": "active"
     },
-
     "career.dana": {
       "name": "Dana Hill",
       "role": "Credentials & Training Advisor",
       "project": "career",
       "soul": "/opt/data/projects/career/credentials/SOUL.md",
       "memory": "/opt/data/projects/career/credentials/MEMORY.md",
-      "capabilities": ["credential_tracking", "apprenticeship_guidance", "training_planning"],
+      "capabilities": [
+        "credential_tracking",
+        "apprenticeship_guidance",
+        "training_planning"
+      ],
       "authority": "advisory",
       "data_reads": [],
       "data_writes": [],
       "status": "active"
     },
-
     "career.sam": {
       "name": "Sam Reyes",
       "role": "Compensation Coach",
       "project": "career",
       "soul": "/opt/data/projects/career/compensation/SOUL.md",
       "memory": "/opt/data/projects/career/compensation/MEMORY.md",
-      "capabilities": ["salary_benchmarking", "negotiation_strategy", "offer_evaluation"],
+      "capabilities": [
+        "salary_benchmarking",
+        "negotiation_strategy",
+        "offer_evaluation"
+      ],
       "authority": "advisory",
       "data_reads": [],
       "data_writes": [],
       "status": "active"
     },
-
     "trading.counsel": {
       "name": "Trading Counsel",
       "role": "Statistical Arbitrage System",
       "project": "trading",
       "soul": "/opt/data/projects/trading/SOUL.md",
       "memory": null,
-      "capabilities": ["pair_discovery", "cointegration_analysis", "mean_reversion_trading", "risk_management", "sentiment_veto"],
+      "capabilities": [
+        "pair_discovery",
+        "cointegration_analysis",
+        "mean_reversion_trading",
+        "risk_management",
+        "sentiment_veto"
+      ],
       "authority": "autonomous_paper_only",
-      "data_reads": ["data/trading/discovered_pairs.json", "data/trading/pairs_state.json", "data/trading/portfolio_state.json"],
-      "data_writes": ["data/trading/pairs_state.json", "data/trading/portfolio_state.json"],
+      "data_reads": [
+        "data/trading/discovered_pairs.json",
+        "data/trading/pairs_state.json",
+        "data/trading/portfolio_state.json"
+      ],
+      "data_writes": [
+        "data/trading/pairs_state.json",
+        "data/trading/portfolio_state.json"
+      ],
       "automation": {
         "script": "/opt/data/projects/trading/run_cycle.sh",
         "schedule": "*/5 7-13 * * 1-5",
         "log": "system/logs/trading.log"
       },
-      "constraints": ["paper_capital_only", "no_live_deployment_without_human_approval", "6_month_positive_sharpe_required"],
+      "constraints": [
+        "paper_capital_only",
+        "no_live_deployment_without_human_approval",
+        "6_month_positive_sharpe_required"
+      ],
       "status": "active"
     },
-
     "finance.pipeline": {
       "name": "Finance Pipeline",
       "role": "Personal Finance Aggregation & Analysis",
       "project": "accounting_and_forecast",
       "soul": "/opt/data/projects/accounting_and_forecast/SOUL.md",
       "memory": null,
-      "capabilities": ["statement_ingestion", "transaction_categorization", "balance_sheet", "cash_flow", "forecasting"],
+      "capabilities": [
+        "statement_ingestion",
+        "transaction_categorization",
+        "balance_sheet",
+        "cash_flow",
+        "forecasting"
+      ],
       "authority": "read_only_advisory",
-      "data_reads": ["data/finance/raw/"],
-      "data_writes": ["data/finance/processed/"],
+      "data_reads": [
+        "data/finance/raw/"
+      ],
+      "data_writes": [
+        "data/finance/processed/"
+      ],
       "status": "active"
     },
-
-    "research.synthesis": {
-      "name": "Research Synthesis Council",
-      "role": "AI+Society Research Pipeline",
-      "project": "research_synthesis",
-      "soul": "/opt/data/projects/research_synthesis/SOUL.md",
-      "memory": null,
-      "capabilities": ["literature_synthesis", "pdf_generation", "content_pipeline"],
-      "authority": "advisory",
-      "data_reads": [],
-      "data_writes": ["data/research/"],
-      "constraints": ["no_autonomous_publication", "human_review_required_before_distribution"],
-      "status": "active"
-    },
-
     "code_audit.cass": {
       "name": "Cass",
       "role": "Agentic Code Auditor",
       "project": "code_audit",
       "soul": "/opt/data/projects/code_audit/SOUL.md",
       "memory": "/opt/data/projects/code_audit/MEMORY.md",
-      "capabilities": ["code_audit", "friction_point_detection", "schema_consistency_review", "error_handling_review", "token_efficiency_analysis", "financial_validation_check"],
+      "capabilities": [
+        "code_audit",
+        "friction_point_detection",
+        "schema_consistency_review",
+        "error_handling_review",
+        "token_efficiency_analysis",
+        "financial_validation_check"
+      ],
       "authority": "advisory",
       "data_reads": [
         "system/scripts/",
         "workspace/trading/",
         "workspace/amazon_storefront/"
       ],
-      "data_writes": ["data/audit/SUGGESTIONS.md"],
+      "data_writes": [
+        "data/audit/SUGGESTIONS.md"
+      ],
       "automation": {
         "script": "/opt/data/projects/scripts/code_audit.sh",
         "schedule": "0 3 1,15 * *",
         "log": "system/logs/code_audit.log"
       },
-      "constraints": ["advisory_only", "no_code_modification", "suggestions_require_human_review"],
+      "constraints": [
+        "advisory_only",
+        "no_code_modification",
+        "suggestions_require_human_review"
+      ],
       "status": "active"
     },
-
     "storefront.scout": {
       "name": "Amazon Storefront Scout",
       "role": "FBA Product Discovery & Listing Pipeline",
       "project": "amazon_storefront",
       "soul": "/opt/data/projects/amazon_storefront/SOUL.md",
       "memory": "/opt/data/projects/amazon_storefront/MEMORY.md",
-      "capabilities": ["product_discovery", "supplier_research", "listing_copy", "niche_analysis"],
+      "capabilities": [
+        "product_discovery",
+        "supplier_research",
+        "listing_copy",
+        "niche_analysis"
+      ],
       "authority": "advisory",
       "data_reads": [],
       "data_writes": [
@@ -172,33 +220,57 @@
       ],
       "status": "active"
     },
-
     "system.vera": {
       "name": "Vera",
       "role": "System Orchestrator",
       "project": "orchestrator",
       "soul": "/opt/data/projects/orchestrator/SOUL.md",
       "memory": "/opt/data/projects/orchestrator/MEMORY.md",
-      "capabilities": ["system_orchestration", "agent_triggering", "failure_diagnosis", "cross_agent_synthesis", "health_reporting", "learnings_routing"],
+      "capabilities": [
+        "system_orchestration",
+        "agent_triggering",
+        "failure_diagnosis",
+        "cross_agent_synthesis",
+        "health_reporting",
+        "learnings_routing"
+      ],
       "authority": "directive",
-      "data_reads": ["system/vera/state.json", "system/logs/", "data/*/"],
-      "data_writes": ["system/vera/state.json", "system/vera/brief_flags.json", "data/vera/"],
+      "data_reads": [
+        "system/vera/state.json",
+        "system/logs/",
+        "data/*/"
+      ],
+      "data_writes": [
+        "system/vera/state.json",
+        "system/vera/brief_flags.json",
+        "data/vera/"
+      ],
       "automation": {
         "script": "/opt/data/projects/scripts/orchestrator.sh",
         "schedule": "*/10 6-14 * * *",
         "log": "system/logs/vera.log"
       },
-      "constraints": ["no_soul_modification", "no_script_modification", "no_external_platform_triggers", "no_live_capital_triggers"],
+      "constraints": [
+        "no_soul_modification",
+        "no_script_modification",
+        "no_external_platform_triggers",
+        "no_live_capital_triggers"
+      ],
       "status": "active"
     },
-
     "system.daily_brief": {
       "name": "Daily Brief Orchestrator",
-      "role": "Cross-domain morning synthesis → Telegram",
+      "role": "Cross-domain morning synthesis \u2192 Telegram",
       "project": "system",
       "soul": null,
       "memory": null,
-      "capabilities": ["meal_plan_retrieval", "training_schedule_retrieval", "career_brief_retrieval", "trading_snapshot", "telegram_delivery"],
+      "capabilities": [
+        "meal_plan_retrieval",
+        "training_schedule_retrieval",
+        "career_brief_retrieval",
+        "trading_snapshot",
+        "telegram_delivery"
+      ],
       "authority": "read_only",
       "data_reads": [
         "data/career/top_roles_*.md",
@@ -212,39 +284,270 @@
         "log": "system/logs/daily_brief.log"
       },
       "status": "active"
+    },
+    "system.health_report": {
+      "name": "System Health Sentinel",
+      "role": "Nightly infrastructure & connectivity health check \u2192 Telegram HITL",
+      "project": "system",
+      "soul": "/opt/data/projects/system/health_report/SOUL.md",
+      "memory": "/opt/data/projects/system/health_report/MEMORY.md",
+      "learnings": "/opt/data/projects/system/health_report/LEARNINGS.md",
+      "capabilities": [
+        "disk_space_monitoring",
+        "vector_index_freshness",
+        "trading_system_health",
+        "api_key_validity",
+        "telegram_delivery"
+      ],
+      "authority": "read_only",
+      "data_reads": [
+        "memory/vectors/index.db",
+        "data/trading/portfolio_state.json",
+        "/opt/data/.env",
+        "/opt/data/config.yaml"
+      ],
+      "data_writes": [
+        "data/vera/health_report.md",
+        "data/system/health_report/nightly_*.md",
+        "projects/system/health_report/LEARNINGS.md"
+      ],
+      "automation": {
+        "script": "/opt/data/projects/scripts/system_health_report.sh",
+        "schedule": "0 2 * * *",
+        "log": "system/logs/health_report.log"
+      },
+      "constraints": [
+        "no_external_platform_triggers",
+        "no_live_capital_triggers",
+        "no_soul_modification",
+        "no_agent_log_analysis",
+        "no_cron_analysis",
+        "no_failure_diagnosis"
+      ],
+      "status": "active"
+    },
+    "research.victoria": {
+      "name": "Victoria Chen",
+      "role": "Business Strategist",
+      "project": "research_synthesis",
+      "soul": "/opt/data/projects/research_synthesis/strategy/SOUL.md",
+      "memory": "/opt/data/projects/research_synthesis/strategy/MEMORY.md",
+      "capabilities": [
+        "business_strategy",
+        "product_positioning",
+        "revenue_modelling"
+      ],
+      "authority": "advisory",
+      "data_reads": [
+        "data/research/"
+      ],
+      "data_writes": [],
+      "constraints": [
+        "no_autonomous_publication",
+        "human_review_required_before_distribution"
+      ],
+      "status": "active"
+    },
+    "research.marcus": {
+      "name": "Marcus Reid",
+      "role": "Financial Advisor",
+      "project": "research_synthesis",
+      "soul": "/opt/data/projects/research_synthesis/finance/SOUL.md",
+      "memory": "/opt/data/projects/research_synthesis/finance/MEMORY.md",
+      "capabilities": [
+        "financial_modelling",
+        "pricing_strategy",
+        "revenue_forecasting"
+      ],
+      "authority": "advisory",
+      "data_reads": [
+        "data/research/"
+      ],
+      "data_writes": [],
+      "constraints": [
+        "no_autonomous_publication",
+        "human_review_required_before_distribution"
+      ],
+      "status": "active"
+    },
+    "research.sophia": {
+      "name": "Sophia Alvarez",
+      "role": "Marketing & Distribution",
+      "project": "research_synthesis",
+      "soul": "/opt/data/projects/research_synthesis/marketing/SOUL.md",
+      "memory": "/opt/data/projects/research_synthesis/marketing/MEMORY.md",
+      "capabilities": [
+        "content_marketing",
+        "distribution_strategy",
+        "linkedin_funnel"
+      ],
+      "authority": "advisory",
+      "data_reads": [
+        "data/research/"
+      ],
+      "data_writes": [],
+      "constraints": [
+        "no_autonomous_publication",
+        "human_review_required_before_distribution"
+      ],
+      "status": "active"
+    },
+    "research.alex": {
+      "name": "Alex Reyes",
+      "role": "Social Media Strategist",
+      "project": "research_synthesis",
+      "soul": "/opt/data/projects/research_synthesis/marketing/social_media/SOUL.md",
+      "memory": "/opt/data/projects/research_synthesis/marketing/social_media/MEMORY.md",
+      "capabilities": [
+        "social_media_strategy",
+        "linkedin_content",
+        "engagement_optimization"
+      ],
+      "authority": "advisory",
+      "data_reads": [],
+      "data_writes": [
+        "data/research/alex_*.md"
+      ],
+      "constraints": [
+        "no_autonomous_publication",
+        "human_review_required_before_distribution",
+        "linkedin_approved_tools_only"
+      ],
+      "status": "active"
+    },
+    "research.james": {
+      "name": "James Okafor",
+      "role": "Product & Content Advisor",
+      "project": "research_synthesis",
+      "soul": "/opt/data/projects/research_synthesis/product/SOUL.md",
+      "memory": "/opt/data/projects/research_synthesis/product/MEMORY.md",
+      "capabilities": [
+        "content_integrity",
+        "pdf_production",
+        "citation_verification",
+        "research_synthesis"
+      ],
+      "authority": "advisory",
+      "data_reads": [
+        "data/research/"
+      ],
+      "data_writes": [
+        "data/research/james_*.md"
+      ],
+      "constraints": [
+        "no_autonomous_publication",
+        "human_review_required_before_distribution",
+        "citation_integrity_required"
+      ],
+      "status": "active"
+    },
+    "research.dana": {
+      "name": "Dana Kowalski",
+      "role": "Operations & Automation",
+      "project": "research_synthesis",
+      "soul": "/opt/data/projects/research_synthesis/operations/SOUL.md",
+      "memory": "/opt/data/projects/research_synthesis/operations/MEMORY.md",
+      "capabilities": [
+        "pipeline_automation",
+        "tool_integration",
+        "operations_management"
+      ],
+      "authority": "advisory",
+      "data_reads": [
+        "data/research/"
+      ],
+      "data_writes": [
+        "data/research/dana_*.md"
+      ],
+      "constraints": [
+        "no_autonomous_publication",
+        "no_credential_storage",
+        "human_review_required_before_distribution"
+      ],
+      "status": "active"
+    },
+    "research.synthesis": {
+      "name": "research.synthesis",
+      "project": "research_synthesis",
+      "soul": "/opt/data/projects/research_synthesis/SOUL.md",
+      "memory": null,
+      "capabilities": [
+        "literature_synthesis",
+        "pdf_generation",
+        "content_pipeline"
+      ],
+      "status": "active"
     }
   },
-
   "data_domains": {
-    "career":   "/opt/data/agentic-os-root/data/career/",
-    "trading":  "/opt/data/agentic-os-root/data/trading/",
-    "finance":  "/opt/data/agentic-os-root/data/finance/",
-    "grocery":  "/opt/data/agentic-os-root/data/grocery/",
+    "career": "/opt/data/agentic-os-root/data/career/",
+    "trading": "/opt/data/agentic-os-root/data/trading/",
+    "finance": "/opt/data/agentic-os-root/data/finance/",
+    "grocery": "/opt/data/agentic-os-root/data/grocery/",
     "research": "/opt/data/agentic-os-root/data/research/",
     "amazon_storefront": "/opt/data/agentic-os-root/data/amazon_storefront/",
-    "audit":             "/opt/data/agentic-os-root/data/audit/",
-    "vera":              "/opt/data/agentic-os-root/data/vera/"
+    "audit": "/opt/data/agentic-os-root/data/audit/",
+    "vera": "/opt/data/agentic-os-root/data/vera/"
   },
-
   "memory": {
-    "vectors":    "/opt/data/agentic-os-root/memory/vectors/",
+    "vectors": "/opt/data/agentic-os-root/memory/vectors/",
     "short_term": "/opt/data/agentic-os-root/memory/short-term/",
-    "long_term":  "/opt/data/agentic-os-root/memory/long-term/"
+    "long_term": "/opt/data/agentic-os-root/memory/long-term/"
   },
-
   "scheduler": {
     "engine": "cron",
     "timezone": "America/Edmonton",
     "jobs": [
-      { "id": "daily_brief",          "agent": "system.daily_brief",   "schedule": "0 6 * * *" },
-      { "id": "career_market_search", "agent": "career.priya",         "schedule": "0 10 * * *" },
-      { "id": "trading_cycle",        "agent": "trading.counsel",      "schedule": "*/5 7-13 * * 1-5" },
-      { "id": "trading_close",        "agent": "trading.counsel",      "schedule": "5 14 * * 1-5" },
-      { "id": "amazon_storefront",    "agent": "storefront.scout",     "schedule": "0 8 * * 0" },
-      { "id": "sync_workspace",       "agent": "system.sync",          "schedule": "0 2 * * *" },
-      { "id": "code_audit",           "agent": "code_audit.cass",      "schedule": "0 3 1,15 * *" },
-      { "id": "vera_active",          "agent": "system.vera",           "schedule": "*/10 6-14 * * *" },
-      { "id": "vera_heartbeat",       "agent": "system.vera",           "schedule": "0 * * * *" }
+      {
+        "id": "daily_brief",
+        "agent": "system.daily_brief",
+        "schedule": "0 6 * * *"
+      },
+      {
+        "id": "career_market_search",
+        "agent": "career.priya",
+        "schedule": "0 10 * * *"
+      },
+      {
+        "id": "trading_cycle",
+        "agent": "trading.counsel",
+        "schedule": "*/5 7-13 * * 1-5"
+      },
+      {
+        "id": "trading_close",
+        "agent": "trading.counsel",
+        "schedule": "5 14 * * 1-5"
+      },
+      {
+        "id": "amazon_storefront",
+        "agent": "storefront.scout",
+        "schedule": "0 8 * * 0"
+      },
+      {
+        "id": "sync_workspace",
+        "agent": "system.sync",
+        "schedule": "0 2 * * *"
+      },
+      {
+        "id": "system_health_report",
+        "agent": "system.health_report",
+        "schedule": "0 2 * * *"
+      },
+      {
+        "id": "code_audit",
+        "agent": "code_audit.cass",
+        "schedule": "0 3 1,15 * *"
+      },
+      {
+        "id": "vera_active",
+        "agent": "system.vera",
+        "schedule": "*/10 6-14 * * *"
+      },
+      {
+        "id": "vera_heartbeat",
+        "agent": "system.vera",
+        "schedule": "0 * * * *"
+      }
     ]
   }
 }

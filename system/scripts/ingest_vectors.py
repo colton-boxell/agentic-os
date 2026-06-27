@@ -115,39 +115,40 @@ def ingest_file(conn, collection: str, path: Path, metadata: dict, dry_run: bool
     return len(chunks)
 
 
+def _load_manifest() -> dict:
+    manifest_path = _OS_ROOT / 'system' / 'manifest.json'
+    return json.load(open(manifest_path))
+
+
 def ingest_agent_souls(conn, dry_run=False):
     print("\n[agent_souls] Ingesting SOUL.md files...")
-    soul_files = [
-        (PROJECTS_DIR / 'career/strategy/SOUL.md',         {'agent': 'career.jordan',   'project': 'career', 'doc_type': 'soul'}),
-        (PROJECTS_DIR / 'career/market/SOUL.md',           {'agent': 'career.priya',    'project': 'career', 'doc_type': 'soul'}),
-        (PROJECTS_DIR / 'career/brand/SOUL.md',            {'agent': 'career.marcus',   'project': 'career', 'doc_type': 'soul'}),
-        (PROJECTS_DIR / 'career/credentials/SOUL.md',      {'agent': 'career.dana',     'project': 'career', 'doc_type': 'soul'}),
-        (PROJECTS_DIR / 'career/compensation/SOUL.md',     {'agent': 'career.sam',      'project': 'career', 'doc_type': 'soul'}),
-        (PROJECTS_DIR / 'career/SOUL.md',                  {'agent': 'career.root',     'project': 'career', 'doc_type': 'soul'}),
-        (PROJECTS_DIR / 'trading/SOUL.md',                 {'agent': 'trading.counsel', 'project': 'trading','doc_type': 'soul'}),
-        (PROJECTS_DIR / 'accounting_and_forecast/SOUL.md', {'agent': 'finance.pipeline','project': 'finance','doc_type': 'soul'}),
-        (PROJECTS_DIR / 'research_synthesis/SOUL.md',      {'agent': 'research.synthesis','project': 'research','doc_type': 'soul'}),
-    ]
-    count = sum(ingest_file(conn, 'agent_souls', p, m, dry_run) for p, m in soul_files)
+    agents = _load_manifest().get('agents', {})
+    count = 0
+    for agent_id, cfg in agents.items():
+        soul_path = cfg.get('soul')
+        if not soul_path:
+            continue
+        meta = {'agent': agent_id, 'project': cfg.get('project', ''), 'doc_type': 'soul'}
+        count += ingest_file(conn, 'agent_souls', Path(soul_path), meta, dry_run)
     print(f"[agent_souls] Done — {count} chunks")
     return count
 
 
 def ingest_agent_memory(conn, dry_run=False):
     print("\n[agent_memory] Ingesting MEMORY.md and LEARNINGS.md files...")
-    memory_files = [
-        (PROJECTS_DIR / 'career/strategy/MEMORY.md',        {'agent': 'career.jordan', 'project': 'career', 'doc_type': 'memory'}),
-        (PROJECTS_DIR / 'career/strategy/LEARNINGS.md',     {'agent': 'career.jordan', 'project': 'career', 'doc_type': 'learnings'}),
-        (PROJECTS_DIR / 'career/market/MEMORY.md',          {'agent': 'career.priya',  'project': 'career', 'doc_type': 'memory'}),
-        (PROJECTS_DIR / 'career/market/LEARNINGS.md',       {'agent': 'career.priya',  'project': 'career', 'doc_type': 'learnings'}),
-        (PROJECTS_DIR / 'career/brand/MEMORY.md',           {'agent': 'career.marcus', 'project': 'career', 'doc_type': 'memory'}),
-        (PROJECTS_DIR / 'career/brand/LEARNINGS.md',        {'agent': 'career.marcus', 'project': 'career', 'doc_type': 'learnings'}),
-        (PROJECTS_DIR / 'career/credentials/MEMORY.md',     {'agent': 'career.dana',   'project': 'career', 'doc_type': 'memory'}),
-        (PROJECTS_DIR / 'career/credentials/LEARNINGS.md',  {'agent': 'career.dana',   'project': 'career', 'doc_type': 'learnings'}),
-        (PROJECTS_DIR / 'career/compensation/MEMORY.md',    {'agent': 'career.sam',    'project': 'career', 'doc_type': 'memory'}),
-        (PROJECTS_DIR / 'career/compensation/LEARNINGS.md', {'agent': 'career.sam',    'project': 'career', 'doc_type': 'learnings'}),
-    ]
-    count = sum(ingest_file(conn, 'agent_memory', p, m, dry_run) for p, m in memory_files)
+    agents = _load_manifest().get('agents', {})
+    count = 0
+    for agent_id, cfg in agents.items():
+        memory_path = cfg.get('memory')
+        if not memory_path:
+            continue
+        project = cfg.get('project', '')
+        meta_base = {'agent': agent_id, 'project': project}
+        count += ingest_file(conn, 'agent_memory', Path(memory_path),
+                             {**meta_base, 'doc_type': 'memory'}, dry_run)
+        learnings = Path(memory_path).parent / 'LEARNINGS.md'
+        count += ingest_file(conn, 'agent_memory', learnings,
+                             {**meta_base, 'doc_type': 'learnings'}, dry_run)
     print(f"[agent_memory] Done — {count} chunks")
     return count
 
@@ -167,13 +168,46 @@ def ingest_career_postings(conn, dry_run=False):
     return count
 
 
+def _agent_id_from_filename(name: str) -> str:
+    """Infer agent_id from filename prefix (e.g. 'james_foo.md' -> 'research.james')."""
+    stem = Path(name).stem.split('.')[0]  # strip .abstract suffix too
+    for prefix in ('james', 'victoria', 'marcus', 'sophia', 'alex', 'dana'):
+        if stem.startswith(f'{prefix}_') or stem == prefix:
+            return f'research.{prefix}'
+    return 'research.synthesis'
+
+
+def _agent_id_from_abstract_frontmatter(path: Path) -> str:
+    """Parse the 'agent:' field from YAML frontmatter of an .abstract.md file."""
+    try:
+        text = path.read_text(encoding='utf-8', errors='ignore')
+        if text.startswith('---'):
+            end = text.find('---', 3)
+            if end > 0:
+                for line in text[3:end].splitlines():
+                    if line.startswith('agent:'):
+                        return line.split(':', 1)[1].strip()
+    except Exception:
+        pass
+    return _agent_id_from_filename(path.name)
+
+
 def ingest_research(conn, dry_run=False):
     print("\n[research] Ingesting research synthesis outputs...")
+    research_dir = DATA_DIR / 'research'
     count = 0
-    for f in (DATA_DIR / 'research').rglob('*.md'):
-        count += ingest_file(conn, 'research', f, {
-            'agent': 'research.synthesis', 'project': 'research', 'doc_type': 'research',
-        }, dry_run)
+    for f in sorted(research_dir.rglob('*.md')):
+        if f.name.endswith('.abstract.md'):
+            # Sidecar abstracts — parse agent_id from frontmatter
+            agent_id = _agent_id_from_abstract_frontmatter(f)
+            count += ingest_file(conn, 'research', f, {
+                'agent': agent_id, 'project': 'research_synthesis', 'doc_type': 'abstract',
+            }, dry_run)
+        else:
+            agent_id = _agent_id_from_filename(f.name)
+            count += ingest_file(conn, 'research', f, {
+                'agent': agent_id, 'project': 'research_synthesis', 'doc_type': 'research',
+            }, dry_run)
     print(f"[research] Done — {count} chunks")
     return count
 

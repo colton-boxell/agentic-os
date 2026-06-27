@@ -1,5 +1,5 @@
 {
-  "last_pass": 1782287184.6462252,
+  "last_pass": 1782543001.2489667,
   "audit_last_processed": null,
   "last_synthesis": 1782286936.330413,
   "last_health_report": 1782287173.317624,
@@ -14,6 +14,21 @@
       "id": "agent_health_report",
       "at": 1782287173.3180022,
       "reason": "Monthly health report due"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782360601.7112255,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782364201.968876,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782489808.4754949,
+      "reason": "Priya output stale past search window"
     }
   ]
 }

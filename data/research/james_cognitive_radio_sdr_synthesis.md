@@ -1,0 +1,1 @@
+/opt/data/projects/research_synthesis/product/cognitive_radio_sdr_synthesis.md

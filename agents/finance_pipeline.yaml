@@ -1,8 +1,8 @@
 id: finance.pipeline
 name: finance.pipeline
 version: '1.0'
-project: accounting_and_forecast
-soul: /opt/data/projects/accounting_and_forecast/SOUL.md
+project: accounting_and_forecast_new
+soul: /opt/data/projects/accounting_and_forecast_new/SOUL.md
 memory: null
 learnings: null
 schedule: null
