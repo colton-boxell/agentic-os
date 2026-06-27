@@ -182,6 +182,57 @@ def test_cross_agent_synthesis_writes_report(tmp_path):
     assert vera_state["last_synthesis"] is not None
 
 
+def test_load_goal_returns_content_when_file_exists(tmp_path):
+    goal_file = tmp_path / "GOAL.md"
+    goal_file.write_text("# GOAL\nI want a penthouse and a sailboat.\n")
+    with patch("vera_workflows.OS_ROOT", str(tmp_path)):
+        result = wf._load_goal()
+    assert "penthouse" in result
+    assert "sailboat" in result
+
+
+def test_load_goal_returns_empty_string_when_missing(tmp_path):
+    with patch("vera_workflows.OS_ROOT", str(tmp_path)):
+        result = wf._load_goal()
+    assert result == ""
+
+
+def test_cross_agent_synthesis_includes_goal_in_prompt(tmp_path):
+    root = make_os_root(tmp_path)
+    vera_data_dir = Path(root) / "data" / "vera"
+    vera_data_dir.mkdir(parents=True, exist_ok=True)
+
+    goal_file = Path(root) / "GOAL.md"
+    goal_file.write_text("# GOAL\nThe OS exists to fund a penthouse in Edmonton.\n")
+
+    trading_memory = tmp_path / "projects" / "trading" / "MEMORY.md"
+    trading_memory.parent.mkdir(parents=True)
+    trading_memory.write_text("# Memory\nNo trades yet.\n")
+
+    memory_file = tmp_path / "MEMORY.md"
+    memory_file.write_text("# Memory\n")
+
+    captured_prompts = []
+
+    def fake_hermes(prompt):
+        captured_prompts.append(prompt)
+        return json.dumps([{
+            "finding": "test",
+            "agents_implicated": ["trading.quant"],
+            "recommended_action": "none"
+        }])
+
+    with patch("vera_workflows.call_hermes", side_effect=fake_hermes), \
+         patch("vera_workflows.MEMORY_PATH", str(memory_file)), \
+         patch("vera_workflows.OS_ROOT", str(root)), \
+         patch("vera_workflows._get_all_agent_memories", return_value={"trading.quant": str(trading_memory)}):
+        vera_state = dict(orch.DEFAULT_VERA_STATE)
+        wf.cross_agent_synthesis(make_state(tmp_path), vera_state, root, {})
+
+    assert len(captured_prompts) == 1
+    assert "penthouse" in captured_prompts[0]
+
+
 def test_agent_health_report_writes_report(tmp_path):
     root = make_os_root(tmp_path)
     vera_data_dir = Path(root) / "data" / "vera"

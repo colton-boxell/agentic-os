@@ -59,6 +59,11 @@ def _load_soul() -> str:
     return p.read_text() if p.exists() else "You are Vera, the agentic OS orchestrator."
 
 
+def _load_goal() -> str:
+    p = Path(OS_ROOT) / "GOAL.md"
+    return p.read_text() if p.exists() else ""
+
+
 def _today() -> str:
     return datetime.now(EDMONTON).strftime("%Y-%m-%d")
 
@@ -270,11 +275,16 @@ def cross_agent_synthesis(state, vera_state: dict, os_root: str, params: dict) -
         except Exception:
             continue
 
+    goal = _load_goal()
+    goal_block = f"NORTH STAR (GOAL.md):\n{goal}\n\n" if goal else ""
     prompt = (
         f"{soul}\n\n---\n\n"
+        f"{goal_block}"
         "TASK: Read the MEMORY.md files from all active agents below. "
         "Identify cross-domain patterns, correlations, or compounding risks that "
-        "no single agent can see. Return a JSON array of findings (max 3). "
+        "no single agent can see. Anchor findings to the north-star goals above "
+        "where relevant — surface anything that accelerates or threatens Tier 1 "
+        "($160k–$200k combined income). Return a JSON array of findings (max 3). "
         "Each finding: {finding, agents_implicated, recommended_action}. "
         "Only include genuinely cross-domain findings — skip single-agent issues.\n\n"
         f"AGENT MEMORIES:\n{memories_block}\n\n"
@@ -348,11 +358,15 @@ def agent_health_report(state, vera_state: dict, os_root: str, params: dict) -> 
             except Exception:
                 continue
 
+    goal = _load_goal()
+    goal_block = f"NORTH STAR (GOAL.md):\n{goal}\n\n" if goal else ""
     prompt = (
         f"{soul}\n\n---\n\n"
+        f"{goal_block}"
         "TASK: Produce a monthly health report for the agentic OS. "
         "Assess each agent (healthy / degrading / needs attention). "
-        "Identify 2-3 systemic patterns. Recommend 1-3 structural improvements. "
+        "Identify 2-3 systemic patterns. Recommend 1-3 structural improvements "
+        "that move the system closer to the north-star goals above. "
         "Tone: executive summary, 400 words max.\n\n"
         f"AGENT LEARNINGS:\n{learnings_block}\n\n"
         f"VERA MEMORY (orchestration history):\n{vera_memory}\n\n"
