@@ -1,0 +1,27 @@
+id: petty_cash.scout
+name: Petty Cash Scout
+version: '1.0'
+project: petty_cash
+soul: /opt/data/projects/petty_cash/SOUL.md
+memory: /opt/data/projects/petty_cash/MEMORY.md
+learnings: null
+schedule: null
+script: null
+output_dir: /opt/data/agentic-os-root/data/petty_cash
+log: /opt/data/agentic-os-root/system/logs/petty_cash.scout.log
+capabilities:
+- deep_research
+- web_scraping
+- site_interaction
+- opportunity_ranking
+- legitimacy_verification
+- earnings_tracking
+boundaries:
+- advisory_only
+- no_account_creation_without_approval
+- no_payment_submission_without_approval
+- no_credential_storage
+tools:
+- deep_research
+- playwright
+- firecrawl
