@@ -68,18 +68,25 @@ def _today() -> str:
     return datetime.now(EDMONTON).strftime("%Y-%m-%d")
 
 
-# Map agent_id → absolute path of LEARNINGS.md.
-# Built from manifest at import time; can be patched in tests.
-def _build_learnings_map() -> dict[str, str]:
+# Load manifest once at import time; used by helpers and learnings map.
+def _load_manifest() -> dict:
     manifest_path = Path(OS_ROOT) / "system" / "manifest.json"
     if not manifest_path.exists():
         return {}
     try:
-        manifest = json.loads(manifest_path.read_text())
+        return json.loads(manifest_path.read_text())
     except Exception:
         return {}
+
+
+_MANIFEST: dict = _load_manifest()
+
+
+# Map agent_id → absolute path of LEARNINGS.md.
+# Built from _MANIFEST at import time; can be patched in tests.
+def _build_learnings_map() -> dict[str, str]:
     result = {}
-    for agent_id, cfg in manifest.get("agents", {}).items():
+    for agent_id, cfg in _MANIFEST.get("agents", {}).items():
         soul = cfg.get("soul", "")
         if soul:
             project_dir = str(Path(soul).parent)
@@ -154,10 +161,8 @@ def learnings_routing(state, vera_state: dict, os_root: str, params: dict) -> st
 
 def _get_agent_log_path(os_root: str, agent_id: str) -> str:
     """Return absolute path to agent's log file."""
-    manifest_path = Path(os_root) / "system" / "manifest.json"
     try:
-        manifest = json.loads(manifest_path.read_text())
-        cfg = manifest.get("agents", {}).get(agent_id, {})
+        cfg = _MANIFEST.get("agents", {}).get(agent_id, {})
         log_rel = cfg.get("automation", {}).get("log", f"system/logs/{agent_id}.log")
         return str(Path(os_root) / log_rel)
     except Exception:
@@ -166,10 +171,8 @@ def _get_agent_log_path(os_root: str, agent_id: str) -> str:
 
 def _get_agent_project_dir(os_root: str, agent_id: str) -> str:
     """Return absolute path to agent's project directory (from SOUL.md path)."""
-    manifest_path = Path(os_root) / "system" / "manifest.json"
     try:
-        manifest = json.loads(manifest_path.read_text())
-        cfg = manifest.get("agents", {}).get(agent_id, {})
+        cfg = _MANIFEST.get("agents", {}).get(agent_id, {})
         soul = cfg.get("soul", "")
         if soul:
             return str(Path(soul).parent)
@@ -395,9 +398,153 @@ def agent_health_report(state, vera_state: dict, os_root: str, params: dict) -> 
     return summary
 
 
+# ── Workflow 5: learnings_implementation ──────────────────────────────────────
+
+def learnings_implementation(state, vera_state: dict, os_root: str, params: dict) -> str:
+    # CONSTRAINT: This workflow proposes changes only.
+    # It MUST NOT modify SOUL.md, script files, or any agent config directly.
+    # All proposals require explicit human approval before implementation.
+    """Scan LEARNINGS.md files for promotable entries and propose SOUL.md changes."""
+    today = _today()
+    soul = _load_soul()
+
+    # Collect promotable entries per agent
+    promotable: dict[str, list[str]] = {}
+
+    for agent_id, learnings_path in MANIFEST_AGENT_LEARNINGS.items():
+        p = Path(learnings_path)
+        if not p.exists():
+            continue
+
+        text = p.read_text()
+
+        # Split into section blocks by ## headers
+        blocks: list[list[str]] = []
+        current_block: list[str] = []
+        for line in text.splitlines():
+            if line.startswith("##"):
+                if current_block:
+                    blocks.append(current_block)
+                current_block = [line]
+            else:
+                current_block.append(line)
+        if current_block:
+            blocks.append(current_block)
+
+        # Extract bullet lines per block
+        block_bullets: list[list[str]] = []
+        for block in blocks:
+            bullets = [l.strip() for l in block if l.strip().startswith("-")]
+            block_bullets.append(bullets)
+
+        all_bullets = [b for block in block_bullets for b in block]
+        agent_promotable: list[str] = []
+
+        # Promotable by [PROMOTE] tag
+        for b in all_bullets:
+            if "[PROMOTE]" in b:
+                orig = b.lstrip("- ").strip()
+                if orig not in agent_promotable:
+                    agent_promotable.append(orig)
+
+        # Promotable by appearing in 3+ distinct section blocks (fuzzy: lowercase stripped)
+        seen: dict[str, int] = {}
+        for block in block_bullets:
+            block_normalized = set(b.lstrip("- ").strip().lower() for b in block)
+            for norm in block_normalized:
+                seen[norm] = seen.get(norm, 0) + 1
+
+        for norm, count in seen.items():
+            if count >= 3:
+                for b in all_bullets:
+                    if b.lstrip("- ").strip().lower() == norm:
+                        orig = b.lstrip("- ").strip()
+                        if orig not in agent_promotable:
+                            agent_promotable.append(orig)
+                        break
+
+        if agent_promotable:
+            promotable[agent_id] = agent_promotable
+
+    if not promotable:
+        log.info(f"{LOG_TAG} learnings_implementation: no promotable entries found")
+        vera_state["last_learnings_review"] = time.time()
+        return "no promotable entries found"
+
+    # Load each agent's SOUL.md (truncated to 1500 chars)
+    agent_souls: dict[str, str] = {}
+    for agent_id in promotable:
+        learnings_path = MANIFEST_AGENT_LEARNINGS.get(agent_id, "")
+        if learnings_path:
+            soul_path = Path(learnings_path).parent / "SOUL.md"
+            if soul_path.exists():
+                agent_souls[agent_id] = soul_path.read_text()[:1500]
+
+    souls_block = ""
+    for agent_id, soul_text in agent_souls.items():
+        souls_block += f"\n### {agent_id} SOUL.md\n{soul_text}\n"
+
+    entries_block = ""
+    for agent_id, entries in promotable.items():
+        entries_block += f"\n### {agent_id} promotable entries\n"
+        for e in entries:
+            entries_block += f"- {e}\n"
+
+    prompt = (
+        f"{soul}\n\n---\n\n"
+        "TASK: Review the following promotable LEARNINGS entries for each agent. "
+        "For each agent with promotable entries, propose a concrete change to that agent's "
+        "SOUL.md or parameters. Return a JSON array of objects, one per agent, with keys: "
+        "agent_id, learnings_entries (array of strings), proposed_change (string — clear, "
+        "human-readable description of what to add/edit in the agent's SOUL.md or parameters; "
+        "unified-diff style is acceptable). Do not make actual file changes — proposals only.\n\n"
+        f"AGENT SOUL.md CONTENTS:\n{souls_block}\n\n"
+        f"PROMOTABLE ENTRIES BY AGENT:\n{entries_block}\n\n"
+        "Return ONLY a valid JSON array."
+    )
+
+    try:
+        raw = call_hermes(prompt)
+        raw = _strip_json_fences(raw)
+        proposals: list[dict] = json.loads(raw)
+    except Exception as e:
+        log.error(f"{LOG_TAG} learnings_implementation: hermes/parse failed — {e}")
+        vera_state["last_learnings_review"] = time.time()
+        return f"failed: {e}"
+
+    # Write proposed_changes file
+    report_path = Path(os_root) / "data" / "vera" / f"proposed_changes_{today}.md"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+
+    lines = [f"# Learnings Implementation — Proposed Changes\n**Generated:** {today}\n"]
+    for proposal in proposals:
+        agent_id = proposal.get("agent_id", "unknown")
+        entries = proposal.get("learnings_entries", [])
+        change = proposal.get("proposed_change", "")
+        lines.append(f"\n## {agent_id} — Proposed SOUL.md Change")
+        lines.append("**Promotable learnings:**")
+        for e in entries:
+            lines.append(f"- {e}")
+        lines.append(f"**Proposed change:**\n{change}")
+        lines.append("> ⚠️ Human approval required before implementation.")
+
+    report_path.write_text("\n".join(lines))
+
+    n = len(proposals)
+    vera_state["last_learnings_review"] = time.time()
+    summary = (
+        f"LEARNINGS review: {n} agent(s) have promotable entries → "
+        f"proposed_changes_{today}.md — human approval required before any change."
+    )
+    _append_to_md(MEMORY_PATH, f"## [{today}] learnings_implementation", f"- {summary}")
+    log.info(f"{LOG_TAG} {summary}")
+    return summary
+
+
 WORKFLOW_HANDLERS: dict = {
     "learnings_routing": learnings_routing,
     "failure_diagnosis": failure_diagnosis,
     "cross_agent_synthesis": cross_agent_synthesis,
+    "learnings_implementation": learnings_implementation,
     "agent_health_report": agent_health_report,
 }

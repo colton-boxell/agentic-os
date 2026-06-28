@@ -8,6 +8,7 @@ rules:
       type: hermes_workflow
       workflow: failure_diagnosis
     reason: "Agent has failed 3 consecutive times — diagnosing"
+    throttle_minutes: 60
 
   - id: career_priya_failed_alert
     priority: 2
@@ -120,8 +121,19 @@ rules:
       workflow: cross_agent_synthesis
     reason: "Weekly cross-agent synthesis due"
 
-  - id: agent_health_report
+  - id: learnings_implementation
     priority: 11
+    trigger:
+      type: state_age
+      state_key: last_learnings_review
+      max_age_hours: 168
+    action:
+      type: hermes_workflow
+      workflow: learnings_implementation
+    reason: "Weekly LEARNINGS review due — scanning for promotable entries"
+
+  - id: agent_health_report
+    priority: 12
     trigger:
       type: state_age
       state_key: last_health_report

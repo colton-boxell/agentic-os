@@ -6,7 +6,6 @@ import json, os, subprocess, sys, time, logging, yaml
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
 from zoneinfo import ZoneInfo
 
 OS_ROOT = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
@@ -26,6 +25,7 @@ DEFAULT_VERA_STATE = {
     "audit_last_processed": None,
     "last_synthesis": None,
     "last_health_report": None,
+    "last_learnings_review": None,
     "throttle": {},
     "triggers_issued": [],
 }
@@ -128,6 +128,7 @@ class Action:
     action_type: str
     params: dict
     reason: str
+    throttle_minutes: int = 0
 
 
 def load_rules(os_root: str) -> list[dict]:
@@ -146,7 +147,11 @@ def _in_time_window(window: str, tz_name: str) -> bool:
     sh, sm = map(int, start_str.split(":"))
     eh, em = map(int, end_str.split(":"))
     current = now.hour * 60 + now.minute
-    return sh * 60 + sm <= current <= eh * 60 + em
+    start = sh * 60 + sm
+    end = eh * 60 + em
+    if start <= end:
+        return start <= current <= end
+    return current >= start or current <= end
 
 
 def _is_throttled(agent_id: str, throttle_minutes: int, vera_state: dict) -> bool:
@@ -258,6 +263,7 @@ def decide(state: SystemState, rules: list[dict], os_root: str) -> list[Action]:
             action_type=rule["action"]["type"],
             params=params,
             reason=rule.get("reason", ""),
+            throttle_minutes=rule.get("throttle_minutes", 0),
         ))
     return actions
 
@@ -323,6 +329,7 @@ def sense(os_root: str) -> SystemState:
 
 def append_to_md(path: str, header: str, body: str) -> None:
     """Append a dated section to a markdown file."""
+    # Mirror of _append_to_md in vera_workflows.py — kept separate to avoid circular import
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
     existing = p.read_text() if p.exists() else ""
@@ -394,6 +401,8 @@ def act(actions: list[Action], state: SystemState, os_root: str) -> None:
                 stderr=subprocess.DEVNULL,
             )
             log.info(f"{LOG_TAG} {agent_id} launched in background (pid={proc.pid})")
+            if action.throttle_minutes > 0:
+                vera_state.setdefault("throttle", {})[action.params.get("agent", action.id)] = time.time()
 
         elif action.action_type == "hermes_workflow":
             workflow_name = action.params.get("workflow")
@@ -418,12 +427,15 @@ def act(actions: list[Action], state: SystemState, os_root: str) -> None:
                 log.info(f"{LOG_TAG} Telegram alert sent: {msg[:100]}")
             except Exception as e:
                 log.error(f"{LOG_TAG} Telegram alert failed: {e}")
+            if action.throttle_minutes > 0:
+                vera_state.setdefault("throttle", {})[action.params.get("agent", action.id)] = time.time()
 
         vera_state.setdefault("triggers_issued", []).append({
             "id": action.id,
             "at": time.time(),
             "reason": action.reason,
         })
+        vera_state["triggers_issued"] = vera_state["triggers_issued"][-100:]
 
 
 def main() -> int:
