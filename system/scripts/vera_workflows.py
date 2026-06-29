@@ -33,7 +33,7 @@ def call_hermes(prompt: str) -> str:
     """Call Hermes with plain mode. Returns stdout. Raises on failure."""
     hermes_bin = os.environ.get("HERMES_BIN", "/opt/hermes/.venv/bin/hermes")
     result = subprocess.run(
-        [hermes_bin, "-z", prompt],
+        [hermes_bin, "chat", "-Q", "-q", prompt],
         capture_output=True, text=True, timeout=300,
         env={**os.environ, "HERMES_HOME": "/opt/data"},
     )
