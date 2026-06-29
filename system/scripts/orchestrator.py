@@ -481,7 +481,7 @@ def act(actions: list[Action], state: SystemState, os_root: str) -> None:
             "at": time.time(),
             "reason": action.reason,
         })
-        vera_state["triggers_issued"] = vera_state["triggers_issued"][-100:]
+        vera_state["triggers_issued"] = vera_state["triggers_issued"][-50:]
 
 
 def main() -> int:
