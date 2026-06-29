@@ -663,6 +663,33 @@
         "content_pipeline"
       ],
       "status": "active"
+    },
+    "system.network_coordinator": {
+      "name": "Ren (Network Coordinator)",
+      "role": "API Rate Limiting & Queue Management",
+      "project": "network_coordinator",
+      "soul": "/opt/data/projects/network_coordinator/SOUL.md",
+      "memory": "/opt/data/projects/network_coordinator/MEMORY.md",
+      "capabilities": [
+        "api_rate_limiting",
+        "payload_fragmentation",
+        "exponential_backoff",
+        "task_queue_management",
+        "crash_recovery",
+        "mtu_compliance"
+      ],
+      "authority": "relay",
+      "data_reads": [],
+      "data_writes": [
+        "system/logs/network_coordinator.log",
+        "projects/network_coordinator/state.json"
+      ],
+      "constraints": [
+        "relay_only_no_content_modification",
+        "no_autonomous_api_initiation",
+        "no_soul_modification"
+      ],
+      "status": "active"
     }
   },
   "data_domains": {

@@ -34,6 +34,18 @@ rules:
     reason: "Jordan repeated failure — real-time alert"
     throttle_minutes: 120
 
+  - id: budget_exceeded_alert
+    priority: 3
+    trigger:
+      type: flag_newer_than_state
+      flag: data/vera/budget_alert_flag
+      state_key: last_budget_alert
+    action:
+      type: telegram_alert
+      message: "🚨 Vera: API budget exceeded — OpenRouter 403 detected by Ren (network_coordinator). All Hermes calls are failing. Check openrouter.ai → Settings → Limits."
+    reason: "OpenRouter budget cap hit — immediate action required"
+    throttle_minutes: 360
+
   - id: audit_learnings
     priority: 4
     trigger:
@@ -59,6 +71,7 @@ rules:
       agent: career.priya
     reason: "Priya output stale past search window"
     throttle_minutes: 30
+    max_daily_triggers: 9
 
   - id: career_jordan_ready
     priority: 6
@@ -73,6 +86,7 @@ rules:
       agent: career.jordan
     reason: "Priya succeeded and Jordan brief is missing"
     throttle_minutes: 30
+    max_daily_triggers: 9
 
   - id: vectors_stale
     priority: 7

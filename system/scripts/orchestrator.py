@@ -4,7 +4,7 @@
 from __future__ import annotations
 import json, os, subprocess, sys, time, logging, yaml
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -27,6 +27,7 @@ DEFAULT_VERA_STATE = {
     "last_health_report": None,
     "last_learnings_review": None,
     "throttle": {},
+    "daily_triggers": {},
     "triggers_issued": [],
 }
 
@@ -162,6 +163,42 @@ def _is_throttled(agent_id: str, throttle_minutes: int, vera_state: dict) -> boo
     return (time.time() - last_fail_ts) < throttle_minutes * 60
 
 
+def _check_daily_trigger_limit(rule_id: str, max_daily_triggers: int, vera_state: dict) -> bool:
+    """Check if rule has exceeded daily trigger limit. Returns True if firing is allowed."""
+    if max_daily_triggers <= 0:
+        return True
+
+    daily_triggers = vera_state.get("daily_triggers", {})
+    today = datetime.now(timezone.utc).date().isoformat()
+
+    rule_entry = daily_triggers.get(rule_id, {})
+    rule_date = rule_entry.get("date")
+    rule_count = rule_entry.get("count", 0)
+
+    # If date mismatch, reset counter (new day)
+    if rule_date != today:
+        return True
+
+    # Check if we've exceeded the limit
+    return rule_count < max_daily_triggers
+
+
+def _increment_daily_trigger(rule_id: str, vera_state: dict) -> None:
+    """Increment daily trigger counter for a rule."""
+    daily_triggers = vera_state.setdefault("daily_triggers", {})
+    today = datetime.now(timezone.utc).date().isoformat()
+
+    rule_entry = daily_triggers.get(rule_id, {"date": today, "count": 0})
+    rule_date = rule_entry.get("date")
+
+    # Reset if date changed
+    if rule_date != today:
+        rule_entry = {"date": today, "count": 0}
+
+    rule_entry["count"] = rule_entry.get("count", 0) + 1
+    daily_triggers[rule_id] = rule_entry
+
+
 def evaluate_trigger(trigger: dict, state: SystemState, os_root: str) -> tuple[bool, dict]:
     """Return (fires, extra_params). extra_params passed into Action.params."""
     t_type = trigger["type"]
@@ -256,6 +293,12 @@ def decide(state: SystemState, rules: list[dict], os_root: str) -> list[Action]:
         if agent_id and throttle_min:
             if _is_throttled(agent_id, throttle_min, state.vera_state):
                 log.info(f"{LOG_TAG} [{rule['id']}] throttled — skipping {agent_id}")
+                continue
+        # daily trigger limit check
+        max_daily = rule.get("max_daily_triggers", 0)
+        if max_daily > 0:
+            if not _check_daily_trigger_limit(rule["id"], max_daily, state.vera_state):
+                log.info(f"{LOG_TAG} [{rule['id']}] daily limit ({max_daily}) exceeded — skipping")
                 continue
         params = {**rule.get("action", {}), **extra}
         actions.append(Action(
@@ -403,6 +446,7 @@ def act(actions: list[Action], state: SystemState, os_root: str) -> None:
             log.info(f"{LOG_TAG} {agent_id} launched in background (pid={proc.pid})")
             if action.throttle_minutes > 0:
                 vera_state.setdefault("throttle", {})[action.params.get("agent", action.id)] = time.time()
+            _increment_daily_trigger(action.id, vera_state)
 
         elif action.action_type == "hermes_workflow":
             workflow_name = action.params.get("workflow")
@@ -415,6 +459,7 @@ def act(actions: list[Action], state: SystemState, os_root: str) -> None:
                 log.info(f"{LOG_TAG} Workflow {workflow_name} complete: {result}")
             except Exception as e:
                 log.error(f"{LOG_TAG} Workflow {workflow_name} failed: {e}")
+            _increment_daily_trigger(action.id, vera_state)
 
         elif action.action_type == "telegram_alert":
             msg = action.params.get("message", action.reason)
@@ -429,6 +474,7 @@ def act(actions: list[Action], state: SystemState, os_root: str) -> None:
                 log.error(f"{LOG_TAG} Telegram alert failed: {e}")
             if action.throttle_minutes > 0:
                 vera_state.setdefault("throttle", {})[action.params.get("agent", action.id)] = time.time()
+            _increment_daily_trigger(action.id, vera_state)
 
         vera_state.setdefault("triggers_issued", []).append({
             "id": action.id,
