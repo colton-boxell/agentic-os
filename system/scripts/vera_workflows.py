@@ -1,6 +1,7 @@
 """Vera — Hermes workflow handlers."""
 from __future__ import annotations
-import json, os, subprocess, time, logging
+import fcntl, json, os, subprocess, time, logging
+from typing import Any
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -38,7 +39,7 @@ def call_hermes(prompt: str) -> str:
         env={**os.environ, "HERMES_HOME": "/opt/data"},
     )
     if result.returncode != 0:
-        raise RuntimeError(f"Hermes exited {result.returncode}: {result.stderr[:200]}")
+        raise RuntimeError(f"Hermes exited {result.returncode}: {result.stderr[:2000]}")
     output = result.stdout.strip()
     if not output:
         raise RuntimeError("Hermes returned empty response")
@@ -48,10 +49,13 @@ def call_hermes(prompt: str) -> str:
 def _append_to_md(path: str, header: str, body: str) -> None:
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    existing = p.read_text() if p.exists() else ""
-    tmp = p.with_suffix(".tmp")
-    tmp.write_text(existing + f"\n{header}\n{body}\n")
-    os.replace(tmp, p)
+    with open(p, "a") as lock_fd:
+        fcntl.flock(lock_fd, fcntl.LOCK_EX)
+        existing = p.read_text() if p.exists() else ""
+        tmp = p.with_suffix(".tmp")
+        tmp.write_text(existing + f"\n{header}\n{body}\n")
+        os.replace(tmp, p)
+        fcntl.flock(lock_fd, fcntl.LOCK_UN)
 
 
 def _load_soul() -> str:
@@ -75,11 +79,25 @@ def _load_manifest() -> dict:
         return {}
     try:
         return json.loads(manifest_path.read_text())
-    except Exception:
-        return {}
+    except json.JSONDecodeError as e:
+        log.error(f"[vera] Manifest corrupt: {e}")
+        raise
 
 
 _MANIFEST: dict = _load_manifest()
+
+
+def get_learnings_map() -> dict[str, str]:
+    """Load manifest on demand and return agent_id → LEARNINGS.md path map."""
+    manifest = _load_manifest()
+    result: dict[str, str] = {}
+    for agent_id, cfg in manifest.get("agents", {}).items():
+        soul = cfg.get("soul", "")
+        if soul:
+            project_dir = str(Path(soul).parent)
+            learnings = Path(project_dir) / "LEARNINGS.md"
+            result[agent_id] = str(learnings)
+    return result
 
 
 # Map agent_id → absolute path of LEARNINGS.md.
@@ -100,7 +118,7 @@ MANIFEST_AGENT_LEARNINGS: dict[str, str] = _build_learnings_map()
 
 # ── Workflow 1: learnings_routing ──────────────────────────────────────────────
 
-def learnings_routing(state, vera_state: dict, os_root: str, params: dict) -> str:
+def learnings_routing(state: Any, vera_state: dict, os_root: str, params: dict) -> str:
     """Distil SUGGESTIONS.md findings into per-agent LEARNINGS.md files."""
     suggestions_path = Path(os_root) / "data" / "audit" / "SUGGESTIONS.md"
     if not suggestions_path.exists():
@@ -130,10 +148,10 @@ def learnings_routing(state, vera_state: dict, os_root: str, params: dict) -> st
         # strip markdown fences if present
         raw = _strip_json_fences(raw)
         routing: dict[str, list[str]] = json.loads(raw)
-    except Exception as e:
-        log.error(f"{LOG_TAG} learnings_routing: hermes/parse failed — {e}")
+    except (json.JSONDecodeError, RuntimeError) as e:
+        log.exception(f"{LOG_TAG} learnings_routing: hermes/parse failed — {e}")
         vera_state["audit_last_processed"] = time.time()
-        return f"failed: {e}"
+        raise
 
     written = []
     for agent_id, findings in routing.items():
@@ -181,7 +199,7 @@ def _get_agent_project_dir(os_root: str, agent_id: str) -> str:
     return str(Path(PROJECTS_ROOT) / agent_id.split(".")[0])
 
 
-def failure_diagnosis(state, vera_state: dict, os_root: str, params: dict) -> str:
+def failure_diagnosis(state: Any, vera_state: dict, os_root: str, params: dict) -> str:
     """Diagnose a failing agent using Hermes. Write to MEMORY.md. Update throttle."""
     agent_id = params.get("agent_id", "unknown")
     today = _today()

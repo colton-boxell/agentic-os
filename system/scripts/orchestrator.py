@@ -47,6 +47,7 @@ class SystemState:
     vector_index_age_hours: Optional[float]
     pending_registration_nonempty: bool
     audit_last_run: Optional[float]
+    audit_critical_pending: bool
     current_time: float
     vera_state: dict
 
@@ -360,11 +361,21 @@ def sense(os_root: str) -> SystemState:
     audit_flag = Path(os_root) / "data" / "audit" / ".last_run"
     audit_last_run: Optional[float] = audit_flag.stat().st_mtime if audit_flag.exists() else None
 
+    # check SUGGESTIONS.md for unresolved CRITICAL status
+    audit_critical_pending = False
+    suggestions_path = Path(os_root) / "data" / "audit" / "SUGGESTIONS.md"
+    if suggestions_path.exists():
+        try:
+            audit_critical_pending = "**Overall Status: CRITICAL" in suggestions_path.read_text()
+        except Exception:
+            audit_critical_pending = False
+
     return SystemState(
         agents=agents,
         vector_index_age_hours=vector_age_hours,
         pending_registration_nonempty=pending_nonempty,
         audit_last_run=audit_last_run,
+        audit_critical_pending=audit_critical_pending,
         current_time=time.time(),
         vera_state=vera_state,
     )
@@ -494,7 +505,8 @@ def main() -> int:
         log.info(
             f"{LOG_TAG} Sensed {len(state.agents)} agents, "
             f"audit_last_run={state.audit_last_run}, "
-            f"pending={state.pending_registration_nonempty}"
+            f"audit_critical={state.audit_critical_pending}, "
+            f"pending={state.pending_registration_nonempty or state.audit_critical_pending}"
         )
     except Exception as e:
         log.error(f"{LOG_TAG} sense() failed: {e}")
