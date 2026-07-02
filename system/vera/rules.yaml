@@ -62,7 +62,7 @@ rules:
     trigger:
       type: data_stale
       path: data/career/top_roles_today.md
-      max_age_hours: 25
+      max_age_hours: 36
       time_window: "10:00-23:59"
       timezone: America/Edmonton
     action:
@@ -71,7 +71,7 @@ rules:
       agent: career.priya
     reason: "Priya output stale past search window"
     throttle_minutes: 30
-    max_daily_triggers: 9
+    max_daily_triggers: 1
 
   - id: career_jordan_ready
     priority: 6
