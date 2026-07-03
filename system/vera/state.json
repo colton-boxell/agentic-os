@@ -1,144 +1,27 @@
 {
-  "last_pass": 1782709201.8818283,
-  "audit_last_processed": null,
-  "last_synthesis": 1782286936.330413,
+  "last_pass": 1783116001.1559038,
+  "audit_last_processed": 1782878494.3801544,
+  "last_synthesis": 1782892360.691206,
   "last_health_report": 1782287173.317624,
   "last_learnings_review": 1782615614.0783336,
   "throttle": {
-    "career.priya": 1782702001.8877058
+    "career.priya": 1782968401.7567492
   },
-  "daily_triggers": {},
+  "daily_triggers": {
+    "career_priya_stale": {
+      "date": "2026-07-02",
+      "count": 6
+    },
+    "audit_learnings": {
+      "date": "2026-07-01",
+      "count": 1
+    },
+    "cross_agent_synthesis": {
+      "date": "2026-07-01",
+      "count": 1
+    }
+  },
   "triggers_issued": [
-    {
-      "id": "pending_registration",
-      "at": 1782643801.0966306,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782644401.1971262,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782645001.2882078,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782645601.4238284,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782646201.5395694,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782646801.6400893,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782647401.7872572,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782648001.9029872,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782648602.018811,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782649201.1511052,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782649801.259479,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782650401.3652813,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782651001.4848886,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782651601.5959978,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782652201.6901138,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782652801.8188653,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782653401.9263213,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782654002.0273402,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782654601.1569538,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782655201.2523139,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782655801.3514044,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782656401.4848602,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782657001.590164,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782657601.6872149,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782658201.8067036,
-      "reason": "Pending registrations need human attention"
-    },
-    {
-      "id": "pending_registration",
-      "at": 1782658801.9127052,
-      "reason": "Pending registrations need human attention"
-    },
     {
       "id": "career_priya_stale",
       "at": 1782662401.1008797,
@@ -258,6 +141,136 @@
       "id": "pending_registration",
       "at": 1782702001.8880932,
       "reason": "Pending registrations need human attention"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782795601.1328185,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782835201.730677,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782838801.8882828,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782842402.039167,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782846001.1639996,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782849601.2794335,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782853201.4146616,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782856802.0142481,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782860401.3331308,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782864001.543967,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782867601.6883433,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782871201.8157525,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782874801.9686856,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "audit_learnings",
+      "at": 1782878494.3811471,
+      "reason": "Audit findings unprocessed \u2014 routing to agent LEARNINGS"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782878494.3818355,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782882001.3810291,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "cross_agent_synthesis",
+      "at": 1782892360.6918118,
+      "reason": "Weekly cross-agent synthesis due"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782921601.2379315,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782925201.359128,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782928801.5040534,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782950402.0855894,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782954001.21642,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782957601.3437805,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782961201.4738073,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782964801.6141903,
+      "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "career_priya_stale",
+      "at": 1782968401.7567623,
+      "reason": "Priya output stale past search window"
     }
   ]
 }

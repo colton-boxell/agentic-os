@@ -10,3 +10,161 @@
 [career_market_search] Updated: /opt/data/agentic-os-root/data/career/top_roles_today.md
 [career_market_search] Updated MEMORY.md search timestamp
 [career_market_search] Done
+[preflight:career_market_search] Running pre-flight checks for career_market_search at Wed Jun 24 04:00:01 MDT 2026
+[preflight:career_market_search] OK: Vector index is 0 days old
+[preflight:career_market_search] OK: Hermes and API key available
+[preflight:career_market_search] OK: Disk space OK (164927MB free)
+[preflight:career_market_search] Pre-flight complete — proceeding
+[career_market_search] Starting search for 2026-06-24
+[career_market_search] Calling hermes with web_search toolset...
+[career_market_search] ERROR: hermes exited with code 124
+[preflight:career_market_search] Running pre-flight checks for career_market_search at Thu Jun 25 04:00:01 MDT 2026
+[preflight:career_market_search] OK: Vector index is 0 days old
+[preflight:career_market_search] OK: Hermes and API key available
+[preflight:career_market_search] OK: Disk space OK (164783MB free)
+[preflight:career_market_search] Pre-flight complete — proceeding
+[career_market_search] Starting search for 2026-06-25
+[career_market_search] Calling hermes with web_search toolset...
+[career_market_search] Search complete (2445 chars)
+[career_market_search] Written: /opt/data/agentic-os-root/data/career/top_roles_2026-06-25.md
+[career_market_search] Updated: /opt/data/agentic-os-root/data/career/top_roles_today.md
+[career_market_search] Updated MEMORY.md search timestamp
+[career_market_search] Done
+[preflight:career_market_search] Running pre-flight checks for career_market_search at Fri Jun 26 04:00:01 MDT 2026
+[preflight:career_market_search] OK: Vector index is 0 days old
+[preflight:career_market_search] OK: Hermes and API key available
+[preflight:career_market_search] OK: Disk space OK (164769MB free)
+[preflight:career_market_search] Pre-flight complete — proceeding
+[career_market_search] Starting search for 2026-06-26
+[career_market_search] Calling hermes with web_search toolset...
+[career_market_search] ERROR: hermes exited with code 124
+[preflight:career_market_search] Running pre-flight checks for career_market_search at Sat Jun 27 04:00:01 MDT 2026
+[preflight:career_market_search] OK: Vector index is 0 days old
+[preflight:career_market_search] OK: Hermes and API key available
+[preflight:career_market_search] OK: Disk space OK (164687MB free)
+[preflight:career_market_search] Pre-flight complete — proceeding
+[career_market_search] Starting search for 2026-06-27
+[career_market_search] Calling hermes (attempt 1/3)...
+[career_market_search] Search complete (5571 chars)
+[career_market_search] Written: /opt/data/agentic-os-root/data/career/top_roles_2026-06-27.md
+[career_market_search] Updated: /opt/data/agentic-os-root/data/career/top_roles_today.md
+[career_market_search] Updated MEMORY.md search timestamp
+[career_market_search] Done
+[preflight:career_market_search] Running pre-flight checks for career_market_search at Sun Jun 28 04:00:01 MDT 2026
+[preflight:career_market_search] OK: Vector index is 0 days old
+[preflight:career_market_search] OK: Hermes and API key available
+[preflight:career_market_search] OK: Disk space OK (164579MB free)
+[preflight:career_market_search] Pre-flight complete — proceeding
+[career_market_search] Starting search for 2026-06-28
+[career_market_search] Calling hermes (attempt 1/3)...
+[career_market_search] ERROR: all 3 attempts failed — sending Vera alert
+[send_telegram] Sent OK
+[preflight:career_market_search] Running pre-flight checks for career_market_search at Mon Jun 29 04:00:01 MDT 2026
+[preflight:career_market_search] OK: Vector index is 0 days old
+[preflight:career_market_search] OK: Hermes and API key available
+[preflight:career_market_search] OK: Disk space OK (164486MB free)
+[preflight:career_market_search] Pre-flight complete — proceeding
+[career_market_search] Starting search for 2026-06-29
+[career_market_search] Calling hermes (attempt 1/3)...
+[career_market_search] WARN: hermes exited with code 1 on attempt 1
+
+session_id: 20260629_040011_c93960
+[career_market_search] Calling hermes (attempt 2/3)...
+[career_market_search] WARN: hermes exited with code 1 on attempt 2
+
+session_id: 20260629_040112_a2fa4c
+[career_market_search] Calling hermes (attempt 3/3)...
+[career_market_search] WARN: hermes exited with code 1 on attempt 3
+
+session_id: 20260629_040211_3c12d0
+[career_market_search] Search complete (66 chars)
+[career_market_search] ERROR: output too short (66 chars, minimum 200 required) — likely API error string
+[send_telegram] Sent OK
+[preflight:career_market_search] Running pre-flight checks for career_market_search at Tue Jun 30 04:00:01 MDT 2026
+[preflight:career_market_search] OK: Vector index is 0 days old
+[preflight:career_market_search] OK: Hermes and API key available
+[preflight:career_market_search] OK: Disk space OK (164415MB free)
+[preflight:career_market_search] Pre-flight complete — proceeding
+[career_market_search] Starting search for 2026-06-30
+[career_market_search] Calling hermes (attempt 1/3)...
+[career_market_search] WARN: hermes exited with code 1 on attempt 1
+
+session_id: 20260630_040012_3a4a3d
+[career_market_search] Calling hermes (attempt 2/3)...
+[career_market_search] WARN: hermes exited with code 1 on attempt 2
+
+session_id: 20260630_040110_891102
+[career_market_search] Calling hermes (attempt 3/3)...
+[career_market_search] WARN: hermes exited with code 1 on attempt 3
+
+session_id: 20260630_040208_79b967
+[career_market_search] Search complete (66 chars)
+[career_market_search] ERROR: output too short (66 chars, minimum 200 required) — likely API error string
+[send_telegram] Sent OK
+[preflight:career_market_search] Running pre-flight checks for career_market_search at Wed Jul  1 04:00:01 MDT 2026
+[preflight:career_market_search] OK: Vector index is 0 days old
+[preflight:career_market_search] OK: Hermes and API key available
+[preflight:career_market_search] OK: Disk space OK (164275MB free)
+[preflight:career_market_search] Pre-flight complete — proceeding
+[career_market_search] Starting search for 2026-07-01
+[career_market_search] Calling hermes (attempt 1/3)...
+[career_market_search] WARN: hermes exited with code 1 on attempt 1
+
+session_id: 20260701_040011_75d6e7
+[career_market_search] Calling hermes (attempt 2/3)...
+[career_market_search] WARN: hermes exited with code 1 on attempt 2
+
+session_id: 20260701_040110_5cfcd5
+[career_market_search] Calling hermes (attempt 3/3)...
+[career_market_search] WARN: hermes exited with code 1 on attempt 3
+
+session_id: 20260701_040210_b97194
+[career_market_search] Search complete (66 chars)
+[career_market_search] ERROR: output too short (66 chars, minimum 200 required) — likely API error string
+[send_telegram] Sent OK
+[preflight:career_market_search] Running pre-flight checks for career_market_search at Thu Jul  2 04:00:02 MDT 2026
+[preflight:career_market_search] OK: Vector index is 0 days old
+[preflight:career_market_search] OK: Hermes and API key available
+[preflight:career_market_search] OK: Disk space OK (164209MB free)
+[preflight:career_market_search] Pre-flight complete — proceeding
+[career_market_search] Starting search for 2026-07-02
+[career_market_search] Calling hermes (attempt 1/3)...
+[career_market_search] WARN: hermes exited with code 1 on attempt 1
+
+session_id: 20260702_040012_121bf4
+[career_market_search] Calling hermes (attempt 2/3)...
+[career_market_search] WARN: hermes exited with code 1 on attempt 2
+
+session_id: 20260702_040109_9d7e7b
+[career_market_search] Calling hermes (attempt 3/3)...
+[career_market_search] WARN: hermes exited with code 1 on attempt 3
+
+session_id: 20260702_040206_c25ec7
+[career_market_search] Search complete (219 chars)
+[career_market_search] Written: /opt/data/agentic-os-root/data/career/top_roles_2026-07-02.md
+[career_market_search] Updated: /opt/data/agentic-os-root/data/career/top_roles_today.md
+[career_market_search] Updated MEMORY.md search timestamp
+[career_market_search] Done
+[preflight:career_market_search] Running pre-flight checks for career_market_search at Fri Jul  3 04:00:01 MDT 2026
+[preflight:career_market_search] OK: Vector index is 0 days old
+[preflight:career_market_search] OK: Hermes and API key available
+[preflight:career_market_search] OK: Disk space OK (164091MB free)
+[preflight:career_market_search] Pre-flight complete — proceeding
+[career_market_search] Starting search for 2026-07-03
+[career_market_search] Calling hermes (attempt 1/3)...
+[career_market_search] WARN: hermes exited with code 1 on attempt 1
+
+session_id: 20260703_040011_55dad4
+[career_market_search] Calling hermes (attempt 2/3)...
+[career_market_search] WARN: hermes exited with code 1 on attempt 2
+
+session_id: 20260703_040100_1d646c
+[career_market_search] Calling hermes (attempt 3/3)...
+[career_market_search] WARN: hermes exited with code 1 on attempt 3
+
+session_id: 20260703_040149_7f7637
+[career_market_search] Search complete (251 chars)
+[career_market_search] Written: /opt/data/agentic-os-root/data/career/top_roles_2026-07-03.md
+[career_market_search] Updated: /opt/data/agentic-os-root/data/career/top_roles_today.md
+[career_market_search] Updated MEMORY.md search timestamp
+[career_market_search] Done

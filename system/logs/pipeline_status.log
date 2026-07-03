@@ -9,3 +9,71 @@
 Passed:
 ✓ daily_brief
 [pipeline_status] Telegram OK (4 failures, 1 successes)
+[pipeline_status] Health check for 2026-06-24 (DOW=3)
+[pipeline_status] Message: ⚠️ Pipeline issues — 2026-06-24
+
+❌ ingest_vectors — last run 2026-06-23, not today
+
+Passed:
+✓ daily_brief
+✓ career_market_search
+✓ jordan_market_review
+✓ trading_close
+[pipeline_status] Telegram OK (1 failures, 4 successes)
+[pipeline_status] Health check for 2026-06-25 (DOW=4)
+[pipeline_status] Message: ⚠️ Pipeline issues — 2026-06-25
+
+❌ ingest_vectors — last run 2026-06-24, not today
+
+Passed:
+✓ daily_brief
+✓ career_market_search
+✓ jordan_market_review
+✓ trading_close
+[pipeline_status] Telegram OK (1 failures, 4 successes)
+[pipeline_status] Health check for 2026-06-26 (DOW=5)
+[pipeline_status] Message: ⚠️ Pipeline issues — 2026-06-26
+
+❌ ingest_vectors — last run 2026-06-25, not today
+
+Passed:
+✓ daily_brief
+✓ career_market_search
+✓ jordan_market_review
+✓ trading_close
+[pipeline_status] Telegram OK (1 failures, 4 successes)
+[pipeline_status] Health check for 2026-06-27 (DOW=6)
+[pipeline_status] Message: ✅ Pipeline OK — 2026-06-27
+
+All 5 scheduled jobs completed successfully.
+[pipeline_status] Telegram OK (0 failures, 5 successes)
+[pipeline_status] Health check for 2026-06-28 (DOW=7)
+[pipeline_status] Message: ✅ Pipeline OK — 2026-06-28
+
+All 5 scheduled jobs completed successfully.
+[pipeline_status] Telegram OK (0 failures, 5 successes)
+[pipeline_status] Health check for 2026-06-29 (DOW=1)
+[pipeline_status] Message: ✅ Pipeline OK — 2026-06-29
+
+All 5 scheduled jobs completed successfully.
+[pipeline_status] Telegram OK (0 failures, 5 successes)
+[pipeline_status] Health check for 2026-06-30 (DOW=2)
+[pipeline_status] Message: ✅ Pipeline OK — 2026-06-30
+
+All 5 scheduled jobs completed successfully.
+[pipeline_status] Telegram OK (0 failures, 5 successes)
+[pipeline_status] Health check for 2026-07-01 (DOW=3)
+[pipeline_status] Message: ✅ Pipeline OK — 2026-07-01
+
+All 5 scheduled jobs completed successfully.
+[pipeline_status] Telegram OK (0 failures, 5 successes)
+[pipeline_status] Health check for 2026-07-02 (DOW=4)
+[pipeline_status] Message: ✅ Pipeline OK — 2026-07-02
+
+All 5 scheduled jobs completed successfully.
+[pipeline_status] Telegram OK (0 failures, 5 successes)
+[pipeline_status] Health check for 2026-07-03 (DOW=5)
+[pipeline_status] Message: ✅ Pipeline OK — 2026-07-03
+
+All 5 scheduled jobs completed successfully.
+[pipeline_status] Telegram OK (0 failures, 5 successes)

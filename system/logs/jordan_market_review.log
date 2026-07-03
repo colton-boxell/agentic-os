@@ -7,3 +7,81 @@
 [jordan_market_review] Updated: /opt/data/agentic-os-root/data/career/jordan_brief_today.md
 [jordan_market_review] Handoff logged: /opt/data/agentic-os-root/memory/short-term/priya_jordan_handoff_2026-06-23.md
 [jordan_market_review] Done
+[jordan_market_review] Starting strategic review for 2026-06-24
+[jordan_market_review] WARN: top_roles_today.md is 29706s old — may not be today's run
+[jordan_market_review] Priya output confirmed (29706s old, 21 lines)
+[jordan_market_review] Calling hermes for Jordan's strategic review...
+[jordan_market_review] ERROR: hermes exited with code 124
+[jordan_market_review] Starting strategic review for 2026-06-25
+[jordan_market_review] Priya output confirmed (1351s old, 28 lines)
+[jordan_market_review] Calling hermes for Jordan's strategic review...
+[jordan_market_review] ERROR: hermes exited with code 124
+[jordan_market_review] Starting strategic review for 2026-06-26
+[jordan_market_review] WARN: top_roles_today.md is 87751s old — may not be today's run
+[jordan_market_review] Priya output confirmed (87751s old, 28 lines)
+[jordan_market_review] Calling hermes for Jordan's strategic review...
+[jordan_market_review] ERROR: hermes exited with code 124
+[jordan_market_review] Starting strategic review for 2026-06-27
+[jordan_market_review] Priya output confirmed (1450s old, 77 lines)
+[jordan_market_review] Calling hermes (attempt 1/2)...
+[jordan_market_review] Review complete (4177 chars)
+[jordan_market_review] Written: /opt/data/agentic-os-root/data/career/jordan_brief_2026-06-27.md
+[jordan_market_review] Updated: /opt/data/agentic-os-root/data/career/jordan_brief_today.md
+[jordan_market_review] Handoff logged: /opt/data/agentic-os-root/memory/short-term/priya_jordan_handoff_2026-06-27.md
+[jordan_market_review] Done
+[jordan_market_review] Starting strategic review for 2026-06-28
+[jordan_market_review] WARN: top_roles_today.md is 87850s old — Priya may not have run recently; proceeding with best available data
+[jordan_market_review] Priya output confirmed (87850s old, 77 lines)
+[jordan_market_review] Calling hermes (attempt 1/2)...
+[jordan_market_review] ERROR: all 2 attempts failed — sending Vera alert
+[send_telegram] Sent OK
+[jordan_market_review] Starting strategic review for 2026-06-29
+[jordan_market_review] WARN: top_roles_today.md is 23605s old — may not be today's run
+[jordan_market_review] Priya output confirmed (23605s old, 11 lines)
+[jordan_market_review] Calling hermes (attempt 1/2)...
+[jordan_market_review] Review complete (1491 chars)
+[jordan_market_review] Written: /opt/data/agentic-os-root/data/career/jordan_brief_2026-06-29.md
+[jordan_market_review] Updated: /opt/data/agentic-os-root/data/career/jordan_brief_today.md
+[jordan_market_review] Handoff logged: /opt/data/agentic-os-root/memory/short-term/priya_jordan_handoff_2026-06-29.md
+[jordan_market_review] Done
+[jordan_market_review] Starting strategic review for 2026-06-30
+[jordan_market_review] WARN: top_roles_today.md is 110006s old — Priya may not have run recently; proceeding with best available data
+[jordan_market_review] Priya output confirmed (110006s old, 11 lines)
+[jordan_market_review] Calling hermes (attempt 1/2)...
+[jordan_market_review] Review complete (1570 chars)
+[jordan_market_review] Written: /opt/data/agentic-os-root/data/career/jordan_brief_2026-06-30.md
+[jordan_market_review] Updated: /opt/data/agentic-os-root/data/career/jordan_brief_today.md
+[jordan_market_review] Handoff logged: /opt/data/agentic-os-root/memory/short-term/priya_jordan_handoff_2026-06-30.md
+[jordan_market_review] Done
+[jordan_market_review] Starting strategic review for 2026-07-01
+[jordan_market_review] WARN: top_roles_today.md is 196405s old — Priya may not have run recently; proceeding with best available data
+[jordan_market_review] Priya output confirmed (196405s old, 11 lines)
+[jordan_market_review] Calling hermes (attempt 1/2)...
+[jordan_market_review] Review complete (2308 chars)
+[jordan_market_review] Written: /opt/data/agentic-os-root/data/career/jordan_brief_2026-07-01.md
+[jordan_market_review] Updated: /opt/data/agentic-os-root/data/career/jordan_brief_today.md
+[jordan_market_review] Handoff logged: /opt/data/agentic-os-root/memory/short-term/priya_jordan_handoff_2026-07-01.md
+[jordan_market_review] Done
+[jordan_market_review] Starting strategic review for 2026-07-02
+[jordan_market_review] Priya output confirmed (1666s old, 2 lines)
+[jordan_market_review] Calling hermes (attempt 1/2)...
+[jordan_market_review] Review complete (3209 chars)
+[jordan_market_review] Written: /opt/data/agentic-os-root/data/career/jordan_brief_2026-07-02.md
+[jordan_market_review] Updated: /opt/data/agentic-os-root/data/career/jordan_brief_today.md
+[jordan_market_review] Handoff logged: /opt/data/agentic-os-root/memory/short-term/priya_jordan_handoff_2026-07-02.md
+[jordan_market_review] Done
+[jordan_market_review] Starting strategic review for 2026-07-03
+[jordan_market_review] Priya output confirmed (1684s old, 2 lines)
+[jordan_market_review] Calling hermes (attempt 1/2)...
+[jordan_market_review] WARN: hermes exited with code 1 on attempt 1
+
+session_id: 20260703_043011_26443d
+[jordan_market_review] Calling hermes (attempt 2/2)...
+[jordan_market_review] WARN: hermes exited with code 1 on attempt 2
+
+session_id: 20260703_043050_4221fd
+[jordan_market_review] Review complete (251 chars)
+[jordan_market_review] Written: /opt/data/agentic-os-root/data/career/jordan_brief_2026-07-03.md
+[jordan_market_review] Updated: /opt/data/agentic-os-root/data/career/jordan_brief_today.md
+[jordan_market_review] Handoff logged: /opt/data/agentic-os-root/memory/short-term/priya_jordan_handoff_2026-07-03.md
+[jordan_market_review] Done

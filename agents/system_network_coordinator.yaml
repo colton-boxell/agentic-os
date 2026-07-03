@@ -1,0 +1,25 @@
+id: system.network_coordinator
+name: Ren (Network Coordinator)
+version: '1.0'
+project: network_coordinator
+soul: /opt/data/projects/network_coordinator/SOUL.md
+memory: /opt/data/projects/network_coordinator/MEMORY.md
+learnings: null
+schedule: null
+script: null
+output_dir: null
+log: /opt/data/agentic-os-root/system/logs/system.network_coordinator.log
+capabilities:
+- api_rate_limiting
+- payload_fragmentation
+- exponential_backoff
+- task_queue_management
+- crash_recovery
+- mtu_compliance
+boundaries:
+- no_content_modification
+- no_autonomous_api_initiation
+- no_soul_modification
+- relay_only_not_planner
+tools:
+- mcp_stdio

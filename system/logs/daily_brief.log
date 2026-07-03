@@ -30,3 +30,160 @@
 [daily_brief] Calling hermes -z ...
 [daily_brief] Message generated (867 chars)
 [daily_brief] Sent to Telegram OK
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Thu Jun 25 00:00:01 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] WARN: No dated career file for 2026-06-24 — will use top_roles_today.md fallback
+[preflight:daily_brief] WARN: No meal plan for 2026-W26 — meal section will be empty
+[preflight:daily_brief] OK: Disk space OK (164785MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-06-25 (Thursday), career data from 2026-06-24
+[daily_brief] WARNING: /opt/data/projects/grocery_planning/weekly/week_2026_W26.md not found
+[daily_brief] Training resolved: Phase: Recovery (Thursday Jun 25)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief (today fallback, 23 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] No storefront opportunity file yet — omitting section
+[daily_brief] No social post scheduled for 2026-06-25
+[daily_brief] Calling hermes -z ...
+[daily_brief] Message generated (899 chars)
+[daily_brief] Sent to Telegram OK
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Fri Jun 26 00:00:02 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] OK: Career data for 2026-06-25 found
+[preflight:daily_brief] WARN: No meal plan for 2026-W26 — meal section will be empty
+[preflight:daily_brief] OK: Disk space OK (164761MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-06-26 (Friday), career data from 2026-06-25
+[daily_brief] WARNING: /opt/data/projects/grocery_planning/weekly/week_2026_W26.md not found
+[daily_brief] Training resolved: Phase: Recovery (Friday Jun 26)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief (today fallback, 23 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] No storefront opportunity file yet — omitting section
+[daily_brief] No social post scheduled for 2026-06-26
+[daily_brief] Calling hermes -z ...
+[daily_brief] Message generated (864 chars)
+[daily_brief] Sent to Telegram OK
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Sat Jun 27 00:00:01 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] OK: Career data for 2026-06-26 found
+[preflight:daily_brief] WARN: No meal plan for 2026-W26 — meal section will be empty
+[preflight:daily_brief] OK: Disk space OK (164740MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-06-27 (Saturday), career data from 2026-06-26
+[daily_brief] WARNING: /opt/data/projects/grocery_planning/weekly/week_2026_W26.md not found
+[daily_brief] Training resolved: Phase: Recovery (Saturday Jun 27)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief (today fallback, 23 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] No storefront opportunity file yet — omitting section
+[daily_brief] No social post scheduled for 2026-06-27
+[daily_brief] Calling hermes with nvidia/nemotron-3-super-120b-a12b:free...
+[daily_brief] Model nvidia/nemotron-3-super-120b-a12b:free succeeded
+[daily_brief] Message generated (1147 chars)
+[daily_brief] Sent to Telegram OK
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Sun Jun 28 00:00:01 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] OK: Career data for 2026-06-27 found
+[preflight:daily_brief] WARN: No meal plan for 2026-W26 — meal section will be empty
+[preflight:daily_brief] OK: Disk space OK (164609MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-06-28 (Sunday), career data from 2026-06-27
+[daily_brief] WARNING: /opt/data/projects/grocery_planning/weekly/week_2026_W26.md not found
+[daily_brief] Training resolved: Outside macrocycle — no structured training scheduled for 2026-06-28.
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief for 2026-06-27 (39 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Vera flags loaded: 1 item(s)
+[daily_brief] No storefront opportunity file yet — omitting section
+[daily_brief] No social post scheduled for 2026-06-28
+[daily_brief] Calling hermes with nvidia/nemotron-3-super-120b-a12b:free...
+[daily_brief] Model nvidia/nemotron-3-super-120b-a12b:free succeeded
+[daily_brief] Message generated (950 chars)
+/opt/data/projects/scripts/daily_brief.sh: line 342: /opt/data/agentic-os-root/data/system/daily_brief/.last_success: No such file or directory
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Mon Jun 29 00:00:01 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] WARN: No dated career file for 2026-06-28 — will use top_roles_today.md fallback
+[preflight:daily_brief] OK: Meal plan for W27 found
+[preflight:daily_brief] OK: Disk space OK (164494MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-06-29 (Monday), career data from 2026-06-28
+[daily_brief] Training resolved: Phase: GPP (Week 1 — Monday Jun 29)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief (today fallback, 39 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Storefront opportunity loaded (age: 77519s)
+[daily_brief] No social post scheduled for 2026-06-29
+[daily_brief] Calling hermes with nvidia/nemotron-3-super-120b-a12b:free...
+[daily_brief] Model nvidia/nemotron-3-super-120b-a12b:free succeeded
+[daily_brief] Message generated (1193 chars)
+/opt/data/projects/scripts/daily_brief.sh: line 342: /opt/data/agentic-os-root/data/system/daily_brief/.last_success: No such file or directory
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Tue Jun 30 00:00:01 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] WARN: No dated career file for 2026-06-29 — will use top_roles_today.md fallback
+[preflight:daily_brief] OK: Meal plan for W27 found
+[preflight:daily_brief] OK: Disk space OK (164423MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-06-30 (Tuesday), career data from 2026-06-29
+[daily_brief] Training resolved: Phase: GPP (Week 1 — Tuesday Jun 30)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief for 2026-06-29 (18 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Storefront opportunity loaded (age: 163918s)
+[daily_brief] No social post scheduled for 2026-06-30
+[daily_brief] Calling hermes with nvidia/nemotron-3-super-120b-a12b:free...
+[daily_brief] Model nvidia/nemotron-3-super-120b-a12b:free succeeded
+[daily_brief] Message generated (1125 chars)
+/opt/data/projects/scripts/daily_brief.sh: line 342: /opt/data/agentic-os-root/data/system/daily_brief/.last_success: No such file or directory
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Wed Jul  1 00:00:01 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] WARN: No dated career file for 2026-06-30 — will use top_roles_today.md fallback
+[preflight:daily_brief] OK: Meal plan for W27 found
+[preflight:daily_brief] OK: Disk space OK (164286MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-07-01 (Wednesday), career data from 2026-06-30
+[daily_brief] Training resolved: Phase: GPP (Week 1 — Wednesday Jul 01)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief for 2026-06-30 (17 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Storefront opportunity loaded (age: 250318s)
+[daily_brief] No social post scheduled for 2026-07-01
+[daily_brief] Calling hermes with nvidia/nemotron-3-super-120b-a12b:free...
+[daily_brief] Model nvidia/nemotron-3-super-120b-a12b:free succeeded
+[daily_brief] Message generated (818 chars)
+/opt/data/projects/scripts/daily_brief.sh: line 342: /opt/data/agentic-os-root/data/system/daily_brief/.last_success: No such file or directory
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Thu Jul  2 00:00:01 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] OK: Career data for 2026-07-01 found
+[preflight:daily_brief] OK: Meal plan for W27 found
+[preflight:daily_brief] OK: Disk space OK (164142MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-07-02 (Thursday), career data from 2026-07-01
+[daily_brief] Training resolved: Phase: GPP (Week 1 — Thursday Jul 02)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief for 2026-07-01 (18 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Storefront opportunity loaded (age: 336719s)
+[daily_brief] No social post scheduled for 2026-07-02
+[daily_brief] Calling hermes with nvidia/nemotron-3-super-120b-a12b:free...
+[daily_brief] Model nvidia/nemotron-3-super-120b-a12b:free succeeded
+[daily_brief] Message generated (1174 chars)
+/opt/data/projects/scripts/daily_brief.sh: line 342: /opt/data/agentic-os-root/data/system/daily_brief/.last_success: No such file or directory
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Fri Jul  3 00:00:01 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] OK: Career data for 2026-07-02 found
+[preflight:daily_brief] OK: Meal plan for W27 found
+[preflight:daily_brief] OK: Disk space OK (164087MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-07-03 (Friday), career data from 2026-07-02
+[daily_brief] Training resolved: Phase: GPP (Week 1 — Friday Jul 03)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief for 2026-07-02 (22 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Storefront opportunity loaded (age: 423119s)
+[daily_brief] No social post scheduled for 2026-07-03
+[daily_brief] Calling hermes with nvidia/nemotron-3-super-120b-a12b:free...
+[daily_brief] WARN: nvidia/nemotron-3-super-120b-a12b:free failed (98 chars) — trying fallback
+[daily_brief] Calling hermes with nvidia/nemotron-3-nano-30b-a3b:free...
+[daily_brief] WARN: nvidia/nemotron-3-nano-30b-a3b:free failed (98 chars) — trying fallback
+/opt/data/projects/scripts/daily_brief.sh: line 322: MAX_ATTEMPTS: unbound variable

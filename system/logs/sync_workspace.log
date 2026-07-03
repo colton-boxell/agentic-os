@@ -47,3 +47,167 @@
 [2026-06-24 05:57:42] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/code_audit.md
 [2026-06-24 05:57:42] [INFO] SUMMARY: 1 symlinks created, 0 data dirs created, 1 agents registered, 0 manifest entries added, 1 memory stubs, 0 pending, 0 errors
 [2026-06-24 05:57:42] [INFO] === sync_workspace end ===
+[2026-06-24 07:37:39] [INFO] === sync_workspace start ===
+[2026-06-24 07:37:39] [INFO] symlink created: /opt/data/agentic-os-root/workspace/orchestrator -> /opt/data/projects/orchestrator
+[2026-06-24 07:37:39] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/system_vera.yaml
+[2026-06-24 07:37:39] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/orchestrator.md
+[2026-06-24 07:37:39] [INFO] SUMMARY: 1 symlinks created, 0 data dirs created, 1 agents registered, 0 manifest entries added, 1 memory stubs, 0 pending, 0 errors
+[2026-06-24 07:37:39] [INFO] === sync_workspace end ===
+[2026-06-24 20:00:01] [INFO] === sync_workspace start ===
+[2026-06-24 20:00:01] [INFO] symlink created: /opt/data/agentic-os-root/workspace/accounting_and_forecast_active -> /opt/data/projects/accounting_and_forecast_active
+[2026-06-24 20:00:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-24 20:00:01] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/accounting_and_forecast_active.md
+[2026-06-24 20:00:01] [INFO] symlink created: /opt/data/agentic-os-root/workspace/accounting_and_forecast_new -> /opt/data/projects/accounting_and_forecast_new
+[2026-06-24 20:00:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-24 20:00:01] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/accounting_and_forecast_new.md
+[2026-06-24 20:00:01] [INFO] SUMMARY: 2 symlinks created, 0 data dirs created, 2 agents registered, 0 manifest entries added, 2 memory stubs, 0 pending, 0 errors
+[2026-06-24 20:00:01] [INFO] === sync_workspace end ===
+[2026-06-24 20:00:01] [INFO] === sync_workspace start ===
+[2026-06-24 20:00:01] [INFO] symlink created: /opt/data/agentic-os-root/workspace/accounting_and_forecast_active -> /opt/data/projects/accounting_and_forecast_active
+[2026-06-24 20:00:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-24 20:00:01] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/accounting_and_forecast_active.md
+[2026-06-24 20:00:01] [INFO] symlink created: /opt/data/agentic-os-root/workspace/accounting_and_forecast_new -> /opt/data/projects/accounting_and_forecast_new
+[2026-06-24 20:00:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-24 20:00:01] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/accounting_and_forecast_new.md
+[2026-06-24 20:00:01] [INFO] SUMMARY: 2 symlinks created, 0 data dirs created, 2 agents registered, 0 manifest entries added, 2 memory stubs, 0 pending, 0 errors
+[2026-06-24 20:00:01] [INFO] === sync_workspace end ===
+[2026-06-25 20:00:01] [INFO] === sync_workspace start ===
+[2026-06-25 20:00:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-25 20:00:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-25 20:00:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-25 20:00:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/research_synthesis.yaml
+[2026-06-25 20:00:01] [INFO] manifest: added agent research.synthesis
+[2026-06-25 20:00:01] [INFO] manifest written: /opt/data/agentic-os-root/system/manifest.json
+[2026-06-25 20:00:01] [INFO] SUMMARY: 0 symlinks created, 0 data dirs created, 4 agents registered, 1 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-06-25 20:00:01] [INFO] === sync_workspace end ===
+[2026-06-25 20:00:01] [INFO] === sync_workspace start ===
+[2026-06-25 20:00:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-25 20:00:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-25 20:00:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-25 20:00:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/research_synthesis.yaml
+[2026-06-25 20:00:01] [INFO] manifest: added agent research.synthesis
+[2026-06-25 20:00:01] [INFO] manifest written: /opt/data/agentic-os-root/system/manifest.json
+[2026-06-25 20:00:01] [INFO] SUMMARY: 0 symlinks created, 0 data dirs created, 4 agents registered, 1 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-06-25 20:00:01] [INFO] === sync_workspace end ===
+[2026-06-26 20:00:01] [INFO] === sync_workspace start ===
+[2026-06-26 20:00:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-26 20:00:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-26 20:00:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-26 20:00:01] [INFO] SUMMARY: 0 symlinks created, 0 data dirs created, 3 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-06-26 20:00:01] [INFO] === sync_workspace end ===
+[2026-06-26 20:00:01] [INFO] === sync_workspace start ===
+[2026-06-26 20:00:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-26 20:00:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-26 20:00:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-26 20:00:01] [INFO] SUMMARY: 0 symlinks created, 0 data dirs created, 3 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-06-26 20:00:01] [INFO] === sync_workspace end ===
+[2026-06-27 15:30:01] [INFO] === sync_workspace start ===
+[2026-06-27 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-27 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-27 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-27 15:30:01] [INFO] symlink created: /opt/data/agentic-os-root/workspace/petty_cash -> /opt/data/projects/petty_cash
+[2026-06-27 15:30:01] [INFO] data dir created: /opt/data/agentic-os-root/data/petty_cash
+[2026-06-27 15:30:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/petty_cash_scout.yaml
+[2026-06-27 15:30:01] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/petty_cash.md
+[2026-06-27 15:30:01] [INFO] symlink created: /opt/data/agentic-os-root/workspace/system -> /opt/data/projects/system
+[2026-06-27 15:30:01] [WARN] no PROJECT.yaml: system -> pending
+[2026-06-27 15:30:01] [INFO] pending registration: 1 project(s) need manual handling
+[2026-06-27 15:30:01] [INFO] SUMMARY: 2 symlinks created, 1 data dirs created, 4 agents registered, 0 manifest entries added, 1 memory stubs, 1 pending, 0 errors
+[2026-06-27 15:30:01] [INFO] === sync_workspace end ===
+[2026-06-27 15:30:01] [INFO] === sync_workspace start ===
+[2026-06-27 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-27 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-27 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-27 15:30:01] [INFO] symlink created: /opt/data/agentic-os-root/workspace/petty_cash -> /opt/data/projects/petty_cash
+[2026-06-27 15:30:01] [INFO] data dir created: /opt/data/agentic-os-root/data/petty_cash
+[2026-06-27 15:30:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/petty_cash_scout.yaml
+[2026-06-27 15:30:01] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/petty_cash.md
+[2026-06-27 15:30:01] [INFO] symlink created: /opt/data/agentic-os-root/workspace/system -> /opt/data/projects/system
+[2026-06-27 15:30:01] [WARN] no PROJECT.yaml: system -> pending
+[2026-06-27 15:30:01] [INFO] pending registration: 1 project(s) need manual handling
+[2026-06-27 15:30:01] [INFO] SUMMARY: 2 symlinks created, 1 data dirs created, 4 agents registered, 0 manifest entries added, 1 memory stubs, 1 pending, 0 errors
+[2026-06-27 15:30:01] [INFO] === sync_workspace end ===
+[2026-06-28 15:30:01] [INFO] === sync_workspace start ===
+[2026-06-28 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-28 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-28 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-28 15:30:01] [WARN] no PROJECT.yaml: system -> pending
+[2026-06-28 15:30:01] [INFO] pending registration: 1 project(s) need manual handling
+[2026-06-28 15:30:01] [INFO] SUMMARY: 0 symlinks created, 0 data dirs created, 3 agents registered, 0 manifest entries added, 0 memory stubs, 1 pending, 0 errors
+[2026-06-28 15:30:01] [INFO] === sync_workspace end ===
+[2026-06-28 15:30:01] [INFO] === sync_workspace start ===
+[2026-06-28 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-28 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-28 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-28 15:30:01] [WARN] no PROJECT.yaml: system -> pending
+[2026-06-28 15:30:01] [INFO] pending registration: 1 project(s) need manual handling
+[2026-06-28 15:30:01] [INFO] SUMMARY: 0 symlinks created, 0 data dirs created, 3 agents registered, 0 manifest entries added, 0 memory stubs, 1 pending, 0 errors
+[2026-06-28 15:30:01] [INFO] === sync_workspace end ===
+[2026-06-29 15:30:01] [INFO] === sync_workspace start ===
+[2026-06-29 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-29 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-29 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-29 15:30:01] [INFO] symlink created: /opt/data/agentic-os-root/workspace/network_coordinator -> /opt/data/projects/network_coordinator
+[2026-06-29 15:30:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/system_network_coordinator.yaml
+[2026-06-29 15:30:01] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/network_coordinator.md
+[2026-06-29 15:30:01] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/system.md
+[2026-06-29 15:30:01] [INFO] SUMMARY: 1 symlinks created, 0 data dirs created, 4 agents registered, 0 manifest entries added, 2 memory stubs, 0 pending, 0 errors
+[2026-06-29 15:30:01] [INFO] === sync_workspace end ===
+[2026-06-29 15:30:01] [INFO] === sync_workspace start ===
+[2026-06-29 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-29 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-29 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-29 15:30:01] [INFO] symlink created: /opt/data/agentic-os-root/workspace/network_coordinator -> /opt/data/projects/network_coordinator
+[2026-06-29 15:30:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/system_network_coordinator.yaml
+[2026-06-29 15:30:01] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/network_coordinator.md
+[2026-06-29 15:30:01] [INFO] memory stub written: /opt/data/agentic-os-root/memory/long-term/system.md
+[2026-06-29 15:30:01] [INFO] SUMMARY: 1 symlinks created, 0 data dirs created, 4 agents registered, 0 manifest entries added, 2 memory stubs, 0 pending, 0 errors
+[2026-06-29 15:30:01] [INFO] === sync_workspace end ===
+[2026-06-30 15:30:01] [INFO] === sync_workspace start ===
+[2026-06-30 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-30 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-30 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-30 15:30:01] [INFO] SUMMARY: 0 symlinks created, 0 data dirs created, 3 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-06-30 15:30:01] [INFO] === sync_workspace end ===
+[2026-06-30 15:30:01] [INFO] === sync_workspace start ===
+[2026-06-30 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-30 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-30 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-06-30 15:30:01] [INFO] SUMMARY: 0 symlinks created, 0 data dirs created, 3 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-06-30 15:30:01] [INFO] === sync_workspace end ===
+[2026-07-01 15:30:01] [INFO] === sync_workspace start ===
+[2026-07-01 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-01 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-01 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-01 15:30:01] [INFO] SUMMARY: 0 symlinks created, 0 data dirs created, 3 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-01 15:30:01] [INFO] === sync_workspace end ===
+[2026-07-01 15:30:01] [INFO] === sync_workspace start ===
+[2026-07-01 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-01 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-01 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-01 15:30:01] [INFO] SUMMARY: 0 symlinks created, 0 data dirs created, 3 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-01 15:30:01] [INFO] === sync_workspace end ===
+[2026-07-02 15:30:01] [INFO] === sync_workspace start ===
+[2026-07-02 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-02 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-02 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-02 15:30:01] [INFO] SUMMARY: 0 symlinks created, 0 data dirs created, 3 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-02 15:30:01] [INFO] === sync_workspace end ===
+[2026-07-02 15:30:01] [INFO] === sync_workspace start ===
+[2026-07-02 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-02 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-02 15:30:01] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-02 15:30:01] [INFO] SUMMARY: 0 symlinks created, 0 data dirs created, 3 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-02 15:30:01] [INFO] === sync_workspace end ===
+[2026-07-03 15:30:02] [INFO] === sync_workspace start ===
+[2026-07-03 15:30:02] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-03 15:30:02] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-03 15:30:02] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-03 15:30:02] [INFO] SUMMARY: 0 symlinks created, 0 data dirs created, 3 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-03 15:30:02] [INFO] === sync_workspace end ===
+[2026-07-03 15:30:02] [INFO] === sync_workspace start ===
+[2026-07-03 15:30:02] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-03 15:30:02] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-03 15:30:02] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-03 15:30:02] [INFO] SUMMARY: 0 symlinks created, 0 data dirs created, 3 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-03 15:30:02] [INFO] === sync_workspace end ===

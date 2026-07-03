@@ -1,65 +1,69 @@
 {
-  "generated_at": "2026-06-14T13:38:46.549936",
+  "generated_at": "2026-06-28T02:31:55.033219",
   "pairs": [
     [
-      "MRK",
-      "AMGN"
-    ],
-    [
-      "GIS",
-      "MKC"
+      "PH",
+      "ITW"
     ],
     [
       "DUK",
-      "PPL"
+      "SRE"
     ],
     [
-      "WFC",
-      "AXP"
+      "GS",
+      "MA"
     ],
     [
-      "SRE",
-      "XEL"
+      "HON",
+      "EMR"
     ],
     [
-      "INTC",
-      "CSCO"
-    ],
-    [
-      "JNJ",
-      "PFE"
-    ],
-    [
-      "AMD",
-      "CSCO"
-    ],
-    [
-      "PLD",
-      "VTR"
-    ],
-    [
-      "C",
-      "V"
-    ],
-    [
-      "PSX",
+      "MPC",
       "VLO"
     ],
     [
+      "AEP",
+      "XEL"
+    ],
+    [
+      "JPM",
+      "AXP"
+    ],
+    [
+      "KO",
+      "CL"
+    ],
+    [
+      "UNH",
+      "BMY"
+    ],
+    [
+      "MPC",
+      "PSX"
+    ],
+    [
+      "ABT",
+      "CI"
+    ],
+    [
+      "SPG",
+      "PSA"
+    ],
+    [
+      "PEP",
+      "CL"
+    ],
+    [
+      "GOOGL",
+      "NVDA"
+    ],
+    [
       "AMT",
-      "VTR"
+      "EQIX"
     ],
     [
-      "XOM",
-      "COP"
-    ],
-    [
-      "PG",
-      "CAG"
-    ],
-    [
-      "GE",
-      "EMR"
+      "AAPL",
+      "NVDA"
     ]
   ]
 }

@@ -1,0 +1,29 @@
+[generate_meal_plan] Running at Sat Jun 27 03:00:01 MDT 2026 — generating plan for 2026-W27
+[pc_express] 7 items need live fetch → /opt/data/projects/grocery_planning/fetch_needed.json
+  - stale tuscan bread
+  - bunch cavolo nero  or savoy cabbage
+  - sprig rosemary
+  - chicken pieces
+  - lardons or bacon
+  - bottle  burgundy or côtes du rhône
+  - mushrooms
+[pc_express] 23 cached / 7 need fetch.
+  [pc_express] Fetching: stale tuscan bread
+  [pc_express] Fetching: bunch cavolo nero  or savoy cabbage
+  [pc_express] Fetching: sprig rosemary
+  [pc_express] Fetching: chicken pieces
+  [pc_express] Fetching: lardons or bacon
+  [pc_express] Fetching: bottle  burgundy or côtes du rhône
+  [pc_express] Fetching: mushrooms
+[pc_express] Cache updated: 2 items — /opt/data/projects/grocery_planning/price_cache.yaml
+[pc_express] Auto-fetch: cached 2/7 prices
+[pc_express] --auto-fetch complete: 2 prices written to cache.
+Generating plan for 2026-W27  (budget: $115/week)
+Loaded 20 recipes from /opt/data/projects/cuisine
+[warn] Selected meals provide ~548g protein/week; target is 1120g. Add eggs/yogurt/protein staples.
+Selected 6 meals — estimated cost: $91.33
+Checking price cache for 30 ingredients...
+
+[generate_plan] Auto-fetching 7 missing prices from PC Express...
+Shopping list written to: /opt/data/projects/grocery_planning/weekly/week_2026_W27.md
+[generate_meal_plan] Done — week_2026_W27.md written to weekly/
