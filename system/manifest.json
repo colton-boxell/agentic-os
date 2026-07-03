@@ -21,7 +21,12 @@
         "data/career/top_roles_*.md"
       ],
       "data_writes": [],
-      "status": "active"
+      "status": "active",
+      "automation": {
+        "script": "/opt/data/projects/scripts/jordan_market_review.sh",
+        "schedule": "30 10 * * *",
+        "log": "system/logs/jordan_market_review.log"
+      }
     },
     "career.priya": {
       "name": "Priya Sharma",
@@ -181,14 +186,19 @@
         "data/trading/portfolio_state.json"
       ],
       "data_writes": [
-        "data/trading/performance_log.csv"
+        "/opt/data/projects/trading/performance_log.csv"
       ],
       "constraints": [
         "paper_capital_only",
         "no_live_deployment_without_human_approval",
         "hard_stop_overrides_quant_engine"
       ],
-      "status": "active"
+      "status": "active",
+      "automation": {
+        "script": "/opt/data/projects/scripts/trading_weekly_report.sh",
+        "schedule": "0 18 * * 0",
+        "log": "system/logs/trading_weekly_report.log"
+      }
     },
     "trading.intel": {
       "name": "Intelligence Engine",
@@ -302,7 +312,12 @@
       "data_writes": [
         "data/finance/processed/"
       ],
-      "status": "active"
+      "status": "active",
+      "automation": {
+        "script": "/opt/data/projects/scripts/finance_weekly_snapshot.sh",
+        "schedule": "30 18 * * 0",
+        "log": "system/logs/finance_weekly_snapshot.log"
+      }
     },
     "code_audit.cass": {
       "name": "Cass",
@@ -398,7 +413,7 @@
       ],
       "automation": {
         "script": "/opt/data/projects/scripts/orchestrator.sh",
-        "schedule": "*/10 6-14 * * *",
+        "schedule": "*/10 6-14 * * * + 0 0-5,15-23 * * * (heartbeat)",
         "log": "system/logs/vera.log"
       },
       "constraints": [
@@ -464,7 +479,7 @@
       ],
       "automation": {
         "script": "/opt/data/projects/scripts/system_health_report.sh",
-        "schedule": "0 2 * * *",
+        "schedule": "30 22 * * *",
         "log": "system/logs/health_report.log"
       },
       "constraints": [
@@ -564,7 +579,12 @@
         "human_review_required_before_distribution",
         "linkedin_approved_tools_only"
       ],
-      "status": "active"
+      "status": "active",
+      "automation": {
+        "script": "/opt/data/projects/scripts/social_post_pipeline.sh",
+        "schedule": "0 4 */2 * *",
+        "log": "system/logs/social_post_pipeline.log"
+      }
     },
     "research.james": {
       "name": "James Okafor",
@@ -650,7 +670,12 @@
         "no_upfront_cost_platforms",
         "sources_required_for_all_claims"
       ],
-      "status": "active"
+      "status": "active",
+      "automation": {
+        "script": "/opt/data/projects/scripts/ui_watcher.sh",
+        "schedule": "0 8,11,14,17,20 * * 1-5",
+        "log": "system/logs/ui_watcher.log"
+      }
     },
     "research.synthesis": {
       "name": "research.synthesis",
@@ -690,6 +715,56 @@
         "no_soul_modification"
       ],
       "status": "active"
+    },
+    "system.sync": {
+      "name": "Workspace Sync",
+      "role": "Nightly workspace/projects synchronization",
+      "project": "system",
+      "soul": null,
+      "memory": null,
+      "capabilities": [
+        "workspace_sync",
+        "project_registration"
+      ],
+      "authority": "read_write_local",
+      "data_reads": [
+        "workspace/",
+        "/opt/data/projects/"
+      ],
+      "data_writes": [
+        "workspace/"
+      ],
+      "automation": {
+        "script": "/opt/data/agentic-os-root/system/scripts/sync_workspace.py",
+        "schedule": "30 21 * * *",
+        "log": "system/logs/sync_workspace.log"
+      },
+      "status": "active"
+    },
+    "system.vectors": {
+      "name": "Vector Ingest",
+      "role": "Nightly memory vector index ingestion",
+      "project": "system",
+      "soul": null,
+      "memory": null,
+      "capabilities": [
+        "vector_ingestion",
+        "index_maintenance"
+      ],
+      "authority": "read_write_local",
+      "data_reads": [
+        "data/",
+        "memory/"
+      ],
+      "data_writes": [
+        "memory/vectors/index.db"
+      ],
+      "automation": {
+        "script": "/opt/data/agentic-os-root/system/scripts/ingest_vectors.py",
+        "schedule": "0 21 * * *",
+        "log": "system/logs/ingest_vectors.log"
+      },
+      "status": "active"
     }
   },
   "data_domains": {
@@ -715,57 +790,128 @@
       {
         "id": "daily_brief",
         "agent": "system.daily_brief",
-        "schedule": "0 6 * * *"
+        "schedule": "0 6 * * *",
+        "script": "/opt/data/projects/scripts/daily_brief.sh"
+      },
+      {
+        "id": "compile_context",
+        "agent": "career.priya",
+        "schedule": "0 8 * * *",
+        "script": "/opt/data/projects/career/scripts/compile_context.sh"
       },
       {
         "id": "career_market_search",
         "agent": "career.priya",
-        "schedule": "0 10 * * *"
+        "schedule": "0 10 * * *",
+        "script": "/opt/data/projects/scripts/career_market_search.sh"
+      },
+      {
+        "id": "jordan_market_review",
+        "agent": "career.jordan",
+        "schedule": "30 10 * * *",
+        "script": "/opt/data/projects/scripts/jordan_market_review.sh"
       },
       {
         "id": "trading_cycle",
         "agent": "trading.counsel",
-        "schedule": "*/5 7-13 * * 1-5"
+        "schedule": "*/5 7-13 * * 1-5",
+        "script": "/opt/data/projects/trading/run_cycle.sh"
       },
       {
         "id": "trading_close",
         "agent": "trading.counsel",
-        "schedule": "5 14 * * 1-5"
+        "schedule": "5 14 * * 1-5",
+        "script": "/opt/data/projects/scripts/trading_close.sh"
       },
       {
         "id": "trading_scanner",
         "agent": "trading.scanner",
-        "schedule": "0 6 * * 0"
+        "schedule": "0 6 * * 0",
+        "script": "/opt/data/projects/trading/scanner/scanner.py"
       },
       {
         "id": "amazon_storefront",
         "agent": "storefront.scout",
-        "schedule": "0 8 * * 0"
+        "schedule": "0 8 * * 0",
+        "script": "/opt/data/projects/scripts/amazon_storefront.sh"
+      },
+      {
+        "id": "generate_meal_plan",
+        "agent": "system.daily_brief",
+        "schedule": "0 9 * * 6",
+        "script": "/opt/data/projects/scripts/generate_meal_plan.sh"
+      },
+      {
+        "id": "social_post_pipeline",
+        "agent": "research.alex",
+        "schedule": "0 4 */2 * *",
+        "script": "/opt/data/projects/scripts/social_post_pipeline.sh"
+      },
+      {
+        "id": "product_watchdog",
+        "agent": "research.alex",
+        "schedule": "0 */2 * * *",
+        "script": "/opt/data/projects/scripts/product_watchdog.sh"
+      },
+      {
+        "id": "ui_watcher",
+        "agent": "petty_cash.scout",
+        "schedule": "0 8,11,14,17,20 * * 1-5",
+        "script": "/opt/data/projects/scripts/ui_watcher.sh"
+      },
+      {
+        "id": "ingest_vectors",
+        "agent": "system.vectors",
+        "schedule": "0 21 * * *",
+        "script": "/opt/data/agentic-os-root/system/scripts/ingest_vectors.py"
       },
       {
         "id": "sync_workspace",
         "agent": "system.sync",
-        "schedule": "0 2 * * *"
+        "schedule": "30 21 * * *",
+        "script": "/opt/data/agentic-os-root/system/scripts/sync_workspace.py"
+      },
+      {
+        "id": "pipeline_status",
+        "agent": "system.health_report",
+        "schedule": "0 22 * * *",
+        "script": "/opt/data/projects/scripts/pipeline_status.sh"
       },
       {
         "id": "system_health_report",
         "agent": "system.health_report",
-        "schedule": "0 2 * * *"
+        "schedule": "30 22 * * *",
+        "script": "/opt/data/projects/scripts/system_health_report.sh"
       },
       {
         "id": "code_audit",
         "agent": "code_audit.cass",
-        "schedule": "0 3 1,15 * *"
+        "schedule": "0 3 1,15 * *",
+        "script": "/opt/data/projects/scripts/code_audit.sh"
       },
       {
         "id": "vera_active",
         "agent": "system.vera",
-        "schedule": "*/10 6-14 * * *"
+        "schedule": "*/10 6-14 * * *",
+        "script": "/opt/data/projects/scripts/orchestrator.sh"
       },
       {
         "id": "vera_heartbeat",
         "agent": "system.vera",
-        "schedule": "0 * * * *"
+        "schedule": "0 0-5,15-23 * * *",
+        "script": "/opt/data/projects/scripts/orchestrator.sh"
+      },
+      {
+        "id": "trading_weekly_report",
+        "agent": "trading.risk",
+        "schedule": "0 18 * * 0",
+        "script": "/opt/data/projects/scripts/trading_weekly_report.sh"
+      },
+      {
+        "id": "finance_weekly_snapshot",
+        "agent": "finance.pipeline",
+        "schedule": "30 18 * * 0",
+        "script": "/opt/data/projects/scripts/finance_weekly_snapshot.sh"
       }
     ]
   }

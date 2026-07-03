@@ -264,4 +264,14 @@ def main():
 
 
 if __name__ == '__main__':
+    # single-instance guard: cron and Vera triggers must not overlap
+    import fcntl
+    _lock_dir = Path('/opt/data/agentic-os-root/system/locks')
+    _lock_dir.mkdir(parents=True, exist_ok=True)
+    _lock_fh = open(_lock_dir / 'ingest_vectors.lock', 'w')
+    try:
+        fcntl.flock(_lock_fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print('[ingest_vectors] another instance is running — skipping this run')
+        sys.exit(0)
     main()
