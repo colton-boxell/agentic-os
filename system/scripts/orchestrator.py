@@ -2,7 +2,7 @@
 """Vera — Agentic OS Orchestrator. Stateless sense→decide→act loop."""
 
 from __future__ import annotations
-import json, os, subprocess, sys, time, logging, yaml
+import json, os, subprocess, sys, tempfile, time, logging, yaml
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -60,15 +60,19 @@ def load_vera_state(os_root: str) -> dict:
         data = json.loads(path.read_text())
         # fill any missing keys from defaults
         return {**DEFAULT_VERA_STATE, **data}
-    except Exception:
+    except Exception as exc:
+        # A reset wipes throttles and daily trigger counters, so make it loud.
+        print(f"[vera] ERROR: state.json unreadable ({exc}); resetting to defaults", flush=True)
         return dict(DEFAULT_VERA_STATE)
 
 
 def save_vera_state(os_root: str, state: dict) -> None:
     path = Path(os_root) / "system" / "vera" / "state.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(state, indent=2))
+    # unique temp file per process: concurrent passes must not share a tmp path
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".state-", suffix=".tmp")
+    with os.fdopen(fd, "w") as fh:
+        fh.write(json.dumps(state, indent=2))
     os.replace(tmp, path)
 
 

@@ -70,7 +70,7 @@ rules:
       script: /opt/data/projects/scripts/career_market_search.sh
       agent: career.priya
     reason: "Priya output stale past search window"
-    throttle_minutes: 30
+    throttle_minutes: 120
     max_daily_triggers: 1
 
   - id: career_jordan_ready

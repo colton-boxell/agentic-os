@@ -1,0 +1,87 @@
+# common.sh — shared helpers for agentic OS automation scripts.
+# Usage:  source /opt/data/agentic-os-root/system/scripts/lib/common.sh
+# Provides: load_env, telegram_send, hermes_call_with_retry, with_lock
+
+OS_ROOT="${OS_ROOT:-/opt/data/agentic-os-root}"
+
+# load_env [file] — export every var in an env file (default /opt/data/.env)
+load_env() {
+  local file="${1:-/opt/data/.env}"
+  [[ -r "$file" ]] || { echo "[common] ERROR: env file unreadable: $file" >&2; return 1; }
+  set -a
+  # shellcheck disable=SC1090
+  source "$file"
+  set +a
+}
+
+# _telegram_token — canonical token lookup: channel env first, /opt/data/.env fallback
+_telegram_token() {
+  local f
+  for f in /opt/data/home/.claude/channels/telegram/.env /opt/data/.env; do
+    if [[ -r "$f" ]]; then
+      local tok
+      tok=$(grep -m1 '^TELEGRAM_BOT_TOKEN=' "$f" | cut -d= -f2- | tr -d '[:space:]')
+      [[ -n "$tok" ]] && { echo "$tok"; return 0; }
+    fi
+  done
+  return 1
+}
+
+# telegram_send "message" — send to the household chat; retries once; nonzero on failure
+telegram_send() {
+  local msg="${1:-}" chat_id="${TELEGRAM_CHAT_ID:-6642482228}"
+  [[ -n "$msg" ]] || { echo "[common] telegram_send: empty message" >&2; return 1; }
+  local token
+  token=$(_telegram_token) || { echo "[common] telegram_send: no bot token found" >&2; return 1; }
+  local payload
+  payload=$(TG_CHAT="$chat_id" python3 -c 'import json,os,sys; print(json.dumps({"chat_id": os.environ["TG_CHAT"], "text": sys.stdin.read()}))' <<< "$msg") || return 1
+  local attempt http_code
+  for attempt in 1 2; do
+    http_code=$(curl -s -o /tmp/telegram_send_resp.$$ -w "%{http_code}" --max-time 30 \
+      -X POST "https://api.telegram.org/bot${token}/sendMessage" \
+      -H "Content-Type: application/json" -d "$payload") || http_code="000"
+    if [[ "$http_code" == "200" ]]; then
+      rm -f /tmp/telegram_send_resp.$$
+      return 0
+    fi
+    echo "[common] telegram_send: HTTP $http_code (attempt $attempt/2)" >&2
+    [[ $attempt -lt 2 ]] && sleep 10
+  done
+  cat /tmp/telegram_send_resp.$$ >&2 2>/dev/null
+  rm -f /tmp/telegram_send_resp.$$
+  return 1
+}
+
+# hermes_call_with_retry <max_attempts> <timeout_s> <sleep_s> -- <cmd...>
+# Runs <cmd> up to max_attempts times under timeout. Echoes stdout ONLY on a
+# zero exit — partial output from failed attempts is discarded, never returned.
+# Returns 0 on first success, 1 after all attempts fail.
+hermes_call_with_retry() {
+  local max="$1" tmo="$2" pause="$3"; shift 3
+  [[ "${1:-}" == "--" ]] && shift
+  local attempt=0 out rc
+  while [[ $attempt -lt $max ]]; do
+    attempt=$((attempt + 1))
+    if out=$(timeout "$tmo" "$@"); then
+      printf '%s\n' "$out"
+      return 0
+    else
+      rc=$?
+    fi
+    echo "[common] hermes attempt $attempt/$max failed (exit $rc, ${#out} chars of partial output discarded)" >&2
+    [[ $attempt -lt $max ]] && sleep "$pause"
+  done
+  return 1
+}
+
+# with_lock <name> — take an exclusive non-blocking lock for the caller's lifetime.
+# Exits 0 (skip, not error) if another instance already holds it.
+with_lock() {
+  local name="$1"
+  mkdir -p "${OS_ROOT}/system/locks"
+  exec 9>"${OS_ROOT}/system/locks/${name}.lock"
+  if ! flock -n 9; then
+    echo "[common] ${name}: another instance is running — skipping this run"
+    exit 0
+  fi
+}
