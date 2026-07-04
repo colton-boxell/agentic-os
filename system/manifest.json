@@ -658,7 +658,7 @@
       "status": "active",
       "automation": {
         "script": "/opt/data/projects/scripts/ui_watcher.sh",
-        "schedule": "0 8,11,14,17,20 * * 1-5",
+        "schedule": "0 9 * * 1-5",
         "log": "system/logs/ui_watcher.log"
       }
     },
@@ -817,13 +817,13 @@
       {
         "id": "product_watchdog",
         "agent": "research.alex",
-        "schedule": "0 */2 * * *",
+        "schedule": "0 7 * * 1",
         "script": "/opt/data/projects/scripts/product_watchdog.sh"
       },
       {
         "id": "ui_watcher",
         "agent": "petty_cash.scout",
-        "schedule": "0 8,11,14,17,20 * * 1-5",
+        "schedule": "0 9 * * 1-5",
         "script": "/opt/data/projects/scripts/ui_watcher.sh"
       },
       {
