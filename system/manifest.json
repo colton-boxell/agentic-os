@@ -125,17 +125,12 @@
         "data/trading/pairs_state.json",
         "data/trading/portfolio_state.json"
       ],
-      "automation": {
-        "script": "/opt/data/projects/trading/run_cycle.sh",
-        "schedule": "*/5 7-13 * * 1-5",
-        "log": "system/logs/trading.log"
-      },
       "constraints": [
         "paper_capital_only",
         "no_live_deployment_without_human_approval",
         "6_month_positive_sharpe_required"
       ],
-      "status": "active"
+      "status": "deprecated"
     },
     "trading.quant": {
       "name": "Quant Engine",
@@ -165,7 +160,7 @@
         "no_live_deployment_without_human_approval",
         "6_month_positive_sharpe_required"
       ],
-      "status": "active"
+      "status": "deprecated"
     },
     "trading.risk": {
       "name": "Risk Engine",
@@ -193,12 +188,7 @@
         "no_live_deployment_without_human_approval",
         "hard_stop_overrides_quant_engine"
       ],
-      "status": "active",
-      "automation": {
-        "script": "/opt/data/projects/scripts/trading_weekly_report.sh",
-        "schedule": "0 18 * * 0",
-        "log": "system/logs/trading_weekly_report.log"
-      }
+      "status": "deprecated"
     },
     "trading.intel": {
       "name": "Intelligence Engine",
@@ -225,7 +215,7 @@
         "veto_only_no_trade_initiation",
         "openalice_dependency_non_critical"
       ],
-      "status": "active"
+      "status": "deprecated"
     },
     "trading.scanner": {
       "name": "Discovery Engine",
@@ -246,16 +236,11 @@
         "data/trading/discovered_pairs.json",
         "data/trading/cointegrated_pairs.csv"
       ],
-      "automation": {
-        "script": "/opt/data/projects/trading/scanner/scanner.py",
-        "schedule": "0 6 * * 0",
-        "log": "system/logs/trading_scanner.log"
-      },
       "constraints": [
         "paper_capital_only",
         "no_live_deployment_without_human_approval"
       ],
-      "status": "active"
+      "status": "deprecated"
     },
     "trading.strategies": {
       "name": "Strategies Engine",
@@ -290,7 +275,7 @@
       "skills": [
         "academic-research-skills:deep-research"
       ],
-      "status": "active"
+      "status": "deprecated"
     },
     "finance.pipeline": {
       "name": "Finance Pipeline",
@@ -812,24 +797,6 @@
         "script": "/opt/data/projects/scripts/jordan_market_review.sh"
       },
       {
-        "id": "trading_cycle",
-        "agent": "trading.counsel",
-        "schedule": "*/5 7-13 * * 1-5",
-        "script": "/opt/data/projects/trading/run_cycle.sh"
-      },
-      {
-        "id": "trading_close",
-        "agent": "trading.counsel",
-        "schedule": "5 14 * * 1-5",
-        "script": "/opt/data/projects/scripts/trading_close.sh"
-      },
-      {
-        "id": "trading_scanner",
-        "agent": "trading.scanner",
-        "schedule": "0 6 * * 0",
-        "script": "/opt/data/projects/trading/scanner/scanner.py"
-      },
-      {
         "id": "amazon_storefront",
         "agent": "storefront.scout",
         "schedule": "0 8 * * 0",
@@ -900,12 +867,6 @@
         "agent": "system.vera",
         "schedule": "0 0-5,15-23 * * *",
         "script": "/opt/data/projects/scripts/orchestrator.sh"
-      },
-      {
-        "id": "trading_weekly_report",
-        "agent": "trading.risk",
-        "schedule": "0 18 * * 0",
-        "script": "/opt/data/projects/scripts/trading_weekly_report.sh"
       },
       {
         "id": "finance_weekly_snapshot",
