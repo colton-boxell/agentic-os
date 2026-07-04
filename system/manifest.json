@@ -912,6 +912,13 @@
         "agent": "finance.pipeline",
         "schedule": "30 18 * * 0",
         "script": "/opt/data/projects/scripts/finance_weekly_snapshot.sh"
+      },
+      {
+        "id": "bridge_watchdog",
+        "agent": "system.mercurial_bridge",
+        "schedule": "*/10 * * * *",
+        "script": "/opt/data/projects/scripts/bridge_watchdog.sh",
+        "description": "Ensures agentic-bridge (127.0.0.1:8787) is running; restarts it on crash. Paired with @reboot cron for initial start."
       }
     ]
   }
