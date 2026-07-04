@@ -8602,3 +8602,47 @@ FileNotFoundError: [Errno 2] No such file or directory: '/opt/data/agentic-os-ro
 [2026-07-03 16:00:01] [INFO] [vera] Loaded 13 rule(s)
 [2026-07-03 16:00:01] [INFO] [vera] 0 action(s) queued: []
 [2026-07-03 16:00:01] [INFO] [vera] === vera end ===
+[preflight:vera] Running pre-flight checks for vera at Fri Jul  3 17:00:01 MDT 2026
+[preflight:vera] OK: Vector index is 0 days old
+[preflight:vera] OK: No specific preconditions for vera
+[preflight:vera] OK: Disk space OK (164047MB free)
+[preflight:vera] Pre-flight complete — proceeding
+[2026-07-03 17:00:01] [INFO] [vera] === vera start ===
+[2026-07-03 17:00:01] [INFO] [vera] OS_ROOT=/opt/data/agentic-os-root
+[2026-07-03 17:00:01] [INFO] [vera] Sensed 28 agents, audit_last_run=1782874896.1219618, audit_critical=True, pending=True
+[2026-07-03 17:00:01] [INFO] [vera] Loaded 13 rule(s)
+[2026-07-03 17:00:01] [INFO] [vera] 0 action(s) queued: []
+[2026-07-03 17:00:01] [INFO] [vera] === vera end ===
+[preflight:vera] Running pre-flight checks for vera at Fri Jul  3 18:00:01 MDT 2026
+[preflight:vera] OK: Vector index is 0 days old
+[preflight:vera] OK: No specific preconditions for vera
+[preflight:vera] OK: Disk space OK (164043MB free)
+[preflight:vera] Pre-flight complete — proceeding
+[2026-07-03 18:00:02] [INFO] [vera] === vera start ===
+[2026-07-03 18:00:02] [INFO] [vera] OS_ROOT=/opt/data/agentic-os-root
+[2026-07-03 18:00:02] [INFO] [vera] Sensed 28 agents, audit_last_run=1782874896.1219618, audit_critical=True, pending=True
+[2026-07-03 18:00:02] [INFO] [vera] Loaded 13 rule(s)
+[2026-07-03 18:00:02] [INFO] [vera] 0 action(s) queued: []
+[2026-07-03 18:00:02] [INFO] [vera] === vera end ===
+[preflight:vera] Running pre-flight checks for vera at Fri Jul  3 19:00:01 MDT 2026
+[preflight:vera] OK: Vector index is 0 days old
+[preflight:vera] OK: No specific preconditions for vera
+[preflight:vera] OK: Disk space OK (164037MB free)
+[preflight:vera] Pre-flight complete — proceeding
+[2026-07-03 19:00:01] [INFO] [vera] === vera start ===
+[2026-07-03 19:00:01] [INFO] [vera] OS_ROOT=/opt/data/agentic-os-root
+[2026-07-03 19:00:01] [INFO] [vera] Sensed 28 agents, audit_last_run=1782874896.1219618, audit_critical=True, pending=True
+[2026-07-03 19:00:01] [INFO] [vera] Loaded 13 rule(s)
+[2026-07-03 19:00:01] [INFO] [vera] 0 action(s) queued: []
+[2026-07-03 19:00:01] [INFO] [vera] === vera end ===
+[preflight:vera] Running pre-flight checks for vera at Fri Jul  3 20:00:01 MDT 2026
+[preflight:vera] OK: Vector index is 0 days old
+[preflight:vera] OK: No specific preconditions for vera
+[preflight:vera] OK: Disk space OK (164006MB free)
+[preflight:vera] Pre-flight complete — proceeding
+[2026-07-03 20:00:01] [INFO] [vera] === vera start ===
+[2026-07-03 20:00:01] [INFO] [vera] OS_ROOT=/opt/data/agentic-os-root
+[2026-07-03 20:00:01] [INFO] [vera] Sensed 28 agents, audit_last_run=1782874896.1219618, audit_critical=True, pending=True
+[2026-07-03 20:00:01] [INFO] [vera] Loaded 13 rule(s)
+[2026-07-03 20:00:01] [INFO] [vera] 0 action(s) queued: []
+[2026-07-03 20:00:01] [INFO] [vera] === vera end ===

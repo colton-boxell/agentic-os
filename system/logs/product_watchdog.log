@@ -613,3 +613,5 @@
 [product_watchdog] Calling Alex to generate new draft pool...
 [product_watchdog] ERROR: Alex draft generation failed
 /opt/data/projects/scripts/product_watchdog.sh: line 125: /usr/bin/timeout: Argument list too long
+[product_watchdog] Already processed: payhip_listing_paper2_APPROVED.md — nothing to do
+[product_watchdog] Already processed: payhip_listing_paper2_APPROVED.md — nothing to do

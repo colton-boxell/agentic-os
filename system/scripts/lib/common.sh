@@ -35,20 +35,21 @@ telegram_send() {
   token=$(_telegram_token) || { echo "[common] telegram_send: no bot token found" >&2; return 1; }
   local payload
   payload=$(TG_CHAT="$chat_id" python3 -c 'import json,os,sys; print(json.dumps({"chat_id": os.environ["TG_CHAT"], "text": sys.stdin.read()}))' <<< "$msg") || return 1
-  local attempt http_code
+  local resp attempt http_code
+  resp=$(umask 077 && mktemp -t telegram_send_resp.XXXXXX) || return 1
   for attempt in 1 2; do
-    http_code=$(curl -s -o /tmp/telegram_send_resp.$$ -w "%{http_code}" --max-time 30 \
+    http_code=$(curl -s -o "$resp" -w "%{http_code}" --max-time 30 \
       -X POST "https://api.telegram.org/bot${token}/sendMessage" \
       -H "Content-Type: application/json" -d "$payload") || http_code="000"
     if [[ "$http_code" == "200" ]]; then
-      rm -f /tmp/telegram_send_resp.$$
+      rm -f "$resp"
       return 0
     fi
     echo "[common] telegram_send: HTTP $http_code (attempt $attempt/2)" >&2
     [[ $attempt -lt 2 ]] && sleep 10
   done
-  cat /tmp/telegram_send_resp.$$ >&2 2>/dev/null
-  rm -f /tmp/telegram_send_resp.$$
+  cat "$resp" >&2 2>/dev/null
+  rm -f "$resp"
   return 1
 }
 

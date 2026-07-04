@@ -305,21 +305,34 @@ def cross_agent_synthesis(state, vera_state: dict, os_root: str, params: dict) -
         "Identify cross-domain patterns, correlations, or compounding risks that "
         "no single agent can see. Anchor findings to the north-star goals above "
         "where relevant — surface anything that accelerates or threatens Tier 1 "
-        "($160k–$200k combined income). Return a JSON array of findings (max 3). "
-        "Each finding: {finding, agents_implicated, recommended_action}. "
-        "Only include genuinely cross-domain findings — skip single-agent issues.\n\n"
+        "($160k–$200k combined income).\n"
+        "Return a JSON object with two keys:\n"
+        '  "findings": array (max 3) of {finding, agents_implicated, recommended_action} '
+        "— only genuinely cross-domain findings, skip single-agent issues;\n"
+        '  "proposed_workflows": array (max 3) of {name, purpose, trigger, '
+        "agents_involved, first_step} — NEW automations composable from the "
+        "existing agents above that would advance lifestyle optimization, "
+        "financial planning, or digital wealth creation. Only propose workflows "
+        "the existing agents and data files could actually support.\n\n"
         f"AGENT MEMORIES:\n{memories_block}\n\n"
-        "Return ONLY a valid JSON array."
+        "Return ONLY valid JSON."
     )
 
     try:
         raw = call_hermes(prompt)
         raw = _strip_json_fences(raw)
-        findings: list[dict] = json.loads(raw)
+        parsed = json.loads(raw)
     except Exception as e:
         log.error(f"{LOG_TAG} cross_agent_synthesis: hermes/parse failed — {e}")
         vera_state["last_synthesis"] = time.time()
         return f"failed: {e}"
+
+    # new shape: {"findings": [...], "proposed_workflows": [...]}; legacy: bare array
+    if isinstance(parsed, dict):
+        findings = parsed.get("findings", [])
+        proposals = parsed.get("proposed_workflows", [])
+    else:
+        findings, proposals = parsed, []
 
     lines = [f"# Cross-Agent Synthesis — {today}\n"]
     for i, f in enumerate(findings[:3], 1):
@@ -333,8 +346,28 @@ def cross_agent_synthesis(state, vera_state: dict, os_root: str, params: dict) -
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text("\n".join(lines))
 
+    n_props = 0
+    if proposals:
+        plines = [f"# Proposed Workflows — {today}\n",
+                  "New automations Vera suggests composing from existing agents. "
+                  "Human review required before any implementation.\n"]
+        for i, p in enumerate(proposals[:3], 1):
+            plines.append(f"## Proposal {i}: {p.get('name', 'unnamed')}")
+            plines.append(f"**Purpose:** {p.get('purpose', '')}")
+            plines.append(f"**Trigger:** {p.get('trigger', '')}")
+            plines.append(f"**Agents:** {', '.join(p.get('agents_involved', []))}")
+            plines.append(f"**First step:** {p.get('first_step', '')}\n")
+        proposals_path = Path(os_root) / "data" / "vera" / f"proposals_{today}.md"
+        proposals_path.write_text("\n".join(plines))
+        # stable pointer for daily_brief (brief_flags.json is cleared every pass)
+        (Path(os_root) / "data" / "vera" / ".latest_proposals").write_text(
+            str(proposals_path) + "\n"
+        )
+        n_props = len(proposals[:3])
+
     vera_state["last_synthesis"] = time.time()
-    summary = f"Synthesis complete — {len(findings)} finding(s) → {report_path.name}"
+    summary = (f"Synthesis complete — {len(findings)} finding(s), "
+               f"{n_props} workflow proposal(s) → {report_path.name}")
     _append_to_md(MEMORY_PATH, f"## [{today}] cross_agent_synthesis", f"- {summary}")
     log.info(f"{LOG_TAG} {summary}")
     return summary
