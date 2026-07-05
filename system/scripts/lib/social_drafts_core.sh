@@ -13,7 +13,7 @@ SDC_PRODUCT_DIR="$SDC_RS_ROOT/product"
 SDC_DRAFTS_DIR="$SDC_RS_ROOT/marketing/social_media/drafts"
 SDC_ARCHIVE_BASE="$SDC_DRAFTS_DIR/archive"
 SDC_SOUL_PATH="$SDC_RS_ROOT/marketing/social_media/SOUL.md"
-SDC_MODEL="nvidia/nemotron-3-super-120b-a12b:free"
+SDC_MODEL="google/gemini-2.5-flash"
 
 generate_draft_pool() {
   local approved_file="$1" log_tag="$2"
