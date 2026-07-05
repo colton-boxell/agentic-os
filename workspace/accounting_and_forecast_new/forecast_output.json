@@ -1,0 +1,43 @@
+{
+  "generated": "2026-07-04T21:47:19.357039",
+  "assumptions": {
+    "monthly_income": 588.41,
+    "monthly_living": 233.9,
+    "months_of_data": 5.7
+  },
+  "strategies": {
+    "minimum": {
+      "payoff_months": {
+        "td_visa_7379": null,
+        "pc_mastercard": null,
+        "consolidation_loan": null,
+        "loc_4018412": 1
+      },
+      "nw_zero_month": null,
+      "total_interest": 45004.85,
+      "final_net_worth": -38130.86
+    },
+    "avalanche": {
+      "payoff_months": {
+        "td_visa_7379": null,
+        "pc_mastercard": null,
+        "consolidation_loan": null,
+        "loc_4018412": 1
+      },
+      "nw_zero_month": null,
+      "total_interest": 45004.85,
+      "final_net_worth": -38130.86
+    },
+    "snowball": {
+      "payoff_months": {
+        "td_visa_7379": null,
+        "pc_mastercard": null,
+        "consolidation_loan": null,
+        "loc_4018412": 1
+      },
+      "nw_zero_month": null,
+      "total_interest": 45004.85,
+      "final_net_worth": -38130.86
+    }
+  }
+}

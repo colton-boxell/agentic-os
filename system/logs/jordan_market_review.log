@@ -85,3 +85,33 @@ session_id: 20260703_043050_4221fd
 [jordan_market_review] Updated: /opt/data/agentic-os-root/data/career/jordan_brief_today.md
 [jordan_market_review] Handoff logged: /opt/data/agentic-os-root/memory/short-term/priya_jordan_handoff_2026-07-03.md
 [jordan_market_review] Done
+[jordan_market_review] Starting strategic review for 2026-07-04
+[jordan_market_review] Priya output confirmed (1681s old, 2 lines)
+[jordan_market_review] Calling hermes (attempt 1/2)...
+[jordan_market_review] WARN: hermes exited with code 1 on attempt 1
+
+session_id: 20260704_103011_9e4f12
+[jordan_market_review] Calling hermes (attempt 2/2)...
+[jordan_market_review] WARN: hermes exited with code 1 on attempt 2
+
+session_id: 20260704_103051_23a73c
+[jordan_market_review] Review complete (251 chars)
+[jordan_market_review] Written: /opt/data/agentic-os-root/data/career/jordan_brief_2026-07-04.md
+[jordan_market_review] Updated: /opt/data/agentic-os-root/data/career/jordan_brief_today.md
+[jordan_market_review] Handoff logged: /opt/data/agentic-os-root/memory/short-term/priya_jordan_handoff_2026-07-04.md
+[jordan_market_review] Done
+[jordan_market_review] Starting strategic review for 2026-07-05
+[jordan_market_review] Priya output confirmed (1683s old, 4 lines)
+[jordan_market_review] Calling hermes (attempt 1/2)...
+[jordan_market_review] WARN: hermes exited with code 1 on attempt 1
+
+session_id: 20260705_103011_8f88bf
+[jordan_market_review] Calling hermes (attempt 2/2)...
+[jordan_market_review] WARN: hermes exited with code 1 on attempt 2
+
+session_id: 20260705_103050_e655e2
+[jordan_market_review] Review complete (251 chars)
+[jordan_market_review] Written: /opt/data/agentic-os-root/data/career/jordan_brief_2026-07-05.md
+[jordan_market_review] Updated: /opt/data/agentic-os-root/data/career/jordan_brief_today.md
+[jordan_market_review] Handoff logged: /opt/data/agentic-os-root/memory/short-term/priya_jordan_handoff_2026-07-05.md
+[jordan_market_review] Done

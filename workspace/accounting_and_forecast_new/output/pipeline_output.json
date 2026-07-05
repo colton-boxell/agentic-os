@@ -1,0 +1,74 @@
+{
+  "pipeline_execution": "SUCCESS",
+  "data_integrity_metrics": {
+    "unmapped_accounts_detected": 0,
+    "net_worth_reconciled": false,
+    "savings_rate_percentage": 45.25
+  },
+  "statements": {
+    "balance_sheet": {
+      "total_liquid_assets": 4329.9,
+      "total_investment_assets": 0.0,
+      "total_use_assets": 134500.0,
+      "total_short_term_liabilities": 6876.02,
+      "total_long_term_liabilities": 146350.49,
+      "calculated_net_worth": -14396.61
+    },
+    "cash_flow": {
+      "total_gross_inflows": 3363.43,
+      "total_financing_inflows": 0.0,
+      "total_fixed_outflows": 1476.86,
+      "total_variable_outflows": 326.11,
+      "total_discretionary_outflows": 38.59,
+      "total_tax_outflows": 0.0,
+      "net_cash_flow_surplus": 1521.87
+    },
+    "interest_burden": {
+      "items": [
+        {
+          "name": "td_visa_7379",
+          "balance": 2346.91,
+          "rate": 0.2199,
+          "monthly_interest": 43.01
+        },
+        {
+          "name": "pc_mastercard",
+          "balance": 4529.11,
+          "rate": 0.2199,
+          "monthly_interest": 83.0
+        },
+        {
+          "name": "consolidation_loan",
+          "balance": 31429.63,
+          "rate": 0.1099,
+          "monthly_interest": 287.84
+        },
+        {
+          "name": "loc_4018412",
+          "balance": 0.0,
+          "rate": 0.1145,
+          "monthly_interest": 0.0
+        }
+      ],
+      "total_monthly_interest": 413.85,
+      "total_annual_interest": 4966.2
+    }
+  },
+  "refinement_logs": [
+    {
+      "severity": "WARNING",
+      "account_or_tx_id": "TAX_OUTFLOWS",
+      "message": "No tax outflow transactions (payroll, income, property) detected in the YTD window (2026-01-01 \u2013 2026-06-24). Savings rate and net cash flow will be overstated if taxes are deducted at source and not reflected in the ledger."
+    },
+    {
+      "severity": "WARNING",
+      "account_or_tx_id": "INVESTMENT_ASSETS",
+      "message": "No brokerage or retirement account transactions found. total_investment_assets is reported as $0.00. Import investment account CSV feeds to complete the balance sheet."
+    },
+    {
+      "severity": "WARNING",
+      "account_or_tx_id": "NET_WORTH_RECONCILIATION",
+      "message": "Net worth delta ($-33,975.75) differs from net cash flow ($1,521.87) by $-35,497.62 (tolerance: $50.00). Possible causes: untracked asset appreciation/depreciation, incomplete account coverage (one side of a transfer absent from ledger), or unrecorded account opening balances."
+    }
+  ]
+}

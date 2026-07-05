@@ -187,3 +187,39 @@
 [daily_brief] Calling hermes with nvidia/nemotron-3-nano-30b-a3b:free...
 [daily_brief] WARN: nvidia/nemotron-3-nano-30b-a3b:free failed (98 chars) — trying fallback
 /opt/data/projects/scripts/daily_brief.sh: line 322: MAX_ATTEMPTS: unbound variable
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Sat Jul  4 06:00:01 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] OK: Career data for 2026-07-03 found
+[preflight:daily_brief] OK: Meal plan for W27 found
+[preflight:daily_brief] OK: Disk space OK (163710MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-07-04 (Saturday), career data from 2026-07-03
+[daily_brief] Training resolved: Phase: GPP (Week 1 — Saturday Jul 04)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief for 2026-07-03 (2 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Storefront opportunity loaded (age: 531118s)
+[daily_brief] No social post scheduled for 2026-07-04
+[daily_brief] Calling hermes with nvidia/nemotron-3-super-120b-a12b:free...
+[daily_brief] WARN: nvidia/nemotron-3-super-120b-a12b:free failed (98 chars) — trying fallback
+[daily_brief] Calling hermes with nvidia/nemotron-3-nano-30b-a3b:free...
+[daily_brief] WARN: nvidia/nemotron-3-nano-30b-a3b:free failed (98 chars) — trying fallback
+/opt/data/projects/scripts/daily_brief.sh: line 322: MAX_ATTEMPTS: unbound variable
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Sun Jul  5 06:00:01 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] OK: Career data for 2026-07-04 found
+[preflight:daily_brief] OK: Meal plan for W27 found
+[preflight:daily_brief] OK: Disk space OK (162842MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-07-05 (Sunday), career data from 2026-07-04
+[daily_brief] Training resolved: Phase: GPP (Week 1 — Sunday Jul 05)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief for 2026-07-04 (2 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Storefront opportunity stale (age: 617519s) — omitting
+[daily_brief] Social post loaded for 2026-07-05
+[daily_brief] Calling hermes with nvidia/nemotron-3-super-120b-a12b:free...
+[daily_brief] WARN: nvidia/nemotron-3-super-120b-a12b:free failed (98 chars) — trying fallback
+[daily_brief] Calling hermes with nvidia/nemotron-3-nano-30b-a3b:free...
+[daily_brief] WARN: nvidia/nemotron-3-nano-30b-a3b:free failed (98 chars) — trying fallback
+/opt/data/projects/scripts/daily_brief.sh: line 322: MAX_ATTEMPTS: unbound variable

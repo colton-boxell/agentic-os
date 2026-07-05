@@ -1,0 +1,53 @@
+# Grocery Planning Budget Configuration
+# Derived from /opt/data/accounting_and_forecast/pipeline_output.json
+# Update each month by running: python scripts/generate_plan.py --sync-budget
+
+pipeline:
+  source: /opt/data/accounting_and_forecast/pipeline_output.json
+  income_field: income_monthly          # 4182 $/mo
+  debt_service_field: debt_service_monthly  # 1396 $/mo
+  dining_budget_field: Expense_Food_Dining  # 550 $/mo (reduced -57 until 2026-09-15)
+
+# Grocery envelope: income - debt_service - dining - fixed_overhead
+# 4182 - 1396 - 493 - 1450 ≈ 843 remaining; allocate ~500/mo to groceries
+grocery_monthly_target: 500   # $/mo
+grocery_weekly_target: 115    # $/week = 500 / 4.33 (rounded down for buffer)
+grocery_weekly_max: 125       # hard ceiling; alert if plan exceeds this
+
+# Athlete nutrition floor — cannot be optimised below these targets
+# Based on athlete_profile.md: 84.1 kg walk-around, 77.3 kg competition
+nutrition_targets:
+  protein_daily_min: 160      # g/day (77.3 kg × 2.07 g/kg)
+  protein_daily_target: 170   # g/day
+  carbs_training_day_min: 350 # g on S&C/mat days
+  carbs_rest_day_min: 200     # g on rest/light days
+  calories_daily_target: 3200 # kcal (maintenance + training load)
+
+# PC Express / Loblaws integration
+pc_express:
+  base_url: https://www.pcexpress.ca
+  postal_code: T6H 5W8          # Edmonton downtown — update to your nearest Loblaws
+  store_code: ""               # leave blank; auto-detected from postal code on first run
+  cache_file: price_cache.yaml
+  cache_ttl_hours: 48          # re-fetch prices older than this
+  login_required: true         # PC Express search works without login; cart requires login
+  credentials_env:
+    email: PC_EXPRESS_EMAIL
+    password: PC_EXPRESS_PASSWORD
+
+# Meal scoring weights for weekly plan optimisation
+scoring:
+  protein_per_dollar_weight: 0.50    # highest priority
+  micronutrient_bonus_weight: 0.20
+  carb_timing_weight: 0.15           # carb-dense meals score higher on training days
+  batch_cook_bonus: 0.15             # meals that yield 4+ servings score higher
+
+micronutrient_bonuses:
+  omega3: 1.20
+  collagen: 1.15
+  iron_rich: 1.10
+  cruciferous: 1.10
+
+# Post-budget-adjustment expiry (from accounting pipeline)
+# dining budget reduction of -$57/mo expires 2026-09-15
+budget_adjustment_expires: 2026-09-15

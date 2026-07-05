@@ -1,0 +1,120 @@
+{
+  "title": "BJJ for MMA Fighters: Integrating Brazilian Jiu-Jitsu with Mixed Martial Arts",
+  "subtitle": "Specialized BJJ Training for Athletes Competing in MMA, Muay Thai, and Other Combat Sports",
+  "instructor": "Your Name - Brown Belt BJJ, 19 Years Experience, MMA Competition Background",
+  "target_audience": [
+    "MMA fighters looking to improve their ground game",
+    "Muay Thai/Kickboxing athletes adding BJJ to their skillset",
+    "Wrestlers transitioning to MMA who need ground defense",
+    "Traditional BJJ practitioners wanting to test skills in MMA",
+    "Coaches training MMA athletes"
+  ],
+  "prerequisites": [
+    "Basic understanding of BJJ positions (guard, mount, side control, back)",
+    "Access to training partners and mats",
+    "Optional: Basic striking background helpful but not required"
+  ],
+  "what_youll_learn": [
+    "Modify traditional BJJ techniques for the realities of MMA (strikes, cage, no-gi)",
+    "Execute high-percentage takedowns that work against skilled strikers and wrestlers",
+    "Defend and escape from dangerous positions while avoiding strikes",
+    "Execute submissions that have high success rates in MMA competition",
+    "Transition seamlessly between striking and grappling phases of a fight",
+    "Develop a complete ground game that complements your striking and wrestling",
+    "Prepare specifically for MMA competition with fight-specific strategies and drills"
+  ],
+  "course_format": "Video lessons (60-90 minutes total) + PDF workbooks + drill sheets",
+  "estimated_duration": "4-6 weeks part-time (3-5 hours per week)",
+  "modules": [
+    {
+      "module": 1,
+      "title": "Foundations: Adapting Pure BJJ for MMA Context",
+      "lessons": [
+        "Key Differences: Sport BJJ vs MMA BJJ (Strikes, Cage, Rules)",
+        "Posture Management: Staying Safe from Ground and Pound",
+        "Distance Management in MMA: Closing vs Creating Space",
+        "Basic Hand Fighting for MMA Transitions",
+        "Common MMA Scenarios: When Takedowns Succeed/Fail"
+      ]
+    },
+    {
+      "module": 2,
+      "title": "Takedowns for MMA: High Percentage Entries",
+      "lessons": [
+        "Setting Up Takedowns with Striking Feints",
+        "Single Leg Takedowns: Head Position and Finish Variants",
+        "Double Leg Takedowns: Level Change and Drive Mechanics",
+        "Outside Trip Takedowns: Using Opponent's Momentum",
+        "Cage-Assisted Takedowns: Using the Fence to Your Advantage",
+        "Defending Common MMA Takedowns (Whizzer, Sprawl, Frame)"
+      ]
+    },
+    {
+      "module": 3,
+      "title": "Top Control and Ground and Pound Defense",
+      "lessons": [
+        "Maintaining Top Position Against Explosive Athletes",
+        "Breaking Down Opponents: Pressure vs Technique",
+        "Transitioning from Guard to Mount in MMA",
+        "Escaping Mount: Bridging, Shrimping, and Technical Standups",
+        "Defending Ground and Pound: Active vs Passive Defense",
+        "Creating Space to Stand: Hip Escape and Frame Combinations"
+      ]
+    },
+    {
+      "module": 4,
+      "title": "Guard Work for MMA: Offense and Defense",
+      "lessons": [
+        "Closed Guard in MMA: Strikes, Posture Breaks, and Sweeps",
+        "Open Guard Variations: Butterfly, X-Guard, and De La Riva for MMA",
+        "Sweeping Opponents to Create Stand-Up Opportunities",
+        "Submissions from Guard: Triangle, Armbar, Guillotine Adjustments",
+        "Defending Common MMA Guard Passes (Knee Slice, Over Under, Leg Drag)",
+        "Getting Back to Feet: Technical Standups and Wrestling Ups"
+      ]
+    },
+    {
+      "module": 5,
+      "title": "Submissions That Work in MMA: High Percentage Finishes",
+      "lessons": [
+        "Triangle Choke: Setups from Striking Exchanges",
+        "Armbar: From Mount, Guard, and Scrambles",
+        "Guillotine Choke: Standing, Jumping, and Counter Applications",
+        "Kimura Trap: From Guard, Top Position, and Scrambles",
+        "Rear Naked Choke: Taking the Back in Chaos",
+        "Leg Lock Considerations: Rules, Safety, and High Percentage Entries"
+      ]
+    },
+    {
+      "module": 6,
+      "title": "Positional Sparring and Drilling for MMA",
+      "lessons": [
+        "Designing MMA-Specific BJJ Drills",
+        "Positional Training: Timed Rounds with Specific Objectives",
+        "Flow Rolling vs Intense Sparring: When to Use Each",
+        "Drilling Transitions: Standup to Ground and Ground to Standup",
+        "Creating Realistic MMA Scenarios in Training",
+        "Periodization: Balancing BJJ, Striking, and Conditioning"
+      ]
+    },
+    {
+      "module": 7,
+      "title": "Competition Preparation and Fight Strategy",
+      "lessons": [
+        "Analyzing Opponent's BJJ: Strengths and Weaknesses",
+        "Game Planning: Imposing Your BJJ Style",
+        "Weight Cutting Considerations for Grapplers",
+        "Pre-Fight Routine: Mental Preparation and Visualization",
+        "In-Fight Adjustments: When to Push Pace vs Conserve Energy",
+        "Post-Fight Analysis: Learning from Wins and Losses"
+      ]
+    }
+  ],
+  "bonus_materials": [
+    "Printable technique checklist for each position",
+    "MMA-specific rolling/sparring guidelines",
+    "Recommended drill progressions for solo and partner training",
+    "List of common mistakes and how to fix them",
+    "Recommended supplemental resources (books, videos, instructors)"
+  ]
+}

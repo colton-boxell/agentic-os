@@ -1,0 +1,682 @@
+#!/usr/bin/env node
+/**
+ * agentic-bridge — read-mostly SSE/JSON bridge between the Agentic OS state
+ * files and the Mercurial dashboard.
+ *
+ * Binds to 127.0.0.1 ONLY. Read-only on all OS files except the staged
+ * workflow directory (data/vera/staged_workflows/), which is the designated
+ * write path for canvas edits. WP8 implements the apply + prompt endpoints.
+ *
+ * Endpoints:
+ *   GET  /events                    SSE: vera_state, agent_activity, log_line, system_load
+ *   GET  /api/health                bridge health + live counters
+ *   GET  /api/manifest              agents from system/manifest.json (source of truth)
+ *   GET  /api/projects              PROJECT.yaml scan (same contract as sync_workspace.py)
+ *   GET  /api/rules                 vera rules.yaml as JSON
+ *   POST /api/agents/:id/prompt     Hermes-routed inference, SSE-streamed tokens
+ *   POST /api/workflows/stage       write staged canvas graph (validates + rotates)
+ *   POST /api/workflows/apply       atomic rules+manifest+cron triple-write with rollback
+ */
+
+import http from 'node:http';
+import fs from 'node:fs';
+import fsp from 'node:fs/promises';
+import path from 'node:path';
+import { exec, execFile, spawn } from 'node:child_process';
+import { promisify } from 'node:util';
+import { randomUUID } from 'node:crypto';
+import YAML from 'yaml';
+
+const execPromise     = promisify(exec);
+const execFilePromise = promisify(execFile);
+
+// ── constants ─────────────────────────────────────────────────────────────────
+const OS_ROOT       = process.env.OS_ROOT ?? '/opt/data/agentic-os-root';
+const PROJECTS_ROOT = '/opt/data/projects';
+const VERA_STATE    = path.join(OS_ROOT, 'system/vera/state.json');
+const VERA_LOG      = path.join(OS_ROOT, 'system/logs/vera.log');
+const MANIFEST      = path.join(OS_ROOT, 'system/manifest.json');
+const RULES         = path.join(OS_ROOT, 'system/vera/rules.yaml');
+const REN_STATE     = path.join(PROJECTS_ROOT, 'network_coordinator/state.json');
+const STAGED_DIR    = path.join(OS_ROOT, 'data/vera/staged_workflows');
+const DRIFT_CHECKER = path.join(OS_ROOT, 'system/scripts/check_scheduler_consistency.py');
+const HERMES_BIN    = '/opt/data/home/.local/bin/hermes';
+
+// Excluded from PROJECT.yaml scan — mirrors sync_workspace.py's exclusion list.
+const SCAN_EXCLUDE = new Set([
+  'scripts', 'graphify-out', 'curiosity_physics', 'fractal-reflectarray-explorer',
+  'accounting_and_forecast_logs', 'accounting_and_forecast_raw', 'node_modules',
+]);
+
+const PORT             = 8787;
+const HERMES_MIN_GAP_MS = 3000;
+const MAX_RING_BUFFER  = 100;
+
+// Valid node kinds for graph validation
+const SENSOR_KINDS = new Set(['file_stale', 'log_failure', 'flag_newer_than_state']);
+const ACTION_KINDS = new Set(['run_script', 'telegram_alert', 'hermes_workflow']);
+
+// ── auth ───────────────────────────────────────────────────────────────────────
+function loadEnvToken() {
+  try {
+    const raw = fs.readFileSync('/opt/data/.env', 'utf8');
+    return raw.match(/^MERCURIAL_TOKEN=(.+)$/m)?.[1]?.trim() ?? null;
+  } catch { return null; }
+}
+const MERCURIAL_TOKEN = loadEnvToken();
+
+// ── runtime state ──────────────────────────────────────────────────────────────
+const clients = new Set();       // Set<{ res, lastEventId }>
+let watcherCount    = 0;
+let lastHermesCallMs = 0;
+const logRingBuffer = [];        // [{ id, data }] — last MAX_RING_BUFFER log_line events
+let logLineId       = 0;         // monotonic counter for SSE id field
+let logOffset       = 0;         // byte offset into vera.log
+
+// ── helpers ────────────────────────────────────────────────────────────────────
+const readJSON = async (p) => JSON.parse(await fsp.readFile(p, 'utf8'));
+const send = (res, code, body) => {
+  res.writeHead(code, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify(body));
+};
+
+// Broadcast with optional SSE id field
+const broadcastWithId = (event, data, id) => {
+  const idLine = id !== undefined ? `id: ${id}\n` : '';
+  const frame = `${idLine}event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+  for (const c of clients) c.res.write(frame);
+};
+const broadcast = (event, data) => broadcastWithId(event, data, undefined);
+
+const debounce = (fn, ms) => {
+  let t;
+  return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+};
+
+async function getRenQuota() {
+  try {
+    const st = await readJSON(REN_STATE);
+    const q = st._quota;
+    if (q && typeof q.daily_count === 'number') return Math.max(0, 1000 - q.daily_count);
+  } catch { /* Ren not running */ }
+  return null;
+}
+
+async function countStagedFiles() {
+  try {
+    const files = (await fsp.readdir(STAGED_DIR)).filter(
+      f => f.startsWith('canvas_') && f.endsWith('.yaml'),
+    );
+    return files.length;
+  } catch { return 0; }
+}
+
+// ── vera state → vera_state + agent_activity events ─────────────────────────
+async function emitVeraState() {
+  try {
+    const st = await readJSON(VERA_STATE);
+    // last_pass is an epoch float in vera's state.json
+    const lastPass = typeof st.last_pass === 'number'
+      ? new Date(st.last_pass * 1000).toISOString()
+      : st.last_pass ?? null;
+    // daily_triggers values are { date: 'YYYY-MM-DD', count } — count today only
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Edmonton' });
+    const triggersToday = Object.values(st.daily_triggers ?? {}).reduce(
+      (n, v) => n + (v && v.date === today ? v.count ?? 0 : 0), 0,
+    );
+    // State heuristic: acting if a pass ran in the last 2 min, sensing < 12 min
+    // (inside the 10-min active cadence), idle otherwise.
+    let state = 'idle';
+    if (lastPass) {
+      const ageMin = (Date.now() - new Date(lastPass).getTime()) / 60000;
+      if (ageMin < 2) state = 'acting';
+      else if (ageMin < 12) state = 'sensing';
+    }
+    broadcast('vera_state', { state, last_pass: lastPass, triggers_today: triggersToday });
+    broadcast('agent_activity', {
+      level: state === 'acting' ? 0.85 : state === 'sensing' ? 0.4 : 0.1,
+    });
+  } catch { /* state file mid-write — next event will catch up */ }
+}
+
+// ── vera log tail → log_line events (task ribbons' ground truth) ────────────
+async function emitNewLogLines() {
+  try {
+    const { size } = await fsp.stat(VERA_LOG);
+    if (size < logOffset) logOffset = 0; // rotated
+    if (size === logOffset) return;
+    const fh = await fsp.open(VERA_LOG, 'r');
+    const buf = Buffer.alloc(Math.min(size - logOffset, 64 * 1024));
+    await fh.read(buf, 0, buf.length, logOffset);
+    await fh.close();
+    logOffset += buf.length;
+    for (const line of buf.toString('utf8').split('\n')) {
+      const text = line.trim();
+      if (!text) continue;
+      const kind =
+        /trigger/i.test(text) ? 'trigger' :
+        /error|alert|fail/i.test(text) ? 'alert' :
+        /pass/i.test(text) ? 'pass' : 'job';
+      const agentId = text.match(/trigger(?:ed|ing)?\s+([a-z_.]+)/i)?.[1] ?? 'vera';
+      const id = ++logLineId;
+      const data = { ts: new Date().toISOString(), agentId, kind, text: text.slice(0, 200) };
+      logRingBuffer.push({ id, data });
+      if (logRingBuffer.length > MAX_RING_BUFFER) logRingBuffer.shift();
+      broadcastWithId('log_line', data, id);
+    }
+  } catch { /* log may not exist yet */ }
+}
+
+// ── Ren quota + staged count → system_load events ────────────────────────────
+async function emitSystemLoad() {
+  const quota_remaining = await getRenQuota();
+  const staged_count    = await countStagedFiles();
+  broadcast('system_load', { quota_remaining, staged_count });
+}
+
+// ── REST handlers ─────────────────────────────────────────────────────────────
+async function getHealth() {
+  return {
+    ok:              true,
+    clients:         clients.size,
+    watchers:        watcherCount,
+    quota_remaining: await getRenQuota(),
+    staged_count:    await countStagedFiles(),
+  };
+}
+
+async function getManifest() {
+  const m = await readJSON(MANIFEST);
+  const agents = Object.entries(m.agents ?? {}).map(([id, a]) => ({
+    id,
+    name:       a.name ?? id,
+    role:       a.role ?? '',
+    status:     a.status ?? 'active',
+    schedule:   a.automation?.schedule,
+    soul:       a.soul,
+    boundaries: a.constraints ?? a.boundaries ?? [],
+  }));
+  return { agents };
+}
+
+async function getProjects() {
+  const entries = await fsp.readdir(PROJECTS_ROOT, { withFileTypes: true });
+  const projects = [];
+  for (const e of entries) {
+    if (!e.isDirectory() || SCAN_EXCLUDE.has(e.name)) continue;
+    const yamlPath = path.join(PROJECTS_ROOT, e.name, 'PROJECT.yaml');
+    try {
+      const doc = YAML.parse(await fsp.readFile(yamlPath, 'utf8'));
+      if (!doc || typeof doc !== 'object') continue;
+      const agentIds = doc.agents
+        ? doc.agents.map((a) => a.agent_id).filter(Boolean)
+        : doc.agent_id ? [doc.agent_id] : [];
+      let lastActivity;
+      try {
+        lastActivity = (await fsp.stat(path.join(PROJECTS_ROOT, e.name))).mtime.toISOString();
+      } catch { /* leave undefined */ }
+      let lastCommit;
+      try {
+        const { stdout } = await execFilePromise('git', [
+          '-C', path.join(PROJECTS_ROOT, e.name),
+          'log', '--oneline', '-1', '--format=%s',
+        ]);
+        lastCommit = stdout.trim() || undefined;
+      } catch { /* not a git repo */ }
+      projects.push({
+        // Directory name is canonical (template: "should match the directory
+        // name"); doc.name is unreliable in single-agent files where the
+        // project and agent `name:` keys collide and YAML last-wins.
+        name:       e.name,
+        status:     doc.status ?? (agentIds.length ? 'active' : 'workspace_only'),
+        dataDomain: doc.data_domain,
+        agentIds,
+        lastActivity,
+        lastCommit,
+      });
+    } catch { /* no PROJECT.yaml — not registered, skip (matches sync behavior) */ }
+  }
+  projects.sort((a, b) => (b.lastActivity ?? '').localeCompare(a.lastActivity ?? ''));
+  return { projects };
+}
+
+async function getRules() {
+  const doc = YAML.parse(await fsp.readFile(RULES, 'utf8'));
+  const list = Array.isArray(doc) ? doc : doc.rules ?? [];
+  // rules.yaml shape: { rules: [ { id, priority, trigger: {type,...},
+  //                                action: {type,...}, throttle_minutes } ] }
+  const rules = list.map((r) => ({
+    name:             r.id ?? r.name ?? 'unnamed',
+    sensor:           r.trigger?.type ?? 'unknown',
+    action:           r.action?.type ?? 'unknown',
+    throttle_minutes: r.throttle_minutes,
+  }));
+  return { rules };
+}
+
+// ── stage + apply helpers ─────────────────────────────────────────────────────
+async function stageWorkflow(body) {
+  // Validate structure
+  if (!Array.isArray(body.nodes) || body.nodes.length === 0) {
+    const err = new Error('invalid_graph: nodes must be a non-empty array');
+    err.status = 422;
+    throw err;
+  }
+  if (!Array.isArray(body.edges)) {
+    const err = new Error('invalid_graph: edges must be an array');
+    err.status = 422;
+    throw err;
+  }
+  const nodeIds = new Set(body.nodes.map(n => n.id));
+  for (const edge of body.edges) {
+    if (!nodeIds.has(edge.source)) {
+      const err = new Error(`invalid_graph: edge source '${edge.source}' not found in nodes`);
+      err.status = 422;
+      throw err;
+    }
+    if (!nodeIds.has(edge.target)) {
+      const err = new Error(`invalid_graph: edge target '${edge.target}' not found in nodes`);
+      err.status = 422;
+      throw err;
+    }
+  }
+
+  await fsp.mkdir(STAGED_DIR, { recursive: true });
+  const file = path.join(
+    STAGED_DIR,
+    `canvas_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.yaml`,
+  );
+  await fsp.writeFile(file, YAML.stringify({
+    staged_at: new Date().toISOString(),
+    source:    'mercurial_dashboard',
+    note:      'Staged only — apply via /api/workflows/apply (writes rules.yaml + manifest + cron together).',
+    graph:     body,
+  }));
+
+  // Rotate: keep newest 20
+  try {
+    const allFiles = (await fsp.readdir(STAGED_DIR))
+      .filter(f => f.startsWith('canvas_') && f.endsWith('.yaml'))
+      .sort();
+    for (const f of allFiles.slice(0, Math.max(0, allFiles.length - 20))) {
+      await fsp.unlink(path.join(STAGED_DIR, f)).catch(() => {});
+    }
+  } catch { /* ignore */ }
+
+  return { status: 'staged', file };
+}
+
+async function getNewestStagedFile() {
+  let entries;
+  try {
+    entries = await fsp.readdir(STAGED_DIR);
+  } catch {
+    const err = new Error('no staged files');
+    err.status = 409;
+    throw err;
+  }
+  const files = entries.filter(f => f.startsWith('canvas_') && f.endsWith('.yaml'));
+  if (!files.length) {
+    const err = new Error('no staged files');
+    err.status = 409;
+    throw err;
+  }
+  files.sort();
+  return path.join(STAGED_DIR, files[files.length - 1]);
+}
+
+async function composeSystemPrompt(agentEntry) {
+  let soul   = '';
+  let memory = '';
+  if (agentEntry.soul) {
+    try { soul = await fsp.readFile(agentEntry.soul, 'utf8'); } catch {}
+  }
+  if (agentEntry.memory) {
+    try {
+      const full = await fsp.readFile(agentEntry.memory, 'utf8');
+      memory = full.slice(0, 2048); // first 2KB only
+    } catch {}
+  }
+  return [soul, memory].filter(Boolean).join('\n\n---\n\n');
+}
+
+async function rollback(backupRules, backupCrontab) {
+  try {
+    const tmpRules = RULES + '.rollback.tmp';
+    await fsp.writeFile(tmpRules, backupRules);
+    await fsp.rename(tmpRules, RULES);
+  } catch {}
+  try {
+    const tmpCron = '/tmp/mercurial_bridge_cron_backup.txt';
+    await fsp.writeFile(tmpCron, backupCrontab);
+    await execPromise(`crontab ${tmpCron}`);
+    await fsp.unlink(tmpCron).catch(() => {});
+  } catch {}
+}
+
+async function applyWorkflow() {
+  // Read and parse newest staged file
+  const stagedPath    = await getNewestStagedFile();
+  const stagedContent = YAML.parse(await fsp.readFile(stagedPath, 'utf8'));
+  const graph         = stagedContent.graph ?? stagedContent;
+  const nodes         = graph.nodes ?? [];
+  const edges         = graph.edges ?? [];
+
+  // Build node lookup
+  const nodeById = new Map(nodes.map(n => [n.id, n]));
+
+  // Collect valid rules — direct sensor→action edges
+  const directEdges = [];
+  for (const edge of edges) {
+    const src = nodeById.get(edge.source);
+    const tgt = nodeById.get(edge.target);
+    if (!src || !tgt) continue;
+    if (SENSOR_KINDS.has(src.data?.kind) && ACTION_KINDS.has(tgt.data?.kind)) {
+      directEdges.push({ edge, src, tgt, throttle_minutes: edge.data?.throttle_minutes ?? undefined, priority: edge.data?.priority ?? 5 });
+    }
+  }
+
+  // Also detect 2-hop sensor→throttle_modifier→action paths
+  const adjMap = new Map();
+  for (const edge of edges) {
+    if (!adjMap.has(edge.source)) adjMap.set(edge.source, []);
+    adjMap.get(edge.source).push(edge.target);
+  }
+  const pathEdges = [];
+  for (const sn of nodes.filter(n => SENSOR_KINDS.has(n.data?.kind))) {
+    for (const mid1 of (adjMap.get(sn.id) ?? [])) {
+      const midNode = nodeById.get(mid1);
+      if (!midNode || midNode.data?.kind !== 'throttle') continue;
+      for (const mid2 of (adjMap.get(mid1) ?? [])) {
+        const an = nodeById.get(mid2);
+        if (!an || !ACTION_KINDS.has(an.data?.kind)) continue;
+        // Only add if not already captured as a direct edge
+        if (!directEdges.some(de => de.src.id === sn.id && de.tgt.id === an.id)) {
+          pathEdges.push({
+            src:              sn,
+            tgt:              an,
+            throttle_minutes: midNode.data?.throttle_minutes ?? undefined,
+            priority:         midNode.data?.priority ?? 5,
+          });
+        }
+      }
+    }
+  }
+
+  if (directEdges.length === 0 && pathEdges.length === 0) {
+    const err = new Error('invalid graph: no valid sensor→action edges');
+    err.status = 422;
+    err.detail = `Each edge must connect a sensor node (${[...SENSOR_KINDS].join(', ')}) to an action node (${[...ACTION_KINDS].join(', ')})`;
+    throw err;
+  }
+
+  // Convert to rules.yaml entries
+  const newRules = [
+    ...directEdges.map(({ edge, src, tgt, throttle_minutes, priority }) => ({
+      id:               edge.id ?? `${src.data.label ?? src.data.kind}_to_${tgt.data.label ?? tgt.data.kind}`,
+      priority,
+      trigger:          { type: src.data.label ?? src.data.kind },
+      action:           { type: tgt.data.label ?? tgt.data.kind },
+      ...(throttle_minutes ? { throttle_minutes } : {}),
+    })),
+    ...pathEdges.map(({ src, tgt, throttle_minutes, priority }) => ({
+      id:               `${src.data.label ?? src.data.kind}_to_${tgt.data.label ?? tgt.data.kind}`,
+      priority,
+      trigger:          { type: src.data.label ?? src.data.kind },
+      action:           { type: tgt.data.label ?? tgt.data.kind },
+      ...(throttle_minutes ? { throttle_minutes } : {}),
+    })),
+  ];
+
+  // ── Step 1: Take backups ────────────────────────────────────────────────────
+  const backupRules = await fsp.readFile(RULES, 'utf8');
+  let backupCrontab = '';
+  try {
+    const { stdout } = await execPromise('crontab -l');
+    backupCrontab = stdout;
+  } catch { /* no crontab installed */ }
+
+  // ── Step 2: Write new rules.yaml to temp file ───────────────────────────────
+  const tmpRules = RULES + '.tmp';
+  await fsp.writeFile(tmpRules, YAML.stringify({ rules: newRules }));
+
+  // ── Step 3: Atomic install ──────────────────────────────────────────────────
+  try {
+    // 3a. Atomic rename (same filesystem — instantaneous)
+    await fsp.rename(tmpRules, RULES);
+
+    // 3b. manifest.scheduler.jobs unchanged — sensor→action rules don't create
+    //     new cron jobs, so no manifest write needed.
+
+    // 3c. Crontab — remove any prior bridge-managed lines (tagged with
+    //     '# MERCURIAL_BRIDGE'); add nothing new for rules-only workflows.
+    const cronLines = backupCrontab.split('\n');
+    const filtered  = cronLines.filter(l => !l.includes('# MERCURIAL_BRIDGE')).join('\n');
+    if (filtered !== backupCrontab) {
+      const tmpCron = '/tmp/mercurial_bridge_cron_new.txt';
+      await fsp.writeFile(tmpCron, filtered);
+      await execPromise(`crontab ${tmpCron}`);
+      await fsp.unlink(tmpCron).catch(() => {});
+    }
+  } catch (installErr) {
+    // Ensure temp file is cleaned up before rollback
+    await fsp.unlink(tmpRules).catch(() => {});
+    await rollback(backupRules, backupCrontab);
+    throw installErr;
+  }
+
+  // ── Step 4: Drift checker — final arbiter ───────────────────────────────────
+  let driftOk     = true;
+  let driftOutput = '';
+  try {
+    const result = await execFilePromise('python3', [DRIFT_CHECKER]);
+    driftOutput  = (result.stdout ?? '') + (result.stderr ?? '');
+  } catch (driftErr) {
+    driftOk     = false;
+    driftOutput = (driftErr.stdout ?? '') + (driftErr.stderr ?? '') || String(driftErr);
+  }
+
+  if (!driftOk) {
+    await rollback(backupRules, backupCrontab);
+    const err   = new Error('drift_check_failed');
+    err.status  = 409;
+    err.detail  = driftOutput.slice(-1000);
+    throw err;
+  }
+
+  // ── Step 5: Rotate staged_workflows — keep newest 20 ───────────────────────
+  try {
+    const allFiles = (await fsp.readdir(STAGED_DIR))
+      .filter(f => f.startsWith('canvas_') && f.endsWith('.yaml'))
+      .sort();
+    for (const f of allFiles.slice(0, Math.max(0, allFiles.length - 20))) {
+      await fsp.unlink(path.join(STAGED_DIR, f)).catch(() => {});
+    }
+  } catch { /* staged dir may not exist */ }
+
+  return { applied: true, rule_count: newRules.length };
+}
+
+// ── server ────────────────────────────────────────────────────────────────────
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  try {
+    // ── SSE endpoint (no auth — read-only event stream) ──────────────────────
+    if (req.method === 'GET' && url.pathname === '/events') {
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        Connection:      'keep-alive',
+      });
+      res.write(': connected\n\n');
+      // Replay missed log_line events for reconnecting clients
+      const lastEventId = parseInt(req.headers['last-event-id'] ?? '0', 10) || 0;
+      if (lastEventId > 0) {
+        for (const entry of logRingBuffer) {
+          if (entry.id > lastEventId) {
+            res.write(`id: ${entry.id}\nevent: log_line\ndata: ${JSON.stringify(entry.data)}\n\n`);
+          }
+        }
+      }
+      const clientState = { res, lastEventId };
+      clients.add(clientState);
+      req.on('close', () => clients.delete(clientState));
+      emitVeraState();
+      emitSystemLoad();
+      return;
+    }
+
+    // ── GET endpoints (no auth) ───────────────────────────────────────────────
+    if (req.method === 'GET' && url.pathname === '/api/health')   return send(res, 200, await getHealth());
+    if (req.method === 'GET' && url.pathname === '/api/manifest') return send(res, 200, await getManifest());
+    if (req.method === 'GET' && url.pathname === '/api/projects') return send(res, 200, await getProjects());
+    if (req.method === 'GET' && url.pathname === '/api/rules')    return send(res, 200, await getRules());
+
+    // ── POST endpoints (all require auth) ────────────────────────────────────
+    if (req.method === 'POST') {
+      if (!MERCURIAL_TOKEN || req.headers['x-mercurial-token'] !== MERCURIAL_TOKEN) {
+        return send(res, 401, { error: 'unauthorized' });
+      }
+
+      let raw = '';
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 1_048_576) return send(res, 413, { error: 'payload too large' });
+      }
+      const body = raw ? JSON.parse(raw) : {};
+
+      // /api/workflows/stage
+      if (url.pathname === '/api/workflows/stage') {
+        try {
+          return send(res, 200, await stageWorkflow(body));
+        } catch (err) {
+          return send(res, err.status ?? 500, { error: err.message });
+        }
+      }
+
+      // /api/workflows/apply
+      if (url.pathname === '/api/workflows/apply') {
+        try {
+          return send(res, 200, await applyWorkflow());
+        } catch (err) {
+          return send(res, err.status ?? 500, { error: err.message, detail: err.detail });
+        }
+      }
+
+      // /api/agents/:id/prompt
+      const agentMatch = url.pathname.match(/^\/api\/agents\/([^/]+)\/prompt$/);
+      if (agentMatch) {
+        const agentId = decodeURIComponent(agentMatch[1]);
+
+        // Rate limiting
+        const now = Date.now();
+        const gap = now - lastHermesCallMs;
+        if (lastHermesCallMs > 0 && gap < HERMES_MIN_GAP_MS) {
+          return send(res, 429, { error: 'rate_limited', retry_after_ms: HERMES_MIN_GAP_MS - gap });
+        }
+        const quota = await getRenQuota();
+        if (quota !== null && quota <= 0) {
+          return send(res, 429, { error: 'quota_exhausted' });
+        }
+
+        // Load agent entry from manifest
+        const manifest    = await readJSON(MANIFEST);
+        const agentEntry  = manifest.agents?.[agentId];
+        if (!agentEntry) {
+          return send(res, 404, { error: `agent '${agentId}' not found in manifest` });
+        }
+
+        // Validate prompt
+        if (typeof body.prompt !== 'string' || !body.prompt.trim()) {
+          return send(res, 400, { error: 'prompt is required' });
+        }
+
+        const requestId = body.request_id ?? randomUUID();
+
+        // Compose system prompt from SOUL + MEMORY
+        const composed  = await composeSystemPrompt(agentEntry);
+        const fullQuery = composed
+          ? `${composed}\n\n---\n\nUser: ${body.prompt}`
+          : body.prompt;
+        const model = agentEntry.model ?? 'google/gemini-2.0-flash-exp:free';
+
+        const child = spawn(HERMES_BIN, [
+          'chat', '-Q', '-q', fullQuery, '-m', model,
+        ], { env: { ...process.env, HOME: '/opt/data/home' } });
+
+        lastHermesCallMs = Date.now();
+
+        let responded = false;
+        let stderr    = '';
+
+        // 90-second hard timeout — kills child and signals done to SSE clients
+        const HERMES_TIMEOUT_MS = 90_000;
+        const hermesTimer = setTimeout(() => {
+          if (responded) return;
+          responded = true;
+          child.kill();
+          broadcast('prompt_token', { request_id: requestId, token: '', done: true, error: 'timeout' });
+          send(res, 504, { error: 'hermes timeout' });
+        }, HERMES_TIMEOUT_MS);
+
+        child.stdout.on('data', (chunk) => {
+          broadcast('prompt_token', { request_id: requestId, token: chunk.toString('utf8'), done: false });
+        });
+
+        child.stderr.on('data', (d) => { stderr += d.toString(); });
+
+        child.on('close', (code) => {
+          clearTimeout(hermesTimer);
+          if (responded) return;
+          responded = true;
+          if (code === 0) {
+            broadcast('prompt_token', { request_id: requestId, token: '', done: true });
+            send(res, 200, { queued: true, request_id: requestId });
+          } else {
+            broadcast('prompt_token', { request_id: requestId, token: '', done: true, error: `hermes exit ${code}` });
+            send(res, 500, { error: `hermes exited with code ${code}`, stderr: stderr.slice(-500) });
+          }
+        });
+
+        child.on('error', (err) => {
+          clearTimeout(hermesTimer);
+          if (responded) return;
+          responded = true;
+          broadcast('prompt_token', { request_id: requestId, token: '', done: true, error: err.message });
+          send(res, 500, { error: err.message });
+        });
+
+        return; // Response handled in close/error callbacks
+      }
+    }
+
+    send(res, 404, { error: 'not found' });
+  } catch (err) {
+    send(res, 500, { error: String(err) });
+  }
+});
+
+// ── watchers ──────────────────────────────────────────────────────────────────
+function addWatcher(dirPath, fn) {
+  try {
+    const w = fs.watch(dirPath, fn);
+    watcherCount++;
+    w.on('close', () => { watcherCount--; });
+  } catch { /* dir missing — watcherCount stays at 0 for that watcher */ }
+}
+
+const debouncedState = debounce(emitVeraState, 250);
+const debouncedLog   = debounce(emitNewLogLines, 250);
+
+addWatcher(path.dirname(VERA_STATE), (_, f) => f === 'state.json' && debouncedState());
+addWatcher(path.dirname(VERA_LOG),   (_, f) => f === 'vera.log'   && debouncedLog());
+
+setInterval(emitSystemLoad, 30_000);
+setInterval(emitVeraState,  60_000); // heartbeat so "last pass Xm ago" stays fresh
+
+// Initialize log offset to EOF — only stream new lines, not history.
+try { logOffset = fs.statSync(VERA_LOG).size; } catch { logOffset = 0; }
+
+server.listen(PORT, '127.0.0.1', () => {
+  console.log(`[agentic-bridge] listening on 127.0.0.1:${PORT} (localhost only)`);
+});

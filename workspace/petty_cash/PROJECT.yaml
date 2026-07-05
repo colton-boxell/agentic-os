@@ -1,0 +1,30 @@
+name: petty_cash
+data_domain: petty_cash
+
+agent_id: petty_cash.scout
+name: Petty Cash Scout
+
+soul: SOUL.md
+memory: MEMORY.md
+lessons: LESSONS.md
+
+capabilities:
+  - deep_research
+  - web_scraping
+  - site_interaction
+  - opportunity_ranking
+  - legitimacy_verification
+  - earnings_tracking
+
+boundaries:
+  - advisory_only
+  - no_account_creation_without_approval
+  - no_payment_submission_without_approval
+  - no_credential_storage
+
+tools:
+  - deep_research
+  - playwright
+  - firecrawl
+
+status: active

@@ -1,0 +1,331 @@
+======================================================================
+  AIT A03C0304 Practice Final
+  AIT A03C0304 — Third Period Electrician Practice Exam
+  Generated: 2026-06-10
+  Questions: 50   Points: 54
+======================================================================
+
+Name: ____________________________  Date: ______________  Score: ______
+
+Question 1: (1 pt)
+  Refer to figure below 11.1. Which connection in this figure is correct for a
+  wye-connected, nine-lead motor wired for low-voltage operation?
+    (a) Connection A
+    (b) Connection B
+    (c) Connection C
+    (d) Connection D
+
+Question 2: (1 pt)
+  Refer to figure 3.1. The three-phase wye-connected alternator is supplying
+  480 line volts to a wye-connected load. What would a voltmeter connected to
+  points W and Z indicate?
+    (a) 120 Volts.
+    (b) 240 Volts.
+    (c) 480 Volts.
+    (d) 600 Volts.
+
+Question 3: (1 pt)
+  A three-phase three-wire 60 Hz, 120 V service is supplying a delta-connected
+  load that has a center tap (X) between phase B and phase C. Determine the
+  voltage between line A and center tap X.
+    Answer: ______________________________
+
+Question 4: (1 pt)
+  Which of the following equations describes total active power in an
+  unbalanced three-phase circuit?
+    (a) Q_phase 1 + S_phase 2 + P_phase 3
+    (b) P_phase 1 + Q_phase 1 + S_phase 1
+    (c) P_phase 1 + P_phase 2 + P_phase 3
+    (d) S_phase 1 + S_phase 2 + S_phase 3
+
+Question 5: (1 pt)
+  A 3-phase, 60 hertz, SCIM has a blocked rotor reactance of 1.1 ohms. The
+  rotor reactance when the motor is operating at full-load is 0.1 ohms. The
+  full-load percent slip is ________%.
+    Answer: ______________________________
+
+Question 6: (1 pt)
+  [AI-generated] Describe a key concept from the 'energy measurements' section
+  relevant to AIT 3rd Period Electrician work.
+
+Question 7: (1 pt)
+  [AI-generated] Describe a key concept from the 'motor banks' section
+  relevant to AIT 3rd Period Electrician work.
+
+Question 8: (2 pts)
+  Three 11 ohm resistors are connected in wye to a system with a line voltage
+  of 480 volts. The line current is (See 1 below) A. The phase current is (See
+  2 below) A.
+    Answer: ______________________________
+
+Question 9: (1 pt)
+  A three-phase motor is wired with a low-voltage control circuit. When using
+  a voltmeter to measure between Lines A, B, and C on the line side of the
+  contactor the expected voltage readings are measured. Measuring across the
+  control circuit shows a reading of 0 V. What could be the problem?
+    (a) The contactor armature is misaligned.
+    (b) The coil of the starter is burnt out.
+    (c) The overload contact is open.
+    (d) The fuse of the control transformer is blown.
+
+Question 10: (1 pt)
+  An alternator has a rated voltage of 120 V per phase. The alternator is
+  connected in wye and is supplying a load of three 32 ohm resistors that are
+  delta-connected. The line current is _____ A.
+    Answer: ______________________________
+
+Question 11: (2 pts)
+  A 300 kVA transformer was given an open-circuit and closed-circuit test with
+  the following results. Open-Circuit Test: E(H-H) = 4160, E(X-X) = 480,
+  Wattmeter reads = 800 W. Short-Circuit Test: E(H-H) = 100, Wattmeter reads =
+  650 W. Find the following when the load is 75 kVA at a power factor of 0.8:
+  Transformer Ratio is ____:1, Percentage Impedance (%IZ) is ____.
+    Answer: ______________________________
+
+Question 12: (1 pt)
+  [AI-generated] Describe a key concept from the 'direct current machine'
+  section relevant to AIT 3rd Period Electrician work.
+
+Question 13: (1 pt)
+  The equation used to determine rotor current of a SCIM can be summarized as:
+    (a) (s * E_BR) / Z_r
+    (b) 100 * s * B_r * Z_r
+    (c) s * E_BR * Z_r
+    (d) (100 * s * B_r) / Z_r
+
+Question 14: (1 pt)
+  [AI-generated] Describe a key concept from the 'three phase induction
+  motors' section relevant to AIT 3rd Period Electrician work.
+
+Question 15: (1 pt)
+  For any balanced delta-connected three-phase load the line current must be
+  1.732 times larger than the phase current.
+    (a) True
+    (b) False
+
+Question 16: (1 pt)
+  [AI-generated] Describe a key concept from the 'three phase induction
+  motors' section relevant to AIT 3rd Period Electrician work.
+
+Question 17: (1 pt)
+  [AI-generated] Describe a key concept from the 'direct current machine'
+  section relevant to AIT 3rd Period Electrician work.
+
+Question 18: (1 pt)
+  [AI-generated] Describe a key concept from the 'capacitor and transformer
+  installations' section relevant to AIT 3rd Period Electrician work.
+
+Question 19: (1 pt)
+  A 600 V, three-phase, four-wire wye/wye bank. Each transformer: 150 kVA,
+  ratio 2.5:1. Load: 30 kW, balanced, three-phase, 0.7 pf. Calculate the
+  secondary phase current.
+    (a) 103.1 A
+    (b) 41.2 A
+    (c) 72.2 A
+    (d) 120.3 A
+
+Question 20: (1 pt)
+  In a balanced three-phase four-wire system the line current is:
+    (a) 1.732 times the phase current.
+    (b) 1.732 times the line current.
+    (c) three times the phase current.
+    (d) the same as the phase current.
+
+Question 21: (1 pt)
+  [AI-generated] Describe a key concept from the 'alternators' section
+  relevant to AIT 3rd Period Electrician work.
+
+Question 22: (1 pt)
+  [AI-generated] Describe a key concept from the 'three phase induction
+  motors' section relevant to AIT 3rd Period Electrician work.
+
+Question 23: (1 pt)
+  When several motors are to be started with a rotary phase converter:
+    (a) the largest motor should be started first.
+    (b) it does not matter which motor is started first.
+    (c) the smallest motor should be started first.
+
+Question 24: (1 pt)
+  [AI-generated] Describe a key concept from the 'alternators' section
+  relevant to AIT 3rd Period Electrician work.
+
+Question 25: (1 pt)
+  A three-phase system has two loads: a wye-connected motor with phase voltage
+  240 V, phase current 22 A at 0.94 pf, and a delta-connected heating load
+  with 14 ohms resistance per phase. Calculate the phase current for the
+  delta-connected load.
+    Answer: ______________________________
+
+Question 26: (1 pt)
+  [AI-generated] Describe a key concept from the 'direct current machine'
+  section relevant to AIT 3rd Period Electrician work.
+
+Question 27: (1 pt)
+  [AI-generated] Describe a key concept from the 'protection and controls'
+  section relevant to AIT 3rd Period Electrician work.
+
+Question 28: (1 pt)
+  The phase sequence of a three-phase system may be determined by connecting
+  three voltmeters into the circuit at the same time.
+    (a) True
+    (b) False
+
+Question 29: (1 pt)
+  Which of the following conditions will NOT change the direction of rotation
+  of a three-phase motor that is connected to a VFD?
+    (a) Interchanging any two of the VFD input leads
+    (b) Interchanging any two motor supply leads
+    (c) Interchanging any two of the VFD output leads
+    (d) Use the VFD control to change direction
+
+Question 30: (1 pt)
+  [AI-generated] Describe a key concept from the 'protection and controls'
+  section relevant to AIT 3rd Period Electrician work.
+
+Question 31: (1 pt)
+  A synchronous motor is operating at a 0.8 power factor and delivering 80 kw
+  of mechanical load. If the load remained unchanged but the field excitation
+  of the synchronous motor was reduced to cause the motor to operate at a 0.9
+  leading power factor, what would happen to the value of kw being delivered
+  to the load?
+    (a) Increase
+    (b) Drop to zero
+    (c) Stay the same
+    (d) Decrease
+
+Question 32: (1 pt)
+  Refer to figure 3.4. A 120/208 V three-phase wye-connected system has the
+  following loads: Phase A to N = 200 ohms at leading pf 0.866; Phase B to N =
+  600 ohms at pf 1; Phase C to N = 200 ohms at lagging pf 0.5000. Which phasor
+  diagram represents this?
+    (a) Diagram A
+    (b) Diagram B
+    (c) Diagram C
+    (d) Diagram D
+
+Question 33: (1 pt)
+  To accelerate a wound-rotor motor with maximum torque and then to run the
+  motor at maximum efficiency, the rotor controller should:
+    (a) maintain high rotor resistance at all times.
+    (b) start with higher rotor resistance and switch out some resistance for running.
+    (c) keep all resistance switched out for starting and running.
+    (d) start with higher rotor resistance and switch out all resistance for running.
+
+Question 34: (1 pt)
+  A 480 volt, three-phase circuit contains a motor which has a full load
+  current of 124 Amps at 0.75 power factor. What KVAR rating of a capacitor
+  bank would be needed to correct the circuit to a lagging power factor of
+  0.92? Give your answer in KVARS for the entire capacitor bank.
+    (a) 39.36 KVARS
+    (b) 68.2 KVARS
+    (c) 20.35 KVARS
+    (d) 35.2 KVARS
+
+Question 35: (1 pt)
+  A closed-transition starter is used for starting a motor because it:
+    (a) has the overload protection in the motor start circuit.
+    (b) allows a longer acceleration period of starting.
+    (c) is initially less expensive.
+    (d) reduces the second inrush current.
+
+Question 36: (1 pt)
+  An industrial plant consisting of a 200 kVA induction motor operating at 0.7
+  lagging power factor and a 40 kW resistive load is to have its power factor
+  corrected to 0.93 lag using a synchronous condenser drawing 0 watts.
+  CALCULATE: 1. The kW of the induction motor.
+    Answer: ______________________________
+
+Question 37: (1 pt)
+  What will an ohmmeter read across a properly functioning stop button that is
+  not being pressed?
+    (a) 0 Ω
+    (b) 5 to 100 Ω
+    (c) 10 to 20 kΩ
+    (d) Open
+
+Question 38: (1 pt)
+  [AI-generated] Describe a key concept from the 'individual motors' section
+  relevant to AIT 3rd Period Electrician work.
+
+Question 39: (1 pt)
+  A four-wire delta system with secondary voltage of 120/240 V supplies a
+  single-phase panel and a three-phase panel. A 120 V receptacle circuit
+  cannot be fed from the three-phase panel.
+    (a) True
+    (b) False
+
+Question 40: (1 pt)
+  [AI-generated] Describe a key concept from the 'grounding and bonding'
+  section relevant to AIT 3rd Period Electrician work.
+
+Question 41: (1 pt)
+  A phasor diagram indicates that V_BN and I_BN are both at 240°. This
+  indicates that the phase angle between voltage and current is 0°.
+    (a) True
+    (b) False
+
+Question 42: (1 pt)
+  The following data was obtained while performing a test on a synchronous
+  motor: Line Current 100A, 80A, 60A, 50A, 70A, 90A; Field Current 2A, 3A, 4A,
+  5A, 6A, 7A. The motor is operating closest to unity power factor when the
+  field current is excited to what value?
+    (a) 4 A
+    (b) 6 A
+    (c) 3 A
+    (d) 5 A
+
+Question 43: (1 pt)
+  Which of the following combinations is a correct synchronous motor name
+  plate listing?
+    (a) 50 Hz.  6 poles  1200 RPM
+    (b) 60 Hz.  8 poles  900 RPM
+    (c) 50 Hz.  8 poles  900 RPM
+    (d) 60 Hz.  8 poles  875 RPM
+
+Question 44: (3 pts)
+  The following data was obtained from tests performed on a 2400-240 V single-
+  phase transformer. Short-circuit test: V = 65.8 V, I = 11.1 A, P = 360 W.
+  Open-circuit test: V = 240 V, I = 1.04 A, P = 114 W. Determine using 2400 V
+  as the primary voltage: (1) The percent impedance, (2) The full-load copper
+  losses, (3) The full-load core losses.
+    Answer: ______________________________
+
+Question 45: (1 pt)
+  [AI-generated] Describe a key concept from the 'alternators' section
+  relevant to AIT 3rd Period Electrician work.
+
+Question 46: (1 pt)
+  Which of the equations below can be used to determine the voltage of the
+  high leg in a 4-wire delta connection?
+    (a) E_AN = E_AC + E_CN
+    (b) E_AN = E_AB + E_BN
+    (c) E_AN = E_BN + E_BC
+    (d) Both A and B
+
+Question 47: (1 pt)
+  Refer to figure 4.1. Which phasor diagram correctly represents a balanced
+  delta load that has a leading pf of 30 degrees?
+    (a) diagram A
+    (b) diagram B
+    (c) diagram C
+    (d) diagram D
+
+Question 48: (1 pt)
+  Open delta bank (Fig 4.6). Primary line voltage 480 V, turns ratio 2:1,
+  primary line current 10 A. What is the calculated phase current of the load?
+    (a) 5.77 A
+    (b) 10 A
+    (c) 11.55 A
+    (d) 20 A
+
+Question 49: (1 pt)
+  [AI-generated] Describe a key concept from the 'autotransformers' section
+  relevant to AIT 3rd Period Electrician work.
+
+Question 50: (1 pt)
+  The starting torque of a wye-connected, three-phase induction motor would be
+  only:
+    (a) 57% the torque compared to a delta-connected start.
+    (b) 86.6% the torque compared to a delta-connected start.
+    (c) 3 times the torque compared to a delta-connected start.
+    (d) 1/3 the torque compared to a delta-connected start.

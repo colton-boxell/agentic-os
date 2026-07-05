@@ -1,3 +1,15 @@
 __pycache__
 *.pyc
 *.pyo
+
+# --- migration (WP1): protect secrets and heavy/generated dirs ---
+.env
+*.env
+client_secret*.json
+*credentials*.json
+token.json
+*.pem
+*.key
+node_modules/
+graphify-out/
+OpenAlice/

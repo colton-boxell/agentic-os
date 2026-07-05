@@ -1,0 +1,7 @@
+# Mercurial Dashboard — visual surface for the Agentic OS.
+# Workspace-only: this is a UI, not an autonomous agent. The nightly
+# sync_workspace.py pass symlinks it into workspace/ and stops there.
+
+name: mercurial_dashboard
+
+status: workspace_only

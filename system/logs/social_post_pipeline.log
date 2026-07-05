@@ -59,3 +59,25 @@
 [social_post_pipeline] Moved to used/: payhip_listing_paper2_post_01.md
 [social_post_pipeline] Done — CONSENSUS_SUMMARY: ?/5 — pool remaining: 4
 [social_post_pipeline] WARN: Telegram notification failed
+[social_post_pipeline] Starting for 2026-07-05
+[social_post_pipeline] Pool: 9 draft(s) available
+[social_post_pipeline] Calling Alex (draft selection)...
+[social_post_pipeline] WARN: Alex returned '╭──────────────────────HermesAgentv0.14.0(2026.5.16)──────────────────────╮│AvailableTools││⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⡀⠀⣀⣀⠀⢀⣀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀browser:browser_back,browser_click,││⠀⠀⠀⠀⠀⠀⢀⣠⣴⣾⣿⣿⣇⠸⣿⣿⠇⣸⣿⣿⣷⣦⣄⡀⠀⠀⠀⠀⠀⠀...││⠀⢀⣠⣴⣶⠿⠋⣩⡿⣿⡿⠻⣿⡇⢠⡄⢸⣿⠟⢿⣿⢿⣍⠙⠿⣶⣦⣄⡀⠀browser-cdp:browser_cdp,││⠀⠀⠉⠉⠁⠶⠟⠋⠀⠉⠀⢀⣈⣁⡈⢁⣈⣁⡀⠀⠉⠀⠙⠻⠶⠈⠉⠉⠀⠀browser_dialog││⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣴⣿⡿⠛⢁⡈⠛⢿⣿⣦⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀clarify:clarify││⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠿⣿⣦⣤⣈⠁⢠⣴⣿⠿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀code_execution:execute_code││⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠉⠻⢿⣿⣦⡉⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀computer_use:computer_use││⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⢷⣦⣈⠛⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀cronjob:cronjob││⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣴⠦⠈⠙⠿⣦⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀delegation:delegate_task││⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⣿⣤⡈⠁⢤⣿⠇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀discord:discord││⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠛⠷⠄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀(and24moretoolsets...)││⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⠑⢶⣄⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀││⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⠁⢰⡆⠈⡿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀MCPServers││⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠳⠈⣡⠞⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀playwright(stdio)—23tool(s)││⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀firecrawl(stdio)—26tool(s)││agentic-os(stdio)—15tool(s)││nemotron-3-super-120b-a12...·Nousnetwork-coordinator(stdio)—failed││Research││/rootAvailableSkills││Session:20260705_040012_c772a3autonomous-ai-agents:claude-code,││codex,doctor,fixer,hermes-agent...││creative:architecture-diagram,││ascii-art,ascii-video,b...││data-science:││finance-data-inspection,││jupyter-live-kernel││devops:cron-script-troubleshooting,││kanban-orchestrato...││email:himalaya││finance:finance-pipeline-setup││gaming:minecraft-modpack-server,││pokemon-player││general:assistant-communication,││dogfood,prediction-ma...││github:codebase-inspection,││github-auth,github-code-r...││mcp:native-mcp││media:gif-search,heartmula,││songsee,spotify,youtub...││mlops:││algorithmic-trading-operations,││audiocraft-audi...││note-taking:obsidian││productivity:airtable,││google-workspace,││home-improvement-fi...││red-teaming:godmode││research:arxiv,blogwatcher,││cross-domain-technical-reas...││smart-home:openhue││social-media:xurl││software-development:││debugging-hermes-tui-commands,││hermes-agent-ski...││││94tools·100skills·3MCPservers││·/helpforcommands││⚠1commitbehind—runpipinstall││--upgradehermes-agenttoupdate│╰──────────────────────────────────────────────────────────────────────────────╯WelcometoHermesAgent!Typeyourmessageor/helpforcommands.✦Tip:hermeschat-Qenablesquietmodeforprogrammaticuse—suppressesbannerandspinner.Goodbye!⚕' not in pool — using first available
+[social_post_pipeline] Selected: payhip_listing_copy_post_02.md
+[social_post_pipeline] Calling reviewers (5 sequential calls)...
+[social_post_pipeline] WARN: Victoria Chen output failed format validation — raw saved to /tmp/spp_debug_844824/reviewer_Victoria_Chen_raw.txt
+[social_post_pipeline] Victoria Chen: done
+[social_post_pipeline] WARN: Marcus Reid output failed format validation — raw saved to /tmp/spp_debug_844824/reviewer_Marcus_Reid_raw.txt
+[social_post_pipeline] Marcus Reid: done
+[social_post_pipeline] WARN: Sophia Alvarez output failed format validation — raw saved to /tmp/spp_debug_844824/reviewer_Sophia_Alvarez_raw.txt
+[social_post_pipeline] Sophia Alvarez: done
+[social_post_pipeline] WARN: James Okafor output failed format validation — raw saved to /tmp/spp_debug_844824/reviewer_James_Okafor_raw.txt
+[social_post_pipeline] James Okafor: done
+[social_post_pipeline] WARN: Dana Kowalski output failed format validation — raw saved to /tmp/spp_debug_844824/reviewer_Dana_Kowalski_raw.txt
+[social_post_pipeline] Dana Kowalski: done
+[social_post_pipeline] All 5 reviews complete
+[social_post_pipeline] Running synthesis...
+[social_post_pipeline] Written: /opt/data/projects/research_synthesis/marketing/social_media/latest_queued_post.md
+[social_post_pipeline] Moved to used/: payhip_listing_copy_post_02.md
+[social_post_pipeline] Done — CONSENSUS_SUMMARY: ?/5 — pool remaining: 8
+[social_post_pipeline] WARN: Telegram notification failed

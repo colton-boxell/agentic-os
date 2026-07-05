@@ -1,0 +1,26 @@
+# Secrets and credentials
+.env
+*.env
+client_secret*.json
+*credentials*.json
+token.json
+*.pem
+*.key
+
+# Generated / cache
+graphify-out/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.cache/
+*.log
+
+# Third-party clones (assessed, not integrated)
+trading/OpenAlice/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp

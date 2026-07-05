@@ -1,9 +1,9 @@
 {
-  "last_pass": 1783130401.3599677,
+  "last_pass": 1783288801.4301465,
   "audit_last_processed": 1782878494.3801544,
   "last_synthesis": 1782892360.691206,
   "last_health_report": 1782287173.317624,
-  "last_learnings_review": 1782615614.0783336,
+  "last_learnings_review": 1783224017.7489736,
   "throttle": {
     "career.priya": 1782968401.7567492
   },
@@ -19,14 +19,13 @@
     "cross_agent_synthesis": {
       "date": "2026-07-01",
       "count": 1
+    },
+    "learnings_implementation": {
+      "date": "2026-07-05",
+      "count": 1
     }
   },
   "triggers_issued": [
-    {
-      "id": "career_priya_stale",
-      "at": 1782662401.1008797,
-      "reason": "Priya output stale past search window"
-    },
     {
       "id": "pending_registration",
       "at": 1782662401.101218,
@@ -271,6 +270,11 @@
       "id": "career_priya_stale",
       "at": 1782968401.7567623,
       "reason": "Priya output stale past search window"
+    },
+    {
+      "id": "learnings_implementation",
+      "at": 1783224017.7497106,
+      "reason": "Weekly LEARNINGS review due \u2014 scanning for promotable entries"
     }
   ]
 }

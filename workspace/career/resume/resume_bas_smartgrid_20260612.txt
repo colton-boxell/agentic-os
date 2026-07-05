@@ -1,0 +1,86 @@
+Colton Boxell
+Edmonton, AB | (555) 123-4567 | coltonboxell@gmail.com
+
+OBJECTIVE
+Third-year electrical apprentice with specialized solar PV experience targeting Red Seal Jan 2027, seeking Building Automation Systems (BAS) or Smart Grid Technician position. Combining electrical power systems expertise with growing knowledge in HVAC controls, energy management, and renewable integration to support efficient building operations and grid modernization initiatives.
+
+PROFESSIONAL EXPERIENCE
+
+ELECTRICAL APPRENTICE - PROGRESSION
+GlobalTechGroup, Lethbridge, AB | 2024 - Present (3rd Year)
+- Assisted journeymen in commercial and industrial electrical installations
+- Performed conduit bending, wire pulling, panel assembly, and troubleshooting
+- Maintained safe work environment following all safety protocols
+- Demonstrated ability to learn complex systems quickly
+- **Building Systems Exposure:** Assisted in lighting panel installations and basic HVAC power connections
+
+Deltec Power, Lethbridge, AB | 2023 - 2024 (3rd Year Continued)
+- Advanced electrical apprentice duties in commercial settings
+- Continued skill development in electrical installations and maintenance
+- **HVAC Controls:** Worked with rooftop unit (RTU) power supplies and basic thermostat wiring
+
+Multiple Employers (D-Com Energy, Canem Construction, Southern Spark Electrical, Rising Edge Technologies, SolarDevv, Kuby Energy), Lethbridge, AB | 2023 (2nd Year)
+- Installed lighting systems, power distribution, and control circuits
+- Assisted in fire alarm and security system installations
+- Performed electrical testing and commissioning procedures
+- Read and interpreted electrical drawings and schematics
+- Gained exposure to diverse electrical contractors and work environments
+- **Energy Monitoring:** Assisted in power meter installations for tenant sub-metering applications
+
+Neulite Construction, PTW Energy Services, Pronghorn Control, Lethbridge, AB | 2022 - 2023 (1st Year)
+- **PTW Energy Services - Solar Specialization (KEY DIFFERENTIATOR)**: Performed motor termination, 23 kV inverter termination, wire pulling, and electrical infrastructure construction for solar farm projects
+- Gained hands-on experience with utility-scale solar interconnection, inverter-based generation, and renewable energy grid integration
+- Learned fundamental electrical theory and code requirements (NEC, CEC) with emphasis on renewable energy applications
+- Assisted with rough-in work for residential and commercial projects
+- Developed proficiency in hand and power tool usage
+- Gained experience with conduit installation, cable pulling, and basic troubleshooting
+- Completed OSHA 10 and WHMIS certifications
+
+TECHNICAL & FIELD TECHNICIAN ROLES
+Communications Group Lethbridge, Lethbridge, AB | 2021 - 2022
+- Radio Installation Technician: Installed and configured communication systems, ran coaxial and fiber cabling, performed system alignment and testing
+- **Relevance to BAS/Smart Grid:** Structured cabling practices applicable to building automation networks and utility communication systems
+
+Pinnacle Security, Lethbridge, AB | 2020 - 2021
+- Security Installation Technician: Installed and configured security systems (CCTV, access control, alarms), ran low-voltage wiring, configured network components, performed system testing and client training
+- **Relevance:** Low-voltage signaling, access control integration with building systems, surveillance system power requirements
+
+Pro Television, Lethbridge, AB | 2019 - 2020
+- Electronic Repair Technician: Diagnosed and repaired consumer electronics and audio-visual equipment, performed component-level troubleshooting and soldering, maintained electronic component inventory, provided customer service and technical explanations
+- **Relevance:** Strong foundation in electronics for understanding sensors, controllers, and communication devices in BAS
+
+TECHNICAL SKILLS
+- Electrical Theory: NEC, CEC, Ohm's Law, Power Calculations, Three-Phase Systems, Renewable Energy Interconnection Basics
+- **Building Automation Focus:** HVAC electrical systems, lighting control principles, energy metering, basic BAS architecture (front-end, controllers, end devices)
+- **Smart Grid Fundamentals:** Distributed generation concepts, net metering basics, renewable integration challenges, two-way power flow concepts
+- **Renewable Energy Specialization:** Solar PV systems, inverter technology, AC/DC power conversion, string monitoring, rapid shutdown systems
+- Tools: Multimeters, Meggers, Conduit Benders, Fish Tapes, Power Tools, Hand Tools, Cable Pulling Equipment, Clamp Meters, Solar Irradiance Meters (familiar)
+- Systems: Lighting, Power Distribution, Fire Alarms, Security Systems, Communication Systems, HVAC Controls, Solar PV, Building Automation Systems, Energy Management Systems, Substation Auxiliary Power
+- Software: Basic AutoCAD, Microsoft Office, Electrical Design Software, SCADA Basics (exposure through PTW Solar), Energy Software Packages (awareness level)
+- Safety: OSHA, WHMIS, Fall Protection, Confined Space Awareness, Arc Flash Protection, Electrical Safety for Renewable Energy Systems
+- Other: Blueprint Reading, Electrical Schematics, Troubleshooting Techniques, Wire Pulling, Conduit Installation, Energy Auditing Basics (familiar)
+
+CERTIFICATIONS & TRAINING
+- Electrical Apprentice - 3rd Year (In Progress, Alberta)
+- OSHA 10-Hour Construction Safety
+- WHMIS 2015
+- Fall Protection Training
+- First Aid/CPR
+- Solar PV Installation Basics (through PTW Energy Services experience - VALIDATED SPECIALIZATION)
+- **In Progress:** CompTIA Network+ (Target: Q3 2026) - essential for BAS/BMS networks and utility communication infrastructure
+- **Planned:** BAS Fundamentals Self-Study (Target: Q4 2026) covering HVAC controls, lighting control, and energy management principles
+
+PROFESSIONAL AFFILIATIONS
+- Member in good standing with Alberta Apprenticeship and Industry Training
+- Familiar with Edmonton Construction Association and Alberta Construction Association standards
+- **Solar Specialization:** Documented experience with PTW Energy, SolarDevv, and Kuby Energy in solar PV installation and utility-scale solar farm infrastructure
+- **Automation/Grid Focus:** Following developments in building automation, smart grid technologies, and renewable energy integration
+
+REFERENCES
+Available upon request
+
+NOTES
+- Unique combination of electrical apprenticeship + verified solar PV specialization creates competitive advantage for renewable energy integration roles
+- Background enables understanding of both traditional power systems and renewable generation interfaces
+- Network+ studies support the increasing convergence of building systems, utility infrastructure, and IP-based communication technologies
+- Positioned for roles in: Building Automation Companies, Utility Smart Grid Departments, Renewable Energy EPC Firms, Energy Services Companies (ESCOs)

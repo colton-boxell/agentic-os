@@ -1,0 +1,19 @@
+agent_id: storefront.scout
+name: storefront.scout
+data_domain: amazon_storefront
+soul: SOUL.md
+memory: MEMORY.md
+learnings: LEARNINGS.md
+capabilities:
+  - product_discovery
+  - supplier_research
+  - listing_copy
+  - niche_analysis
+boundaries:
+  - advisory
+  - no_supplier_contact
+  - no_listing_submission
+  - no_brand_modification
+  - human_review_required_before_any_external_action
+schedule: "0 8 * * 0"
+script: /opt/data/projects/scripts/amazon_storefront.sh

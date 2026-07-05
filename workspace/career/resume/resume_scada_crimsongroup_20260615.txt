@@ -1,0 +1,100 @@
+COLTON BOXELL
+Edmonton, AB | 587-253-6997 | coltonboxell@gmail.com
+
+PROFESSIONAL SUMMARY
+Engineering Physics graduate with hands-on SCADA, telemetry, and control systems experience across defence, renewable energy, and industrial environments. Designed and maintained ruggedized ground control station systems on RHEL at QinetiQ Target Systems; operated a live solar-tracking SCADA system at PTW Energy integrating weather sensors, fibre optic communications, Cisco networking, and Zigbee actuator control. Currently completing 3rd-year electrical apprenticeship (Red Seal target: January 2027), adding power systems depth to an existing controls and communications foundation. Open to FIFO rotations; TN-eligible (Engineering Technologist).
+
+---
+
+EDUCATION
+
+Bachelor of Science — Engineering Physics | 2009–2014
+University of Alberta, Edmonton, AB
+
+---
+
+TECHNICAL SKILLS
+
+SCADA & Control Systems:
+  - SCADA system operation: sensor data acquisition, alarm management, HMI interaction
+  - Weather instrumentation: rain sensor, wind speed, pyrheliometer, pyranometer
+  - Actuator control: Zigbee protocol, motorized panel positioning
+  - RTU/PLC fundamentals; ladder logic awareness; HMI basics
+
+Communications & Networking:
+  - Protocols: TCP/IP, UDP, RDP, Zigbee, Modbus (awareness)
+  - BLOS satellite telemetry integration
+  - Singlemode and multimode optical fibre installation and termination
+  - Cisco switching and network routing (field deployment)
+  - Coaxial and structured cabling; RF system alignment
+
+Platforms & Software:
+  - RHEL (Red Hat Enterprise Linux) — primary OS for GCS platform
+  - Basic AutoCAD; Microsoft Office; electrical design software
+  - Drawing control and technical documentation (defence standard)
+
+Electrical:
+  - NEC/CEC, three-phase systems, power calculations
+  - Medium voltage (up to 23 kV): motor termination, inverter termination
+  - VFDs, motor control circuits, conduit, panel assembly, commissioning
+  - Solar PV: grid-tie infrastructure, inverter systems, site electrical
+
+Safety:
+  - OSHA 10, WHMIS 2015, Fall Protection, Arc Flash, Confined Space, First Aid/CPR, LOTO
+
+---
+
+PROFESSIONAL EXPERIENCE
+
+ENGINEER IN TRAINING — GROUND CONTROL STATION
+QinetiQ Target Systems Inc | Medicine Hat, AB | 2014–2017
+- Designed, revised, and maintained ruggedized ground control station systems used in live military training exercises
+- Performed system updates, drawing control, and technical documentation to military hardware specifications
+- Integrated BLOS satellite communications for beyond-line-of-sight telemetry links
+- Implemented TCP/IP and UDP networking for watertight remote camera system interfaces
+- Platform: proprietary hardware on RHEL; sole technical contributor on GCS, reporting to Director of Engineering
+- Secondary project: developed set-top box flight simulator under Director of Advanced Development
+
+ELECTRICAL APPRENTICE — 1ST YEAR (SOLAR FARM)
+PTW Energy Services | Lethbridge, AB | 2022–2023
+- Operated within a live solar-tracking SCADA system: weather station sensors (rain, wind speed, pyrheliometer, pyranometer) feeding data via singlemode/multimode optical fibre to a Cisco switch, routed via Zigbee protocol to motorized bullhead actuators adjusting panel angles based on solar and environmental conditions
+- Performed 23 kV medium voltage motor and inverter termination for grid-tie solar infrastructure
+- Assisted with wire pulling, electrical infrastructure construction, and commissioning of solar farm electrical systems
+
+RADIO INSTALLATION TECHNICIAN
+Communications Group Lethbridge | Lethbridge, AB | 2021–2022
+- Installed and configured communication systems; ran coaxial and fibre cabling; performed system alignment, signal testing, and RF commissioning
+
+SECURITY INSTALLATION TECHNICIAN
+Pinnacle Security | Lethbridge, AB | 2020–2021
+- Installed CCTV, access control, and alarm systems; configured network components; ran low-voltage wiring; performed system testing and client commissioning
+
+ELECTRONIC REPAIR TECHNICIAN
+Pro Television | Lethbridge, AB | 2019–2020
+- Component-level diagnostics and soldering; consumer electronics and AV equipment repair; technical customer service
+
+ELECTRICAL APPRENTICE — PROGRESSION
+GlobalTechGroup | Lethbridge, AB | 2024–Present (3rd Year)
+Deltec Power | Lethbridge, AB | 2023–2024 (3rd Year)
+Multiple Employers (D-Com, Canem, Southern Spark, Rising Edge, SolarDevv, Kuby) | 2023 (2nd Year)
+Neulite Construction, Pronghorn Control | 2022–2023 (1st Year)
+- Commercial and industrial electrical installations across 11 employers; conduit, panel assembly, schematics, fire alarm, commissioning, VFD exposure, power distribution
+- Red Seal Journeyman Electrician target: January 2027
+
+---
+
+CERTIFICATIONS & TRAINING
+- Electrical Apprentice — 3rd Year, Alberta AIT (In Progress)
+- OSHA 10-Hour Construction Safety
+- WHMIS 2015
+- Fall Protection
+- First Aid/CPR
+- Arc Flash Protection, Confined Space Awareness, LOTO
+- CompTIA Network+ (In Progress, target Q3 2026)
+
+---
+
+REFERENCES
+
+Josh Moore — Red Seal Foreman, GlobalTechGroup | 780-235-3608
+Martin Sommer — Project Manager, GlobalTechGroup | 587-337-4426

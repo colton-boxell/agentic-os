@@ -1,36 +1,34 @@
-# Week 2026-W27 Shopping List
+# Week 2026-W28 Shopping List
 
-**Period:** Jun 29 – Jul 05, 2026  
+**Period:** Jul 06 – Jul 12, 2026  
 **Budget:** $115/week  
-**Estimated total:** $91.33  
-**Budget utilization:** 79% — ✓ On budget
+**Estimated total:** $90.00  
+**Budget utilization:** 78% — ✓ On budget
 
 ## Meal Plan
 
 | Meal | Cuisine | Servings | Protein/srv | Cost est. | Score |
 |------|---------|----------|-------------|-----------|-------|
-| Ribollita | Italian | 6 | 18g | $18.00 | 6.7 |
-| Kartoffelsuppe | German | 4 | 18g | $12.00 | 6.4 |
-| Coq Au Vin | French | 4 | 52g | $34.67 | 6.4 |
-| Kaesespaetzle | German | 4 | 28g | $18.67 | 6.1 |
-| Gemista | Greek | 4 | 8g | $5.33 | 5.7 |
-| Ratatouille | French | 4 | 4g | $2.67 | 3.2 |
+| Spanakopita | Greek | 6 | 18g | $18.00 | 6.5 |
+| Kleftiko | Greek | 4 | 55g | $36.67 | 6.4 |
+| Bouillabaisse | French | 4 | 45g | $30.00 | 6.2 |
+| Gemista | Greek | 4 | 8g | $5.33 | 2.7 |
 
-**Weekly protein from meals:** ~548g  
+**Weekly protein from meals:** ~540g  
 **+ Daily staples (3 eggs + 200g yogurt + oats):** ~350g  
-**Estimated total:** ~898g/week ≈ **128g/day**
+**Estimated total:** ~890g/week ≈ **127g/day**
 
 ## Suggested Schedule
 
 | Day | Date | Meals | Notes |
 |-----|------|-------|-------|
-| Monday | Jun 29 | Batch cook: Ribollita | S&C + Mat — high carb |
-| Tuesday | Jun 30 | Ribollita (leftover) | Mat — moderate carb |
-| Wednesday | Jul 01 | Kartoffelsuppe | S&C + Mat — high carb |
-| Thursday | Jul 02 | Kartoffelsuppe (leftover) | Mat — moderate carb |
-| Friday | Jul 03 | Coq Au Vin | Rest / light activity |
-| Saturday | Jul 04 | Carb load: Kaesespaetzle | Competition / tournament day |
-| Sunday | Jul 05 | Gemista | Active recovery |
+| Monday | Jul 06 | Batch cook: Spanakopita | S&C + Mat — high carb |
+| Tuesday | Jul 07 | Spanakopita (leftover) | Mat — moderate carb |
+| Wednesday | Jul 08 | Kleftiko | S&C + Mat — high carb |
+| Thursday | Jul 09 | Kleftiko (leftover) | Mat — moderate carb |
+| Friday | Jul 10 | Bouillabaisse | Rest / light activity |
+| Saturday | Jul 11 | Carb load: Gemista | Competition / tournament day |
+| Sunday | Jul 12 | Recovery meal | Active recovery |
 
 ## Shopping List
 
@@ -38,56 +36,42 @@
 
 | Item | Qty | Price (est.) | Used In |
 |------|-----|-------------|---------|
-| Chicken Or Vegetable Stock | 1.2 L | $1.89 per 900mL Tetra Pak | for: Kartoffelsuppe |
-| Chicken Pieces | 1.5 kg | — | for: Coq Au Vin |
+| Bone-In Lamb Shoulder Or Leg | 1.2 kg | $14.99 each | for: Kleftiko |
+| Firm White Fish | 500 g | — | for: Bouillabaisse |
+| Fish Bones Or 1 L Fish Stock |  | — | for: Bouillabaisse |
 | Ground Beef Or Lamb | 200 g | $7.49 per 700g pkg (~$10.70/kg) | for: Gemista |
-| Lardons Or Bacon | 150 g | — | for: Coq Au Vin |
-| Smoked Sausage | 200 g | $5.99 per 375g pkg | for: Kartoffelsuppe |
+| Shellfish | 500 g | $14.99 each | for: Bouillabaisse |
 
 ### Vegetables & Produce
 
 | Item | Qty | Price (est.) | Used In |
 |------|-----|-------------|---------|
-| Bell Peppers | 4 large | $4.99 per 3-pack | for: Gemista, Ratatouille |
-| Canned Whole Tomatoes | 400 g | $1.99 per 796mL can | for: Ribollita |
-| Carrots |  | $2.49 per 2 lb bag (~900g) | for: Ribollita, Kartoffelsuppe |
-| Fresh Basil |  | $2.99 per 20g pkg | for: Ratatouille |
-| Fresh Mint | 2 tbsp | $2.49 per 20g pkg | for: Gemista |
+| Bell Peppers | 4 large | $4.99 per 3-pack | for: Gemista |
+| Canned Whole Tomatoes | 400 g | $1.99 per 796mL can | for: Bouillabaisse |
+| Fresh Dill | 2 tbsp | $14.99 each | for: Spanakopita |
+| Fresh Mint | 1 tbsp | $2.49 per 20g pkg | for: Spanakopita, Gemista |
 | Fresh Parsley | 2 tbsp | $1.99 per bunch (~50g) | for: Gemista |
-| Garlic | 4 cloves | $0.99 per bulb | for: Ribollita, Kartoffelsuppe, Ratatouille, Gemista, Coq Au Vin |
-| Herbes De Provence | 1 tsp | $14.99 each | for: Ratatouille |
-| Leek |  | $2.49 per leek (~300g) | for: Kartoffelsuppe |
-| Mushrooms | 250 g | — | for: Coq Au Vin |
-| Onion |  | $3.50 per 3 lb bag or loose equiv. | for: Gemista, Ribollita, Ratatouille, Kartoffelsuppe |
-| Onions | 2 large | $3.50 per 3 lb bag or loose equiv. | for: Kaesespaetzle |
-| Pearl Onions |  | $3.49 per bag (~250g) | for: Coq Au Vin |
-| Ripe Tomatoes |  | $3.99 per pkg (~4 medium, $7.98/kg) | for: Ratatouille |
-| Sprig Rosemary |  | $5.99 227 g | for: Ribollita |
-| Stalks Celery |  | $4.99 per bunch | for: Ribollita, Kartoffelsuppe |
-| Starchy Potatoes | 800 g | $4.99 per 5lb bag (~2.3kg, $2.17/kg) | for: Kartoffelsuppe |
-| Zucchini | 2 medium | $2.50 per 2 medium (~400g, $6.25/kg) | for: Ratatouille |
+| Fresh Spinach | 500 g | $4.99 540 ml | for: Spanakopita |
+| Garlic | 2 cloves | $0.99 per bulb | for: Spanakopita, Gemista, Bouillabaisse, Kleftiko |
+| Juice Of 1 Lemon |  | $14.99 each | for: Kleftiko |
+| Onion | 1 small | $3.50 per 3 lb bag or loose equiv. | for: Spanakopita, Gemista, Bouillabaisse, Kleftiko |
+| Potatoes | 4 medium | $1.98 per ~300g (~4 medium, $6.59/kg) | for: Kleftiko |
+| Spring Onions |  | $12.39 500 mg x 2 ct | for: Spanakopita |
 
 ### Dairy & Eggs
 
 | Item | Qty | Price (est.) | Used In |
 |------|-----|-------------|---------|
-| Eggplant | 1 large | $3.49 per large (~500g) | for: Ratatouille |
-| Heavy Cream | 100 mL | $3.99 per 250mL carton | for: Kartoffelsuppe |
-| Milk | 150 mL | $1.89 per 1 L carton | for: Kaesespaetzle |
-
-### Grains & Pasta
-
-| Item | Qty | Price (est.) | Used In |
-|------|-----|-------------|---------|
-| Stale Tuscan Bread | 200 g | $14.99 each | for: Ribollita |
+| Feta Cheese | 300 g | $14.99 each | for: Spanakopita |
 
 ### Pantry / Specialty
 
 | Item | Qty | Price (est.) | Used In |
 |------|-----|-------------|---------|
-| Bottle  Burgundy Or Côtes Du Rhône |  | — | for: Coq Au Vin |
-| Bunch Cavolo Nero  Or Savoy Cabbage |  | — | for: Ribollita |
-| Emmental Or Gruyère | 200 g | $8.99 per 200g pkg | for: Kaesespaetzle |
+| Dry White Wine | 1 cup | $14.99 each | for: Bouillabaisse |
+| Fennel Bulb |  | $14.99 each | for: Bouillabaisse |
+| Kefalotyri Or Halloumi | 100 g | $14.99 each | for: Kleftiko |
+| Sheets Phyllo Pastry |  | $14.99 each | for: Spanakopita |
 
 ### Weekly Staples
 
@@ -103,16 +87,14 @@
 
 | Category | Estimated Cost |
 |----------|---------------|
-| Ribollita (6 srv) | $18.00 |
-| Kartoffelsuppe (4 srv) | $12.00 |
-| Coq Au Vin (4 srv) | $34.67 |
-| Kaesespaetzle (4 srv) | $18.67 |
+| Spanakopita (6 srv) | $18.00 |
+| Kleftiko (4 srv) | $36.67 |
+| Bouillabaisse (4 srv) | $30.00 |
 | Gemista (4 srv) | $5.33 |
-| Ratatouille (4 srv) | $2.67 |
 | Weekly staples | $20.39 |
-| **Total** | **$111.72** |
+| **Total** | **$110.39** |
 | Budget | $115.00 |
-| Surplus | $3.28 |
+| Surplus | $4.61 |
 
 ---
 
@@ -121,42 +103,33 @@
 | Item | Qty | Price |
 |------|-----|-------|
 | Bell Peppers | 4 large | $4.99 |
-| Bottle  Burgundy Or Côtes Du Rhône | — | — |
-| Bunch Cavolo Nero  Or Savoy Cabbage | — | — |
+| Bone-In Lamb Shoulder Or Leg | 1.2 kg | $14.99 |
 | Canned Whole Tomatoes | 400 g | $1.99 |
-| Carrots | — | $2.49 |
-| Chicken Or Vegetable Stock | 1.2 L | $1.89 |
-| Chicken Pieces | 1.5 kg | — |
-| Eggplant | 1 large | $3.49 |
-| Emmental Or Gruyère | 200 g | $8.99 |
-| Fresh Basil | — | $2.99 |
-| Fresh Mint | 2 tbsp | $2.49 |
+| Dry White Wine | 1 cup | $14.99 |
+| Fennel Bulb | — | $14.99 |
+| Feta Cheese | 300 g | $14.99 |
+| Firm White Fish | 500 g | — |
+| Fish Bones Or 1 L Fish Stock | — | — |
+| Fresh Dill | 2 tbsp | $14.99 |
+| Fresh Mint | 1 tbsp | $2.49 |
 | Fresh Parsley | 2 tbsp | $1.99 |
-| Garlic | 4 cloves | $0.99 |
+| Fresh Spinach | 500 g | $4.99 |
+| Garlic | 2 cloves | $0.99 |
 | Ground Beef Or Lamb | 200 g | $7.49 |
-| Heavy Cream | 100 mL | $3.99 |
-| Herbes De Provence | 1 tsp | $14.99 |
-| Lardons Or Bacon | 150 g | $6.99 |
-| Leek | — | $2.49 |
-| Milk | 150 mL | $1.89 |
-| Mushrooms | 250 g | $5.50 |
-| Onion | — | $3.50 |
-| Onions | 2 large | $3.50 |
-| Pearl Onions | — | $3.49 |
-| Ripe Tomatoes | — | $3.99 |
-| Smoked Sausage | 200 g | $5.99 |
-| Sprig Rosemary | — | $5.99 |
-| Stale Tuscan Bread | 200 g | $14.99 |
-| Stalks Celery | — | $4.99 |
-| Starchy Potatoes | 800 g | $4.99 |
-| Zucchini | 2 medium | $2.50 |
+| Juice Of 1 Lemon | — | $14.99 |
+| Kefalotyri Or Halloumi | 100 g | $14.99 |
+| Onion | 1 small | $3.50 |
+| Potatoes | 4 medium | $1.98 |
+| Sheets Phyllo Pastry | — | $14.99 |
+| Shellfish | 500 g | $14.99 |
+| Spring Onions | — | $12.39 |
 | Eggs (12-pack) | dozen | $5.49 |
 | Greek yogurt 2% (750g) | 1 tub | $6.00 |
 | Rolled oats (1 kg) | 1 bag | $3.00 |
 | Bananas (bunch) | 1 bunch | $2.21 |
 | Baby spinach (142g) | 1 bag | $5.00 |
-| **Total** | | **$151.27** |
+| **Total** | | **$199.41** |
 
 ---
-*Generated by generate_plan.py on 2026-06-27 03:07*  
+*Generated by generate_plan.py on 2026-07-04 09:01*  
 *Prices from PC Express cache — run `pc_express.py --fetch` to refresh*

@@ -1,0 +1,113 @@
+{
+  "AAPL": [
+    "apple inc. common stock",
+    "apple"
+  ],
+  "ABT": [
+    "abbott laboratories",
+    "abbott"
+  ],
+  "AEP": [
+    "american electric power company, inc. common stock",
+    "american"
+  ],
+  "AMT": [
+    "american tower",
+    "american"
+  ],
+  "AXP": [
+    "american express",
+    "american"
+  ],
+  "BMY": [
+    "bristol-myers squibb",
+    "bristol-myers"
+  ],
+  "CI": [
+    "the cigna"
+  ],
+  "CL": [
+    "colgate-palmolive"
+  ],
+  "DUK": [
+    "duke energy",
+    "duke"
+  ],
+  "EMR": [
+    "emerson electric",
+    "emerson"
+  ],
+  "EQIX": [
+    "equinix, inc. common stock reit",
+    "equinix,"
+  ],
+  "GOOGL": [
+    "alphabet inc. class a common stock",
+    "alphabet"
+  ],
+  "GS": [
+    "goldman sachs group",
+    "goldman"
+  ],
+  "HON": [
+    "honeywell international inc. common stock",
+    "honeywell"
+  ],
+  "ITW": [
+    "illinois tool works",
+    "illinois"
+  ],
+  "JPM": [
+    "jpmorgan chase &",
+    "jpmorgan"
+  ],
+  "KO": [
+    "coca-cola"
+  ],
+  "MA": [
+    "mastercard incorporated",
+    "mastercard"
+  ],
+  "MPC": [
+    "marathon petroleum",
+    "marathon"
+  ],
+  "NVDA": [
+    "nvidia corporation common stock",
+    "nvidia"
+  ],
+  "PEP": [
+    "pepsico, inc. common stock",
+    "pepsico,"
+  ],
+  "PH": [
+    "parker-hannifin"
+  ],
+  "PSA": [
+    "public storage",
+    "public"
+  ],
+  "PSX": [
+    "phillips 66",
+    "phillips"
+  ],
+  "SPG": [
+    "simon property group,",
+    "simon"
+  ],
+  "SRE": [
+    "sempra"
+  ],
+  "UNH": [
+    "unitedhealth group incorporated (delaware)",
+    "unitedhealth"
+  ],
+  "VLO": [
+    "valero energy",
+    "valero"
+  ],
+  "XEL": [
+    "xcel energy inc. common stock",
+    "xcel"
+  ]
+}

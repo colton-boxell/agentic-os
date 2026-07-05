@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-abyss-950 text-mercury-300 font-sans font-extralight antialiased;
+    letter-spacing: 0.03em;
+    overflow: hidden;
+  }
+
+  ::selection {
+    @apply bg-arc-600/40 text-mercury-100;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-mercury-600/30 rounded-full;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  /* Liquid glass panel — the core Mercurial surface.
+     Max nesting: 2 backdrop-filter layers per stack (compositor cost). */
+  .glass {
+    @apply bg-white/[0.03] backdrop-blur-xl border border-white/[0.08]
+           shadow-glass-inset rounded-2xl;
+    background-image: linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.05) 0%,
+      rgba(255, 255, 255, 0.01) 45%,
+      transparent 100%
+    );
+  }
+
+  .glass-deep {
+    @apply bg-abyss-900/60 backdrop-blur-2xl border border-white/[0.06]
+           shadow-glass-inset rounded-2xl;
+  }
+
+  .label-mercurial {
+    @apply text-[10px] font-light uppercase tracking-wide2 text-mercury-500;
+  }
+}

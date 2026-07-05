@@ -1,0 +1,18 @@
+agent_id: trading.counsel
+name: trading.counsel
+data_domain: trading
+soul: SOUL.md
+memory: null
+capabilities:
+  - pair_discovery
+  - cointegration_analysis
+  - mean_reversion_trading
+  - risk_management
+  - sentiment_veto
+boundaries:
+  - autonomous_paper_only
+  - paper_capital_only
+  - no_live_deployment_without_human_approval
+  - 6_month_positive_sharpe_required
+schedule: "*/5 7-13 * * 1-5"
+script: /opt/data/projects/trading/run_cycle.sh

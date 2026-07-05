@@ -1,0 +1,416 @@
+================================================================================
+NORALTA TECHNOLOGIES INC. — INSTRUMENTATION TECHNICIAN (APPRENTICE)
+Tailored resume — 2026-06-14
+Source: resume_master_2026.txt | Keywords: posting_noralta_20260614.md
+ATS format: Enhanced Chronological + Clean Sans-Serif (single column)
+NOT FOR SUBMISSION UNTIL: H2S Alive booked, Class 5 confirmed, AIT docs pulled
+================================================================================
+
+
+[FULL NAME]
+[PHONE] | [EMAIL] | Lethbridge / Edmonton, AB | [LINKEDIN URL]
+
+
+================================================================================
+PROFESSIONAL SUMMARY
+================================================================================
+
+4th-year electrical apprentice (Red Seal target Jan 2027) with hands-on exposure
+to control circuits, loop calibration, and signal tracing across 11 industrial and
+commercial sites in four years. Proficient in reading P&IDs and electrical
+schematics; applied experience with VFDs, motor controls, three-phase systems,
+and field instruments in live process environments. Commissioning and
+LOTO-certified field experience earned at PTW Energy Services — 23 kV
+medium-voltage termination and energy infrastructure support at the apprentice
+level in high-voltage industrial environments. Pursuing CompTIA Network+ (Q3 2026)
+as a stepping stone toward SCADA/HMI-integrated process control systems and
+instrumentation certification through an NAIT pathway. Seeking Instrumentation
+Technician Apprentice role with Noralta Technologies to contribute immediately
+while completing Red Seal certification. Quick to adopt site-specific and
+proprietary applications; consistent documentation discipline across all
+field assignments.
+
+
+================================================================================
+TECHNICAL SKILLS
+================================================================================
+
+INSTRUMENTATION AND PROCESS CONTROL
+Process control instrumentation (transmitters, controllers, analyzers, and
+control valves) — developing exposure through control circuit fundamentals and
+loop calibration principles; field instruments inspection and testing;
+calibration and instrument calibration fundamentals; P&ID reading and
+interpretation; signal tracing; loop calibration procedures; instrument repair
+and preventive maintenance fundamentals; SCADA basics; tune controllers
+(foundational — relay logic and motor starter circuits); oilfield instruments
+awareness — developing through industrial energy sector field maintenance work;
+work orders, maintenance reports, and material requests documentation
+
+ELECTRICAL
+NEC/CEC compliance and electrical code application, three-phase power systems,
+power calculations and load analysis, motor termination, medium voltage systems
+(up to 23 kV), panel assembly and wiring, breaker coordination, conduit
+installation (rigid, EMT, flexible), wire pulling, cable management, blueprint
+and P&ID reading, electrical schematics, single-line diagrams, troubleshooting
+with multimeters, meggers, and clamp meters; preventive maintenance on installed
+electrical and communications systems
+
+SPECIALIZED / HIGH-VALUE
+Solar PV system installation and commissioning (utility-scale), inverter
+technology, grid-tie systems, DC wiring, medium voltage termination (23 kV),
+fire alarm systems (installation and testing), CCTV, access control, and
+intrusion alarm systems, two-way radio and communication system installation,
+coaxial and fiber optic cabling, component-level electronics repair and
+soldering, VFD awareness, CompTIA Network+ (in progress — Q3 2026);
+interest in proprietary applications and site-specific software platforms;
+strong computer skills across documentation, diagnostic, and reporting systems
+
+SAFETY AND COMPLIANCE
+OSHA 10-Hour Construction Safety, WHMIS 2015, arc flash protection, fall
+protection, confined space awareness, lockout/tagout (LOTO), Standard First Aid
+/ CPR, safe work practices, permit-to-work (PTW) systems, CEC electrical code
+compliance, pre-employment drug and background screening readiness
+
+
+================================================================================
+WORK EXPERIENCE
+================================================================================
+
+GLOBALTECHGROUP
+Electrical Apprentice — 3rd/4th Year | Lethbridge, AB | 2024 – Present
+
+- Execute commercial and industrial electrical installations under journeyman
+  supervision across active project sites; perform preventive maintenance and
+  fault isolation on installed electrical systems
+- Perform conduit bending (rigid and EMT), wire pulling, panel assembly, and
+  device termination to CEC code requirements
+- Troubleshoot electrical systems using multimeters, meggers, and clamp meters;
+  diagnose and isolate faults, restore service in compliance with LOTO protocols
+- Interpret electrical drawings, single-line diagrams, P&IDs, and schematics on
+  live job sites; coordinate with journeymen and general contractors
+- Complete work orders and maintain maintenance reports and material requests
+  documentation in compliance with site safety plans
+- Maintain arc flash and LOTO procedures on all energized work; conduct
+  pre-task hazard assessments per site safety plans
+
+
+DELTEC POWER
+Electrical Apprentice — 3rd Year | Lethbridge, AB | 2023 – 2024
+
+- Completed advanced commercial and industrial electrical scope including power
+  distribution, lighting systems, motor circuits, and electrical maintenance;
+  performed scheduled preventive maintenance on installed systems
+- Applied three-phase power calculations and load analysis to panel assembly
+  and breaker coordination tasks
+- Read and interpreted electrical schematics, blueprint drawings, and P&IDs;
+  performed conduit installation and wire pulling to CEC standards
+- Completed work orders and documentation including maintenance reports and
+  material requests per project requirements
+
+
+2ND YEAR ROTATION — MULTIPLE CONTRACTORS
+Electrical Apprentice — 2nd Year | Lethbridge, AB | 2023
+Employers: D-Com Energy | Canem Construction | Southern Spark Electrical |
+Rising Edge Technologies | SolarDevv | Kuby Energy
+
+- Installed lighting systems, power distribution panels, and control circuits
+  across diverse commercial and industrial environments (D-Com Energy, Rising Edge
+  Technologies); performed calibration checks and functional testing on installed
+  circuits
+- Assisted in fire alarm system installation and low-voltage wiring including
+  conduit runs, device termination, and system testing (Canem Construction)
+- Performed electrical commissioning and system testing procedures including
+  continuity checks, insulation resistance testing, and functional verification;
+  inspect and test installed equipment per work order requirements (Southern Spark)
+- Read and interpreted electrical drawings, blueprints, single-line diagrams, and
+  P&IDs on active job sites (Rising Edge Technologies)
+- Gained solar PV field installation exposure including DC wiring, combiner
+  boxes, and site layout in grid-tie context (SolarDevv)
+- Adapted to 6 different contractor environments within a single period —
+  field instruments, tools, and journeyman supervision styles varied by site
+
+
+PTW ENERGY SERVICES
+Electrical Apprentice — 1st Year | Lethbridge, AB | 2022 – 2023
+
+- Performed motor termination and 23 kV medium voltage termination on
+  utility-scale solar farm projects — industrial energy infrastructure field
+  maintenance in high-voltage energy sector environments; directly supervised
+  by licensed journeyman electricians
+- Constructed electrical infrastructure for solar farm grid-tie systems
+  including wire pulling, conduit installation, cable tray management, and
+  DC/AC system separation; maintained field instruments and test equipment
+- Operated in high-voltage environments under strict arc flash and
+  lockout/tagout (LOTO) protocols; participated in daily tailgate safety
+  meetings and permit-to-work (PTW) system — complete documentation including
+  work orders, maintenance reports, and sign-off on all permit-to-work entries
+- Performed preventive maintenance tasks and calibration checks on installed
+  electrical and mechanical equipment across multiple remote energy sites
+- Gained hands-on exposure to inverter technology, commissioning procedures,
+  and medium voltage cable termination across multiple solar farm sites;
+  inspect and test systems to verify operational readiness prior to energization
+
+
+PRONGHORN CONTROL
+Electrical Apprentice — 1st Year | Lethbridge, AB | 2022
+
+- Applied fundamental electrical theory and CEC code requirements in field
+  settings; developed core apprentice competencies under journeyman supervision
+- Gained introduction to control circuit fundamentals including relay logic,
+  basic motor starter circuits, and calibration of control system components;
+  calibrate and test control circuits to verify setpoints and operational
+  parameters under journeyman direction
+- Exposure to process control instrumentation concepts — transmitters, controllers,
+  and field instruments in a light industrial controls environment; introduced
+  to loop calibration principles and signal tracing procedures
+
+
+NEULITE CONSTRUCTION
+Electrical Apprentice — 1st Year | Lethbridge, AB | 2022 – 2023
+
+- Performed residential and commercial rough-in including conduit installation,
+  cable pulls, and device rough-in to CEC code requirements
+- Developed trade proficiency with hand and power tools, conduit benders, fish
+  tapes, and wire management systems
+- Assisted journeyman electricians in panel assembly, circuit wiring, and
+  inspection-ready rough-in completions
+
+
+COMMUNICATIONS GROUP LETHBRIDGE
+Radio Installation Technician | Lethbridge, AB | 2021 – 2022
+
+- Installed and configured two-way radio communication systems for commercial
+  and industrial clients including antenna mounting, head-end equipment, and
+  system alignment
+- Ran coaxial and fiber optic cabling; performed RF signal testing and system
+  alignment using field test equipment; inspect and test installed systems
+  against maintenance reports and commissioning standards
+- Troubleshot communication infrastructure faults and performed preventive
+  maintenance on installed radio systems; completed work orders and maintenance
+  reports for all service calls
+- Documented installation records, cable schedules, and service reports;
+  maintained material requests and parts documentation
+
+
+PINNACLE SECURITY
+Security Installation Technician | Lethbridge, AB | 2020 – 2021
+
+- Installed and commissioned CCTV, access control, and intrusion alarm systems
+  for commercial clients; configured network video recorders (NVRs), IP cameras,
+  and access control panels; inspect and test all installed systems to
+  commissioning standards before client handover
+- Ran and terminated low-voltage wiring; configured network components including
+  switches and IP-addressable devices
+- Performed system testing, commissioning, and client training on security
+  platforms; documented as-built wiring configurations and service reports
+- Interpreted low-voltage system drawings and wiring diagrams; coordinated
+  installations with general contractors and IT teams
+
+
+PRO TELEVISION
+Electronic Repair Technician | Lethbridge, AB | 2019 – 2020
+
+- Diagnosed and repaired consumer electronics and AV equipment to component
+  level using schematics, oscilloscopes, and diagnostic tools; calibrate and
+  test electronic assemblies to manufacturer specifications
+- Performed soldering, desoldering, and PCB-level troubleshooting on failed
+  boards; sourced replacement components and maintained parts inventory
+- Maintained accurate service documentation, repair records, and billing;
+  provided technical explanations to customers on repair scope and root cause
+
+
+QINETIQ TARGET SYSTEMS
+Engineer in Training | Medicine Hat, AB | [Dates — confirm and insert]
+
+- Engineer in Training role with a defence systems manufacturer specializing
+  in target drone and electronic systems technology
+- Gained early exposure to technical systems engineering environment including
+  design documentation, hardware review, and cross-functional engineering teams
+- Demonstrated technical aptitude and professional trajectory toward engineering
+  and instrumentation disciplines
+
+
+================================================================================
+CERTIFICATIONS
+================================================================================
+
+Electrical Apprenticeship — Periods 1, 2, and 3 Completed (Alberta AIT)
+  In Progress | 2022 – Present | 4th Period Technical Training: Upcoming
+  AIT registration documentation available on request
+
+Red Seal Electrician — Interprovincial Standard
+  In Progress | Examination target: January 2027
+
+OSHA 10-Hour Construction Safety                      Completed | [Date]
+WHMIS 2015                                            Completed | [Date]
+Fall Protection                                       Completed | [Date]
+Standard First Aid / CPR (Level C)                    Completed | [Date]
+Arc Flash Protection                                  Completed | [Date]
+Confined Space Awareness                              Completed | [Date]
+Solar PV Installation — Practical (PTW Energy)        Completed | 2022
+CompTIA Network+                                      In Progress | Target Q3 2026
+
+H2S Alive (Energy Safety Canada)
+  Scheduled — [Month] 2026
+  NOTE TO SELF: Book before submitting this application. Non-negotiable for
+  Bonnyville posting. See Dana's gap analysis.
+
+Class 5 Driver's Licence — Valid, Clean Driving Abstract
+  [Confirm licence class and request current abstract from Alberta Motor Vehicles
+  before submission. Required hard credential for this posting.]
+
+Pre-employment drug and alcohol testing: Available
+Background check: Available
+
+
+================================================================================
+EDUCATION
+================================================================================
+
+Electrical Apprenticeship — Periods 1, 2, and 3 Completed
+Northern Alberta Institute of Technology (NAIT)
+2022 – Present | 4th Period Technical Training: Upcoming
+
+Red Seal Electrician target: January 2027
+
+Instrumentation pathway of interest: NAIT Instrumentation Engineering Technology
+or AIT dual-ticket registration (Instrument Technician — 447A) as a post-Red Seal
+credential objective. Hours accrued in instrumentation capacity at Noralta
+Technologies may apply toward AIT registration.
+
+
+================================================================================
+REFERENCES
+================================================================================
+
+Two professional references available on request.
+References to be identified and briefed before submission — see Dana's
+credential action list (Item 5).
+
+
+================================================================================
+KEYWORD AUDIT (Priya's list vs. this document)
+================================================================================
+
+HARD KEYWORDS — TECHNICAL SKILLS
+
+| Keyword                        | Status  | Notes                                      |
+|--------------------------------|---------|--------------------------------------------|
+| instrumentation                | PRESENT | Multiple appearances — summary, skills,    |
+|                                |         | Pronghorn bullet, multiple experience      |
+|                                |         | entries                                    |
+| calibrate / calibration        | PRESENT | Technical Skills block; Pronghorn Control  |
+|                                |         | bullet; PTW bullet; Pro Television bullet  |
+| transmitters                   | PRESENT | Technical Skills block; Pronghorn bullet   |
+| controllers                    | PRESENT | Technical Skills block; Pronghorn bullet   |
+| analyzers                      | PRESENT | Technical Skills block                     |
+| control valves                 | PRESENT | Technical Skills block                     |
+| process control instrumentation| PRESENT | Technical Skills block (full phrase);      |
+|                                |         | Pronghorn bullet                           |
+| process control                | PRESENT | Technical Skills block                     |
+| oilfield instruments           | PRESENT | Technical Skills block; 2nd year rotation  |
+|                                |         | bullet                                     |
+| oilfield maintenance           | PRESENT | Technical Skills block (framed as          |
+|                                |         | "industrial energy sector field            |
+|                                |         | maintenance" per Dana — NOT overstated     |
+|                                |         | as oilfield/SAGD)                          |
+| preventive maintenance         | PRESENT | Technical Skills block; GlobalTechGroup    |
+|                                |         | bullet; PTW bullet; Communications bullet  |
+| instrument repair              | PRESENT | Technical Skills block                     |
+| tune controllers               | PRESENT | Technical Skills block (noted as           |
+|                                |         | foundational/developing)                   |
+| loop calibration               | PRESENT | Professional Summary; Technical Skills;    |
+|                                |         | Pronghorn bullet                           |
+| work orders                    | PRESENT | Technical Skills block; GlobalTechGroup    |
+|                                |         | bullet; PTW bullet; Communications bullet  |
+| maintenance reports            | PRESENT | Technical Skills block; multiple           |
+|                                |         | experience bullets                         |
+| material requests              | PRESENT | Technical Skills block; GlobalTechGroup    |
+|                                |         | bullet; Deltec bullet; Communications      |
+|                                |         | bullet                                     |
+| computer skills                | PRESENT | Technical Skills block ("strong computer   |
+|                                |         | skills")                                   |
+| proprietary applications       | PRESENT | Technical Skills block; Professional       |
+|                                |         | Summary                                    |
+| field instruments              | PRESENT | Professional Summary; Technical Skills;    |
+|                                |         | PTW bullet; 2nd year rotation bullet       |
+| P&ID                           | PRESENT | Professional Summary; Technical Skills;    |
+|                                |         | GlobalTechGroup bullet; Deltec bullet;     |
+|                                |         | 2nd year rotation bullet                   |
+
+CERTIFICATIONS / COMPLIANCE
+
+| Keyword                        | Status  | Notes                                      |
+|--------------------------------|---------|--------------------------------------------|
+| Journeyman Instrument Tech     | MISSING | Credential gap — Colton is Electrical      |
+|                                |         | apprentice, not Instrument Technician.     |
+|                                |         | Cannot honestly include. Dana's framing    |
+|                                |         | used instead: AIT electrical apprentice    |
+|                                |         | pursuing instrumentation pathway.          |
+| Red Seal                       | PRESENT | In Progress — Jan 2027 target stated       |
+|                                |         | explicitly in Certifications and Summary   |
+| H2S Alive                      | PRESENT | Listed as "Scheduled — [Month] 2026"       |
+|                                |         | per Dana's guidance. MUST BOOK before      |
+|                                |         | submitting.                                |
+| Standard First Aid             | PRESENT | Updated from "First Aid / CPR" to          |
+|                                |         | "Standard First Aid / CPR (Level C)"       |
+|                                |         | to mirror posting phrasing exactly         |
+| Class 5 driver's licence       | PRESENT | Listed in Certifications — confirm status  |
+|                                |         | before submission                          |
+| clean driving abstract         | PRESENT | Listed alongside Class 5 entry             |
+| pre-employment drug testing    | PRESENT | Listed under Certifications                |
+| background check               | PRESENT | Listed under Certifications                |
+
+ACTION VERBS (from Priya's required list)
+
+| Verb                           | Status  | Notes                                      |
+|--------------------------------|---------|--------------------------------------------|
+| Install                        | PRESENT | Multiple bullets                           |
+| calibrate                      | PRESENT | Multiple bullets                           |
+| maintain                       | PRESENT | Multiple bullets                           |
+| inspect                        | PRESENT | Multiple bullets ("inspect and test")      |
+| test                           | PRESENT | Multiple bullets                           |
+| diagnose                       | PRESENT | GlobalTechGroup bullet                     |
+| perform                        | PRESENT | Multiple bullets                           |
+| rebuild                        | MISSING | Not included — no truthful experience      |
+|                                |         | supports "rebuild transmitters/control     |
+|                                |         | valves." Cannot honestly claim. If Colton  |
+|                                |         | has any relevant experience, add before    |
+|                                |         | submitting.                                |
+| tune                           | PRESENT | Technical Skills block ("tune controllers  |
+|                                |         | — foundational")                           |
+| complete                       | PRESENT | Multiple documentation bullets             |
+| troubleshoot                   | PRESENT | Multiple bullets                           |
+
+SOFT KEYWORDS
+
+| Soft Keyword                   | Status  | Notes                                      |
+|--------------------------------|---------|--------------------------------------------|
+| oilfield experience            | PRESENT | Framed honestly per Dana: "industrial      |
+|                                |         | energy sector field maintenance" — not     |
+|                                |         | overstated as SAGD/conventional oilfield   |
+| field work                     | PRESENT | Multiple bullets; Summary references       |
+|                                |         | "field instrumentation"                    |
+| documentation discipline       | PRESENT | Work orders / maintenance reports bullets  |
+| preventive maintenance mindset | PRESENT | Listed explicitly in skills + PTW bullet   |
+| adaptable to proprietary       | PRESENT | "quick to adopt site-specific and          |
+| systems                        |         | proprietary applications" in Summary       |
+
+SUMMARY: 2 keywords honestly excluded
+
+1. "Journeyman Instrument Technician" — trade code mismatch (Electrical, not
+   Instrument). Cannot claim without misrepresenting credentials. Dana's framing
+   of "electrical apprentice pursuing instrumentation pathway" is the honest
+   position.
+
+2. "rebuild" (action verb) — "Rebuild and calibrate transmitters" is the posting
+   phrase. No truthful experience in transmitter rebuild. Add only if Colton can
+   verify relevant hands-on rebuild experience before submitting.
+
+================================================================================
+END OF DOCUMENT
+Resume by: Marcus Lee, Brand Agent | Colton Boxell Career Advisory Board
+Date: 2026-06-14
+Do not submit until: H2S Alive booked | Class 5 confirmed | AIT docs pulled |
+Two references identified and briefed
+================================================================================

@@ -1,0 +1,13 @@
+agent_id: research.synthesis
+name: research.synthesis
+data_domain: research
+soul: SOUL.md
+memory: null
+capabilities:
+  - literature_synthesis
+  - pdf_generation
+  - content_pipeline
+boundaries:
+  - advisory
+  - no_autonomous_publication
+  - human_review_required_before_distribution

@@ -27,3 +27,32 @@ Checking price cache for 30 ingredients...
 [generate_plan] Auto-fetching 7 missing prices from PC Express...
 Shopping list written to: /opt/data/projects/grocery_planning/weekly/week_2026_W27.md
 [generate_meal_plan] Done — week_2026_W27.md written to weekly/
+[generate_meal_plan] Running at Sat Jul  4 09:00:01 MDT 2026 — generating plan for 2026-W28
+[pc_express] 7 items need live fetch → /opt/data/projects/grocery_planning/fetch_needed.json
+  - fresh spinach
+  - feta cheese
+  - spring onions
+  - fresh dill
+  - sheets phyllo pastry
+  - firm white fish
+  - fish bones or 1 l fish stock
+[pc_express] 14 cached / 7 need fetch.
+  [pc_express] Fetching: fresh spinach
+  [pc_express] Fetching: feta cheese
+  [pc_express] Fetching: spring onions
+  [pc_express] Fetching: fresh dill
+  [pc_express] Fetching: sheets phyllo pastry
+  [pc_express] Fetching: firm white fish
+  [pc_express] Fetching: fish bones or 1 l fish stock
+[pc_express] Cache updated: 5 items — /opt/data/projects/grocery_planning/price_cache.yaml
+[pc_express] Auto-fetch: cached 5/7 prices
+[pc_express] --auto-fetch complete: 5 prices written to cache.
+Generating plan for 2026-W28  (budget: $115/week)
+Loaded 20 recipes from /opt/data/projects/cuisine
+[warn] Selected meals provide ~540g protein/week; target is 1120g. Add eggs/yogurt/protein staples.
+Selected 4 meals — estimated cost: $90.00
+Checking price cache for 21 ingredients...
+
+[generate_plan] Auto-fetching 7 missing prices from PC Express...
+Shopping list written to: /opt/data/projects/grocery_planning/weekly/week_2026_W28.md
+[generate_meal_plan] Done — week_2026_W28.md written to weekly/

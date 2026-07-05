@@ -1,0 +1,31 @@
+venues:
+  polymarket:
+    base_url: "https://clob.polymarket.com"
+    rate_limit_rps: 10
+  manifold:
+    base_url: "https://api.manifold.markets/v0"
+    rate_limit_rps: 10
+    # AMM bid/ask approximation offset — Manifold is a CPMM, not a CLOB.
+    # Represents the effective half-spread for paper-trade sizing.
+    amm_spread: 0.01
+
+thresholds:
+  min_spread_bps: 50
+  min_volume_24h: 1000
+  min_open_interest: 500
+  max_hours_to_expiry: 168
+
+risk:
+  max_gross_exposure_usd: 5000
+  max_net_exposure_per_event_usd: 2000
+  max_single_market_usd: 500
+  daily_loss_limit_usd: 1000
+  fractional_kelly: 0.25
+
+execution:
+  mode: "paper"
+  slippage_bps: 10
+
+logging:
+  format: "json"
+  level: "INFO"

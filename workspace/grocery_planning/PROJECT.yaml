@@ -1,0 +1,4 @@
+agent_id: null
+name: grocery_planning
+data_domain: grocery
+status: workspace_only

@@ -1,0 +1,16 @@
+# Condo valuation — update whenever assessment or mortgage balance changes
+
+# City of Edmonton 2026 assessed value (used as proxy for market value)
+market_value: 134500.00
+purchase_price: 117000.00
+
+# Outstanding mortgage principal as of latest statement
+mortgage_balance: 114920.86
+
+# Payment schedule
+payment_amount: 308.09
+payment_frequency: biweekly   # 26 payments/year
+
+# Annual mortgage interest rate — update with your actual rate.
+# Estimated at 5.00% based on payment amount and balance (Canadian semi-annual compounding).
+mortgage_rate: 0.05

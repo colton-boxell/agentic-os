@@ -1,0 +1,9 @@
+name: system
+
+status: workspace_only
+
+# System-level support services and infrastructure utilities.
+# Agents within this directory (health_report, daily_brief) are registered
+# directly in manifest.json via the orchestrator project — no agent_id here.
+# This file exists solely to register the workspace symlink and silence
+# Vera's pending_registration trigger.

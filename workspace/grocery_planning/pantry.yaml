@@ -1,0 +1,112 @@
+# Standing Pantry Inventory
+# Items listed here are assumed on-hand and excluded from shopping lists.
+# Update after restocking. If unsure whether an item is in stock, remove it.
+
+# Last updated: 2026-06-06
+
+oils_and_fats:
+  - name: extra virgin olive oil
+    container: 500 mL bottle
+    notes: refill when under 100 mL
+  - name: butter (salted)
+    unit: 454 g block
+  - name: vegetable oil
+    unit: 1 L
+
+acids:
+  - name: red wine vinegar
+  - name: white wine vinegar
+  - name: lemon juice (bottled)
+    notes: fresh lemons preferred for avgolemono / saltimbocca
+
+dry_pantry:
+  - name: all-purpose flour
+    unit: 2 kg bag
+  - name: fine sea salt
+  - name: black pepper (whole, ground)
+  - name: dried oregano
+  - name: dried thyme
+  - name: dried rosemary
+  - name: bay leaves
+  - name: paprika (sweet + smoked)
+  - name: ground cumin
+  - name: ground coriander
+  - name: cinnamon (ground)
+  - name: nutmeg (ground)
+  - name: marjoram (dried)
+  - name: caraway seeds
+  - name: allspice (ground)
+  - name: cloves (ground)
+  - name: red chili flakes
+  - name: sugar (white + brown)
+  - name: baking powder
+  - name: baking soda
+
+canned_jarred:
+  - name: crushed tomatoes (796 mL)
+    quantity: 4
+  - name: diced tomatoes (398 mL)
+    quantity: 2
+  - name: tomato paste (156 mL)
+    quantity: 3
+  - name: chickpeas (540 mL)
+    quantity: 2
+  - name: cannellini beans (540 mL)
+    quantity: 2
+  - name: Dijon mustard
+  - name: capers in brine (small jar)
+  - name: anchovy fillets in oil (small tin)
+    notes: used in saltimbocca variants and osso buco gremolata
+
+grains_pulses:
+  - name: arborio rice
+    quantity: 1 kg
+  - name: long-grain white rice
+    quantity: 1 kg
+  - name: dried lentils (green/brown)
+    quantity: 500 g
+  - name: rolled oats
+    quantity: 1 kg
+  - name: panko breadcrumbs
+    quantity: 400 g
+
+nuts_seeds:
+  - name: almonds (raw)
+    quantity: 200 g
+  - name: walnuts
+    quantity: 200 g
+
+refrigerator_staples:
+  - name: eggs (large)
+    quantity: 1 dozen
+    notes: restock weekly — high throughput item
+  - name: plain Greek yogurt (2%)
+    unit: 750 g tub
+    notes: restock weekly — athlete protein staple
+  - name: Parmesan (block or grated)
+    quantity: 150 g
+  - name: Pecorino Romano
+    quantity: 100 g
+  - name: aged cheddar
+    quantity: 200 g
+
+freezer:
+  - name: chicken stock (homemade or Tetra Pak)
+    quantity: 2 L
+  - name: beef/veal stock
+    quantity: 500 mL
+
+condiments:
+  - name: Worcestershire sauce
+  - name: hot sauce (Tabasco or Frank's)
+  - name: soy sauce (low sodium)
+  - name: fish sauce
+
+# Items to always track as near-empty (add to shopping list automatically)
+auto_restock_triggers:
+  - olive oil (< 100 mL)
+  - eggs (< 6)
+  - Greek yogurt (< 500 g)
+  - rolled oats (< 300 g)
+  - butter (< 100 g)
+  - crushed tomatoes (< 2 cans)

@@ -1,0 +1,194 @@
+======================================================================
+  Practice Exam 1
+  AIT A03C0304 — Third Period Electrician Practice Exam
+  Generated: 2026-06-10
+  Questions: 30   Points: 30
+======================================================================
+
+Name: ____________________________  Date: ______________  Score: ______
+
+Question 1: (1 pt)
+  [AI-generated] Describe a key concept from the 'alternators' section
+  relevant to AIT 3rd Period Electrician work.
+
+Question 2: (1 pt)
+  [AI-generated] Describe a key concept from the 'three phase induction
+  motors' section relevant to AIT 3rd Period Electrician work.
+
+Question 3: (1 pt)
+  Once the rotor of a squirrel cage induction motor starts to accelerate the
+  rotor EMF increases.
+    (a) True
+    (b) False
+
+Question 4: (1 pt)
+  [AI-generated] Describe a key concept from the 'autotransformers' section
+  relevant to AIT 3rd Period Electrician work.
+
+Question 5: (1 pt)
+  [AI-generated] Describe a key concept from the 'alternators' section
+  relevant to AIT 3rd Period Electrician work.
+
+Question 6: (1 pt)
+  The following results were obtained while performing a test on a synchronous
+  motor: Power Factor .6, .7, .8, .9, 1, .9, .8; Field Current 3A, 4A, 5A, 6A,
+  7A, 8A, 9A. "Normal" excitation in this synchronous motor happens when the
+  field excitation is set to what current value?
+    (a) 6 A
+    (b) 5 A
+    (c) 8 A
+    (d) 9 A
+    (e) 7 A
+
+Question 7: (1 pt)
+  Refer to the drawing below Figure 9. Which statement best describes the
+  starter's operation?
+    (a) During start, the S contacts are closed. When run begins, the R contacts close and then open.
+    (b) During start, the R contacts are closed. During run, the S and R contacts are closed.
+    (c) During start, the R contacts are closed. When run begins, the S contacts close and the R contacts open.
+    (d) During start, the S contacts are closed. During run, the S and R contacts are closed.
+
+Question 8: (1 pt)
+  [AI-generated] Describe a key concept from the 'protection and controls'
+  section relevant to AIT 3rd Period Electrician work.
+
+Question 9: (1 pt)
+  [AI-generated] Describe a key concept from the 'direct current machine'
+  section relevant to AIT 3rd Period Electrician work.
+
+Question 10: (1 pt)
+  In a Wye-connected system:
+    (a) V_L = V_P/1.732
+    (b) V_P = V_L x 1.732
+    (c) V_L = V_P
+    (d) V_L = V_P X 1.732
+
+Question 11: (1 pt)
+  Harmonic currents are produced by:
+    (a) electronic flourescent ballasts.
+    (b) computer and printer power supplies.
+    (c) variable frequency drives.
+    (d) all the above.
+
+Question 12: (1 pt)
+  In a delta-connected load the current in line A is made up of which phase
+  currents?
+    (a) I_AC and I_AB
+    (b) I_BC and I_CA
+    (c) I_CA and I_CB
+    (d) I_AB and I_BC
+
+Question 13: (1 pt)
+  Refer to figure 3.4. A 120/208 V three-phase wye-connected system has the
+  following loads: Phase A to N = 200 ohms at leading pf 0.866; Phase B to N =
+  600 ohms at pf 1; Phase C to N = 200 ohms at lagging pf 0.5000. Which phasor
+  diagram represents this?
+    (a) Diagram A
+    (b) Diagram B
+    (c) Diagram C
+    (d) Diagram D
+
+Question 14: (1 pt)
+  In a 3-phase balanced delta-connected system the line current is:
+    (a) 1.732 times the phase current.
+    (b) 2 times the phase current.
+    (c) 3 times the phase current.
+    (d) the same as the phase current.
+
+Question 15: (1 pt)
+  A 600 V, three-phase, four-wire system feeds a wye/wye transformer bank.
+  Each transformer: 50 kVA, voltage ratio 2.5:1. A 35 kW, balanced, three-
+  phase, 0.7 pf load is connected to the secondary. Calculate the primary
+  phase current.
+    (a) 48.1 A
+    (b) 34.3 A
+    (c) 120.3 A
+    (d) 19.2 A
+
+Question 16: (1 pt)
+  What is the V/Hz ratio of a 120 V, 60 Hz motor?
+    (a) 2
+    (b) 3
+    (c) 5
+    (d) 4
+
+Question 17: (1 pt)
+  An alternator has a rated voltage of 120 V per phase. The alternator is
+  connected in wye and is supplying a load of three 32 ohm resistors that are
+  delta-connected. The current drawn by each resistor is _____ A.
+    Answer: ______________________________
+
+Question 18: (1 pt)
+  [AI-generated] Describe a key concept from the 'individual motors' section
+  relevant to AIT 3rd Period Electrician work.
+
+Question 19: (1 pt)
+  [AI-generated] Describe a key concept from the 'direct current machine'
+  section relevant to AIT 3rd Period Electrician work.
+
+Question 20: (1 pt)
+  [AI-generated] Describe a key concept from the 'three phase induction
+  motors' section relevant to AIT 3rd Period Electrician work.
+
+Question 21: (1 pt)
+  The maximum secondary short-circuit current of a transformer can be
+  determined by using the apparent power rating of the transformer, the
+  voltage and the percent impedance.
+    (a) True
+    (b) False
+
+Question 22: (1 pt)
+  When adding capacitors to a circuit to correct the overall power factor the
+  capacitors must be connected in:
+    (a) parallel with the load.
+    (b) series with the load.
+    (c) delta for a delta load.
+    (d) wye for a wye load.
+
+Question 23: (1 pt)
+  What kind of field is produced by the stator windings of a three-phase
+  synchronous motor?
+    (a) A pulsating North to South field.
+    (b) An inverted square wave.
+    (c) A rotating magnetic field.
+    (d) A cycling On-Off field.
+
+Question 24: (1 pt)
+  [AI-generated] Describe a key concept from the 'capacitor and transformer
+  installations' section relevant to AIT 3rd Period Electrician work.
+
+Question 25: (1 pt)
+  [AI-generated] Describe a key concept from the 'grounding and bonding'
+  section relevant to AIT 3rd Period Electrician work.
+
+Question 26: (1 pt)
+  The frequency of an ac supply is a factor in determining the speed of the
+  stator's rotating field of a SCIM.
+    (a) True
+    (b) False
+
+Question 27: (1 pt)
+  Refer to figure below 11.1. Which connection in this figure is correct for a
+  wye-connected, nine-lead motor wired for low-voltage operation?
+    (a) Connection A
+    (b) Connection B
+    (c) Connection C
+    (d) Connection D
+
+Question 28: (1 pt)
+  Which of the following equations describes total apparent power in a
+  balanced three-phase circuit?
+    (a) I x V
+    (b) I_Line x V_Line x 1.732
+    (c) I_Phase x V_Phase x pf
+    (d) I_Load x V_Load
+
+Question 29: (1 pt)
+  [AI-generated] Describe a key concept from the 'energy measurements' section
+  relevant to AIT 3rd Period Electrician work.
+
+Question 30: (1 pt)
+  In a three-phase generator it is possible to have phase A maximum at the
+  same time as phase B or C is maximum.
+    (a) True
+    (b) False

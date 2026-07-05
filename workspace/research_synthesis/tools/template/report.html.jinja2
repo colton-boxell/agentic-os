@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="{{ css_path }}">
+</head>
+<body>
+
+  <!-- ======================================================
+       COVER PAGE
+       ====================================================== -->
+  <div class="cover">
+    <div class="cover__top">
+      <p class="cover__series">AI + Society Series</p>
+      <div class="cover__title-block">
+        <h1 class="cover__title">{{ title }}</h1>
+      </div>
+    </div>
+    <div class="cover__oak-bar"></div>
+    <div class="cover__bottom">
+      <p class="cover__subtitle">A Research Synthesis</p>
+      <span class="cover__date">{{ date }}</span>
+    </div>
+  </div>
+
+  <!-- String capture for running header (hidden element) -->
+  <span class="doc-title" style="display:none">{{ title_short }}</span>
+
+  <!-- ======================================================
+       PAGE 2 — ABOUT THIS REPORT (AI disclosure)
+       ====================================================== -->
+  <section class="page-break">
+    <h2>About This Report</h2>
+    <div class="disclosure">
+      <p>This research synthesis was produced using AI-assisted research and writing tools.
+         All cited sources have been verified for accuracy and authenticity by a human reviewer.</p>
+      <p>Citations are included throughout. No source is fabricated or inferred.
+         If you identify a citation error, contact
+         <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       EXECUTIVE SUMMARY
+       ====================================================== -->
+  <section class="page-break">
+    <h2>Executive Summary</h2>
+    {{- executive_summary | safe -}}
+  </section>
+
+  <!-- ======================================================
+       KEY TAKEAWAYS
+       ====================================================== -->
+  <section>
+    <h2>Key Takeaways</h2>
+    <ul class="takeaways">
+      {% for item in key_takeaways %}
+      <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <!-- ======================================================
+       MAIN BODY  (inject pre-rendered HTML sections here)
+       ====================================================== -->
+  <section class="page-break">
+    {{- body | safe -}}
+  </section>
+
+  <!-- ======================================================
+       METHODOLOGY NOTE
+       ====================================================== -->
+  <section class="page-break">
+    <h2>Methodology Note</h2>
+    {{- methodology | safe -}}
+  </section>
+
+  <!-- ======================================================
+       REFERENCES
+       ====================================================== -->
+  <section class="references page-break">
+    <h2>References</h2>
+    <ol>
+      {% for ref in references %}
+      <li>{{ ref }}</li>
+      {% endfor %}
+    </ol>
+  </section>
+
+</body>
+</html>

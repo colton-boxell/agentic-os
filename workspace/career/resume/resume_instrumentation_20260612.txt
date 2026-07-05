@@ -1,0 +1,82 @@
+Colton Boxell
+Edmonton, AB | (555) 123-4567 | coltonboxell@gmail.com
+
+OBJECTIVE
+Dedicated 3rd year electrical apprentice targeting Red Seal Jan 2027, seeking Instrumentation and Control Technician position to leverage electrical foundation and develop expertise in process control, PLC systems, and industrial automation. Committed to bridging electrical and instrumentation disciplines for enhanced troubleshooting and system optimization.
+
+PROFESSIONAL EXPERIENCE
+
+ELECTRICAL APPRENTICE - PROGRESSION
+GlobalTechGroup, Lethbridge, AB | 2024 - Present (3rd Year)
+- Assisted journeymen in commercial and industrial electrical installations
+- Performed conduit bending, wire pulling, panel assembly, and troubleshooting
+- Maintained safe work environment following all safety protocols
+- Demonstrated ability to learn complex systems quickly
+- **Instrumentation Exposure:** Assisted in control circuit installations and basic troubleshooting of relay-based logic systems
+
+Deltec Power, Lethbridge, AB | 2023 - 2024 (3rd Year Continued)
+- Advanced electrical apprentice duties in commercial settings
+- Continued skill development in electrical installations and maintenance
+- **Controls Focus:** Gained experience with lighting control systems and basic relay logic
+
+Multiple Employers (D-Com Energy, Canem Construction, Southern Spark Electrical, Rising Edge Technologies, SolarDevv, Kuby Energy), Lethbridge, AB | 2023 (2nd Year)
+- Installed lighting systems, power distribution, and control circuits
+- Assisted in fire alarm and security system installations (exposure to low-voltage signaling)
+- Performed electrical testing and commissioning procedures
+- Read and interpreted electrical drawings and schematics
+- Gained exposure to diverse electrical contractors and work environments
+
+Neulite Construction, PTW Energy Services, Pronghorn Control, Lethbridge, AB | 2022 - 2023 (1st Year)
+- **PTW Energy Services - Solar Specialization**: Performed motor termination, 23 kV inverter termination, wire pulling, and electrical infrastructure construction for solar farm projects
+- Learned fundamental electrical theory and code requirements (NEC, CEC)
+- Assisted with rough-in work for residential and commercial projects
+- Developed proficiency in hand and power tool usage
+- Gained experience with conduit installation, cable pulling, and basic troubleshooting
+- Completed OSHA 10 and WHMIS certifications
+
+TECHNICAL & FIELD TECHNICIAN ROLES
+Communications Group Lethbridge, Lethbridge, AB | 2021 - 2022
+- Radio Installation Technician: Installed and configured communication systems, ran coaxial and fiber cabling, performed system alignment and testing
+- **Relevance to Instr.:** Developed structured cabling and termination skills applicable to instrument signal wiring
+
+Pinnacle Security, Lethbridge, AB | 2020 - 2021
+- Security Installation Technician: Installed and configured security systems (CCTV, access control, alarms), ran low-voltage wiring, configured network components, performed system testing and client training
+- **Relevance to Instr.:** Gained experience with low-voltage wiring, signal transmission, and basic network configuration
+
+Pro Television, Lethbridge, AB | 2019 - 2020
+- Electronic Repair Technician: Diagnosed and repaired consumer electronics and audio-visual equipment, performed component-level troubleshooting and soldering, maintained electronic component inventory, provided customer service and technical explanations
+- **Relevance to Instr.:** Strong foundation in electronics theory, component-level diagnostics, and soldering techniques
+
+TECHNICAL SKILLS
+- Electrical Theory: NEC, CEC, Ohm's Law, Power Calculations, Three-Phase Systems
+- **Instrumentation Fundamentals:** Process control basics, loop concepts, signal types (4-20mA, 0-10V, pneumatic), basic PID concepts
+- **Discrete Control:** Relay logic, motor starters, basic PLC concepts (self-study)
+- Tools: Multimeters, Meggers, Conduit Benders, Fish Tapes, Power Tools, Hand Tools, Cable Pulling Equipment, Signal Generators (familiar), Pressure Gauges (familiar)
+- Systems: Lighting, Power Distribution, Fire Alarms, Security Systems, Communication Systems, HVAC Controls, Solar PV, Basic Process Control Loops
+- Software: Basic AutoCAD, Microsoft Office, Electrical Design Software, SCADA Basics (exposure through PTW Solar), Ladder Logic (self-study)
+- Safety: OSHA, WHMIS, Fall Protection, Confined Space Awareness, Arc Flash Protection
+- Other: Blueprint Reading, Electrical Schematics, Troubleshooting Techniques, Wire Pulling, Conduit Installation, Basic Signal Tracing
+
+CERTIFICATIONS & TRAINING
+- Electrical Apprentice - 3rd Year (In Progress, Alberta)
+- OSHA 10-Hour Construction Safety
+- WHMIS 2015
+- Fall Protection Training
+- First Aid/CPR
+- Solar PV Installation Basics (through PTW Energy Services experience)
+- **In Progress:** CompTIA Network+ (Target: Q3 2026) - builds networking foundation for industrial Ethernet and fieldbus systems
+- **Planned:** ISA CCST Level 1 Self-Study Program (Target: Q4 2026)
+
+PROFESSIONAL AFFILIATIONS
+- Member in good standing with Alberta Apprenticeship and Industry Training
+- Familiar with Edmonton Construction Association and Alberta Construction Association standards
+- Exposure to solar industry practices through PTW Energy, SolarDevv, and Kuby Energy
+- **Instrumentation Focus:** Following ISA (International Society of Automation) developments and standards
+
+REFERENCES
+Available upon request
+
+NOTES
+- Actively pursuing instrumentation hours transfer from electrical apprenticeship (consulting with AIT advisor)
+- Seeking employer that supports dual-track development: Red Seal Electrician + Instrumentation Technician
+- Strong foundation in electrical systems enables faster mastery of instrumentation and control concepts

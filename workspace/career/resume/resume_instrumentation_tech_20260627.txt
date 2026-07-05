@@ -1,0 +1,244 @@
+Colton Boxell
+Edmonton, AB | (587) 253-6997 | coltonboxell@gmail.com | linkedin.com/in/colton-boxell
+
+
+PROFESSIONAL SUMMARY
+
+Instrumentation-focused electrical professional with 4+ years of field experience across
+11 employers — including 23 kV medium voltage termination at apprentice level, a
+credential rarely held outside journeyman ranks. Hands-on foundation in 4-20mA signal
+loop wiring, P&ID interpretation, SCADA fundamentals, HART communication, and Modbus
+protocols, built on a broad electrical base spanning commercial, industrial, solar PV,
+communications, and electronics disciplines. Targeting Instrumentation Technician or
+Process Control Technician roles in oil and gas, utilities, or heavy industrial; dual-
+track Red Seal Electrician (January 2027) plus ISA CCST Level 1 (planned Q4 2026)
+creates an accelerated contribution profile for facilities requiring both electrical
+competency and process control depth.
+
+
+PROFESSIONAL EXPERIENCE
+
+GLOBALTECHGROUP
+Electrical Apprentice — 4th Year | Lethbridge, AB | 2024 – Present
+
+- Execute commercial and industrial electrical installations under journeyman
+  supervision; support VFD-based motor control system deployment and control circuit
+  installation across active project sites
+- Wire instrument signal loops (4-20mA, 0-10V) with correct shielding and grounding
+  technique, maintaining signal integrity from field device to termination panel
+- Troubleshoot electrical and control circuit faults using multimeters, meggers, and
+  clamp meters; diagnose root cause and restore service under LOTO protocols
+- Interpret P&ID (Piping and Instrumentation Diagrams), control system schematics, and
+  electrical drawings on live industrial job sites alongside journeymen and GCs
+- Lead pre-task hazard assessments and arc flash reviews on medium and low voltage
+  systems per site safety plans
+
+
+DELTEC POWER
+Electrical Apprentice — 3rd Year | Lethbridge, AB | 2023 – 2024
+
+- Completed advanced commercial electrical scope: power distribution, lighting controls,
+  motor circuits, and motor control center (MCC) assembly and wiring
+- Applied three-phase load calculations and breaker coordination to 600 V distribution
+  panel builds, reducing panel assembly deficiencies during inspection cycle
+- Interpreted control logic diagrams and electrical schematics; supported HVAC control
+  system wiring and occupancy-sensor relay logic — foundational exposure to HMI-driven
+  building automation
+- Gained relay-based automation knowledge directly applicable to PLC ladder logic
+  programming concepts and loop control fundamentals
+
+
+2ND YEAR ROTATION — MULTIPLE CONTRACTORS
+Electrical Apprentice — 2nd Year | Lethbridge, AB | 2023
+Employers: D-Com Energy | Canem Construction | Southern Spark Electrical |
+Rising Edge Technologies | SolarDevv | Kuby Energy
+
+- Wired and terminated control circuits, distribution panels, and lighting systems across
+  6 commercial environments within a single period
+- Assisted in fire alarm system installation, device termination, and functional testing
+  — low-voltage signaling and telemetry exposure relevant to RTU-based remote monitoring
+  and loop verification
+- Performed electrical commissioning: continuity checks, insulation resistance testing,
+  and functional verification across diverse system types
+- Gained solar PV DC wiring and grid-tie system experience — contextual foundation for
+  SCADA monitoring of distributed generation assets
+- Adapted to 6 different contractors in 12 months, mastering varied site standards,
+  P&ID conventions, and journeyman supervision styles under time pressure
+
+
+PTW ENERGY SERVICES — SOLAR SPECIALIZATION
+Electrical Apprentice — 1st Year | Lethbridge, AB | 2022 – 2023
+
+- Performed motor termination and 23 kV inverter termination on utility-scale solar farm
+  projects — medium voltage work rarely encountered at apprentice level; executed under
+  direct journeyman supervision with full permit-to-work (PTW) protocols in place
+- Constructed electrical infrastructure for solar farm grid-tie systems: wire pulling,
+  conduit installation, cable tray management, and DC/AC system separation across
+  multiple farm sites
+- Operated in high-voltage environments under strict arc flash and LOTO protocols;
+  participated in daily tailgate meetings and PTW permit cycle — disciplines transferable
+  directly to hazardous-area instrumentation and confined-space loop work
+- Developed familiarity with distributed generation monitoring and remote telemetry
+  concepts; observed SCADA-based monitoring of inverter performance and grid tie-in
+
+
+NEULITE CONSTRUCTION
+Electrical Apprentice — 1st Year | Lethbridge, AB | 2022 – 2023
+
+- Performed residential and commercial rough-in: conduit installation, cable pulls, and
+  device rough-in to CEC code requirements
+- Assisted journeyman electricians in panel assembly, circuit wiring, and inspection-
+  ready completions across residential and light commercial projects
+
+
+PRONGHORN CONTROL
+Electrical Apprentice — 1st Year | Lethbridge, AB | 2022
+
+- Gained foundational exposure to control circuit work including relay logic, motor
+  starter circuits, and auxiliary control circuits with a control-system-focused employer
+  — first direct exposure to the instrumentation and controls discipline
+- Applied fundamental electrical theory and CEC code requirements in field settings
+  under journeyman supervision
+
+
+COMMUNICATIONS GROUP LETHBRIDGE
+Radio Installation Technician | Lethbridge, AB | 2021 – 2022
+
+- Installed and configured two-way radio communication systems for commercial and
+  industrial clients: antenna mounting, head-end equipment installation, and system
+  alignment
+- Ran coaxial and fiber optic cabling; performed RF signal testing using field test
+  equipment — signal transmission and signal integrity practices applicable to
+  industrial Ethernet and fieldbus instrumentation networks
+- Troubleshot communication infrastructure faults; performed preventive maintenance
+  and documented cable schedules, signal levels, and service records
+
+
+PINNACLE SECURITY
+Security Installation Technician | Lethbridge, AB | 2020 – 2021
+
+- Installed and commissioned CCTV, access control, and intrusion alarm systems;
+  configured network video recorders, IP cameras, and access control panels
+- Terminated low-voltage wiring using correct signal transmission practices; configured
+  network switches and IP-addressable devices — directly applicable to industrial
+  Ethernet-based HMI and SCADA system architectures
+- Performed system testing, commissioning, and client training on automated security
+  platforms; documented as-built wiring configurations for handover packages
+
+
+PRO TELEVISION
+Electronic Repair Technician | Lethbridge, AB | 2019 – 2020
+
+- Diagnosed and repaired consumer electronics to component level using schematics,
+  oscilloscopes, and diagnostic tools — precision fault-isolation skills directly
+  applicable to instrument transmitter calibration and loop tuning
+- Performed soldering, desoldering, and PCB-level troubleshooting on failed boards;
+  sourced replacement components and maintained parts inventory
+- Documented repair findings and root cause conclusions with technical accuracy;
+  communicated diagnosis to non-technical customers
+
+
+TECHNICAL SKILLS
+
+INSTRUMENTATION AND PROCESS CONTROL
+4-20mA and 0-10V analog signal loops; HART (Highway Addressable Remote Transducer)
+communication protocol fundamentals; Modbus RTU and Modbus TCP/IP awareness; P&ID
+(Piping and Instrumentation Diagram) interpretation; proportional-integral-derivative
+(PID) loop fundamentals and loop tuning concepts; signal integrity practices including
+shielding, grounding, and noise mitigation; loop integrity testing and signal tracing;
+pressure and temperature measurement principles; valve positioner basics; SCADA system
+fundamentals; DCS architecture awareness (Honeywell, Emerson, Siemens platforms);
+analog-to-digital conversion principles
+
+AUTOMATION AND CONTROLS
+PLC (Programmable Logic Controller) fundamentals: I/O configuration, timers, counters,
+basic ladder logic (self-study); VFD installation and basic troubleshooting; motor
+control circuits (starters, soft-starters, reduced-voltage starters); relay logic;
+HMI (Human-Machine Interface) awareness; DCS and SCADA control system architecture
+concepts; basic RTU (Remote Terminal Unit) communication concepts
+
+INDUSTRIAL NETWORKING AND PROTOCOLS
+Industrial Ethernet (EtherNet/IP, PROFINET awareness); fieldbus protocol fundamentals
+(HART, Modbus RTU, Modbus TCP); RTU communication and polling concepts; structured
+cabling and signal integrity for industrial control environments; IP addressing basics;
+CompTIA Network+ in progress (target Q3 2026)
+
+ELECTRICAL SYSTEMS
+CEC/NEC code compliance; three-phase power systems; motor termination and medium
+voltage systems (up to 23 kV); panel assembly and wiring; breaker coordination;
+conduit installation (rigid, EMT, flexible); wire pulling and cable management;
+blueprint reading; electrical schematics; single-line diagrams; P&ID interpretation;
+troubleshooting with multimeters, meggers, clamp meters, oscilloscopes
+
+SAFETY AND COMPLIANCE
+OSHA 10-Hour Construction Safety; WHMIS 2015; arc flash protection; fall protection;
+confined space awareness; lockout/tagout (LOTO) protocols; permit-to-work (PTW) system
+experience; First Aid/CPR; CEC compliance; safe work practices in high-voltage and
+hazardous environments; ISA RP12.6 awareness (electrical safety in hazardous locations)
+
+
+CERTIFICATIONS AND CREDENTIALS
+
+Electrical Apprentice — 4th Year (Alberta AIT)          In Progress | 2022 – Present
+  Periods 1, 2, 3 complete; Red Seal Electrician target: January 2027
+OSHA 10-Hour Construction Safety                        Completed
+WHMIS 2015                                              Completed
+Fall Protection Training                                Completed
+First Aid / CPR                                         Completed
+Arc Flash Protection Training                           Completed
+Confined Space Awareness                                Completed
+Solar PV Installation — Practical (PTW Energy)          Completed | 2022
+CompTIA Network+                                        In Progress | Target Q3 2026
+  Industrial Ethernet, fieldbus protocols, networking fundamentals for control systems
+ISA CCST Level 1 Self-Study Program                     Planned | Target Q4 2026
+  Certified Control Systems Technician — instrumentation specialization pathway
+
+
+EDUCATION
+
+Electrical Apprenticeship — Periods 1, 2, 3, and 4 In Progress
+Northern Alberta Institute of Technology (NAIT)
+2022 – Present | Red Seal Electrician certification target: January 2027
+
+Instrumentation Pathway
+Consulting with Alberta Apprenticeship and Industry Training (AIT) advisor regarding
+transfer of electrical apprenticeship hours to instrumentation technician pathway for
+concurrent Red Seal Electrician and ISA CCST credential development.
+
+
+KEY DIFFERENTIATORS
+
+- 23 kV Medium Voltage Termination at Apprentice Level: High-stakes, pressure-sensitive
+  work at PTW Energy Services on utility-scale solar; safety discipline and technical
+  precision at this voltage tier apply directly to hazardous-area instrumentation
+  certification requirements
+
+- Instrumentation Signal Loop Field Experience: Hands-on wiring of 4-20mA loops with
+  correct shielding and grounding (GlobalTechGroup); reinforced by HART communication
+  and Modbus protocol study, P&ID fluency, and PID loop tuning fundamentals
+
+- Electrical-to-Instrumentation Bridge: 4+ years across 11 employers provides context
+  for how instrumentation integrates with plant electrical, MCCs, power distribution,
+  and VFD-driven motor systems — a perspective most instrument techs lack
+
+- Networking and Signal Transmission Depth: RF and coaxial cabling (Communications
+  Group) + IP networking and low-voltage systems (Pinnacle Security) + CompTIA Network+
+  studies build a strong foundation for industrial Ethernet and fieldbus troubleshooting
+
+- Component-Level Diagnostics: PCB-level electronics repair (Pro Television) reinforces
+  the precision mindset required for instrument calibration, loop tuning, and transmitter
+  fault isolation — skills that complement field commissioning work
+
+
+PROFESSIONAL AFFILIATIONS
+
+Alberta Apprenticeship and Industry Training (AAIT) — Member in good standing
+ISA (International Society of Automation) — Actively following standards and technical
+  publications relevant to process control and industrial automation
+NFPA 70E and ISA-RP12.6 — Awareness of safe practices for hazardous electrical
+  locations applicable to oil and gas instrumentation environments
+
+
+REFERENCES
+
+Available upon request

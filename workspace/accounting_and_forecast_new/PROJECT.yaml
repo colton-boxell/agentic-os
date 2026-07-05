@@ -1,0 +1,13 @@
+agent_id: finance.pipeline
+name: finance.pipeline
+data_domain: finance
+soul: SOUL.md
+memory: null
+capabilities:
+  - statement_ingestion
+  - transaction_categorization
+  - balance_sheet
+  - cash_flow
+  - forecasting
+boundaries:
+  - read_only_advisory

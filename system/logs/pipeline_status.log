@@ -77,3 +77,14 @@ All 5 scheduled jobs completed successfully.
 
 All 5 scheduled jobs completed successfully.
 [pipeline_status] Telegram OK (0 failures, 5 successes)
+[pipeline_status] Health check for 2026-07-03 (DOW=5)
+[pipeline_status] Drift check: scheduler consistency: OK (21 manifest jobs, 21 cron entries)
+[pipeline_status] Message: ✅ Pipeline OK — 2026-07-03
+
+All 6 scheduled jobs completed successfully.
+[pipeline_status] Telegram OK (0 failures, 6 successes)
+[pipeline_status] Health check for 2026-07-04 (DOW=6)
+[pipeline_status] Message: ✅ Pipeline OK — 2026-07-04
+
+All 6 scheduled jobs completed successfully.
+[pipeline_status] Telegram OK (0 failures, 6 successes)

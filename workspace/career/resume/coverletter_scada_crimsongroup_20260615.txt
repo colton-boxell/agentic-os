@@ -1,0 +1,30 @@
+Colton Boxell
+Edmonton, AB | 587-253-6997 | coltonboxell@gmail.com
+
+June 15, 2026
+
+Hiring Team
+Crimson Group
+Edmonton, AB
+
+Re: SCADA Technician — Fly In/Fly Out (West Texas / Eastern New Mexico)
+
+---
+
+I am writing to apply for the SCADA Technician position with Crimson Group. My background spans engineering-level ground control station development, hands-on SCADA system operation in a live industrial environment, and four years of electrical apprenticeship — a combination that I believe maps directly to the technical and field demands of this role.
+
+From 2014 to 2017, I worked as an Engineer in Training at QinetiQ Target Systems Inc. in Medicine Hat, where my primary responsibility was the design, revision, and maintenance of ruggedized ground control station systems deployed in military training exercises. This work involved BLOS satellite telemetry integration, TCP/IP and UDP networking for remote camera interfaces, and technical drawing control to defence hardware standards — all on a proprietary RHEL platform. I operated as a single-person technical team reporting to the Director of Engineering, which meant owning problems from diagnosis through documentation.
+
+My SCADA experience comes directly from my time at PTW Energy Services, where I worked within a live solar-tracking SCADA system during my first-year electrical apprenticeship. That system ingested data from a weather station — rain sensor, wind speed, pyrheliometer, and pyranometer — transmitted it via singlemode and multimode optical fibre to a Cisco switch, and used Zigbee protocol to command motorized actuators that continuously adjusted solar panel angles based on solar and environmental conditions. I was not observing that system from a distance; I was working within it daily.
+
+I want to be straightforward about where I stand relative to your stated experience range: I do not have two to five years of dedicated oil and gas SCADA work. What I do have is engineering-level systems experience, demonstrated comfort working inside real SCADA infrastructure, a communications and networking background that maps cleanly to the field hardware and protocol work your team handles, and a current electrical apprenticeship that adds power systems depth. I am completing my Red Seal examination in January 2027.
+
+The FIFO rotation model suits me. I am Edmonton-based and available for 3-weeks-on / 2-weeks-off deployment without difficulty. As a Canadian citizen with a BSc in Engineering Physics from the University of Alberta, I qualify for TN status under the Engineering Technologist category for US work sites.
+
+I am a fast learner who is most effective when handed a real system and expected to figure it out. That has been true at QinetiQ, at PTW, and throughout a diverse apprenticeship across eleven employers. I would welcome the opportunity to speak with your team about how my background fits what you are building.
+
+Thank you for your consideration.
+
+Colton Boxell
+587-253-6997
+coltonboxell@gmail.com

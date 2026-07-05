@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rotating Machines — Interactive Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#101216; --panel:#181b21; --panel2:#1d212a; --inset:#0c0e12;
+  --line:#2c313c; --ink:#e8e4da; --muted:#8b94a3;
+  --copper:#d08544; --copper-hi:#f0a35e; --copper-dim:#7a5026;
+  --phA:#ff5d5d; --phB:#ffc233; --phC:#54a9ff;
+  --flux:#6fd49a; --warn:#ff5d5d; --ok:#5fd07a;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html{background:var(--bg)}
+body{
+  font-family:"IBM Plex Sans",sans-serif; color:var(--ink);
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(208,133,68,.07), transparent 60%),
+    repeating-linear-gradient(0deg, transparent 0 39px, rgba(255,255,255,.022) 39px 40px),
+    repeating-linear-gradient(90deg, transparent 0 39px, rgba(255,255,255,.022) 39px 40px),
+    var(--bg);
+  min-height:100vh;
+}
+.wrap{max-width:1180px; margin:0 auto; padding:0 20px 60px}
+
+/* ---------- header ---------- */
+.hazard{height:8px; background:repeating-linear-gradient(-45deg, var(--copper) 0 14px, #14161b 14px 28px); border-bottom:1px solid #000}
+header{padding:30px 0 18px; display:flex; flex-wrap:wrap; align-items:flex-end; gap:18px}
+h1{
+  font-family:"Big Shoulders Display",sans-serif; font-weight:800; line-height:.9;
+  font-size:clamp(40px,6vw,64px); letter-spacing:.5px; text-transform:uppercase;
+}
+h1 em{font-style:normal; color:var(--copper)}
+.sub{font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted); letter-spacing:.12em; text-transform:uppercase; margin-top:8px}
+.global{margin-left:auto; display:flex; align-items:center; gap:14px; background:var(--panel); border:1px solid var(--line); padding:10px 14px; border-radius:4px}
+.global label{font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; display:flex; align-items:center; gap:8px}
+#pauseBtn{
+  font-family:"Big Shoulders Display",sans-serif; font-weight:700; font-size:18px; letter-spacing:.08em;
+  background:var(--inset); color:var(--ok); border:1px solid var(--line); border-radius:3px;
+  padding:6px 16px; cursor:pointer; min-width:96px;
+}
+#pauseBtn.paused{color:var(--phB)}
+#pauseBtn:hover{border-color:var(--copper)}
+
+/* ---------- tabs ---------- */
+nav{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:14px 0 18px}
+.tab{
+  font-family:"Big Shoulders Display",sans-serif; font-weight:700; font-size:clamp(15px,2vw,21px);
+  letter-spacing:.06em; text-transform:uppercase; text-align:left;
+  background:var(--panel); color:var(--muted); border:1px solid var(--line); border-radius:4px;
+  padding:12px 14px; cursor:pointer; position:relative; transition:all .15s;
+}
+.tab small{display:block; font-family:"IBM Plex Mono",monospace; font-size:9.5px; font-weight:400; letter-spacing:.1em; margin-top:3px; opacity:.75}
+.tab::before{content:""; position:absolute; top:10px; right:10px; width:8px; height:8px; border-radius:50%; background:#3a3f4b}
+.tab:hover{border-color:var(--copper-dim); color:var(--ink)}
+.tab.on{background:linear-gradient(180deg,#262a33,#1d2129); color:var(--copper-hi); border-color:var(--copper)}
+.tab.on::before{background:var(--copper); box-shadow:0 0 8px var(--copper)}
+
+/* ---------- panels ---------- */
+.panel{display:none; grid-template-columns:minmax(0,1.04fr) minmax(0,1fr); gap:18px}
+.panel.on{display:grid}
+.stage{
+  background:var(--panel); border:1px solid var(--line); border-radius:5px; padding:14px;
+  position:relative; align-self:start;
+}
+.stage::after{
+  content:""; position:absolute; inset:6px; border:1px solid rgba(208,133,68,.18); border-radius:3px; pointer-events:none;
+}
+.stage canvas{display:block; width:100%; aspect-ratio:1/1; background:var(--inset); border-radius:3px}
+.stage .cap{font-family:"IBM Plex Mono",monospace; font-size:10.5px; color:var(--muted); letter-spacing:.08em; margin-top:9px; text-transform:uppercase; display:flex; justify-content:space-between}
+.side{display:flex; flex-direction:column; gap:14px; min-width:0}
+.scopebox{background:var(--panel); border:1px solid var(--line); border-radius:5px; padding:12px}
+.scopebox canvas{display:block; width:100%; height:200px; background:var(--inset); border-radius:3px}
+.scopebox.tall canvas{height:252px}
+.scopebox h3, .ctls h3, .theory h3{
+  font-family:"Big Shoulders Display",sans-serif; font-weight:700; font-size:16px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--copper); margin-bottom:8px;
+}
+
+/* ---------- controls ---------- */
+.ctls{background:var(--panel); border:1px solid var(--line); border-radius:5px; padding:12px 14px}
+.ctl{display:grid; grid-template-columns:128px 1fr 86px; align-items:center; gap:12px; padding:7px 0; border-bottom:1px dashed #262b35}
+.ctl:last-child{border-bottom:0}
+.ctl>span{font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em}
+.ctl>b{font-family:"IBM Plex Mono",monospace; font-size:12.5px; font-weight:600; color:var(--copper-hi); text-align:right; white-space:nowrap}
+input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:4px; background:#2c313c; border-radius:2px; outline:none; cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; height:22px; background:linear-gradient(180deg,var(--copper-hi),var(--copper-dim)); border:1px solid #000; border-radius:2px; cursor:grab}
+input[type=range]::-moz-range-thumb{width:14px; height:20px; background:linear-gradient(180deg,var(--copper-hi),var(--copper-dim)); border:1px solid #000; border-radius:2px; cursor:grab}
+.seg{display:inline-flex; border:1px solid var(--line); border-radius:3px; overflow:hidden}
+.seg button{font-family:"IBM Plex Mono",monospace; font-size:12px; background:var(--inset); color:var(--muted); border:0; border-right:1px solid var(--line); padding:6px 14px; cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--copper); color:#16120c; font-weight:600}
+.bigbtn{
+  font-family:"Big Shoulders Display",sans-serif; font-weight:700; font-size:18px; letter-spacing:.1em;
+  width:100%; padding:9px; margin-top:10px; border-radius:3px; cursor:pointer; text-transform:uppercase;
+  background:var(--inset); border:1px solid var(--line); color:var(--muted);
+}
+.bigbtn.live{color:var(--ok); border-color:#2e5a3c; box-shadow:inset 0 0 18px rgba(95,208,122,.08)}
+.bigbtn.dead{color:var(--warn); border-color:#5a2e2e}
+.bigbtn:hover{border-color:var(--copper)}
+
+/* ---------- readouts ---------- */
+.reads{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px}
+.read{background:var(--inset); border:1px solid var(--line); border-radius:3px; padding:7px 9px}
+.read i{display:block; font-style:normal; font-family:"IBM Plex Mono",monospace; font-size:9px; color:var(--muted); letter-spacing:.1em; text-transform:uppercase}
+.read b{display:block; font-family:"IBM Plex Mono",monospace; font-size:17px; font-weight:600; color:var(--ok); margin-top:2px}
+.read u{text-decoration:none; font-family:"IBM Plex Mono",monospace; font-size:9px; color:var(--muted)}
+.pfline{font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--phB); margin-top:9px; letter-spacing:.03em}
+
+/* ---------- theory ---------- */
+.theory{background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--copper); border-radius:5px; padding:12px 16px}
+.theory ul{list-style:none}
+.theory li{font-size:13.5px; color:#c9cdd6; padding:4px 0 4px 16px; position:relative; line-height:1.45}
+.theory li::before{content:"▸"; position:absolute; left:0; color:var(--copper)}
+.theory code{font-family:"IBM Plex Mono",monospace; font-size:12px; background:var(--inset); border:1px solid var(--line); border-radius:3px; padding:1px 6px; color:var(--phB); white-space:nowrap}
+
+/* ---------- footer ---------- */
+footer{margin-top:34px; display:flex; justify-content:center}
+.plate{
+  border:2px solid var(--line); border-radius:4px; background:var(--panel); padding:12px 26px;
+  font-family:"IBM Plex Mono",monospace; font-size:10.5px; color:var(--muted); letter-spacing:.1em;
+  text-transform:uppercase; text-align:center; line-height:1.9;
+}
+.plate b{color:var(--copper)}
+
+@media(max-width:960px){
+  .panel{grid-template-columns:1fr}
+  nav{grid-template-columns:repeat(2,1fr)}
+  .global{margin-left:0}
+  .reads{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="hazard"></div>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>Rotating <em>Machines</em></h1>
+    <div class="sub">Interactive Lab · DC Motor · Alternator · Induction · Synchronous</div>
+  </div>
+  <div class="global">
+    <button id="pauseBtn" title="Spacebar also works">RUNNING</button>
+    <label>SIM SPEED <input type="range" id="simSpeed" min="0.25" max="2" step="0.25" value="1" style="width:90px"> <b id="simSpeed-out" style="color:var(--copper-hi)">1.0×</b></label>
+  </div>
+</header>
+
+<nav>
+  <button class="tab on" data-m="dc">DC Motor<small>commutator · back-EMF</small></button>
+  <button class="tab" data-m="alt">3-φ Alternator<small>f = P·N / 120</small></button>
+  <button class="tab" data-m="ind">3-φ Induction<small>slip · squirrel cage</small></button>
+  <button class="tab" data-m="syn">3-φ Synchronous<small>load angle δ · pole slip</small></button>
+</nav>
+
+<!-- ================= DC MOTOR ================= -->
+<section class="panel on" id="panel-dc">
+  <div class="stage">
+    <canvas id="dc-machine"></canvas>
+    <div class="cap"><span>Cross-section · rotation slowed ≈ 17×</span><span>⊙ current out · ⊗ current in</span></div>
+  </div>
+  <div class="side">
+    <div class="scopebox"><h3>Speed &amp; Armature Current</h3><canvas id="dc-scope"></canvas></div>
+    <div class="ctls"><h3>Controls</h3>
+      <label class="ctl"><span>Armature volts</span><input type="range" id="dc-V" min="0" max="240" step="5" value="120"><b id="dc-V-out"></b></label>
+      <label class="ctl"><span>Field current Φ</span><input type="range" id="dc-fld" min="30" max="100" step="5" value="100"><b id="dc-fld-out"></b></label>
+      <label class="ctl"><span>Shaft load</span><input type="range" id="dc-TL" min="0" max="15" step="0.5" value="4"><b id="dc-TL-out"></b></label>
+      <div class="reads">
+        <div class="read"><i>Speed</i><b id="dc-r-n">0</b><u>RPM</u></div>
+        <div class="read"><i>Arm. current</i><b id="dc-r-i">0</b><u>A</u></div>
+        <div class="read"><i>Back-EMF</i><b id="dc-r-e">0</b><u>V</u></div>
+        <div class="read"><i>Torque</i><b id="dc-r-t">0</b><u>N·m</u></div>
+      </div>
+    </div>
+    <div class="theory"><h3>What to watch</h3><ul>
+      <li>Conductors carrying current in the field feel <code>F = B·I·l</code> — left side pushes one way, right side the other → torque.</li>
+      <li>The <b>commutator</b> reverses armature current every half-turn so torque never changes direction (dots flip to crosses at the brush axis).</li>
+      <li>Back-EMF <code>Ec = kΦn</code> opposes the supply: <code>Ia = (V − Ec)/Ra</code>. Set load high, volts low — watch the <b>inrush current</b> at start, then it falls as Ec builds.</li>
+      <li>Try <b>field weakening</b>: lower Φ and the motor speeds <em>up</em> (less Ec per RPM).</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ================= ALTERNATOR ================= -->
+<section class="panel" id="panel-alt">
+  <div class="stage">
+    <canvas id="alt-machine"></canvas>
+    <div class="cap"><span>Rotating-field alternator · slowed ≈ 17×</span><span>⊙ EMF out · ⊗ EMF in</span></div>
+  </div>
+  <div class="side">
+    <div class="scopebox"><h3>Generated EMF — three phases</h3><canvas id="alt-scope"></canvas></div>
+    <div class="ctls"><h3>Controls</h3>
+      <label class="ctl"><span>Prime mover</span><input type="range" id="alt-N" min="300" max="3600" step="60" value="3600"><b id="alt-N-out"></b></label>
+      <div class="ctl"><span>Rotor poles</span><div class="seg" id="alt-P"><button data-v="2" class="on">2</button><button data-v="4">4</button><button data-v="6">6</button></div><b id="alt-P-out">2 poles</b></div>
+      <label class="ctl"><span>DC excitation</span><input type="range" id="alt-exc" min="0" max="150" step="5" value="100"><b id="alt-exc-out"></b></label>
+      <div class="reads">
+        <div class="read"><i>Frequency</i><b id="alt-r-f">60.0</b><u>Hz</u></div>
+        <div class="read"><i>EMF peak</i><b id="alt-r-v">170</b><u>V</u></div>
+        <div class="read"><i>Speed</i><b id="alt-r-n">3600</b><u>RPM</u></div>
+        <div class="read"><i>Phase shift</i><b>120</b><u>DEG</u></div>
+      </div>
+    </div>
+    <div class="theory"><h3>What to watch</h3><ul>
+      <li>The DC-excited rotor field sweeps past three stator windings spaced 120° apart → three EMFs <b>120° out of phase</b>.</li>
+      <li><code>f = P·N / 120</code> — change speed or poles and watch the frequency readout. 4 poles at the same RPM = double the frequency.</li>
+      <li>EMF size depends on flux <em>and</em> speed: raise excitation or RPM and the waves grow taller. Speed also makes them faster.</li>
+      <li>Kill the excitation — no flux, no EMF, no matter how fast it spins.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ================= INDUCTION ================= -->
+<section class="panel" id="panel-ind">
+  <div class="stage">
+    <canvas id="ind-machine"></canvas>
+    <div class="cap"><span>Squirrel-cage rotor · slowed ≈ 17×</span><span>bar shading = induced current</span></div>
+  </div>
+  <div class="side">
+    <div class="scopebox"><h3>Torque vs Speed — operating point</h3><canvas id="ind-scope"></canvas></div>
+    <div class="ctls"><h3>Controls</h3>
+      <label class="ctl"><span>VFD frequency</span><input type="range" id="ind-f" min="30" max="90" step="5" value="60"><b id="ind-f-out"></b></label>
+      <div class="ctl"><span>Stator poles</span><div class="seg" id="ind-P"><button data-v="2">2</button><button data-v="4" class="on">4</button><button data-v="6">6</button></div><b id="ind-P-out">4 poles</b></div>
+      <label class="ctl"><span>Shaft load</span><input type="range" id="ind-TL" min="0" max="2" step="0.05" value="0.8"><b id="ind-TL-out"></b></label>
+      <button class="bigbtn live" id="ind-on">SUPPLY : ON</button>
+      <div class="reads">
+        <div class="read"><i>Sync speed Ns</i><b id="ind-r-ns">1800</b><u>RPM</u></div>
+        <div class="read"><i>Rotor speed</i><b id="ind-r-nr">0</b><u>RPM</u></div>
+        <div class="read"><i>Slip</i><b id="ind-r-s">100</b><u>%</u></div>
+        <div class="read"><i>Torque</i><b id="ind-r-t">0</b><u>P.U.</u></div>
+      </div>
+    </div>
+    <div class="theory"><h3>What to watch</h3><ul>
+      <li>Three-phase stator currents create a field rotating at <code>Ns = 120·f / P</code> (green arrow).</li>
+      <li>The field sweeps past the rotor bars → induced bar currents → torque. <b>No slip, no induction, no torque</b> — the rotor can never quite catch the field.</li>
+      <li>Slip <code>s = (Ns − Nr)/Ns</code>. Watch a start: slip 100 %, bars glowing, then torque peaks (breakdown) and it settles just below Ns.</li>
+      <li>This is a VFD: change frequency and the whole torque curve — and the speed — moves with it.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ================= SYNCHRONOUS ================= -->
+<section class="panel" id="panel-syn">
+  <div class="stage">
+    <canvas id="syn-machine"></canvas>
+    <div class="cap"><span>2-pole sync motor · 60 Hz · slowed ≈ 35×</span><span>δ = angle rotor lags the field</span></div>
+  </div>
+  <div class="side">
+    <div class="scopebox tall"><h3>Torque vs δ · load-angle trace</h3><canvas id="syn-scope"></canvas></div>
+    <div class="ctls"><h3>Controls</h3>
+      <label class="ctl"><span>Shaft load</span><input type="range" id="syn-TL" min="0" max="2.5" step="0.05" value="0.5"><b id="syn-TL-out"></b></label>
+      <label class="ctl"><span>DC excitation</span><input type="range" id="syn-exc" min="50" max="150" step="5" value="100"><b id="syn-exc-out"></b></label>
+      <button class="bigbtn" id="syn-resync">⟲ RE-SYNCHRONIZE</button>
+      <div class="reads">
+        <div class="read"><i>Load angle δ</i><b id="syn-r-d">14</b><u>DEG</u></div>
+        <div class="read"><i>Speed</i><b id="syn-r-n">3600</b><u>RPM</u></div>
+        <div class="read"><i>Torque</i><b id="syn-r-t">0.5</b><u>P.U.</u></div>
+        <div class="read"><i>Pull-out</i><b id="syn-r-pm">2.0</b><u>P.U.</u></div>
+      </div>
+      <div class="pfline" id="syn-r-pf"></div>
+    </div>
+    <div class="theory"><h3>What to watch</h3><ul>
+      <li>The DC-excited rotor <b>locks to the rotating field</b> — exactly synchronous speed, zero slip, at any load.</li>
+      <li>Load makes the rotor lag by load angle δ: <code>T = T<sub>max</sub>·sin δ</code>. Step the load slider and watch it <b>hunt</b> (oscillate) before settling.</li>
+      <li>Push past δ = 90° (pull-out) and it <b>slips a pole</b> — out of step, torque averages zero. Reduce load and re-synchronize.</li>
+      <li>Excitation sets power factor: under-excited draws lagging VARs, over-excited supplies them (synchronous condenser).</li>
+    </ul></div>
+  </div>
+</section>
+
+<footer>
+  <div class="plate">
+    <b>Rotating Machines Interactive Lab</b> · Model ML-4 · Duty: Continuous<br>
+    Single self-contained file — share freely with students &amp; instructors · works offline · no install
+  </div>
+</footer>
+</div>
+
+<script>
+'use strict';
+const TAU = Math.PI*2;
+const $ = id => document.getElementById(id);
+const PH = {A:'#ff5d5d', B:'#ffc233', C:'#54a9ff'};
+const FLUX = '#6fd49a', COPPER = '#d08544', COPPER_HI = '#f0a35e', MUTED = '#8b94a3';
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- canvas helpers ---------- */
+function prep(c){
+  const dpr = window.devicePixelRatio||1, w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== Math.round(w*dpr) || c.height !== Math.round(h*dpr)){ c.width = Math.round(w*dpr); c.height = Math.round(h*dpr); }
+  const g = c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+  return [g,w,h];
+}
+function arrow(g,x1,y1,x2,y2,col,w=2.5,hs=9){
+  const a = Math.atan2(y2-y1,x2-x1);
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke();
+  g.beginPath(); g.moveTo(x2,y2);
+  g.lineTo(x2-hs*Math.cos(a-.45), y2-hs*Math.sin(a-.45));
+  g.lineTo(x2-hs*Math.cos(a+.45), y2-hs*Math.sin(a+.45));
+  g.closePath(); g.fill();
+}
+function arcArrow(g,cx,cy,r,a0,a1,col,w=3){
+  g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round';
+  g.beginPath(); g.arc(cx,cy,r,a0,a1); g.stroke();
+  const tx = cx+r*Math.cos(a1), ty = cy+r*Math.sin(a1), t = a1+Math.PI/2;
+  g.fillStyle = col; g.beginPath(); g.moveTo(tx+9*Math.cos(t), ty+9*Math.sin(t));
+  g.lineTo(tx+7*Math.cos(t-2.2), ty+7*Math.sin(t-2.2));
+  g.lineTo(tx+7*Math.cos(t+2.2), ty+7*Math.sin(t+2.2));
+  g.closePath(); g.fill();
+}
+function dotCross(g,x,y,r,out,col,alpha=1){
+  g.save(); g.globalAlpha = clamp(alpha,0,1);
+  g.beginPath(); g.arc(x,y,r,0,TAU); g.fillStyle = '#11141a'; g.fill();
+  g.strokeStyle = col; g.lineWidth = 1.6; g.stroke();
+  if (out){ g.beginPath(); g.arc(x,y,r*.34,0,TAU); g.fillStyle = col; g.fill(); }
+  else { const d = r*.5; g.beginPath(); g.moveTo(x-d,y-d); g.lineTo(x+d,y+d); g.moveTo(x-d,y+d); g.lineTo(x+d,y-d); g.stroke(); }
+  g.restore();
+}
+function ring(g,cx,cy,rO,rI,fill,stroke){
+  g.beginPath(); g.arc(cx,cy,rO,0,TAU); g.arc(cx,cy,rI,0,TAU,true);
+  g.fillStyle = fill; g.fill();
+  if (stroke){ g.strokeStyle = stroke; g.lineWidth = 1.5;
+    g.beginPath(); g.arc(cx,cy,rO,0,TAU); g.stroke();
+    g.beginPath(); g.arc(cx,cy,rI,0,TAU); g.stroke(); }
+}
+function poleWedge(g,cx,cy,ang,rOut,rIn,halfOut,halfIn,fill,stroke){
+  g.beginPath();
+  g.arc(cx,cy,rOut,ang-halfOut,ang+halfOut);
+  g.arc(cx,cy,rIn,ang+halfIn,ang-halfIn,true);
+  g.closePath(); g.fillStyle = fill; g.fill();
+  g.strokeStyle = stroke; g.lineWidth = 1.5; g.stroke();
+}
+function label(g,x,y,txt,col,size=13,weight=600,align='center'){
+  g.fillStyle = col; g.textAlign = align; g.textBaseline = 'middle';
+  g.font = weight+' '+size+'px "IBM Plex Mono", monospace';
+  g.fillText(txt,x,y);
+}
+function shaft(g,cx,cy){
+  g.beginPath(); g.arc(cx,cy,5,0,TAU); g.fillStyle = '#3a3f4b'; g.fill();
+  g.strokeStyle = '#596070'; g.lineWidth = 1.5; g.stroke();
+}
+/* standard double-layer-ish 3-phase slot pattern: repeats every 60° electrical */
+const SLOT_SEQ = [['A',1],['C',-1],['B',1],['A',-1],['C',1],['B',-1]];
+function statorSlots(g,cx,cy,S,P,phaseVals,emfMode){
+  const n = 3*P, rS = S*0.715, rL = S*0.875;
+  for (let k=0;k<n;k++){
+    const a = -Math.PI/2 + k*TAU/n;
+    const [ph,sg] = SLOT_SEQ[k%6];
+    const x = cx+rS*Math.cos(a), y = cy+rS*Math.sin(a);
+    const v = phaseVals[ph]*sg;
+    dotCross(g,x,y,S*0.042,v>0,PH[ph],0.18+0.82*Math.abs(v));
+    if (n<=12) label(g,cx+rL*Math.cos(a),cy+rL*Math.sin(a),ph+(sg<0?'′':''),PH[ph],S*0.052,600);
+  }
+}
+
+/* ============================================================
+   DC MOTOR — back-EMF model:  Ia=(V−kΦω)/Ra,  T=kΦ·Ia
+============================================================ */
+const dc = {
+  V:120, fld:1, TL:4,
+  Ra:0.8, K:1.25, J:0.18, B:0.012,
+  w:0, th:0, buf:[],
+  ia(){ return (this.V - this.K*this.fld*this.w)/this.Ra; },
+  step(dt){
+    const kphi = this.K*this.fld, Ia = this.ia(), Te = kphi*Ia;
+    let acc = (Te - this.TL - this.B*this.w)/this.J;
+    this.w += acc*dt;
+    if (this.w < 0) this.w = 0;
+    this.th = (this.th + this.w*0.06*dt) % TAU;
+    this.buf.push({n:this.w*9.549, i:Ia});
+    if (this.buf.length > 420) this.buf.shift();
+  },
+  draw(t){
+    const [g,w,h] = prep($('dc-machine'));
+    const cx = w/2, cy = h/2, S = Math.min(w,h)/2*0.97;
+    const Ia = this.ia();
+    ring(g,cx,cy,S*0.98,S*0.82,'#23262e','#3a3f4b');
+    // field poles: N left, S right
+    poleWedge(g,cx,cy,Math.PI, S*0.83,S*0.55, 0.34,0.52,'#33272a','#6b3a3a');
+    poleWedge(g,cx,cy,0,      S*0.83,S*0.55, 0.34,0.52,'#232c38','#3a546b');
+    label(g,cx-S*0.69,cy,'N',PH.A,S*0.10,800);
+    label(g,cx+S*0.69,cy,'S',PH.C,S*0.10,800);
+    // flux N → S through the armature
+    for (const k of [-0.17,0,0.17])
+      arrow(g,cx-S*0.50,cy+S*k,cx+S*0.50,cy+S*k,'rgba(111,212,154,0.40)',2.5,7);
+    label(g,10,16,'field flux Φ '+Math.round(this.fld*100)+'%  N → S',FLUX,S*0.045,500,'left');
+    // armature
+    g.beginPath(); g.arc(cx,cy,S*0.46,0,TAU); g.fillStyle = '#1b1e25'; g.fill();
+    g.strokeStyle = '#4a4f5c'; g.lineWidth = 2; g.stroke();
+    const NC = 10, iN = clamp(Math.abs(Ia)/40,0.1,1);
+    for (let i=0;i<NC;i++){
+      const a = this.th + i*TAU/NC;
+      const x = cx+S*0.375*Math.cos(a), y = cy+S*0.375*Math.sin(a);
+      const out = Math.cos(a) < 0;                       // left half: current out
+      const fade = clamp(Math.abs(Math.cos(a))*2.5,0.12,1); // commutating near brush axis
+      dotCross(g,x,y,S*0.040,out,COPPER_HI,iN*fade);
+      // force arrows F = BIl (tangential)
+      const L = (Math.abs(Ia) > 0.4 ? clamp(S*0.055 + Math.abs(Ia)*0.7, 0, S*0.16) : 0)*fade;
+      if (L > 4){
+        const dir = Ia >= 0 ? 1 : -1;
+        arrow(g,x,y,x - dir*L*Math.sin(a), y + dir*L*Math.cos(a), PH.B, 2, 6);
+      }
+    }
+    // commutator + brushes (geometric neutral = vertical)
+    for (let i=0;i<NC;i++){
+      const a0 = this.th + i*TAU/NC + 0.05, a1 = this.th + (i+1)*TAU/NC - 0.05;
+      g.beginPath(); g.arc(cx,cy,S*0.135,a0,a1);
+      g.strokeStyle = i%2 ? '#c98c4e' : '#9a6a35'; g.lineWidth = S*0.052; g.stroke();
+    }
+    g.fillStyle = '#586070'; g.strokeStyle = '#283040'; g.lineWidth = 1.5;
+    const bw = S*0.07, bh = S*0.085;
+    g.fillRect(cx-bw/2, cy-S*0.135-S*0.026-bh, bw, bh); g.strokeRect(cx-bw/2, cy-S*0.135-S*0.026-bh, bw, bh);
+    g.fillRect(cx-bw/2, cy+S*0.135+S*0.026,    bw, bh); g.strokeRect(cx-bw/2, cy+S*0.135+S*0.026,    bw, bh);
+    label(g,cx+S*0.10,cy-S*0.26,'+',COPPER_HI,S*0.075,800);
+    label(g,cx+S*0.10,cy+S*0.27,'−',COPPER_HI,S*0.075,800);
+    label(g,cx,cy-S*0.40,'brush',MUTED,S*0.042,400);
+    shaft(g,cx,cy);
+    // torque direction
+    if (this.w > 1) arcArrow(g,cx,cy,S*0.60,-1.25,-0.55,PH.B,3);
+    label(g,cx+S*0.45,cy-S*0.50,'T',PH.B,S*0.06,700);
+  },
+  scope(){
+    const [g,w,h] = prep($('dc-scope'));
+    grid(g,w,h);
+    trace(g,w,h,this.buf,'n',0,2400,COPPER_HI,2);
+    trace(g,w,h,this.buf,'i',0,160,PH.A,1.6);
+    label(g,8,12,'▬ speed (0–2400 rpm)',COPPER_HI,10.5,500,'left');
+    label(g,8,26,'▬ armature current (0–160 A)',PH.A,10.5,500,'left');
+  },
+  reads(){
+    $('dc-r-n').textContent = Math.round(this.w*9.549);
+    $('dc-r-i').textContent = this.ia().toFixed(1);
+    $('dc-r-e').textContent = (this.K*this.fld*this.w).toFixed(0);
+    $('dc-r-t').textContent = (this.K*this.fld*this.ia()).toFixed(1);
+  }
+};
+
+/* ============================================================
+   3-PHASE ALTERNATOR — rotating DC field, f = P·N/120
+============================================================ */
+const alt = {
+  N:3600, P:2, exc:1, th:0,
+  f(){ return this.P*this.N/120; },
+  E(){ return 170*this.exc*(this.f()/60); },
+  step(dt){
+    this.th += this.N*TAU/60*0.06*dt;
+  },
+  phaseVals(){
+    const te = this.P/2*this.th, k = Math.min(this.exc,1)||0;
+    return {A:k*Math.sin(te), B:k*Math.sin(te-TAU/3), C:k*Math.sin(te-2*TAU/3)};
+  },
+  draw(t){
+    const [g,w,h] = prep($('alt-machine'));
+    const cx = w/2, cy = h/2, S = Math.min(w,h)/2*0.97;
+    ring(g,cx,cy,S*0.98,S*0.80,'#23262e','#3a3f4b');
+    statorSlots(g,cx,cy,S,this.P,this.phaseVals(),true);
+    // rotor with P salient poles, DC-excited
+    g.beginPath(); g.arc(cx,cy,S*0.30,0,TAU); g.fillStyle = '#1b1e25'; g.fill();
+    g.strokeStyle = '#4a4f5c'; g.lineWidth = 2; g.stroke();
+    for (let i=0;i<this.P;i++){
+      const a = -Math.PI/2 + this.th + i*TAU/this.P, north = i%2===0;
+      poleWedge(g,cx,cy,a,S*0.55,S*0.22, 0.52/Math.sqrt(this.P/2), 0.34/Math.sqrt(this.P/2),
+        north?'#33272a':'#232c38', north?'#6b3a3a':'#3a546b');
+      label(g,cx+S*0.42*Math.cos(a),cy+S*0.42*Math.sin(a),north?'N':'S',north?PH.A:PH.C,S*0.07,800);
+      if (north && this.exc>0.02)
+        arrow(g,cx+S*0.12*Math.cos(a),cy+S*0.12*Math.sin(a),
+                cx+S*0.66*Math.cos(a),cy+S*0.66*Math.sin(a),'rgba(111,212,154,0.75)',3,8);
+    }
+    g.beginPath(); g.arc(cx,cy,S*0.10,0,TAU); g.fillStyle = '#23262e'; g.fill();
+    g.strokeStyle = COPPER; g.lineWidth = 2; g.stroke();
+    label(g,cx,cy,'DC',COPPER_HI,S*0.05,700);
+    label(g,10,16,'rotor field → slip rings ← DC exciter',MUTED,S*0.042,400,'left');
+    arcArrow(g,cx,cy,S*0.62,-1.2,-0.7,MUTED,2);
+  },
+  scope(){
+    const [g,w,h] = prep($('alt-scope'));
+    grid(g,w,h);
+    const E = this.E(), ax = Math.max(120,E)*1.15;
+    const te = this.P/2*this.th, cyc = clamp(this.f()/20,1.5,9);
+    g.strokeStyle = '#262b35'; g.beginPath(); g.moveTo(0,h/2); g.lineTo(w,h/2); g.stroke();
+    [[0,PH.A],[TAU/3,PH.B],[2*TAU/3,PH.C]].forEach(([ph,col])=>{
+      g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath();
+      for (let x=0;x<=w;x+=2){
+        const v = E*Math.sin(te - ph + (x/w-1)*cyc*TAU);
+        const y = h/2 - v/ax*(h/2-6);
+        x ? g.lineTo(x,y) : g.moveTo(x,y);
+      }
+      g.stroke();
+    });
+    label(g,8,12,'L1',PH.A,11,600,'left'); label(g,34,12,'L2',PH.B,11,600,'left'); label(g,60,12,'L3',PH.C,11,600,'left');
+    label(g,w-8,12,'120° apart',MUTED,10.5,400,'right');
+  },
+  reads(){
+    $('alt-r-f').textContent = this.f().toFixed(1);
+    $('alt-r-v').textContent = Math.round(this.E());
+    $('alt-r-n').textContent = this.N;
+  }
+};
+
+/* ============================================================
+   3-PHASE INDUCTION — Kloss torque curve + rotor inertia
+============================================================ */
+const ind = {
+  on:true, f:60, P:4, TL:0.8,
+  Tb:2.2, sm:0.2, Nr:0, ths:0, thr:0, onTime:0,
+  Ns(){ return 120*this.f/this.P; },
+  Te(s){ if (Math.abs(s) < 1e-4) return 0; return 2*this.Tb/(s/this.sm + this.sm/s); },
+  step(dt){
+    const Ns = this.Ns(), s = (Ns - this.Nr)/Ns;
+    const Te = this.on ? this.Te(s) : 0;
+    let acc = (Te - this.TL - 0.04*this.Nr/Ns)*600;     // rpm/s per pu torque
+    this.Nr += acc*dt;
+    if (this.Nr < 0) this.Nr = 0;
+    this.onTime = this.on ? this.onTime+dt : 0;
+    const kv = TAU/60*0.06;
+    if (this.on) this.ths += Ns*kv*dt;
+    this.thr += this.Nr*kv*dt;
+  },
+  phaseVals(){
+    if (!this.on) return {A:0,B:0,C:0};
+    const te = this.P/2*this.ths;
+    return {A:Math.cos(te), B:Math.cos(te-TAU/3), C:Math.cos(te-2*TAU/3)};
+  },
+  draw(t){
+    const [g,w,h] = prep($('ind-machine'));
+    const cx = w/2, cy = h/2, S = Math.min(w,h)/2*0.97;
+    const Ns = this.Ns(), s = (Ns-this.Nr)/Ns;
+    ring(g,cx,cy,S*0.98,S*0.80,'#23262e','#3a3f4b');
+    statorSlots(g,cx,cy,S,this.P,this.phaseVals(),false);
+    // squirrel-cage rotor
+    g.beginPath(); g.arc(cx,cy,S*0.52,0,TAU); g.fillStyle = '#1b1e25'; g.fill();
+    g.strokeStyle = '#4a4f5c'; g.lineWidth = 2; g.stroke();
+    g.beginPath(); g.arc(cx,cy,S*0.43,0,TAU); g.strokeStyle = '#596070'; g.lineWidth = 3; g.stroke(); // end ring
+    const NB = 16;
+    for (let i=0;i<NB;i++){
+      const a = this.thr + i*TAU/NB;
+      const x = cx+S*0.43*Math.cos(a), y = cy+S*0.43*Math.sin(a);
+      g.beginPath(); g.arc(x,y,S*0.036,0,TAU); g.fillStyle = '#343a46'; g.fill();
+      g.strokeStyle = '#596070'; g.lineWidth = 1.2; g.stroke();
+      if (this.on){
+        const rel = Math.cos(a - this.ths), amp = clamp(Math.abs(s)*2,0,1)*Math.abs(rel);
+        if (amp > 0.06) dotCross(g,x,y,S*0.036,(rel>0)===(s>0),PH.B,amp);
+      }
+    }
+    // rotor position marker + arrows
+    arrow(g,cx,cy,cx+S*0.30*Math.cos(this.thr),cy+S*0.30*Math.sin(this.thr),'#7d8694',3,8);
+    label(g,cx+S*0.30*Math.cos(this.thr)*1.35,cy+S*0.30*Math.sin(this.thr)*1.35,'rotor','#7d8694',S*0.042,500);
+    if (this.on){
+      arrow(g,cx,cy,cx+S*0.66*Math.cos(this.ths),cy+S*0.66*Math.sin(this.ths),FLUX,4,11);
+      label(g,10,16,'stator field rotates at Ns — rotor chases it',FLUX,S*0.042,500,'left');
+    } else
+      label(g,10,16,'supply off — coasting',MUTED,S*0.042,500,'left');
+    shaft(g,cx,cy);
+    if (this.on && this.onTime > 2 && this.Nr < 30 && this.TL > this.Te(1))
+      label(g,cx,h-12,'⚠ STALLED — load exceeds starting torque',PH.A,S*0.052,700);
+  },
+  scope(){
+    const [g,w,h] = prep($('ind-scope'));
+    grid(g,w,h);
+    const Ns = this.Ns(), pad = 26, W = w-pad-10, H = h-26, yMax = 2.8;
+    const X = n => pad + n/Ns*W, Y = T => h-18 - clamp(T,0,yMax)/yMax*H*0.92;
+    // torque curve
+    g.strokeStyle = COPPER_HI; g.lineWidth = 2; g.beginPath();
+    for (let i=0;i<=200;i++){
+      const n = i/200*Ns*0.999, sv = (Ns-n)/Ns, T = this.Te(sv);
+      i ? g.lineTo(X(n),Y(T)) : g.moveTo(X(n),Y(T));
+    }
+    g.stroke();
+    // load line
+    g.strokeStyle = PH.A; g.setLineDash([5,4]); g.beginPath();
+    g.moveTo(pad,Y(this.TL)); g.lineTo(w-10,Y(this.TL)); g.stroke(); g.setLineDash([]);
+    label(g,w-12,Y(this.TL)-9,'load',PH.A,10,500,'right');
+    // operating point
+    const sNow = (Ns-this.Nr)/Ns, TNow = this.on ? this.Te(sNow) : 0;
+    g.beginPath(); g.arc(X(clamp(this.Nr,0,Ns)),Y(TNow),4.5,0,TAU);
+    g.fillStyle = '#fff'; g.fill(); g.strokeStyle = COPPER; g.lineWidth = 2; g.stroke();
+    label(g,pad,h-6,'0',MUTED,10,400,'left');
+    label(g,w-10,h-6,'Ns = '+Math.round(Ns)+' rpm',MUTED,10,400,'right');
+    label(g,8,12,'T (pu)',MUTED,10,400,'left');
+  },
+  reads(){
+    const Ns = this.Ns(), s = (Ns-this.Nr)/Ns;
+    $('ind-r-ns').textContent = Math.round(Ns);
+    $('ind-r-nr').textContent = Math.round(this.Nr);
+    $('ind-r-s').textContent = (s*100).toFixed(1);
+    $('ind-r-t').textContent = (this.on ? this.Te(s) : 0).toFixed(2);
+  }
+};
+
+/* ============================================================
+   3-PHASE SYNCHRONOUS — swing equation, pole slip on overload
+============================================================ */
+const syn = {
+  TL:0.5, exc:1, M:0.22, D:0.30,
+  ws:377, wr:377, delta:Math.asin(0.25), ths:0, slipped:false, buf:[],
+  Tmax(){ return 2*this.exc; },
+  step(dt){
+    const Te = this.Tmax()*Math.sin(this.delta);
+    this.wr += (Te - this.TL - this.D*(this.wr-this.ws))/this.M*dt;
+    this.delta += (this.ws - this.wr)*dt;
+    if (Math.abs(this.delta) > Math.PI) this.slipped = true;
+    this.ths += this.ws*0.03*dt;
+    this.buf.push(this.delta*57.296);
+    if (this.buf.length > 420) this.buf.shift();
+  },
+  resync(){
+    this.delta = Math.asin(clamp(this.TL/this.Tmax(),0,0.99));
+    this.wr = this.ws; this.slipped = false; this.buf.length = 0;
+  },
+  phaseVals(){
+    const te = this.ths;
+    return {A:Math.cos(te), B:Math.cos(te-TAU/3), C:Math.cos(te-2*TAU/3)};
+  },
+  draw(t){
+    const [g,w,h] = prep($('syn-machine'));
+    const cx = w/2, cy = h/2, S = Math.min(w,h)/2*0.97;
+    ring(g,cx,cy,S*0.98,S*0.80,'#23262e','#3a3f4b');
+    statorSlots(g,cx,cy,S,2,this.phaseVals(),false);
+    label(g,10,16,'green = rotating field (Ns) · red = rotor axis',FLUX,S*0.042,500,'left');
+    // rotor lags the field by delta (visual angle = true delta, 2-pole)
+    const thr = this.ths - this.delta;
+    g.beginPath(); g.arc(cx,cy,S*0.26,0,TAU); g.fillStyle = '#1b1e25'; g.fill();
+    g.strokeStyle = '#4a4f5c'; g.lineWidth = 2; g.stroke();
+    for (let i=0;i<2;i++){
+      const a = thr + i*Math.PI, north = i===0;
+      poleWedge(g,cx,cy,a,S*0.55,S*0.20,0.40,0.28,north?'#33272a':'#232c38',north?'#6b3a3a':'#3a546b');
+      label(g,cx+S*0.41*Math.cos(a),cy+S*0.41*Math.sin(a),north?'N':'S',north?PH.A:PH.C,S*0.07,800);
+    }
+    arrow(g,cx,cy,cx+S*0.55*Math.cos(thr),cy+S*0.55*Math.sin(thr),PH.A,3,9);
+    // rotating stator field — drawn after the rotor so it stays visible
+    arrow(g,cx,cy,cx+S*0.70*Math.cos(this.ths),cy+S*0.70*Math.sin(this.ths),FLUX,4,11);
+    // delta arc between rotor axis and field
+    if (Math.abs(this.delta) > 0.02 && !this.slipped){
+      g.strokeStyle = PH.B; g.lineWidth = 2.5; g.beginPath();
+      g.arc(cx,cy,S*0.72,thr,this.ths,this.delta<0); g.stroke();
+      const mid = thr + this.delta/2;
+      label(g,cx+S*0.80*Math.cos(mid),cy+S*0.80*Math.sin(mid),'δ',PH.B,S*0.065,700);
+    }
+    g.beginPath(); g.arc(cx,cy,S*0.09,0,TAU); g.fillStyle = '#23262e'; g.fill();
+    g.strokeStyle = COPPER; g.lineWidth = 2; g.stroke();
+    label(g,cx,cy,'DC',COPPER_HI,S*0.045,700);
+    if (this.slipped){
+      g.fillStyle = 'rgba(255,93,93,0.12)'; g.fillRect(0,0,w,h);
+      label(g,cx,h-12,'⚠ OUT OF STEP — pole slipping! reduce load, re-sync',PH.A,S*0.050,700);
+    }
+  },
+  scope(){
+    const [g,w,h] = prep($('syn-scope'));
+    grid(g,w,h);
+    const Tm = this.Tmax(), hTop = h*0.56;
+    const pad = 26, W = w-pad-10;
+    const Xd = d => pad + clamp(d,0,Math.PI)/Math.PI*W;
+    const Yt = T => hTop-12 - clamp(T,0,2.9)/2.9*(hTop-26);
+    // T(delta) curve
+    g.strokeStyle = COPPER_HI; g.lineWidth = 2; g.beginPath();
+    for (let i=0;i<=120;i++){ const d = i/120*Math.PI; const y = Yt(Tm*Math.sin(d)); i?g.lineTo(Xd(d),y):g.moveTo(Xd(d),y); }
+    g.stroke();
+    g.strokeStyle = PH.A; g.setLineDash([5,4]); g.beginPath();
+    g.moveTo(pad,Yt(this.TL)); g.lineTo(w-10,Yt(this.TL)); g.stroke();
+    g.strokeStyle = '#454c5a'; g.beginPath(); g.moveTo(Xd(Math.PI/2),12); g.lineTo(Xd(Math.PI/2),hTop-10); g.stroke();
+    g.setLineDash([]);
+    label(g,Xd(Math.PI/2),hTop-2,'90° pull-out',MUTED,9.5,500);
+    label(g,8,12,'T = Tmax·sin δ',MUTED,10,400,'left');
+    const dNow = Math.abs(this.delta);
+    if (dNow <= Math.PI){
+      g.beginPath(); g.arc(Xd(dNow),Yt(Tm*Math.sin(dNow)),4.5,0,TAU);
+      g.fillStyle = '#fff'; g.fill(); g.strokeStyle = COPPER; g.lineWidth = 2; g.stroke();
+    }
+    // delta(t) trace below
+    const y0 = hTop+8, Hb = h-y0-8;
+    const Yd = d => y0 + Hb - (clamp(d,-30,210)+30)/240*Hb;
+    g.strokeStyle = '#262b35'; g.beginPath(); g.moveTo(0,y0); g.lineTo(w,y0); g.stroke();
+    g.strokeStyle = '#454c5a'; g.setLineDash([4,4]); g.beginPath();
+    g.moveTo(0,Yd(90)); g.lineTo(w,Yd(90)); g.stroke(); g.setLineDash([]);
+    label(g,w-8,Yd(90)-8,'90°',MUTED,9.5,500,'right');
+    label(g,8,y0+10,'δ (t)',PH.B,10,500,'left');
+    g.strokeStyle = PH.B; g.lineWidth = 1.8; g.beginPath();
+    this.buf.forEach((d,i)=>{ const x = i/420*w, y = Yd(d); i?g.lineTo(x,y):g.moveTo(x,y); });
+    g.stroke();
+  },
+  reads(){
+    $('syn-r-d').textContent = this.slipped ? '--' : Math.round(this.delta*57.296);
+    $('syn-r-n').textContent = Math.round(this.wr*9.549);
+    $('syn-r-t').textContent = (this.Tmax()*Math.sin(this.delta)).toFixed(2);
+    $('syn-r-pm').textContent = this.Tmax().toFixed(1);
+    $('syn-r-pf').textContent = this.exc < 0.95
+      ? 'PF: LAGGING — under-excited, absorbs VARs'
+      : this.exc > 1.05 ? 'PF: LEADING — over-excited, supplies VARs'
+      : 'PF: ≈ UNITY — normal excitation';
+  }
+};
+
+/* ---------- shared scope helpers ---------- */
+function grid(g,w,h){
+  g.strokeStyle = 'rgba(255,255,255,0.045)'; g.lineWidth = 1;
+  for (let x=0;x<w;x+=Math.max(34,w/14)){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,h); g.stroke(); }
+  for (let y=0;y<h;y+=34){ g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); }
+}
+function trace(g,w,h,buf,key,vMin,vMax,col,lw){
+  if (buf.length < 2) return;
+  g.strokeStyle = col; g.lineWidth = lw; g.beginPath();
+  buf.forEach((p,i)=>{
+    const x = i/420*w;
+    const y = h - (clamp(p[key],vMin,vMax)-vMin)/(vMax-vMin)*(h-8) - 4;
+    i ? g.lineTo(x,y) : g.moveTo(x,y);
+  });
+  g.stroke();
+}
+
+/* ---------- wiring ---------- */
+const machines = {dc, alt, ind, syn};
+let active = 'dc', paused = false, simSpeed = 1;
+
+function bindRange(id,obj,key,scale,fmt){
+  const el = $(id), out = $(id+'-out');
+  const fn = ()=>{ obj[key] = +el.value*scale; out.textContent = fmt(+el.value); };
+  el.addEventListener('input',fn); fn();
+}
+function bindSeg(id,obj,key,outFmt){
+  const seg = $(id), out = $(id+'-out');
+  [...seg.children].forEach(b=>b.addEventListener('click',()=>{
+    [...seg.children].forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); obj[key] = +b.dataset.v;
+    if (out && outFmt) out.textContent = outFmt(+b.dataset.v);
+  }));
+}
+bindRange('dc-V',  dc,'V',  1,    v=>v+' V');
+bindRange('dc-fld',dc,'fld',0.01, v=>v+' %');
+bindRange('dc-TL', dc,'TL', 1,    v=>v.toFixed(1)+' N·m');
+bindRange('alt-N',  alt,'N',  1,    v=>v+' RPM');
+bindRange('alt-exc',alt,'exc',0.01, v=>v+' %');
+bindSeg('alt-P',alt,'P',v=>v+' poles');
+bindRange('ind-f', ind,'f', 1,    v=>v+' Hz');
+bindRange('ind-TL',ind,'TL',1,    v=>v.toFixed(2)+' pu');
+bindSeg('ind-P',ind,'P',v=>v+' poles');
+bindRange('syn-TL', syn,'TL', 1,    v=>v.toFixed(2)+' pu');
+bindRange('syn-exc',syn,'exc',0.01, v=>v+' %');
+
+$('ind-on').addEventListener('click',()=>{
+  ind.on = !ind.on; ind.onTime = 0;
+  const b = $('ind-on');
+  b.textContent = ind.on ? 'SUPPLY : ON' : 'SUPPLY : OFF';
+  b.classList.toggle('live',ind.on); b.classList.toggle('dead',!ind.on);
+});
+$('syn-resync').addEventListener('click',()=>syn.resync());
+
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  active = t.dataset.m;
+  $('panel-'+active).classList.add('on');
+}));
+
+const pauseBtn = $('pauseBtn');
+function setPaused(p){
+  paused = p;
+  pauseBtn.textContent = paused ? 'PAUSED' : 'RUNNING';
+  pauseBtn.classList.toggle('paused',paused);
+}
+pauseBtn.addEventListener('click',()=>setPaused(!paused));
+document.addEventListener('keydown',e=>{
+  if (e.code === 'Space' && (e.target === document.body || e.target === pauseBtn)){
+    e.preventDefault(); setPaused(!paused);
+  }
+});
+$('simSpeed').addEventListener('input',e=>{
+  simSpeed = +e.target.value;
+  $('simSpeed-out').textContent = simSpeed.toFixed(2).replace(/0$/,'')+'×';
+});
+
+/* ---------- main loop ---------- */
+let last = performance.now(), simT = 0;
+function loop(now){
+  const dt = clamp((now-last)/1000,0,0.05)*simSpeed;
+  last = now;
+  const m = machines[active];
+  if (!paused){ m.step(dt); simT += dt; }
+  m.draw(simT); m.scope(); m.reads();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

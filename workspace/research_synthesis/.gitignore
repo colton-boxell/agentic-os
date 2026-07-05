@@ -1,0 +1,51 @@
+# Credentials and secrets — never commit
+.env
+.env.*
+*.key
+*.pem
+*.p12
+secrets/
+credentials/
+credentials.json
+token.json
+oauth_token*
+*_secret*
+*_credentials*
+config.local.*
+
+# Platform tokens (Buffer, Payhip, LinkedIn OAuth)
+buffer_token*
+payhip_token*
+linkedin_token*
+access_token*
+refresh_token*
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# macOS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs that may contain sensitive data
+*.log
+pipeline_run_*.txt
+
+# Generated PDFs (large binaries, stored in /opt/data separately)
+*.pdf
+
+# Jupyter
+.ipynb_checkpoints/
