@@ -3,8 +3,8 @@ name: finance.pipeline
 version: '1.0'
 project: accounting_and_forecast_new
 soul: /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/SOUL.md
-memory: null
-learnings: null
+memory: /opt/data/agentic-os-root/memory/agents/finance.pipeline.md
+learnings: /opt/data/agentic-os-root/memory/agents/finance.pipeline.learnings.md
 schedule: null
 script: null
 output_dir: /opt/data/agentic-os-root/data/finance

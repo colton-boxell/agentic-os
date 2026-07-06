@@ -3,8 +3,8 @@ name: "Cass \u2014 Code Audit Agent"
 version: '1.0'
 project: code_audit
 soul: /opt/data/agentic-os-root/workspace/code_audit/SOUL.md
-memory: /opt/data/agentic-os-root/workspace/code_audit/MEMORY.md
-learnings: null
+memory: /opt/data/agentic-os-root/memory/agents/code_audit.cass.md
+learnings: /opt/data/agentic-os-root/memory/agents/code_audit.cass.learnings.md
 schedule: 0 3 1,15 * *
 script: /opt/data/agentic-os-root/workspace/scripts/code_audit.sh
 output_dir: /opt/data/agentic-os-root/data/audit

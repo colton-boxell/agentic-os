@@ -3,8 +3,8 @@ name: Petty Cash Scout
 version: '1.0'
 project: petty_cash
 soul: /opt/data/agentic-os-root/workspace/petty_cash/SOUL.md
-memory: /opt/data/agentic-os-root/workspace/petty_cash/MEMORY.md
-learnings: null
+memory: /opt/data/agentic-os-root/memory/agents/petty_cash.scout.md
+learnings: /opt/data/agentic-os-root/memory/agents/petty_cash.scout.learnings.md
 schedule: null
 script: null
 output_dir: /opt/data/agentic-os-root/data/petty_cash

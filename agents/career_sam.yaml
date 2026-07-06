@@ -3,8 +3,8 @@ name: Sam
 version: '1.0'
 project: career
 soul: /opt/data/agentic-os-root/workspace/career/compensation/SOUL.md
-memory: /opt/data/agentic-os-root/workspace/career/compensation/MEMORY.md
-learnings: /opt/data/agentic-os-root/workspace/career/compensation/LEARNINGS.md
+memory: /opt/data/agentic-os-root/memory/agents/career.sam.md
+learnings: /opt/data/agentic-os-root/memory/agents/career.sam.learnings.md
 schedule: null
 script: null
 output_dir: /opt/data/agentic-os-root/data/career

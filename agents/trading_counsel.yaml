@@ -3,8 +3,8 @@ name: trading.counsel
 version: '1.0'
 project: trading
 soul: /opt/data/agentic-os-root/workspace/trading/SOUL.md
-memory: null
-learnings: null
+memory: /opt/data/agentic-os-root/memory/agents/trading.counsel.md
+learnings: /opt/data/agentic-os-root/memory/agents/trading.counsel.learnings.md
 schedule: '*/5 7-13 * * 1-5'
 script: /opt/data/agentic-os-root/workspace/trading/run_cycle.sh
 output_dir: /opt/data/agentic-os-root/data/trading

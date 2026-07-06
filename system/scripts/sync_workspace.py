@@ -151,8 +151,9 @@ def build_agent_yaml(rec, project, project_root):
     agent_id = rec["agent_id"]
     domain = rec.get("data_domain")
     soul = abs_from_root(project_root, rec.get("soul"))
-    memory = abs_from_root(project_root, rec.get("memory"))
-    learnings = abs_from_root(project_root, rec.get("learnings"))
+    # memory/learnings live in the single consolidated store, not the project tree
+    memory = os.path.join(MEMORY_AGENTS_DIR, "{0}.md".format(agent_id))
+    learnings = os.path.join(MEMORY_AGENTS_DIR, "{0}.learnings.md".format(agent_id))
 
     output_dir = os.path.join(DATA_DIR, domain) if domain else None
     doc = {
@@ -355,7 +356,9 @@ def main():
             for rec in records:
                 rec["project_dir"] = project
                 rec["soul_abs"] = abs_from_root(project_root, rec.get("soul"))
-                rec["memory_abs"] = abs_from_root(project_root, rec.get("memory"))
+                # consolidated memory store, keyed by agent_id (not project path)
+                rec["memory_abs"] = os.path.join(
+                    MEMORY_AGENTS_DIR, "{0}.md".format(rec["agent_id"])) if rec.get("agent_id") else None
                 write_agent_yaml(rec, project, project_root, counters)
                 if rec.get("agent_id"):
                     manifest_records.append(rec)

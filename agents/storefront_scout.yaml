@@ -3,8 +3,8 @@ name: storefront.scout
 version: '1.0'
 project: amazon_storefront
 soul: /opt/data/agentic-os-root/workspace/amazon_storefront/SOUL.md
-memory: /opt/data/agentic-os-root/workspace/amazon_storefront/MEMORY.md
-learnings: /opt/data/agentic-os-root/workspace/amazon_storefront/LEARNINGS.md
+memory: /opt/data/agentic-os-root/memory/agents/storefront.scout.md
+learnings: /opt/data/agentic-os-root/memory/agents/storefront.scout.learnings.md
 schedule: 0 8 * * 0
 script: /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh
 output_dir: /opt/data/agentic-os-root/data/amazon_storefront

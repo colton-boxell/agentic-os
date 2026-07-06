@@ -280,3 +280,19 @@
 [2026-07-05 18:56:15] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/petty_cash_scout.yaml
 [2026-07-05 18:56:15] [INFO] SUMMARY: 0 data dirs created, 10 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
 [2026-07-05 18:56:15] [INFO] === sync_workspace end ===
+[2026-07-05 18:57:29] [INFO] === sync_workspace start ===
+[2026-07-05 18:57:29] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+[2026-07-05 18:57:29] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/storefront_scout.yaml
+[2026-07-05 18:57:29] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/career_jordan.yaml
+[2026-07-05 18:57:29] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/career_priya.yaml
+[2026-07-05 18:57:29] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/career_marcus.yaml
+[2026-07-05 18:57:29] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/career_dana.yaml
+[2026-07-05 18:57:29] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/career_sam.yaml
+[2026-07-05 18:57:29] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/code_audit_cass.yaml
+[2026-07-05 18:57:29] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/system_network_coordinator.yaml
+[2026-07-05 18:57:29] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/system_vera.yaml
+[2026-07-05 18:57:29] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/petty_cash_scout.yaml
+[2026-07-05 18:57:29] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/research_synthesis.yaml
+[2026-07-05 18:57:29] [INFO] agent yaml updated: /opt/data/agentic-os-root/agents/trading_counsel.yaml
+[2026-07-05 18:57:29] [INFO] SUMMARY: 0 data dirs created, 13 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-05 18:57:29] [INFO] === sync_workspace end ===
