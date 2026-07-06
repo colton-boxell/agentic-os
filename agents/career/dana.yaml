@@ -4,7 +4,7 @@ agent_id: career.dana
 project: career
 soul: /opt/data/agentic-os-root/workspace/career/credentials/SOUL.md
 memory: /opt/data/agentic-os-root/memory/agents/career.dana.md
-learnings: /opt/data/agentic-os-root/workspace/career/credentials/LEARNINGS.md
+learnings: /opt/data/agentic-os-root/memory/agents/career.dana.learnings.md
 authority: advisory
 capabilities:
   - credential_tracking

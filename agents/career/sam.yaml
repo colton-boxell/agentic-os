@@ -4,7 +4,7 @@ agent_id: career.sam
 project: career
 soul: /opt/data/agentic-os-root/workspace/career/compensation/SOUL.md
 memory: /opt/data/agentic-os-root/memory/agents/career.sam.md
-learnings: /opt/data/agentic-os-root/workspace/career/compensation/LEARNINGS.md
+learnings: /opt/data/agentic-os-root/memory/agents/career.sam.learnings.md
 authority: advisory
 capabilities:
   - salary_benchmarking

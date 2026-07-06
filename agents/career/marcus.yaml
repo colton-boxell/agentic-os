@@ -4,7 +4,7 @@ agent_id: career.marcus
 project: career
 soul: /opt/data/agentic-os-root/workspace/career/brand/SOUL.md
 memory: /opt/data/agentic-os-root/memory/agents/career.marcus.md
-learnings: /opt/data/agentic-os-root/workspace/career/brand/LEARNINGS.md
+learnings: /opt/data/agentic-os-root/memory/agents/career.marcus.learnings.md
 authority: advisory
 capabilities:
   - resume_tailoring

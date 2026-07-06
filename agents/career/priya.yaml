@@ -4,7 +4,7 @@ agent_id: career.priya
 project: career
 soul: /opt/data/agentic-os-root/workspace/career/market/SOUL.md
 memory: /opt/data/agentic-os-root/memory/agents/career.priya.md
-learnings: /opt/data/agentic-os-root/workspace/career/market/LEARNINGS.md
+learnings: /opt/data/agentic-os-root/memory/agents/career.priya.learnings.md
 authority: advisory
 capabilities:
   - job_board_search

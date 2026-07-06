@@ -146,9 +146,11 @@ def ingest_agent_memory(conn, dry_run=False):
         meta_base = {'agent': agent_id, 'project': project}
         count += ingest_file(conn, 'agent_memory', Path(memory_path),
                              {**meta_base, 'doc_type': 'memory'}, dry_run)
-        learnings = Path(memory_path).parent / 'LEARNINGS.md'
-        count += ingest_file(conn, 'agent_memory', learnings,
-                             {**meta_base, 'doc_type': 'learnings'}, dry_run)
+        # consolidated store: memory/agents/<id>.md, <id>.learnings.md, <id>.lessons.md
+        base = Path(memory_path).with_suffix('')  # drop trailing .md
+        for suffix, dt in (('.learnings.md', 'learnings'), ('.lessons.md', 'lessons')):
+            count += ingest_file(conn, 'agent_memory', Path(str(base) + suffix),
+                                 {**meta_base, 'doc_type': dt}, dry_run)
     print(f"[agent_memory] Done — {count} chunks")
     return count
 

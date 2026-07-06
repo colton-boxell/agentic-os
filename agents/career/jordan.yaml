@@ -4,7 +4,7 @@ agent_id: career.jordan
 project: career
 soul: /opt/data/agentic-os-root/workspace/career/strategy/SOUL.md
 memory: /opt/data/agentic-os-root/memory/agents/career.jordan.md
-learnings: /opt/data/agentic-os-root/workspace/career/strategy/LEARNINGS.md
+learnings: /opt/data/agentic-os-root/memory/agents/career.jordan.learnings.md
 authority: advisory
 capabilities:
   - role_selection
