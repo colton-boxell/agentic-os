@@ -91,9 +91,9 @@ Not blockers, but should be addressed.
 ## Scope — Default Audit Targets
 
 1. `/opt/data/agentic-os-root/system/scripts/` — OS infrastructure (sync, ingest, preflight)
-2. `/opt/data/projects/scripts/` — All automation scripts (daily brief, career search, trading, storefront)
-3. `/opt/data/projects/trading/` — Highest-risk: autonomous paper trading, financial arithmetic
-4. `/opt/data/projects/amazon_storefront/` — Product discovery pipeline
+2. `/opt/data/agentic-os-root/workspace/scripts/` — All automation scripts (daily brief, career search, trading, storefront)
+3. `/opt/data/agentic-os-root/workspace/trading/` — Highest-risk: autonomous paper trading, financial arithmetic
+4. `/opt/data/agentic-os-root/workspace/amazon_storefront/` — Product discovery pipeline
 
 Priority order: trading > system/scripts > automation scripts > storefront.
 

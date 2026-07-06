@@ -16,6 +16,7 @@ set -euo pipefail
 
 JOB_ID="${1:-unknown}"
 OS_ROOT="${OS_ROOT:-${HERMES_HOME:-/opt/data}/agentic-os-root}"
+WORKSPACE="${WORKSPACE:-$OS_ROOT/workspace}"
 LOGS_DIR="$OS_ROOT/system/logs"
 VECTORS_DB="$OS_ROOT/memory/vectors/index.db"
 LOG_TAG="[preflight:$JOB_ID]"
@@ -60,7 +61,7 @@ case "$JOB_ID" in
     # Requires: meal plan exists for this week
     YEAR=$(TZ=America/Edmonton date +%Y)
     WEEK=$(TZ=America/Edmonton date +%V)
-    MEAL_FILE="/opt/data/projects/grocery_planning/weekly/week_${YEAR}_W${WEEK}.md"
+    MEAL_FILE="$WORKSPACE/grocery_planning/weekly/week_${YEAR}_W${WEEK}.md"
     if [[ -f "$MEAL_FILE" ]]; then
       pass "Meal plan for W$WEEK found"
     else
@@ -92,7 +93,7 @@ case "$JOB_ID" in
 
   ingest_vectors)
     # Always safe to run — just verify source files exist
-    SOUL_COUNT=$(find /opt/data/projects -name "SOUL.md" 2>/dev/null | wc -l)
+    SOUL_COUNT=$(find $WORKSPACE -name "SOUL.md" 2>/dev/null | wc -l)
     pass "Found $SOUL_COUNT SOUL.md files to ingest"
     ;;
 

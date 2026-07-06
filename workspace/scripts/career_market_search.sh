@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 # career_market_search.sh — Priya Sharma daily market intelligence run
 # Searches AB job boards and writes top_roles_YYYY-MM-DD.md + top_roles_today.md
-# Cron: 0 10 * * * /opt/data/projects/scripts/career_market_search.sh >> /opt/data/projects/career/market/search.log 2>&1
+# Cron: 0 10 * * * $WORKSPACE/scripts/career_market_search.sh >> $WORKSPACE/career/market/search.log 2>&1
 # Context: static files pre-compiled by career/scripts/compile_context.sh (run nightly)
 set -euo pipefail
 
 export HERMES_HOME="/opt/data"
 OS_ROOT="${OS_ROOT:-${HERMES_HOME}/agentic-os-root}"
+source "${OS_ROOT}/system/scripts/lib/common.sh"
 HERMES_BIN="${HERMES_BIN:-/opt/hermes/.venv/bin/hermes}"
 TODAY=$(TZ=America/Edmonton date +%Y-%m-%d)
-MARKET_DIR="/opt/data/projects/career/market"
-CAREER_DIR="/opt/data/projects/career"
+MARKET_DIR="$WORKSPACE/career/market"
+CAREER_DIR="$WORKSPACE/career"
+PRIYA_MEMORY="${OS_ROOT}/memory/agents/career.priya.md"
 DATA_DIR="${OS_ROOT}/data/career"
 DATED_OUTPUT="$DATA_DIR/top_roles_${TODAY}.md"
 TODAY_OUTPUT="$DATA_DIR/top_roles_today.md"
@@ -22,12 +24,13 @@ LOG_TAG="[career_market_search]"
 echo "$LOG_TAG Starting search for $TODAY"
 
 # ── Build prompt (via python to avoid bash expansion of file contents) ────────
-PROMPT=$(TODAY="$TODAY" MARKET_DIR="$MARKET_DIR" \
+PROMPT=$(TODAY="$TODAY" MARKET_DIR="$MARKET_DIR" PRIYA_MEMORY="$PRIYA_MEMORY" \
   python3 - <<'PYEOF'
 import os
 
-today       = os.environ["TODAY"]
-market_dir  = os.environ["MARKET_DIR"]
+today         = os.environ["TODAY"]
+market_dir    = os.environ["MARKET_DIR"]
+priya_memory_p = os.environ["PRIYA_MEMORY"]
 
 def read_file(path):
     try:
@@ -37,7 +40,7 @@ def read_file(path):
         return f"(file not found: {path})"
 
 priya_compiled = read_file(f"{market_dir}/priya_compiled_context.md")
-priya_memory   = read_file(f"{market_dir}/MEMORY.md")
+priya_memory   = read_file(priya_memory_p)
 
 print(f"""You are Priya Sharma, Market Intelligence agent for Colton Boxell's career advisory board.
 Today is {today}. Your job is to run a daily job search session and produce a ranked brief
@@ -182,7 +185,7 @@ echo "$LOG_TAG Written: $DATED_OUTPUT"
 echo "$LOG_TAG Updated: $TODAY_OUTPUT"
 
 # ── Update MEMORY.md search timestamp ────────────────────────────────────────
-MEMORY_FILE="$MARKET_DIR/MEMORY.md"
+MEMORY_FILE="$PRIYA_MEMORY"
 if grep -q "Last search session:" "$MEMORY_FILE"; then
   sed -i "s|Last search session:.*|Last search session: $TODAY \| Source: Indeed CA, Alberta Job Bank, LinkedIn|" "$MEMORY_FILE"
   echo "$LOG_TAG Updated MEMORY.md search timestamp"

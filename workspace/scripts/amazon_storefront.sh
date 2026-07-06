@@ -2,20 +2,21 @@
 # amazon_storefront.sh — Weekly FBA product pipeline (storefront.scout)
 # Bootstrap (first run): discovers niche, creates brand identity and launch strategy
 # Weekly: finds top niche-aligned product, researches suppliers, generates listing copy
-# Cron: 0 8 * * 0 /bin/bash /opt/data/projects/scripts/amazon_storefront.sh >> /opt/data/agentic-os-root/system/logs/amazon_storefront.log 2>&1
+# Cron: 0 8 * * 0 /bin/bash ${WORKSPACE}/scripts/amazon_storefront.sh >> /opt/data/agentic-os-root/system/logs/amazon_storefront.log 2>&1
 
 set -euo pipefail
 
 export HERMES_HOME="/opt/data"
 OS_ROOT="${OS_ROOT:-${HERMES_HOME}/agentic-os-root}"
+WORKSPACE="${WORKSPACE:-$OS_ROOT/workspace}"
 HERMES_BIN="${HERMES_BIN:-/opt/hermes/.venv/bin/hermes}"
-PROJECT_DIR="/opt/data/projects/amazon_storefront"
+PROJECT_DIR="${WORKSPACE}/amazon_storefront"
 BRAND_FILE="$PROJECT_DIR/brand/brand.md"
 STRATEGY_FILE="$PROJECT_DIR/brand/strategy.md"
 PRODUCTS_DIR="$PROJECT_DIR/products"
 DATA_DIR="$OS_ROOT/data/amazon_storefront"
 SHORT_TERM_DIR="$OS_ROOT/memory/short-term"
-MEMORY_FILE="$PROJECT_DIR/MEMORY.md"
+MEMORY_FILE="${OS_ROOT}/memory/agents/storefront.scout.md"
 LOG_TAG="[amazon_storefront]"
 TODAY=$(TZ=America/Edmonton date +%Y-%m-%d)
 WEEK=$(TZ=America/Edmonton date +%G-W%V)
@@ -308,6 +309,6 @@ else
 fi
 
 TZ=America/Edmonton date +%Y-%m-%dT%H:%M:%S > /opt/data/agentic-os-root/data/amazon_storefront/.last_success
-mkdir -p "$(dirname /opt/data/projects/amazon_storefront/LEARNINGS.md)"
-echo "$(TZ=America/Edmonton date +%Y-%m-%d) — run completed successfully" >> /opt/data/projects/amazon_storefront/LEARNINGS.md
+mkdir -p "$(dirname ${OS_ROOT}/memory/agents/storefront.scout.learnings.md)"
+echo "$(TZ=America/Edmonton date +%Y-%m-%d) — run completed successfully" >> ${OS_ROOT}/memory/agents/storefront.scout.learnings.md
 echo "$LOG_TAG Done"

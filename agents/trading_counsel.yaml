@@ -2,11 +2,11 @@ id: trading.counsel
 name: trading.counsel
 version: '1.0'
 project: trading
-soul: /opt/data/projects/trading/SOUL.md
+soul: /opt/data/agentic-os-root/workspace/trading/SOUL.md
 memory: null
 learnings: null
 schedule: '*/5 7-13 * * 1-5'
-script: /opt/data/projects/trading/run_cycle.sh
+script: /opt/data/agentic-os-root/workspace/trading/run_cycle.sh
 output_dir: /opt/data/agentic-os-root/data/trading
 log: /opt/data/agentic-os-root/system/logs/trading.counsel.log
 capabilities:

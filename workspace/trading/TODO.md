@@ -1,7 +1,7 @@
-Build a Polymarket/Kalshi discrepancy arbitrage strategy inside /opt/data/projects/trading/.
+Build a Polymarket/Kalshi discrepancy arbitrage strategy inside /opt/data/agentic-os-root/workspace/trading/.
 
 Directory Structure to Create:
-/opt/data/projects/trading/
+/opt/data/agentic-os-root/workspace/trading/
 ├── strategies/
 │   └── prediction_market/
 │       ├── __init__.py

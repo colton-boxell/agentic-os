@@ -26,7 +26,7 @@ from pathlib import Path
 
 _OS_ROOT     = Path(os.environ.get('OS_ROOT', os.environ.get('HERMES_HOME', '/opt/data') + '/agentic-os-root'))
 VECTORS_DIR  = _OS_ROOT / 'memory' / 'vectors'
-PROJECTS_DIR = Path('/opt/data/projects')
+PROJECTS_DIR = _OS_ROOT / 'workspace'
 DATA_DIR     = _OS_ROOT / 'data'
 DB_PATH      = VECTORS_DIR / 'index.db'
 

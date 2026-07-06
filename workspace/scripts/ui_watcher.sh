@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+OS_ROOT="${OS_ROOT:-/opt/data/agentic-os-root}"
+WORKSPACE="${WORKSPACE:-$OS_ROOT/workspace}"
 # ui_watcher.sh — User Interviews study watcher.
 # Checks for new studies matching trades/instrumentation profile.
 # Sends Telegram alert for each new match.
@@ -6,7 +8,7 @@
 set -euo pipefail
 
 ENV_FILE="/opt/data/.env"
-SCRIPT="/opt/data/projects/petty_cash/ui_watcher.py"
+SCRIPT="${WORKSPACE}/petty_cash/ui_watcher.py"
 LOG_TAG="[ui_watcher]"
 SEND_TG="/opt/data/agentic-os-root/system/scripts/send_telegram.sh"
 LAST_SUCCESS="/opt/data/agentic-os-root/data/petty_cash/.ui_watcher_last_success"

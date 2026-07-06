@@ -2,7 +2,7 @@ id: research.synthesis
 name: research.synthesis
 version: '1.0'
 project: research_synthesis
-soul: /opt/data/projects/research_synthesis/SOUL.md
+soul: /opt/data/agentic-os-root/workspace/research_synthesis/SOUL.md
 memory: null
 learnings: null
 schedule: null

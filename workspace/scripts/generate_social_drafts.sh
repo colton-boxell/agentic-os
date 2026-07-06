@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+OS_ROOT="${OS_ROOT:-/opt/data/agentic-os-root}"
+WORKSPACE="${WORKSPACE:-$OS_ROOT/workspace}"
 # generate_social_drafts.sh — Generate a fresh LinkedIn draft pool for an approved product
 # Called explicitly at the end of a research_synthesis ARS run.
 #
@@ -15,7 +17,7 @@ set -euo pipefail
 export HERMES_HOME="/opt/data"
 HERMES_BIN="${HERMES_BIN:-/opt/hermes/.venv/bin/hermes}"
 TODAY=$(TZ=America/Edmonton date +%Y-%m-%d)
-RS_ROOT="/opt/data/projects/research_synthesis"
+RS_ROOT="${WORKSPACE}/research_synthesis"
 PRODUCT_DIR="$RS_ROOT/product"
 DRAFTS_DIR="$RS_ROOT/marketing/social_media/drafts"
 ARCHIVE_BASE="$DRAFTS_DIR/archive"

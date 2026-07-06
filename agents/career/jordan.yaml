@@ -2,9 +2,9 @@ name: Jordan Walsh
 role: Career Strategist
 agent_id: career.jordan
 project: career
-soul: /opt/data/projects/career/strategy/SOUL.md
-memory: /opt/data/projects/career/strategy/MEMORY.md
-learnings: /opt/data/projects/career/strategy/LEARNINGS.md
+soul: /opt/data/agentic-os-root/workspace/career/strategy/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/career.jordan.md
+learnings: /opt/data/agentic-os-root/workspace/career/strategy/LEARNINGS.md
 authority: advisory
 capabilities:
   - role_selection

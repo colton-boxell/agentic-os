@@ -129,7 +129,7 @@ None detected in this posting. The following elements confirm low ATS footprint:
 
 ## 4. Keyword Gap Analysis
 
-Cross-referenced against `/opt/data/projects/career/brand/MASTER_EXPERIENCE.md`.
+Cross-referenced against `/opt/data/agentic-os-root/workspace/career/brand/MASTER_EXPERIENCE.md`.
 
 ### Legend
 - **Met** — keyword appears verbatim in master resume (Technical Skills or experience bullets)
@@ -266,4 +266,4 @@ Send outreach within 72 hours of this analysis (i.e., by 2026-06-17). If no resp
 ---
 
 *Next action: Colton to confirm H2S Alive status and Class 5 licence for inclusion in tailored resume before submission.*
-*File: `/opt/data/projects/career/market/posting_noralta_20260614.md`*
+*File: `/opt/data/agentic-os-root/workspace/career/market/posting_noralta_20260614.md`*

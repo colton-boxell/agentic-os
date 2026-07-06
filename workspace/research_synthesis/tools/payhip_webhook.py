@@ -15,14 +15,16 @@ Setup:
 Health check: GET http://2.24.123.127:9241/health
 """
 import json
+import os
 import subprocess
 from datetime import datetime
 from pathlib import Path
 
 from flask import Flask, abort, request
 
+OS_ROOT         = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
 ENV_FILE        = Path("/opt/data/.env")
-OUT_DIR         = Path("/opt/data/projects/research_synthesis/marketing/analytics")
+OUT_DIR         = Path(f"{OS_ROOT}/workspace/research_synthesis/marketing/analytics")
 SALES_FILE      = OUT_DIR / "sales.json"
 TELEGRAM_SCRIPT = Path("/opt/data/agentic-os-root/system/scripts/send_telegram.sh")
 PORT            = 9241

@@ -5,13 +5,16 @@
 # MEMORY.md files are intentionally excluded — agents update them regularly, so
 # they must always be read fresh at runtime.
 #
-# Cron: 0 6 * * * /opt/data/projects/career/scripts/compile_context.sh >> /opt/data/agentic-os-root/system/logs/compile_context.log 2>&1
+# Cron: 0 6 * * * /opt/data/agentic-os-root/workspace/career/scripts/compile_context.sh >> /opt/data/agentic-os-root/system/logs/compile_context.log 2>&1
 #
 # Safe to run repeatedly (idempotent — overwrites output files in place).
 
 set -euo pipefail
 
-CAREER_DIR="/opt/data/projects/career"
+OS_ROOT="${OS_ROOT:-/opt/data/agentic-os-root}"
+source "$OS_ROOT/system/scripts/lib/common.sh"
+
+CAREER_DIR="$WORKSPACE/career"
 MARKET_DIR="$CAREER_DIR/market"
 STRATEGY_DIR="$CAREER_DIR/strategy"
 TIMESTAMP=$(TZ=America/Edmonton date '+%Y-%m-%d %H:%M')

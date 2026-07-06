@@ -2,9 +2,9 @@ name: Marcus Lee
 role: Resume & Brand Coach
 agent_id: career.marcus
 project: career
-soul: /opt/data/projects/career/brand/SOUL.md
-memory: /opt/data/projects/career/brand/MEMORY.md
-learnings: /opt/data/projects/career/brand/LEARNINGS.md
+soul: /opt/data/agentic-os-root/workspace/career/brand/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/career.marcus.md
+learnings: /opt/data/agentic-os-root/workspace/career/brand/LEARNINGS.md
 authority: advisory
 capabilities:
   - resume_tailoring

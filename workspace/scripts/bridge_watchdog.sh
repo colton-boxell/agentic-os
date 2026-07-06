@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
+OS_ROOT="${OS_ROOT:-/opt/data/agentic-os-root}"
+WORKSPACE="${WORKSPACE:-$OS_ROOT/workspace}"
 # bridge_watchdog.sh — ensures agentic-bridge is running; starts it if not.
 # Cron: @reboot (initial start) + */10 * * * * (crash recovery)
 set -euo pipefail
 
-BRIDGE_MJS="/opt/data/projects/mercurial_dashboard/server/agentic-bridge.mjs"
+BRIDGE_MJS="${WORKSPACE}/mercurial_dashboard/server/agentic-bridge.mjs"
 BRIDGE_LOG="/opt/data/agentic-os-root/system/logs/mercurial_bridge.log"
 LOG_TAG="[bridge_watchdog]"
 

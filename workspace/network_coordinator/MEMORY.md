@@ -6,7 +6,7 @@
 **Status:** Active — server.py written; pending MCP registration and live API wiring
 **API execution:** Simulated (placeholder `_execute` method); real HTTP calls require `API_KEY` + `BASE_URL` env vars
 **Log:** `/opt/data/agentic-os-root/system/logs/network_coordinator.log`
-**State file:** `/opt/data/projects/network_coordinator/state.json` (auto-created on first queue)
+**State file:** `/opt/data/agentic-os-root/workspace/network_coordinator/state.json` (auto-created on first queue)
 
 ---
 

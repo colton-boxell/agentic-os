@@ -2,18 +2,20 @@
 # jordan_market_review.sh — Jordan Walsh strategic review of Priya's daily market search.
 # Runs 30 min after career_market_search.sh; reads top_roles_today.md, applies strategic
 # scoring, and writes jordan_brief_YYYY-MM-DD.md for the daily brief to consume.
-# Cron: 30 10 * * * /opt/data/projects/scripts/jordan_market_review.sh >> /opt/data/agentic-os-root/system/logs/jordan_market_review.log 2>&1
+# Cron: 30 10 * * * $WORKSPACE/scripts/jordan_market_review.sh >> /opt/data/agentic-os-root/system/logs/jordan_market_review.log 2>&1
 # Context: static files pre-compiled by career/scripts/compile_context.sh (run nightly)
 set -euo pipefail
 
 export HERMES_HOME="/opt/data"
 OS_ROOT="${OS_ROOT:-${HERMES_HOME}/agentic-os-root}"
+source "${OS_ROOT}/system/scripts/lib/common.sh"
 HERMES_BIN="${HERMES_BIN:-/opt/hermes/.venv/bin/hermes}"
 TODAY=$(TZ=America/Edmonton date +%Y-%m-%d)
-CAREER_DIR="/opt/data/projects/career"
+CAREER_DIR="$WORKSPACE/career"
 DATA_DIR="${OS_ROOT}/data/career"
 STRATEGY_DIR="$CAREER_DIR/strategy"
-CREDENTIALS_DIR="$CAREER_DIR/credentials"
+JORDAN_MEMORY="${OS_ROOT}/memory/agents/career.jordan.md"
+DANA_MEMORY="${OS_ROOT}/memory/agents/career.dana.md"
 LOG_TAG="[jordan_market_review]"
 
 echo "$LOG_TAG Starting strategic review for $TODAY"
@@ -37,14 +39,16 @@ echo "$LOG_TAG Priya output confirmed (${PRIYA_AGE}s old, $(wc -l < "$PRIYA_OUTP
 # ── Build prompt via Python (avoids bash expansion of file contents) ─────────
 PROMPT=$(TODAY="$TODAY" \
   STRATEGY_DIR="$STRATEGY_DIR" \
-  CREDENTIALS_DIR="$CREDENTIALS_DIR" \
+  JORDAN_MEMORY="$JORDAN_MEMORY" \
+  DANA_MEMORY="$DANA_MEMORY" \
   PRIYA_OUTPUT="$PRIYA_OUTPUT" \
   python3 - <<'PYEOF'
 import os
 
 today            = os.environ["TODAY"]
 strategy_dir     = os.environ["STRATEGY_DIR"]
-credentials_dir  = os.environ["CREDENTIALS_DIR"]
+jordan_memory_p  = os.environ["JORDAN_MEMORY"]
+dana_memory_p    = os.environ["DANA_MEMORY"]
 priya_output     = os.environ["PRIYA_OUTPUT"]
 
 def read(path):
@@ -54,8 +58,8 @@ def read(path):
         return f"(not found: {path})"
 
 jordan_compiled = read(f"{strategy_dir}/jordan_compiled_context.md")
-jordan_memory   = read(f"{strategy_dir}/MEMORY.md")
-dana_memory     = read(f"{credentials_dir}/MEMORY.md")
+jordan_memory   = read(jordan_memory_p)
+dana_memory     = read(dana_memory_p)
 priya_brief     = read(priya_output)
 
 print(f"""You are Jordan Walsh, Career Strategist for Colton Boxell's advisory board.

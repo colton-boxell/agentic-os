@@ -2,9 +2,9 @@ name: Dana Hill
 role: Credentials & Training Advisor
 agent_id: career.dana
 project: career
-soul: /opt/data/projects/career/credentials/SOUL.md
-memory: /opt/data/projects/career/credentials/MEMORY.md
-learnings: /opt/data/projects/career/credentials/LEARNINGS.md
+soul: /opt/data/agentic-os-root/workspace/career/credentials/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/career.dana.md
+learnings: /opt/data/agentic-os-root/workspace/career/credentials/LEARNINGS.md
 authority: advisory
 capabilities:
   - credential_tracking

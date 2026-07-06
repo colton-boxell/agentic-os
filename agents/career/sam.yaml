@@ -2,9 +2,9 @@ name: Sam Reyes
 role: Compensation Coach
 agent_id: career.sam
 project: career
-soul: /opt/data/projects/career/compensation/SOUL.md
-memory: /opt/data/projects/career/compensation/MEMORY.md
-learnings: /opt/data/projects/career/compensation/LEARNINGS.md
+soul: /opt/data/agentic-os-root/workspace/career/compensation/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/career.sam.md
+learnings: /opt/data/agentic-os-root/workspace/career/compensation/LEARNINGS.md
 authority: advisory
 capabilities:
   - salary_benchmarking

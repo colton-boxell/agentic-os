@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """
-sync_workspace.py — nightly sync between /opt/data/projects/ and the agentic OS root.
+sync_workspace.py — nightly sync of workspace/ projects into the agentic OS root.
 
-For each project directory under PROJECTS_DIR (minus the exclusion list) this script:
-  1. Creates a missing workspace symlink.
-  2. Creates the data domain directory (if PROJECT.yaml declares data_domain).
-  3. Writes/updates agents/<agent_id>.yaml for each agent in PROJECT.yaml.
-  4. Patches manifest.json with agent + data_domain entries (additive, never clobber).
-  5. Writes a long-term memory stub if none exists.
-  6. Logs projects with no PROJECT.yaml to system/pending_registration.json.
-  7. Logs everything with timestamps.
+Projects now live as real directories under WORKSPACE ($OS_ROOT/workspace); they are
+no longer symlinks. For each project directory under WORKSPACE (minus non-project
+entries) this script:
+  1. Creates the data domain directory (if PROJECT.yaml declares data_domain).
+  2. Writes/updates agents/<agent_id>.yaml for each agent in PROJECT.yaml.
+  3. Patches manifest.json with agent + data_domain entries (additive, never clobber).
+  4. Writes a memory stub under memory/agents/ if none exists.
+  5. Logs projects with no PROJECT.yaml to system/pending_registration.json.
+  6. Logs everything with timestamps.
 
 Idempotent and safe to run repeatedly. Exits 0 on success, 1 if any error occurred
 (processing of remaining projects continues regardless).
@@ -29,25 +30,19 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
-PROJECTS_DIR = "/opt/data/projects"
-ROOT = "/opt/data/agentic-os-root"
-WORKSPACE_DIR = os.path.join(ROOT, "workspace")
+ROOT = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
+WORKSPACE = os.path.join(ROOT, "workspace")
 DATA_DIR = os.path.join(ROOT, "data")
 AGENTS_DIR = os.path.join(ROOT, "agents")
 MANIFEST_PATH = os.path.join(ROOT, "system", "manifest.json")
-LONGTERM_DIR = os.path.join(ROOT, "memory", "long-term")
+MEMORY_AGENTS_DIR = os.path.join(ROOT, "memory", "agents")
 LOG_PATH = os.path.join(ROOT, "system", "logs", "sync_workspace.log")
 PENDING_PATH = os.path.join(ROOT, "system", "pending_registration.json")
 
+# Non-project entries that live inside workspace/ but must not be registered as agents.
 EXCLUDED = {
     "scripts",
-    "graphify-out",
-    "accounting_and_forecast_logs",
-    "accounting_and_forecast_raw",
-    "sentiment_state.json",
-    "curiosity_physics",
-    "fractal-reflectarray-explorer",
-    "CLAUDE.md",
+    "system",
 }
 
 # ---------------------------------------------------------------------------
@@ -137,22 +132,6 @@ def abs_from_root(project_root, rel):
 # ---------------------------------------------------------------------------
 # Step implementations
 # ---------------------------------------------------------------------------
-def ensure_symlink(project, project_root, counters):
-    link = os.path.join(WORKSPACE_DIR, project)
-    if os.path.islink(link):
-        return
-    if os.path.exists(link):
-        log("workspace path exists but is not a symlink, skipping: {0}".format(link), "WARN")
-        return
-    try:
-        os.symlink(project_root, link)
-        log("symlink created: {0} -> {1}".format(link, project_root))
-        counters["symlinks"] += 1
-    except OSError as exc:
-        log("failed to create symlink {0}: {1}".format(link, exc), "ERROR")
-        counters["errors"] += 1
-
-
 def ensure_data_dir(domain, counters):
     if not domain:
         return
@@ -280,19 +259,19 @@ def patch_manifest(records, counters):
 
 
 def ensure_memory_stub(project, pdata, counters):
-    path = os.path.join(LONGTERM_DIR, "{0}.md".format(project))
+    path = os.path.join(MEMORY_AGENTS_DIR, "{0}.md".format(project))
     if os.path.isfile(path):
         return
     name = pdata.get("name") or project
     stub = (
-        "# {name} — Long-Term Memory\n\n"
+        "# {name} — Consolidated Memory\n\n"
         "*Compiled: {date} | Source: {project}/PROJECT.yaml (auto-stub)*\n\n"
         "---\n\n"
         "## Status\n\n"
         "Auto-generated stub. Populate after first synthesis run.\n"
     ).format(name=name, date=_ts()[:10], project=project)
     try:
-        os.makedirs(LONGTERM_DIR, exist_ok=True)
+        os.makedirs(MEMORY_AGENTS_DIR, exist_ok=True)
         atomic_write_text(path, stub)
         log("memory stub written: {0}".format(path))
         counters["memory"] += 1
@@ -330,11 +309,10 @@ def main():
 
     log("=== sync_workspace start ===")
 
-    for d in (WORKSPACE_DIR, DATA_DIR, AGENTS_DIR, LONGTERM_DIR):
+    for d in (WORKSPACE, DATA_DIR, AGENTS_DIR, MEMORY_AGENTS_DIR):
         os.makedirs(d, exist_ok=True)
 
     counters = {
-        "symlinks": 0,
         "data_dirs": 0,
         "agents": 0,
         "manifest": 0,
@@ -343,27 +321,25 @@ def main():
     }
     pending = []
 
-    if not os.path.isdir(PROJECTS_DIR):
-        log("projects dir missing: {0}".format(PROJECTS_DIR), "ERROR")
+    if not os.path.isdir(WORKSPACE):
+        log("workspace dir missing: {0}".format(WORKSPACE), "ERROR")
         log("=== sync_workspace end ===")
         return 1
 
-    for project in sorted(os.listdir(PROJECTS_DIR)):
+    for project in sorted(os.listdir(WORKSPACE)):
         if project.startswith("."):
             continue  # skip dotfiles/dotdirs (.git, .claude, ...)
         if project in EXCLUDED:
-            continue
-        project_root = os.path.join(PROJECTS_DIR, project)
+            continue  # skip non-project entries (scripts, system)
+        project_root = os.path.join(WORKSPACE, project)
         if not os.path.isdir(project_root):
             continue  # skip stray files
 
         try:
-            # Step 2: workspace symlink (always, for any included project dir).
-            ensure_symlink(project, project_root, counters)
-
+            # workspace/<project> is now a real directory (no symlink step).
             pdata = load_project_yaml(project_root)
             if pdata is None:
-                # Step 7: no PROJECT.yaml -> pending.
+                # no PROJECT.yaml -> pending.
                 pending.append(project)
                 log("no PROJECT.yaml: {0} -> pending".format(project), "WARN")
                 continue
@@ -403,7 +379,7 @@ def main():
     write_pending(pending, counters)
 
     log(
-        "SUMMARY: {symlinks} symlinks created, {data_dirs} data dirs created, "
+        "SUMMARY: {data_dirs} data dirs created, "
         "{agents} agents registered, {manifest} manifest entries added, "
         "{memory} memory stubs, {pending} pending, {errors} errors".format(
             pending=len(pending), **counters

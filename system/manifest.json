@@ -9,8 +9,8 @@
       "name": "Jordan Walsh",
       "role": "Career Strategist",
       "project": "career",
-      "soul": "/opt/data/projects/career/strategy/SOUL.md",
-      "memory": "/opt/data/projects/career/strategy/MEMORY.md",
+      "soul": "/opt/data/agentic-os-root/workspace/career/strategy/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/career.jordan.md",
       "capabilities": [
         "role_selection",
         "application_sequencing",
@@ -23,7 +23,7 @@
       "data_writes": [],
       "status": "active",
       "automation": {
-        "script": "/opt/data/projects/scripts/jordan_market_review.sh",
+        "script": "/opt/data/agentic-os-root/workspace/scripts/jordan_market_review.sh",
         "schedule": "30 10 * * *",
         "log": "system/logs/jordan_market_review.log"
       }
@@ -32,8 +32,8 @@
       "name": "Priya Sharma",
       "role": "Market Intelligence",
       "project": "career",
-      "soul": "/opt/data/projects/career/market/SOUL.md",
-      "memory": "/opt/data/projects/career/market/MEMORY.md",
+      "soul": "/opt/data/agentic-os-root/workspace/career/market/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/career.priya.md",
       "capabilities": [
         "job_board_search",
         "employer_research",
@@ -46,7 +46,7 @@
         "data/career/top_roles_*.md"
       ],
       "automation": {
-        "script": "/opt/data/projects/scripts/career_market_search.sh",
+        "script": "/opt/data/agentic-os-root/workspace/scripts/career_market_search.sh",
         "schedule": "0 10 * * *",
         "log": "system/logs/career_market_search.log"
       },
@@ -56,8 +56,8 @@
       "name": "Marcus Lee",
       "role": "Resume & Brand Coach",
       "project": "career",
-      "soul": "/opt/data/projects/career/brand/SOUL.md",
-      "memory": "/opt/data/projects/career/brand/MEMORY.md",
+      "soul": "/opt/data/agentic-os-root/workspace/career/brand/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/career.marcus.md",
       "capabilities": [
         "resume_tailoring",
         "ats_optimization",
@@ -74,8 +74,8 @@
       "name": "Dana Hill",
       "role": "Credentials & Training Advisor",
       "project": "career",
-      "soul": "/opt/data/projects/career/credentials/SOUL.md",
-      "memory": "/opt/data/projects/career/credentials/MEMORY.md",
+      "soul": "/opt/data/agentic-os-root/workspace/career/credentials/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/career.dana.md",
       "capabilities": [
         "credential_tracking",
         "apprenticeship_guidance",
@@ -90,8 +90,8 @@
       "name": "Sam Reyes",
       "role": "Compensation Coach",
       "project": "career",
-      "soul": "/opt/data/projects/career/compensation/SOUL.md",
-      "memory": "/opt/data/projects/career/compensation/MEMORY.md",
+      "soul": "/opt/data/agentic-os-root/workspace/career/compensation/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/career.sam.md",
       "capabilities": [
         "salary_benchmarking",
         "negotiation_strategy",
@@ -106,7 +106,7 @@
       "name": "Trading Counsel",
       "role": "Statistical Arbitrage System",
       "project": "trading",
-      "soul": "/opt/data/projects/trading/SOUL.md",
+      "soul": "/opt/data/agentic-os-root/workspace/trading/SOUL.md",
       "memory": null,
       "capabilities": [
         "pair_discovery",
@@ -136,9 +136,9 @@
       "name": "Quant Engine",
       "role": "Signal Generation & Trade Execution",
       "project": "trading",
-      "soul": "/opt/data/projects/trading/quant/SOUL.md",
-      "memory": "/opt/data/projects/trading/quant/MEMORY.md",
-      "learnings": "/opt/data/projects/trading/quant/LEARNINGS.md",
+      "soul": "/opt/data/agentic-os-root/workspace/trading/quant/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/trading.quant.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/trading.quant.learnings.md",
       "capabilities": [
         "cointegration_validation",
         "zscore_signal_generation",
@@ -166,9 +166,9 @@
       "name": "Risk Engine",
       "role": "Performance Monitoring & Drawdown Control",
       "project": "trading",
-      "soul": "/opt/data/projects/trading/risk/SOUL.md",
-      "memory": "/opt/data/projects/trading/risk/MEMORY.md",
-      "learnings": "/opt/data/projects/trading/risk/LEARNINGS.md",
+      "soul": "/opt/data/agentic-os-root/workspace/trading/risk/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/trading.risk.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/trading.risk.learnings.md",
       "capabilities": [
         "drawdown_enforcement",
         "performance_tracking",
@@ -181,7 +181,7 @@
         "data/trading/portfolio_state.json"
       ],
       "data_writes": [
-        "/opt/data/projects/trading/performance_log.csv"
+        "/opt/data/agentic-os-root/workspace/trading/performance_log.csv"
       ],
       "constraints": [
         "paper_capital_only",
@@ -194,9 +194,9 @@
       "name": "Intelligence Engine",
       "role": "News Sentiment & Trade Veto",
       "project": "trading",
-      "soul": "/opt/data/projects/trading/intel/SOUL.md",
-      "memory": "/opt/data/projects/trading/intel/MEMORY.md",
-      "learnings": "/opt/data/projects/trading/intel/LEARNINGS.md",
+      "soul": "/opt/data/agentic-os-root/workspace/trading/intel/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/trading.intel.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/trading.intel.learnings.md",
       "capabilities": [
         "news_ingestion",
         "sentiment_scoring",
@@ -221,9 +221,9 @@
       "name": "Discovery Engine",
       "role": "Cointegrated Pair Discovery",
       "project": "trading",
-      "soul": "/opt/data/projects/trading/scanner/SOUL.md",
-      "memory": "/opt/data/projects/trading/scanner/MEMORY.md",
-      "learnings": "/opt/data/projects/trading/scanner/LEARNINGS.md",
+      "soul": "/opt/data/agentic-os-root/workspace/trading/scanner/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/trading.scanner.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/trading.scanner.learnings.md",
       "capabilities": [
         "universe_scanning",
         "cointegration_testing",
@@ -246,9 +246,9 @@
       "name": "Strategies Engine",
       "role": "Market Strategy Research, Evaluation & Pipeline Management",
       "project": "trading",
-      "soul": "/opt/data/projects/trading/strategies/SOUL.md",
-      "memory": "/opt/data/projects/trading/strategies/MEMORY.md",
-      "lessons": "/opt/data/projects/trading/strategies/LESSONS.md",
+      "soul": "/opt/data/agentic-os-root/workspace/trading/strategies/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/trading.strategies.md",
+      "lessons": "/opt/data/agentic-os-root/memory/agents/trading.strategies.lessons.md",
       "capabilities": [
         "deep_research",
         "strategy_discovery",
@@ -280,8 +280,8 @@
     "finance.pipeline": {
       "name": "Finance Pipeline",
       "role": "Personal Finance Aggregation & Analysis",
-      "project": "accounting_and_forecast",
-      "soul": "/opt/data/projects/accounting_and_forecast/SOUL.md",
+      "project": "accounting_and_forecast_new",
+      "soul": "/opt/data/agentic-os-root/workspace/accounting_and_forecast_new/SOUL.md",
       "memory": null,
       "capabilities": [
         "statement_ingestion",
@@ -299,7 +299,7 @@
       ],
       "status": "active",
       "automation": {
-        "script": "/opt/data/projects/scripts/finance_weekly_snapshot.sh",
+        "script": "/opt/data/agentic-os-root/workspace/scripts/finance_weekly_snapshot.sh",
         "schedule": "30 18 * * 0",
         "log": "system/logs/finance_weekly_snapshot.log"
       }
@@ -308,8 +308,8 @@
       "name": "Cass",
       "role": "Agentic Code Auditor",
       "project": "code_audit",
-      "soul": "/opt/data/projects/code_audit/SOUL.md",
-      "memory": "/opt/data/projects/code_audit/MEMORY.md",
+      "soul": "/opt/data/agentic-os-root/workspace/code_audit/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/code_audit.cass.md",
       "capabilities": [
         "code_audit",
         "friction_point_detection",
@@ -328,7 +328,7 @@
         "data/audit/SUGGESTIONS.md"
       ],
       "automation": {
-        "script": "/opt/data/projects/scripts/code_audit.sh",
+        "script": "/opt/data/agentic-os-root/workspace/scripts/code_audit.sh",
         "schedule": "0 3 1,15 * *",
         "log": "system/logs/code_audit.log"
       },
@@ -343,8 +343,8 @@
       "name": "Amazon Storefront Scout",
       "role": "FBA Product Discovery & Listing Pipeline",
       "project": "amazon_storefront",
-      "soul": "/opt/data/projects/amazon_storefront/SOUL.md",
-      "memory": "/opt/data/projects/amazon_storefront/MEMORY.md",
+      "soul": "/opt/data/agentic-os-root/workspace/amazon_storefront/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/storefront.scout.md",
       "capabilities": [
         "product_discovery",
         "supplier_research",
@@ -359,7 +359,7 @@
         "amazon_storefront/MEMORY.md"
       ],
       "automation": {
-        "script": "/opt/data/projects/scripts/amazon_storefront.sh",
+        "script": "/opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh",
         "schedule": "0 8 * * 0",
         "log": "system/logs/amazon_storefront.log"
       },
@@ -375,8 +375,8 @@
       "name": "Vera",
       "role": "System Orchestrator",
       "project": "orchestrator",
-      "soul": "/opt/data/projects/orchestrator/SOUL.md",
-      "memory": "/opt/data/projects/orchestrator/MEMORY.md",
+      "soul": "/opt/data/agentic-os-root/workspace/orchestrator/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/system.vera.md",
       "capabilities": [
         "system_orchestration",
         "agent_triggering",
@@ -397,7 +397,7 @@
         "data/vera/"
       ],
       "automation": {
-        "script": "/opt/data/projects/scripts/orchestrator.sh",
+        "script": "/opt/data/agentic-os-root/workspace/scripts/orchestrator.sh",
         "schedule": "*/10 6-14 * * * + 0 0-5,15-23 * * * (heartbeat)",
         "log": "system/logs/vera.log"
       },
@@ -430,7 +430,7 @@
       ],
       "data_writes": [],
       "automation": {
-        "script": "/opt/data/projects/scripts/daily_brief.sh",
+        "script": "/opt/data/agentic-os-root/workspace/scripts/daily_brief.sh",
         "schedule": "0 6 * * *",
         "log": "system/logs/daily_brief.log"
       },
@@ -440,9 +440,9 @@
       "name": "System Health Sentinel",
       "role": "Nightly infrastructure & connectivity health check \u2192 Telegram HITL",
       "project": "system",
-      "soul": "/opt/data/projects/system/health_report/SOUL.md",
-      "memory": "/opt/data/projects/system/health_report/MEMORY.md",
-      "learnings": "/opt/data/projects/system/health_report/LEARNINGS.md",
+      "soul": "/opt/data/agentic-os-root/workspace/system/health_report/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/system.health_report.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/system.health_report.learnings.md",
       "capabilities": [
         "disk_space_monitoring",
         "vector_index_freshness",
@@ -463,7 +463,7 @@
         "projects/system/health_report/LEARNINGS.md"
       ],
       "automation": {
-        "script": "/opt/data/projects/scripts/system_health_report.sh",
+        "script": "/opt/data/agentic-os-root/workspace/scripts/system_health_report.sh",
         "schedule": "30 22 * * *",
         "log": "system/logs/health_report.log"
       },
@@ -481,8 +481,8 @@
       "name": "Victoria Chen",
       "role": "Business Strategist",
       "project": "research_synthesis",
-      "soul": "/opt/data/projects/research_synthesis/strategy/SOUL.md",
-      "memory": "/opt/data/projects/research_synthesis/strategy/MEMORY.md",
+      "soul": "/opt/data/agentic-os-root/workspace/research_synthesis/strategy/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/research.victoria.md",
       "capabilities": [
         "business_strategy",
         "product_positioning",
@@ -503,8 +503,8 @@
       "name": "Marcus Reid",
       "role": "Financial Advisor",
       "project": "research_synthesis",
-      "soul": "/opt/data/projects/research_synthesis/finance/SOUL.md",
-      "memory": "/opt/data/projects/research_synthesis/finance/MEMORY.md",
+      "soul": "/opt/data/agentic-os-root/workspace/research_synthesis/finance/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/research.marcus.md",
       "capabilities": [
         "financial_modelling",
         "pricing_strategy",
@@ -525,8 +525,8 @@
       "name": "Sophia Alvarez",
       "role": "Marketing & Distribution",
       "project": "research_synthesis",
-      "soul": "/opt/data/projects/research_synthesis/marketing/SOUL.md",
-      "memory": "/opt/data/projects/research_synthesis/marketing/MEMORY.md",
+      "soul": "/opt/data/agentic-os-root/workspace/research_synthesis/marketing/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/research.sophia.md",
       "capabilities": [
         "content_marketing",
         "distribution_strategy",
@@ -547,8 +547,8 @@
       "name": "Alex Reyes",
       "role": "Social Media Strategist",
       "project": "research_synthesis",
-      "soul": "/opt/data/projects/research_synthesis/marketing/social_media/SOUL.md",
-      "memory": "/opt/data/projects/research_synthesis/marketing/social_media/MEMORY.md",
+      "soul": "/opt/data/agentic-os-root/workspace/research_synthesis/marketing/social_media/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/research.alex.md",
       "capabilities": [
         "social_media_strategy",
         "linkedin_content",
@@ -566,7 +566,7 @@
       ],
       "status": "active",
       "automation": {
-        "script": "/opt/data/projects/scripts/social_post_pipeline.sh",
+        "script": "/opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh",
         "schedule": "0 4 */2 * *",
         "log": "system/logs/social_post_pipeline.log"
       }
@@ -575,8 +575,8 @@
       "name": "James Okafor",
       "role": "Product & Content Advisor",
       "project": "research_synthesis",
-      "soul": "/opt/data/projects/research_synthesis/product/SOUL.md",
-      "memory": "/opt/data/projects/research_synthesis/product/MEMORY.md",
+      "soul": "/opt/data/agentic-os-root/workspace/research_synthesis/product/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/research.james.md",
       "capabilities": [
         "content_integrity",
         "pdf_production",
@@ -601,8 +601,8 @@
       "name": "Dana Kowalski",
       "role": "Operations & Automation",
       "project": "research_synthesis",
-      "soul": "/opt/data/projects/research_synthesis/operations/SOUL.md",
-      "memory": "/opt/data/projects/research_synthesis/operations/MEMORY.md",
+      "soul": "/opt/data/agentic-os-root/workspace/research_synthesis/operations/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/research.dana.md",
       "capabilities": [
         "pipeline_automation",
         "tool_integration",
@@ -626,9 +626,9 @@
       "name": "Petty Cash Scout",
       "role": "Online Earning Opportunity Research & Verification",
       "project": "petty_cash",
-      "soul": "/opt/data/projects/petty_cash/SOUL.md",
-      "memory": "/opt/data/projects/petty_cash/MEMORY.md",
-      "lessons": "/opt/data/projects/petty_cash/LESSONS.md",
+      "soul": "/opt/data/agentic-os-root/workspace/petty_cash/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/petty_cash.scout.md",
+      "lessons": "/opt/data/agentic-os-root/memory/agents/petty_cash.scout.lessons.md",
       "capabilities": [
         "deep_research",
         "web_scraping",
@@ -657,7 +657,7 @@
       ],
       "status": "active",
       "automation": {
-        "script": "/opt/data/projects/scripts/ui_watcher.sh",
+        "script": "/opt/data/agentic-os-root/workspace/scripts/ui_watcher.sh",
         "schedule": "0 9 * * 1-5",
         "log": "system/logs/ui_watcher.log"
       }
@@ -665,7 +665,7 @@
     "research.synthesis": {
       "name": "research.synthesis",
       "project": "research_synthesis",
-      "soul": "/opt/data/projects/research_synthesis/SOUL.md",
+      "soul": "/opt/data/agentic-os-root/workspace/research_synthesis/SOUL.md",
       "memory": null,
       "capabilities": [
         "literature_synthesis",
@@ -678,8 +678,8 @@
       "name": "Ren (Network Coordinator)",
       "role": "API Rate Limiting & Queue Management",
       "project": "network_coordinator",
-      "soul": "/opt/data/projects/network_coordinator/SOUL.md",
-      "memory": "/opt/data/projects/network_coordinator/MEMORY.md",
+      "soul": "/opt/data/agentic-os-root/workspace/network_coordinator/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/system.network_coordinator.md",
       "capabilities": [
         "api_rate_limiting",
         "payload_fragmentation",
@@ -714,7 +714,7 @@
       "authority": "read_write_local",
       "data_reads": [
         "workspace/",
-        "/opt/data/projects/"
+        "/opt/data/agentic-os-root/workspace/"
       ],
       "data_writes": [
         "workspace/"
@@ -776,55 +776,55 @@
         "id": "daily_brief",
         "agent": "system.daily_brief",
         "schedule": "0 6 * * *",
-        "script": "/opt/data/projects/scripts/daily_brief.sh"
+        "script": "/opt/data/agentic-os-root/workspace/scripts/daily_brief.sh"
       },
       {
         "id": "compile_context",
         "agent": "career.priya",
         "schedule": "0 8 * * *",
-        "script": "/opt/data/projects/career/scripts/compile_context.sh"
+        "script": "/opt/data/agentic-os-root/workspace/career/scripts/compile_context.sh"
       },
       {
         "id": "career_market_search",
         "agent": "career.priya",
         "schedule": "0 10 * * *",
-        "script": "/opt/data/projects/scripts/career_market_search.sh"
+        "script": "/opt/data/agentic-os-root/workspace/scripts/career_market_search.sh"
       },
       {
         "id": "jordan_market_review",
         "agent": "career.jordan",
         "schedule": "30 10 * * *",
-        "script": "/opt/data/projects/scripts/jordan_market_review.sh"
+        "script": "/opt/data/agentic-os-root/workspace/scripts/jordan_market_review.sh"
       },
       {
         "id": "amazon_storefront",
         "agent": "storefront.scout",
         "schedule": "0 8 * * 0",
-        "script": "/opt/data/projects/scripts/amazon_storefront.sh"
+        "script": "/opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh"
       },
       {
         "id": "generate_meal_plan",
         "agent": "system.daily_brief",
         "schedule": "0 9 * * 6",
-        "script": "/opt/data/projects/scripts/generate_meal_plan.sh"
+        "script": "/opt/data/agentic-os-root/workspace/scripts/generate_meal_plan.sh"
       },
       {
         "id": "social_post_pipeline",
         "agent": "research.alex",
         "schedule": "0 4 */2 * *",
-        "script": "/opt/data/projects/scripts/social_post_pipeline.sh"
+        "script": "/opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh"
       },
       {
         "id": "product_watchdog",
         "agent": "research.alex",
         "schedule": "0 7 * * 1",
-        "script": "/opt/data/projects/scripts/product_watchdog.sh"
+        "script": "/opt/data/agentic-os-root/workspace/scripts/product_watchdog.sh"
       },
       {
         "id": "ui_watcher",
         "agent": "petty_cash.scout",
         "schedule": "0 9 * * 1-5",
-        "script": "/opt/data/projects/scripts/ui_watcher.sh"
+        "script": "/opt/data/agentic-os-root/workspace/scripts/ui_watcher.sh"
       },
       {
         "id": "ingest_vectors",
@@ -842,43 +842,43 @@
         "id": "pipeline_status",
         "agent": "system.health_report",
         "schedule": "0 22 * * *",
-        "script": "/opt/data/projects/scripts/pipeline_status.sh"
+        "script": "/opt/data/agentic-os-root/workspace/scripts/pipeline_status.sh"
       },
       {
         "id": "system_health_report",
         "agent": "system.health_report",
         "schedule": "30 22 * * *",
-        "script": "/opt/data/projects/scripts/system_health_report.sh"
+        "script": "/opt/data/agentic-os-root/workspace/scripts/system_health_report.sh"
       },
       {
         "id": "code_audit",
         "agent": "code_audit.cass",
         "schedule": "0 3 1,15 * *",
-        "script": "/opt/data/projects/scripts/code_audit.sh"
+        "script": "/opt/data/agentic-os-root/workspace/scripts/code_audit.sh"
       },
       {
         "id": "vera_active",
         "agent": "system.vera",
         "schedule": "*/10 6-14 * * *",
-        "script": "/opt/data/projects/scripts/orchestrator.sh"
+        "script": "/opt/data/agentic-os-root/workspace/scripts/orchestrator.sh"
       },
       {
         "id": "vera_heartbeat",
         "agent": "system.vera",
         "schedule": "0 0-5,15-23 * * *",
-        "script": "/opt/data/projects/scripts/orchestrator.sh"
+        "script": "/opt/data/agentic-os-root/workspace/scripts/orchestrator.sh"
       },
       {
         "id": "finance_weekly_snapshot",
         "agent": "finance.pipeline",
         "schedule": "30 18 * * 0",
-        "script": "/opt/data/projects/scripts/finance_weekly_snapshot.sh"
+        "script": "/opt/data/agentic-os-root/workspace/scripts/finance_weekly_snapshot.sh"
       },
       {
         "id": "bridge_watchdog",
         "agent": "system.mercurial_bridge",
         "schedule": "*/10 * * * *",
-        "script": "/opt/data/projects/scripts/bridge_watchdog.sh",
+        "script": "/opt/data/agentic-os-root/workspace/scripts/bridge_watchdog.sh",
         "description": "Ensures agentic-bridge (127.0.0.1:8787) is running; restarts it on crash. Paired with @reboot cron for initial start."
       }
     ]

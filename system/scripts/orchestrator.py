@@ -440,7 +440,7 @@ def act(actions: list[Action], state: SystemState, os_root: str) -> None:
             write_brief_flag(os_root, msg)
 
         elif action.action_type == "memory_flag":
-            memory_path = str(Path("/opt/data/projects/orchestrator/MEMORY.md"))
+            memory_path = str(Path(OS_ROOT) / "memory" / "agents" / "system.vera.md")
             today = datetime.now(EDMONTON).strftime("%Y-%m-%d")
             append_to_md(
                 memory_path,

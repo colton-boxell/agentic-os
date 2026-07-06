@@ -9,7 +9,7 @@ failures (root cause: June 2026 OpenRouter limit incident with Priya/Hermes).
 Register with Claude Code — add to .claude/settings.json mcpServers:
     "network-coordinator": {
         "command": "python3",
-        "args": ["/opt/data/projects/network_coordinator/server.py"]
+        "args": ["/opt/data/agentic-os-root/workspace/network_coordinator/server.py"]
     }
 
 Environment variables (required for live API execution):
@@ -61,7 +61,7 @@ EDMONTON_TZ          = ZoneInfo('America/Edmonton')
 
 OS_ROOT           = Path(os.environ.get('OS_ROOT', '/opt/data/agentic-os-root'))
 LOGS_DIR          = OS_ROOT / 'system' / 'logs'
-STATE_PATH        = Path('/opt/data/projects/network_coordinator/state.json')
+STATE_PATH        = OS_ROOT / 'workspace' / 'network_coordinator' / 'state.json'
 BUDGET_ALERT_FLAG = OS_ROOT / 'data' / 'vera' / 'budget_alert_flag'
 
 API_KEY  = os.environ.get('API_KEY', '')

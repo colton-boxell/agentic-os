@@ -2,9 +2,9 @@ id: career.sam
 name: Sam
 version: '1.0'
 project: career
-soul: /opt/data/projects/career/compensation/SOUL.md
-memory: /opt/data/projects/career/compensation/MEMORY.md
-learnings: /opt/data/projects/career/compensation/LEARNINGS.md
+soul: /opt/data/agentic-os-root/workspace/career/compensation/SOUL.md
+memory: /opt/data/agentic-os-root/workspace/career/compensation/MEMORY.md
+learnings: /opt/data/agentic-os-root/workspace/career/compensation/LEARNINGS.md
 schedule: null
 script: null
 output_dir: /opt/data/agentic-os-root/data/career

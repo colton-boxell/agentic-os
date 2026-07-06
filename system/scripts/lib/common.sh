@@ -3,7 +3,7 @@
 # Provides: load_env, telegram_send, hermes_call_with_retry, with_lock
 
 OS_ROOT="${OS_ROOT:-/opt/data/agentic-os-root}"
-# WORKSPACE — home of all migrated projects (formerly /opt/data/projects/<name>)
+# WORKSPACE — home of all migrated projects (formerly the separate projects tree)
 WORKSPACE="${WORKSPACE:-$OS_ROOT/workspace}"
 export OS_ROOT WORKSPACE
 

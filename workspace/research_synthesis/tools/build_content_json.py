@@ -9,15 +9,17 @@ Splits the markdown into the schema fields expected by render_pdf.py:
 """
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
 import markdown as md
 
-DRAFT  = Path("/opt/data/projects/research_synthesis/product/ai_workforce_draft_v2.md")
-OUT    = Path("/opt/data/projects/research_synthesis/product/ai_workforce_content.json")
-FIG1   = Path("/opt/data/projects/research_synthesis/figures/fig1_jagged_frontier.png")
+OS_ROOT = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
+DRAFT  = Path(f"{OS_ROOT}/workspace/research_synthesis/product/ai_workforce_draft_v2.md")
+OUT    = Path(f"{OS_ROOT}/workspace/research_synthesis/product/ai_workforce_content.json")
+FIG1   = Path(f"{OS_ROOT}/workspace/research_synthesis/figures/fig1_jagged_frontier.png")
 
 # ── Markdown extensions ────────────────────────────────────────────────────────
 EXTENSIONS = ["tables", "md_in_html", "fenced_code"]

@@ -16,7 +16,7 @@
 `resume_<sector>_<YYYYMMDD>.txt`
 
 ## Strategy Alignment
-These targeted resumes support the career strategy outlined in `/opt/data/projects/career/STRATEGY.md` which focuses on:
+These targeted resumes support the career strategy outlined in `/opt/data/agentic-os-root/workspace/career/STRATEGY.md` which focuses on:
 1. Completing Red Seal Electrician by January 2027
 2. Adding Instrumentation Technician credentials (dual‑ticket goal)
 3. Building IT/cybersecurity foundation (Network+ → Security+)

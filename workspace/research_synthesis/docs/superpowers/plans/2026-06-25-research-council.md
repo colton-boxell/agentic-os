@@ -16,7 +16,7 @@
 - Brief word target per agent: 150–250 words
 - Synthesis output keys (exact): `executive_summary`, `key_takeaways`, `section_outline`
 - `section_outline` entries are `{"title": str, "scope": str}` objects
-- Output path: `/opt/data/projects/research_synthesis/product/council_YYYY-MM-DD_<slug>/`
+- Output path: `/opt/data/agentic-os-root/workspace/research_synthesis/product/council_YYYY-MM-DD_<slug>/`
 - No new dependencies — `anthropic` is already installed
 
 ---
@@ -160,7 +160,7 @@ def test_load_agents_missing_soul_raises():
 - [ ] **Step 2: Run test to confirm it fails (module doesn't exist yet)**
 
 ```bash
-cd /opt/data/projects/research_synthesis
+cd /opt/data/agentic-os-root/workspace/research_synthesis
 python3 -m pytest tests/test_council.py -v 2>&1 | head -20
 ```
 
@@ -197,7 +197,7 @@ from typing import Optional
 import anthropic
 
 _OS_ROOT = Path(os.environ.get('OS_ROOT', os.environ.get('HERMES_HOME', '/opt/data') + '/agentic-os-root'))
-_RESEARCH_ROOT = Path('/opt/data/projects/research_synthesis')
+_RESEARCH_ROOT = Path('/opt/data/agentic-os-root/workspace/research_synthesis')
 MANIFEST_PATH = _OS_ROOT / 'system' / 'manifest.json'
 CONTENT_STRATEGY_PATH = _RESEARCH_ROOT / 'content_strategy.md'
 OUTPUT_ROOT = _RESEARCH_ROOT / 'product'
@@ -270,7 +270,7 @@ if __name__ == '__main__':
 - [ ] **Step 4: Run tests**
 
 ```bash
-cd /opt/data/projects/research_synthesis
+cd /opt/data/agentic-os-root/workspace/research_synthesis
 python3 -m pytest tests/test_council.py -v
 ```
 
@@ -388,7 +388,7 @@ def test_run_round1_dry_run_skips_api():
 - [ ] **Step 2: Run tests to confirm they fail**
 
 ```bash
-cd /opt/data/projects/research_synthesis
+cd /opt/data/agentic-os-root/workspace/research_synthesis
 python3 -m pytest tests/test_council.py -v -k "round1"
 ```
 
@@ -463,7 +463,7 @@ def run_round1(client, agents: list[CouncilAgent], topic: str,
 - [ ] **Step 4: Run tests**
 
 ```bash
-cd /opt/data/projects/research_synthesis
+cd /opt/data/agentic-os-root/workspace/research_synthesis
 python3 -m pytest tests/test_council.py -v
 ```
 
@@ -563,7 +563,7 @@ def test_run_round2_returns_one_turn_per_agent():
 - [ ] **Step 2: Run tests to confirm they fail**
 
 ```bash
-cd /opt/data/projects/research_synthesis
+cd /opt/data/agentic-os-root/workspace/research_synthesis
 python3 -m pytest tests/test_council.py -v -k "round2 or questions_block"
 ```
 
@@ -641,7 +641,7 @@ def run_round2(client, agents: list[CouncilAgent], topic: str,
 - [ ] **Step 4: Run tests**
 
 ```bash
-cd /opt/data/projects/research_synthesis
+cd /opt/data/agentic-os-root/workspace/research_synthesis
 python3 -m pytest tests/test_council.py -v
 ```
 
@@ -742,7 +742,7 @@ def test_synthesize_dry_run_skips_api():
 - [ ] **Step 2: Run tests to confirm they fail**
 
 ```bash
-cd /opt/data/projects/research_synthesis
+cd /opt/data/agentic-os-root/workspace/research_synthesis
 python3 -m pytest tests/test_council.py -v -k "transcript or synthesize"
 ```
 
@@ -834,7 +834,7 @@ def synthesize(client, transcript: str, dry_run: bool = False,
 - [ ] **Step 4: Run tests**
 
 ```bash
-cd /opt/data/projects/research_synthesis
+cd /opt/data/agentic-os-root/workspace/research_synthesis
 python3 -m pytest tests/test_council.py -v
 ```
 
@@ -931,7 +931,7 @@ def test_list_agents_prints_all_six(capsys):
 - [ ] **Step 2: Run tests to confirm they fail**
 
 ```bash
-cd /opt/data/projects/research_synthesis
+cd /opt/data/agentic-os-root/workspace/research_synthesis
 python3 -m pytest tests/test_council.py -v -k "write_output or list_agents"
 ```
 
@@ -1059,7 +1059,7 @@ if __name__ == '__main__':
 - [ ] **Step 4: Run full test suite**
 
 ```bash
-cd /opt/data/projects/research_synthesis
+cd /opt/data/agentic-os-root/workspace/research_synthesis
 python3 -m pytest tests/test_council.py -v
 ```
 
@@ -1068,7 +1068,7 @@ Expected: all 27 tests pass.
 - [ ] **Step 5: Smoke test the CLI**
 
 ```bash
-cd /opt/data/projects/research_synthesis
+cd /opt/data/agentic-os-root/workspace/research_synthesis
 python3 tools/council.py --list-agents
 python3 tools/council.py "AI in healthcare workforce: adoption barriers" --dry-run
 ```

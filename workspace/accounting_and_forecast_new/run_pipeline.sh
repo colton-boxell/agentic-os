@@ -3,7 +3,7 @@
 # Saves financial_statement_YYYYMMDD.md to output/
 set -euo pipefail
 
-cd /opt/data/projects/accounting_and_forecast_new
+cd "${OS_ROOT:-/opt/data/agentic-os-root}/workspace/accounting_and_forecast_new"
 
 PYTHON=python3
 LOG_DIR=./logs

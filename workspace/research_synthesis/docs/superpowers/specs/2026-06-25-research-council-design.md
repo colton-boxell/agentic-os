@@ -156,7 +156,7 @@ python3 tools/council.py --list-agents
 
 ## File Location
 
-`/opt/data/projects/research_synthesis/tools/council.py`
+`/opt/data/agentic-os-root/workspace/research_synthesis/tools/council.py`
 
 Sits alongside the existing `render_pdf.py`. No new dependencies beyond `anthropic` (already in use by `research_abstract.py`).
 

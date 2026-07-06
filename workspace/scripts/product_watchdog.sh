@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
+OS_ROOT="${OS_ROOT:-/opt/data/agentic-os-root}"
+WORKSPACE="${WORKSPACE:-$OS_ROOT/workspace}"
 # product_watchdog.sh — Watches /product/ for new *_APPROVED* files
 # When triggered: archives current draft pool, generates 5 new drafts via Alex
-# Cron: 0 */2 * * * /opt/data/projects/scripts/product_watchdog.sh >> /opt/data/agentic-os-root/system/logs/product_watchdog.log 2>&1
+# Cron: 0 */2 * * * ${WORKSPACE}/scripts/product_watchdog.sh >> /opt/data/agentic-os-root/system/logs/product_watchdog.log 2>&1
 set -euo pipefail
 
 PROMPT_FILE=$(mktemp)
@@ -12,7 +14,7 @@ trap 'rm -f "$PROMPT_FILE" "$OUTPUT_FILE"' EXIT
 export HERMES_HOME="/opt/data"
 HERMES_BIN="${HERMES_BIN:-/opt/hermes/.venv/bin/hermes}"
 TODAY=$(TZ=America/Edmonton date +%Y-%m-%d)
-RS_ROOT="/opt/data/projects/research_synthesis"
+RS_ROOT="${WORKSPACE}/research_synthesis"
 PRODUCT_DIR="$RS_ROOT/product"
 DRAFTS_DIR="$RS_ROOT/marketing/social_media/drafts"
 ARCHIVE_BASE="$DRAFTS_DIR/archive"

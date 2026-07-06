@@ -2,11 +2,12 @@
 # pipeline_status.sh — Nightly health check for all agentic OS cron jobs.
 # Checks each expected job's log for today's successful run.
 # Sends a Telegram summary: ✓ all green, or lists every failure.
-# Cron: 0 23 * * * /opt/data/projects/scripts/pipeline_status.sh >> /opt/data/agentic-os-root/system/logs/pipeline_status.log 2>&1
+# Cron: 0 23 * * * $WORKSPACE/scripts/pipeline_status.sh >> /opt/data/agentic-os-root/system/logs/pipeline_status.log 2>&1
 set -euo pipefail
 
 export HERMES_HOME="/opt/data"
 OS_ROOT="${OS_ROOT:-${HERMES_HOME}/agentic-os-root}"
+source "${OS_ROOT}/system/scripts/lib/common.sh"
 LOGS_DIR="${OS_ROOT}/system/logs"
 ENV_FILE="/opt/data/home/.claude/channels/telegram/.env"
 TELEGRAM_BOT_TOKEN="$(grep -m1 TELEGRAM_BOT_TOKEN "$ENV_FILE" | cut -d= -f2 | tr -d '[:space:]')"

@@ -221,7 +221,7 @@ def test_decide_skips_throttled_agent(tmp_path):
                      "path": "data/career/top_roles_today.md",
                      "max_age_hours": 25},
          "action": {"type": "trigger_script",
-                    "script": "/opt/data/projects/scripts/career_market_search.sh",
+                    "script": "/opt/data/agentic-os-root/workspace/scripts/career_market_search.sh",
                     "agent": "career.priya"},
          "reason": "Priya output stale",
          "throttle_minutes": 30}

@@ -43,7 +43,7 @@
 
 - **Raw Report:** /opt/data/agentic-os-root/data/system/health_report/nightly_YYYY-MM-DD.md
 - **Vera Health Log:** /opt/data/agentic-os-root/data/vera/health_report.md (append)
-- **Learnings:** /opt/data/projects/system/health_report/LEARNINGS.md (proposed rules)
+- **Learnings:** /opt/data/agentic-os-root/workspace/system/health_report/LEARNINGS.md (proposed rules)
 
 ## Preflight Integration
 

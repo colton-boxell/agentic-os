@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # finance_weekly_snapshot.sh — Sunday-evening net-worth / cash-flow delta → Telegram.
 # Parses the two newest processed financial statements; pure local computation.
-# Cron: 30 18 * * 0 /opt/data/projects/scripts/finance_weekly_snapshot.sh >> /opt/data/agentic-os-root/system/logs/finance_weekly_snapshot.log 2>&1
+# Cron: 30 18 * * 0 ${WORKSPACE}/scripts/finance_weekly_snapshot.sh >> /opt/data/agentic-os-root/system/logs/finance_weekly_snapshot.log 2>&1
 set -euo pipefail
 
 export HERMES_HOME="/opt/data"

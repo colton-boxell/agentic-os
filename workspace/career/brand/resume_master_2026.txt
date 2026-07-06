@@ -225,5 +225,5 @@ Northern Alberta Institute of Technology (NAIT)
 END OF MASTER DOCUMENT
 Substitute real contact info. Tailor summary [ROLE] / [EMPLOYER] placeholders.
 Verify keyword match against job posting before each submission.
-Keyword library: /opt/data/projects/career/market/MEMORY.md
+Keyword library: /opt/data/agentic-os-root/memory/agents/career.priya.md
 ================================================================================

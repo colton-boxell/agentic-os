@@ -12,9 +12,9 @@ capabilities:
   - telegram_delivery
 data_reads:
   - /opt/data/agentic-os-root/data/career/top_roles_*.md
-  - /opt/data/projects/grocery_planning/weekly/
-  - /opt/data/projects/martial_arts/strength_and_conditioning/
-  - /opt/data/projects/trading/.env
+  - /opt/data/agentic-os-root/workspace/grocery_planning/weekly/
+  - /opt/data/agentic-os-root/workspace/martial_arts/strength_and_conditioning/
+  - /opt/data/agentic-os-root/workspace/trading/.env
 tools:
   - hermes_inference
   - telegram_bot_api
@@ -24,7 +24,7 @@ inference:
   toolsets: []
   model: default
 automation:
-  script: /opt/data/projects/scripts/daily_brief.sh
+  script: /opt/data/agentic-os-root/workspace/scripts/daily_brief.sh
   schedule: "0 6 * * *"
   log: /opt/data/agentic-os-root/system/logs/daily_brief.log
 notes: >

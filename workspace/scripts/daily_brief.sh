@@ -8,13 +8,14 @@ set -euo pipefail
 # ── Config ─────────────────────────────────────────────────────────────────
 export HERMES_HOME="/opt/data"                        # cron doesn't inherit this
 OS_ROOT="${OS_ROOT:-${HERMES_HOME}/agentic-os-root}"
-RS_ROOT="/opt/data/projects/research_synthesis"
+WORKSPACE="${WORKSPACE:-$OS_ROOT/workspace}"
+RS_ROOT="${WORKSPACE}/research_synthesis"
 HERMES_BIN="${HERMES_BIN:-/opt/hermes/.venv/bin/hermes}"
 ENV_FILE="/opt/data/home/.claude/channels/telegram/.env"
 TELEGRAM_BOT_TOKEN="$(grep -m1 TELEGRAM_BOT_TOKEN "$ENV_FILE" | cut -d= -f2 | tr -d '[:space:]')"
 TELEGRAM_CHAT_ID="6642482228"
-GROCERY_DIR="/opt/data/projects/grocery_planning/weekly"
-TRAINING_SCRIPT="/opt/data/projects/scripts/training_today.py"
+GROCERY_DIR="${WORKSPACE}/grocery_planning/weekly"
+TRAINING_SCRIPT="${WORKSPACE}/scripts/training_today.py"
 CAREER_MARKET_DIR="${OS_ROOT}/data/career"
 LOG_TAG="[daily_brief]"
 
@@ -84,7 +85,7 @@ else
 fi
 
 # ── Trading opening snapshot ────────────────────────────────────────────────
-TRADING_ENV="/opt/data/projects/trading/.env"
+TRADING_ENV="${WORKSPACE}/trading/.env"
 TRADING_CONTENT=""
 if [[ -f "$TRADING_ENV" ]]; then
   source "$TRADING_ENV"
@@ -342,8 +343,8 @@ HTTP_STATUS=$(curl -s -o /tmp/daily_brief_tg.json -w "%{http_code}" \
 if [[ "$HTTP_STATUS" == "200" ]]; then
   mkdir -p /opt/data/agentic-os-root/data/system/daily_brief
   TZ=America/Edmonton date +%Y-%m-%dT%H:%M:%S > /opt/data/agentic-os-root/data/system/daily_brief/.last_success
-  mkdir -p "$(dirname /opt/data/projects/system/daily_brief/LEARNINGS.md)"
-  echo "$(TZ=America/Edmonton date +%Y-%m-%d) — run completed successfully" >> /opt/data/projects/system/daily_brief/LEARNINGS.md
+  mkdir -p "$(dirname ${OS_ROOT}/memory/agents/system.daily_brief.learnings.md)"
+  echo "$(TZ=America/Edmonton date +%Y-%m-%d) — run completed successfully" >> ${OS_ROOT}/memory/agents/system.daily_brief.learnings.md
   echo "$LOG_TAG Sent to Telegram OK"
 else
   echo "$LOG_TAG ERROR: Telegram API returned HTTP $HTTP_STATUS" >&2

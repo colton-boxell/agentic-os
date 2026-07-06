@@ -5,13 +5,15 @@ Convert ai_workforce_process_summary.md → process_summary_content.json for ren
 """
 
 import json
+import os
 import re
 from pathlib import Path
 
 import markdown as md
 
-DRAFT = Path("/opt/data/projects/research_synthesis/product/ai_workforce_process_summary.md")
-OUT   = Path("/opt/data/projects/research_synthesis/product/process_summary_content.json")
+OS_ROOT = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
+DRAFT = Path(f"{OS_ROOT}/workspace/research_synthesis/product/ai_workforce_process_summary.md")
+OUT   = Path(f"{OS_ROOT}/workspace/research_synthesis/product/process_summary_content.json")
 
 EXTENSIONS = ["tables", "md_in_html", "fenced_code"]
 

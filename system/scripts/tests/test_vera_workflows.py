@@ -19,7 +19,7 @@ def make_os_root(tmp_path):
         "agents": {
             "trading.counsel": {
                 "project": "trading",
-                "soul": "/opt/data/projects/trading/SOUL.md",
+                "soul": "/opt/data/agentic-os-root/workspace/trading/SOUL.md",
             }
         }
     }

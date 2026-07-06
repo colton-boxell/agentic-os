@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 # code_audit.sh — Biweekly agentic code audit (code_audit.cass)
 # Audits key project scripts for agentic friction, token waste, and financial safety.
-# Cron: 0 3 1,15 * * TZ=America/Edmonton /opt/data/projects/scripts/code_audit.sh >> /opt/data/agentic-os-root/system/logs/code_audit.log 2>&1
+# Cron: 0 3 1,15 * * TZ=America/Edmonton ${WORKSPACE}/scripts/code_audit.sh >> /opt/data/agentic-os-root/system/logs/code_audit.log 2>&1
 
 set -euo pipefail
 
 export HERMES_HOME="/opt/data"
 OS_ROOT="${OS_ROOT:-${HERMES_HOME}/agentic-os-root}"
+WORKSPACE="${WORKSPACE:-$OS_ROOT/workspace}"
 HERMES_BIN="${HERMES_BIN:-/opt/hermes/.venv/bin/hermes}"
 TODAY=$(TZ=America/Edmonton date +%Y-%m-%d)
 AUDIT_DIR="${OS_ROOT}/data/audit"
-SOUL_FILE="/opt/data/projects/code_audit/SOUL.md"
-MEMORY_FILE="/opt/data/projects/code_audit/MEMORY.md"
+SOUL_FILE="${WORKSPACE}/code_audit/SOUL.md"
+MEMORY_FILE="${OS_ROOT}/memory/agents/code_audit.cass.md"
 SUGGESTIONS_FILE="${AUDIT_DIR}/SUGGESTIONS.md"
 FLAG_FILE="${AUDIT_DIR}/.last_run"
 LOG_TAG="[code_audit]"
@@ -31,10 +32,10 @@ COLLECTED_FILES=$(python3 - <<'PYEOF'
 import os, sys
 
 TARGETS = [
-    ("/opt/data/projects/trading",                   [".py", ".sh"], 8000),
+    ("${WORKSPACE}/trading",                   [".py", ".sh"], 8000),
     ("/opt/data/agentic-os-root/system/scripts",     [".py", ".sh"], 6000),
-    ("/opt/data/projects/scripts",                   [".sh", ".py"], 6000),
-    ("/opt/data/projects/amazon_storefront",         [".py", ".sh"], 4000),
+    ("${WORKSPACE}/scripts",                   [".sh", ".py"], 6000),
+    ("${WORKSPACE}/amazon_storefront",         [".py", ".sh"], 4000),
 ]
 
 SKIP_DIRS = {"__pycache__", ".git", ".venv", "node_modules"}
@@ -102,8 +103,8 @@ PROMPT=$(TODAY="$TODAY" python3 - <<'PYEOF'
 import os, sys
 
 today         = os.environ["TODAY"]
-soul          = open("/opt/data/projects/code_audit/SOUL.md").read()
-memory_ctx    = open("/opt/data/projects/code_audit/MEMORY.md").read() if os.path.getsize("/opt/data/projects/code_audit/MEMORY.md") > 0 else ""
+soul          = open("${WORKSPACE}/code_audit/SOUL.md").read()
+memory_ctx    = open("${OS_ROOT}/memory/agents/code_audit.cass.md").read() if os.path.getsize("${OS_ROOT}/memory/agents/code_audit.cass.md") > 0 else ""
 last_run_note = ""
 flag_file     = "/opt/data/agentic-os-root/data/audit/.last_run"
 if os.path.exists(flag_file):

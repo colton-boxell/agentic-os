@@ -26,7 +26,7 @@ from typing import Optional
 import anthropic
 
 _OS_ROOT = Path(os.environ.get('OS_ROOT', os.environ.get('HERMES_HOME', '/opt/data') + '/agentic-os-root'))
-_RESEARCH_ROOT = Path('/opt/data/projects/research_synthesis')
+_RESEARCH_ROOT = _OS_ROOT / 'workspace' / 'research_synthesis'
 MANIFEST_PATH = _OS_ROOT / 'system' / 'manifest.json'
 CONTENT_STRATEGY_PATH = _RESEARCH_ROOT / 'content_strategy.md'
 OUTPUT_ROOT = _RESEARCH_ROOT / 'product'

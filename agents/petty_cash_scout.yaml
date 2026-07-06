@@ -2,8 +2,8 @@ id: petty_cash.scout
 name: Petty Cash Scout
 version: '1.0'
 project: petty_cash
-soul: /opt/data/projects/petty_cash/SOUL.md
-memory: /opt/data/projects/petty_cash/MEMORY.md
+soul: /opt/data/agentic-os-root/workspace/petty_cash/SOUL.md
+memory: /opt/data/agentic-os-root/workspace/petty_cash/MEMORY.md
 learnings: null
 schedule: null
 script: null

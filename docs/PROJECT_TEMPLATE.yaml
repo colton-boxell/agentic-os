@@ -5,7 +5,7 @@
 # Copy this file to the ROOT of a new project as `PROJECT.yaml`:
 #
 #     cp /opt/data/agentic-os-root/PROJECT_TEMPLATE.yaml \
-#        /opt/data/projects/<project_name>/PROJECT.yaml
+#        /opt/data/agentic-os-root/workspace/<project_name>/PROJECT.yaml
 #
 # Then delete the variants you don't need and fill in the one you keep.
 #
@@ -15,7 +15,7 @@
 #
 #     /opt/data/agentic-os-root/system/scripts/sync_workspace.py
 #
-# scans every project under /opt/data/projects/<project_name>/ for a
+# scans every project under /opt/data/agentic-os-root/workspace/<project_name>/ for a
 # `PROJECT.yaml` at its root. For each one it found, it will:
 #
 #   1. Create a symlink in  workspace/<project_name>  ->  the project dir
@@ -74,12 +74,12 @@
 # One agent, runs on a schedule, has soul/memory/learnings, declares
 # capabilities, boundaries, and tools. This is the most common shape — model a
 # new automated project on it (see the real example: the storefront.scout
-# agent registered from /opt/data/projects/amazon_storefront).
+# agent registered from /opt/data/agentic-os-root/workspace/amazon_storefront).
 #
 # Delete Variants 2 and 3 if you use this one.
 
 name: trading                      # REQUIRED. The project name. Should match the
-                                   # directory name under /opt/data/projects/.
+                                   # directory name under /opt/data/agentic-os-root/workspace/.
                                    # Drives the workspace symlink + memory stub.
 
 data_domain: trading               # OPTIONAL. Creates data/trading/. Omit if the
@@ -106,11 +106,11 @@ boundaries:                        # OPTIONAL but STRONGLY recommended for any
 
 schedule: "0 6 * * 1-5"            # OPTIONAL. Cron (5-field). Here: 06:00 Mon-Fri.
                                    # OMIT both schedule + script for no automation.
-script: /opt/data/projects/scripts/trading_counsel.sh
+script: /opt/data/agentic-os-root/workspace/scripts/trading_counsel.sh
                                    # OPTIONAL. ABSOLUTE path. Required when
                                    # `schedule` is set. Note: shared automation
                                    # scripts conventionally live in
-                                   # /opt/data/projects/scripts/ (which is itself
+                                   # /opt/data/agentic-os-root/workspace/scripts/ (which is itself
                                    # excluded from scanning — it is not a project).
 
 tools:                             # OPTIONAL. Identifiers the agent is allowed
@@ -133,7 +133,7 @@ status: active                     # OPTIONAL. "active" | "paused" | "workspace_
 # that need a schedule carry one.
 #
 # This mirrors the real career project (career.jordan / .priya / .marcus /
-# .dana / .sam): see /opt/data/projects/career/PROJECT.yaml.
+# .dana / .sam): see /opt/data/agentic-os-root/workspace/career/PROJECT.yaml.
 #
 # Delete Variants 1 and 3 if you use this one.
 
@@ -168,7 +168,7 @@ agents:                            # REQUIRED for the multi-agent form: a LIST.
     capabilities: [job_board_search, employer_research, keyword_intelligence, role_scoring]
     boundaries: [advisory]
     schedule: "0 10 * * *"         # Only THIS agent runs on cron (10:00 daily).
-    script: /opt/data/projects/scripts/career_market_search.sh
+    script: /opt/data/agentic-os-root/workspace/scripts/career_market_search.sh
     tools: [hermes_web, hermes_plain]
 
   # --- Agent C: advisory, minimal ------------------------------------------

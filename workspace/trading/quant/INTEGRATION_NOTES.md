@@ -1,7 +1,7 @@
 # OpenAlice as an Execution Layer — Integration Assessment
 
 Date: 2026-06-14
-Repo cloned to: `/opt/data/projects/trading/OpenAlice/` (version `0.50.0-beta.1`, AGPL-3.0)
+Repo cloned to: `/opt/data/agentic-os-root/workspace/trading/OpenAlice/` (version `0.50.0-beta.1`, AGPL-3.0)
 
 ## TL;DR / Verdict
 

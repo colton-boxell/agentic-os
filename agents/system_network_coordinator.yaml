@@ -2,8 +2,8 @@ id: system.network_coordinator
 name: Ren (Network Coordinator)
 version: '1.0'
 project: network_coordinator
-soul: /opt/data/projects/network_coordinator/SOUL.md
-memory: /opt/data/projects/network_coordinator/MEMORY.md
+soul: /opt/data/agentic-os-root/workspace/network_coordinator/SOUL.md
+memory: /opt/data/agentic-os-root/workspace/network_coordinator/MEMORY.md
 learnings: null
 schedule: null
 script: null

@@ -10,6 +10,7 @@ set -euo pipefail
 # ── Config ─────────────────────────────────────────────────────────────────
 export HERMES_HOME="/opt/data"
 OS_ROOT="${OS_ROOT:-${HERMES_HOME}/agentic-os-root}"
+WORKSPACE="${WORKSPACE:-$OS_ROOT/workspace}"
 HERMES_BIN="${HERMES_BIN:-/opt/hermes/.venv/bin/hermes}"
 ENV_FILE="/opt/data/home/.claude/channels/telegram/.env"
 TELEGRAM_BOT_TOKEN="$(grep -m1 TELEGRAM_BOT_TOKEN "$ENV_FILE" | cut -d= -f2 | tr -d '[:space:]')"
@@ -61,15 +62,15 @@ def check_keys(env_path, keys):
 
 results = {}
 results.update(check_keys("/opt/data/.env", ["OPENROUTER_API_KEY", "TELEGRAM_BOT_TOKEN", "FIRECRAWL_API_KEY"]))
-results.update(check_keys("/opt/data/projects/trading/.env", ["APCA_API_KEY_ID", "APCA_API_SECRET_KEY"]))
+results.update(check_keys("${WORKSPACE}/trading/.env", ["APCA_API_KEY_ID", "APCA_API_SECRET_KEY"]))
 print(json.dumps(results))
 PYEOF
 API_KEYS=$(cat "$TMPDIR/api_keys.json")
 
 # 4. Trading System Health (Alpaca paper API)
 TRADING_HEALTH=""
-if [[ -f "/opt/data/projects/trading/.env" ]]; then
-    source "/opt/data/projects/trading/.env"
+if [[ -f "${WORKSPACE}/trading/.env" ]]; then
+    source "${WORKSPACE}/trading/.env"
     python3 - <<'PYEOF' > "$TMPDIR/trading_health.txt"
 import os, requests, json, time
 key = os.environ.get('APCA_API_KEY_ID', '')

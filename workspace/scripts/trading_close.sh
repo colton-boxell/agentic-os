@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
+OS_ROOT="${OS_ROOT:-/opt/data/agentic-os-root}"
+WORKSPACE="${WORKSPACE:-$OS_ROOT/workspace}"
 # trading_close.sh — End-of-day trading snapshot: performance report + position summary.
 # Runs at 14:05 MDT Mon–Fri, after the strategy's final 07–13 cycle completes.
-# Cron: 5 14 * * 1-5 /bin/bash /opt/data/projects/scripts/trading_close.sh >> /opt/data/agentic-os-root/system/logs/trading_close.log 2>&1
+# Cron: 5 14 * * 1-5 /bin/bash ${WORKSPACE}/scripts/trading_close.sh >> /opt/data/agentic-os-root/system/logs/trading_close.log 2>&1
 set -euo pipefail
 
-TRADING_DIR="/opt/data/projects/trading"
+TRADING_DIR="${WORKSPACE}/trading"
 ENV_FILE="${TRADING_DIR}/.env"
 DATA_DIR="/opt/data/agentic-os-root/data/trading"
 LOG_TAG="[trading_close]"

@@ -32,7 +32,7 @@ const execFilePromise = promisify(execFile);
 
 // ── constants ─────────────────────────────────────────────────────────────────
 const OS_ROOT       = process.env.OS_ROOT ?? '/opt/data/agentic-os-root';
-const PROJECTS_ROOT = '/opt/data/projects';
+const PROJECTS_ROOT = path.join(OS_ROOT, 'workspace');
 const VERA_STATE    = path.join(OS_ROOT, 'system/vera/state.json');
 const VERA_LOG      = path.join(OS_ROOT, 'system/logs/vera.log');
 const MANIFEST      = path.join(OS_ROOT, 'system/manifest.json');

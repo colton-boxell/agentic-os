@@ -11,6 +11,7 @@ from .models import MarketSnapshot, ArbOpportunity
 
 import json
 import logging
+import os
 import re
 from datetime import date
 from pathlib import Path
@@ -20,7 +21,8 @@ from typing import List, Tuple
 from .models import MarketSnapshot, ArbOpportunity
 
 _log = logging.getLogger(__name__)
-_MATCH_LOG = "/opt/data/projects/trading/data/match_scores.jsonl"
+_OS_ROOT = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
+_MATCH_LOG = f"{_OS_ROOT}/workspace/trading/data/match_scores.jsonl"
 _NEGATION = {" not ", " won t ", " wont ", " lose ", " fail "}
 
 

@@ -272,7 +272,7 @@ fig.text(
 # left/right are set to balance the y-axis label area against the right annotation text.
 plt.subplots_adjust(left=0.15, right=0.80, bottom=0.14, top=0.93)
 
-out_dir = "/opt/data/projects/research_synthesis/figures"
+out_dir = "/opt/data/agentic-os-root/workspace/research_synthesis/figures"
 os.makedirs(out_dir, exist_ok=True)
 out_path = os.path.join(out_dir, "fig1_jagged_frontier.png")
 plt.savefig(out_path, dpi=150, facecolor=SWISS_COFFEE)

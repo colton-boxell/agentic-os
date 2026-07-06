@@ -8,7 +8,7 @@
 #   3. Calls hermes (3 attempts, partial output discarded on failure)
 #   4. Parses "=== DRAFT_NN ===" blocks into drafts/<slug>_post_NN.md
 
-SDC_RS_ROOT="/opt/data/projects/research_synthesis"
+SDC_RS_ROOT="$WORKSPACE/research_synthesis"
 SDC_PRODUCT_DIR="$SDC_RS_ROOT/product"
 SDC_DRAFTS_DIR="$SDC_RS_ROOT/marketing/social_media/drafts"
 SDC_ARCHIVE_BASE="$SDC_DRAFTS_DIR/archive"

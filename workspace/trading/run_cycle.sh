@@ -6,7 +6,8 @@
 #
 set -euo pipefail
 
-TRADING_DIR="/opt/data/projects/trading"
+OS_ROOT="${OS_ROOT:-/opt/data/agentic-os-root}"
+TRADING_DIR="${OS_ROOT}/workspace/trading"
 ENV_FILE="${TRADING_DIR}/.env"
 STRATEGY="${TRADING_DIR}/quant/strategy.py"
 LOG_FILE="${TRADING_DIR}/trading.log"
@@ -79,7 +80,7 @@ fi
 # The agentic-os .last_success path is fulfilled via a one-time symlink rather
 # than a duplicate write, so both paths stay in sync without drift.
 echo "$(TZ=America/Edmonton date +%Y-%m-%d) — run completed successfully" >> "${LEARNINGS_FILE}"
-LAST_SUCCESS_LINK="/opt/data/agentic-os-root/data/trading/.last_success"
+LAST_SUCCESS_LINK="${OS_ROOT}/data/trading/.last_success"
 if [[ ! -L "${LAST_SUCCESS_LINK}" ]]; then
     mkdir -p "$(dirname "${LAST_SUCCESS_LINK}")"
     ln -sf "${LEARNINGS_FILE}" "${LAST_SUCCESS_LINK}"

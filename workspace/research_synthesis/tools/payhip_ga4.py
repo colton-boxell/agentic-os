@@ -21,6 +21,7 @@ Usage:
 """
 import argparse
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 
@@ -33,8 +34,9 @@ from google.analytics.data_v1beta.types import (
 )
 from google.oauth2 import service_account
 
+OS_ROOT  = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
 ENV_FILE = Path("/opt/data/.env")
-OUT_DIR  = Path("/opt/data/projects/research_synthesis/marketing/analytics")
+OUT_DIR  = Path(f"{OS_ROOT}/workspace/research_synthesis/marketing/analytics")
 
 
 def load_env(key: str) -> str | None:

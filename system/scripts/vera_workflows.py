@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 EDMONTON = ZoneInfo("America/Edmonton")
 LOG_TAG = "[vera]"
 OS_ROOT = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
-PROJECTS_ROOT = "/opt/data/projects"
+PROJECTS_ROOT = os.path.join(OS_ROOT, "workspace")
 SOUL_PATH = f"{PROJECTS_ROOT}/orchestrator/SOUL.md"
 MEMORY_PATH = f"{PROJECTS_ROOT}/orchestrator/MEMORY.md"
 

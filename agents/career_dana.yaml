@@ -2,9 +2,9 @@ id: career.dana
 name: Dana
 version: '1.0'
 project: career
-soul: /opt/data/projects/career/credentials/SOUL.md
-memory: /opt/data/projects/career/credentials/MEMORY.md
-learnings: /opt/data/projects/career/credentials/LEARNINGS.md
+soul: /opt/data/agentic-os-root/workspace/career/credentials/SOUL.md
+memory: /opt/data/agentic-os-root/workspace/career/credentials/MEMORY.md
+learnings: /opt/data/agentic-os-root/workspace/career/credentials/LEARNINGS.md
 schedule: null
 script: null
 output_dir: /opt/data/agentic-os-root/data/career

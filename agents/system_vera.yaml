@@ -2,11 +2,11 @@ id: system.vera
 name: "Vera \u2014 Orchestrator"
 version: '1.0'
 project: orchestrator
-soul: /opt/data/projects/orchestrator/SOUL.md
-memory: /opt/data/projects/orchestrator/MEMORY.md
-learnings: /opt/data/projects/orchestrator/LEARNINGS.md
+soul: /opt/data/agentic-os-root/workspace/orchestrator/SOUL.md
+memory: /opt/data/agentic-os-root/workspace/orchestrator/MEMORY.md
+learnings: /opt/data/agentic-os-root/workspace/orchestrator/LEARNINGS.md
 schedule: '*/10 6-14 * * *'
-script: /opt/data/projects/scripts/orchestrator.sh
+script: /opt/data/agentic-os-root/workspace/scripts/orchestrator.sh
 output_dir: /opt/data/agentic-os-root/data/vera
 log: /opt/data/agentic-os-root/system/logs/system.vera.log
 capabilities:

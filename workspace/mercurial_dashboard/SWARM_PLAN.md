@@ -98,7 +98,7 @@ under `data/vera/staged_workflows/`, drift checker still exit 0.
   non-zero exit** (same contract as `hermes_call_with_retry` in
   `/opt/data/agentic-os-root/system/scripts/lib/common.sh`).
 - Rate limiting: 3s min gap + read Ren's `_quota` from
-  `/opt/data/projects/network_coordinator/state.json`; reject with 429 JSON
+  `/opt/data/agentic-os-root/workspace/network_coordinator/state.json`; reject with 429 JSON
   when depleted. Never write Ren's state file.
 - `POST /api/workflows/apply`: newest staged file → validate against rules.yaml
   schema → write rules.yaml + manifest scheduler.jobs + crontab **together** →

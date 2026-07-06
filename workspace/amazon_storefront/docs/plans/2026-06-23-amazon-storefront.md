@@ -6,7 +6,7 @@
 
 **Architecture:** Single-agent (`storefront.scout`) Bash script with an embedded bootstrap mode (first run: steps 1/3/5) and weekly mode (steps 1/2/4, niche-constrained). All prompts built via Python heredocs to avoid `$` expansion. Outputs land in `products/YYYY-WNN_<slug>/`; `latest_opportunity.md` feeds the daily brief.
 
-**Tech Stack:** Bash, Python 3, Hermes CLI (`/opt/hermes/.venv/bin/hermes`), OpenRouter free tier, existing cron infrastructure at `/opt/data/projects/scripts/`.
+**Tech Stack:** Bash, Python 3, Hermes CLI (`/opt/hermes/.venv/bin/hermes`), OpenRouter free tier, existing cron infrastructure at `/opt/data/agentic-os-root/workspace/scripts/`.
 
 ---
 
@@ -29,9 +29,9 @@
 ## Task 1: Agent Identity Files
 
 **Files:**
-- Create: `/opt/data/projects/amazon_storefront/SOUL.md`
-- Create: `/opt/data/projects/amazon_storefront/MEMORY.md`
-- Create: `/opt/data/projects/amazon_storefront/LEARNINGS.md`
+- Create: `/opt/data/agentic-os-root/workspace/amazon_storefront/SOUL.md`
+- Create: `/opt/data/agentic-os-root/workspace/amazon_storefront/MEMORY.md`
+- Create: `/opt/data/agentic-os-root/workspace/amazon_storefront/LEARNINGS.md`
 
 - [ ] **Step 1: Write SOUL.md**
 
@@ -108,19 +108,19 @@ producing optimized listing copy — one product per week.
 - [ ] **Step 4: Verify files exist**
 
 ```bash
-ls /opt/data/projects/amazon_storefront/
+ls /opt/data/agentic-os-root/workspace/amazon_storefront/
 # Expected: SOUL.md  MEMORY.md  LEARNINGS.md  brand/  docs/  products/
 ```
 
 - [ ] **Step 5: Commit**
 
 ```bash
-cd /opt/data/projects/amazon_storefront
-git -C /opt/data/projects add amazon_storefront/SOUL.md amazon_storefront/MEMORY.md amazon_storefront/LEARNINGS.md
-git -C /opt/data/projects commit -m "feat(storefront): add storefront.scout agent identity files"
+cd /opt/data/agentic-os-root/workspace/amazon_storefront
+git -C /opt/data/agentic-os-root/workspace add amazon_storefront/SOUL.md amazon_storefront/MEMORY.md amazon_storefront/LEARNINGS.md
+git -C /opt/data/agentic-os-root/workspace commit -m "feat(storefront): add storefront.scout agent identity files"
 ```
 
-*(Note: `/opt/data/projects` may not be a git repo — if not, skip the git steps and treat the file creation as the commit.)*
+*(Note: `/opt/data/agentic-os-root/workspace` may not be a git repo — if not, skip the git steps and treat the file creation as the commit.)*
 
 ---
 
@@ -137,11 +137,11 @@ id: storefront.scout
 name: Amazon Storefront Scout
 version: "1.0"
 project: amazon_storefront
-soul: /opt/data/projects/amazon_storefront/SOUL.md
-memory: /opt/data/projects/amazon_storefront/MEMORY.md
-learnings: /opt/data/projects/amazon_storefront/LEARNINGS.md
+soul: /opt/data/agentic-os-root/workspace/amazon_storefront/SOUL.md
+memory: /opt/data/agentic-os-root/workspace/amazon_storefront/MEMORY.md
+learnings: /opt/data/agentic-os-root/workspace/amazon_storefront/LEARNINGS.md
 schedule: "0 8 * * 0"
-script: /opt/data/projects/scripts/amazon_storefront.sh
+script: /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh
 output_dir: /opt/data/agentic-os-root/data/amazon_storefront
 log: /opt/data/agentic-os-root/system/logs/amazon_storefront.log
 tools:
@@ -168,8 +168,8 @@ Open `/opt/data/agentic-os-root/system/manifest.json`. Add the following entry t
       "name": "Amazon Storefront Scout",
       "role": "FBA Product Discovery & Listing Pipeline",
       "project": "amazon_storefront",
-      "soul": "/opt/data/projects/amazon_storefront/SOUL.md",
-      "memory": "/opt/data/projects/amazon_storefront/MEMORY.md",
+      "soul": "/opt/data/agentic-os-root/workspace/amazon_storefront/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/workspace/amazon_storefront/MEMORY.md",
       "capabilities": ["product_discovery", "supplier_research", "listing_copy", "niche_analysis"],
       "authority": "advisory",
       "data_reads": [],
@@ -179,7 +179,7 @@ Open `/opt/data/agentic-os-root/system/manifest.json`. Add the following entry t
         "amazon_storefront/MEMORY.md"
       ],
       "automation": {
-        "script": "/opt/data/projects/scripts/amazon_storefront.sh",
+        "script": "/opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh",
         "schedule": "0 8 * * 0",
         "log": "system/logs/amazon_storefront.log"
       },
@@ -217,8 +217,8 @@ python3 -m json.tool /opt/data/agentic-os-root/system/manifest.json > /dev/null 
 - [ ] **Step 6: Commit**
 
 ```bash
-git -C /opt/data/projects add amazon_storefront/ agentic-os-root/agents/storefront_scout.yaml agentic-os-root/system/manifest.json
-git -C /opt/data/projects commit -m "feat(storefront): register storefront.scout in manifest and agent YAML"
+git -C /opt/data/agentic-os-root/workspace add amazon_storefront/ agentic-os-root/agents/storefront_scout.yaml agentic-os-root/system/manifest.json
+git -C /opt/data/agentic-os-root/workspace commit -m "feat(storefront): register storefront.scout in manifest and agent YAML"
 ```
 
 ---
@@ -226,14 +226,14 @@ git -C /opt/data/projects commit -m "feat(storefront): register storefront.scout
 ## Task 3: Bootstrap Flow (Script + Steps 1, 3, 5)
 
 **Files:**
-- Create: `/opt/data/projects/scripts/amazon_storefront.sh`
+- Create: `/opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh`
 
 This task writes the complete script. The bootstrap path (first run) is the most critical to get right because `brand.md` is write-once.
 
 - [ ] **Step 1: Syntax-check target (will fail — file doesn't exist yet)**
 
 ```bash
-bash -n /opt/data/projects/scripts/amazon_storefront.sh 2>&1
+bash -n /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh 2>&1
 # Expected: error — no such file
 ```
 
@@ -244,14 +244,14 @@ bash -n /opt/data/projects/scripts/amazon_storefront.sh 2>&1
 # amazon_storefront.sh — Weekly FBA product pipeline (storefront.scout)
 # Bootstrap (first run): discovers niche, creates brand identity and launch strategy
 # Weekly: finds top niche-aligned product, researches suppliers, generates listing copy
-# Cron: 0 8 * * 0 /bin/bash /opt/data/projects/scripts/amazon_storefront.sh >> /opt/data/agentic-os-root/system/logs/amazon_storefront.log 2>&1
+# Cron: 0 8 * * 0 /bin/bash /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh >> /opt/data/agentic-os-root/system/logs/amazon_storefront.log 2>&1
 
 set -euo pipefail
 
 export HERMES_HOME="/opt/data"
 OS_ROOT="${OS_ROOT:-${HERMES_HOME}/agentic-os-root}"
 HERMES_BIN="${HERMES_BIN:-/opt/hermes/.venv/bin/hermes}"
-PROJECT_DIR="/opt/data/projects/amazon_storefront"
+PROJECT_DIR="/opt/data/agentic-os-root/workspace/amazon_storefront"
 BRAND_FILE="$PROJECT_DIR/brand/brand.md"
 STRATEGY_FILE="$PROJECT_DIR/brand/strategy.md"
 PRODUCTS_DIR="$PROJECT_DIR/products"
@@ -556,20 +556,20 @@ echo "$LOG_TAG Done"
 - [ ] **Step 3: Make executable**
 
 ```bash
-chmod +x /opt/data/projects/scripts/amazon_storefront.sh
+chmod +x /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh
 ```
 
 - [ ] **Step 4: Syntax check**
 
 ```bash
-bash -n /opt/data/projects/scripts/amazon_storefront.sh && echo "Syntax OK"
+bash -n /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh && echo "Syntax OK"
 # Expected: Syntax OK
 ```
 
 - [ ] **Step 5: Dry-trace first 10 lines (env vars)**
 
 ```bash
-bash -x /opt/data/projects/scripts/amazon_storefront.sh 2>&1 | head -20
+bash -x /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh 2>&1 | head -20
 # Expected: HERMES_HOME, OS_ROOT, HERMES_BIN, PROJECT_DIR assignments visible
 # Expected: preflight.sh sourced (may exit with error if brand file absent — that's fine)
 ```
@@ -577,8 +577,8 @@ bash -x /opt/data/projects/scripts/amazon_storefront.sh 2>&1 | head -20
 - [ ] **Step 6: Commit**
 
 ```bash
-git -C /opt/data/projects add projects/scripts/amazon_storefront.sh
-git -C /opt/data/projects commit -m "feat(storefront): add amazon_storefront.sh weekly FBA pipeline script"
+git -C /opt/data/agentic-os-root/workspace add projects/scripts/amazon_storefront.sh
+git -C /opt/data/agentic-os-root/workspace commit -m "feat(storefront): add amazon_storefront.sh weekly FBA pipeline script"
 ```
 
 ---
@@ -586,20 +586,20 @@ git -C /opt/data/projects commit -m "feat(storefront): add amazon_storefront.sh 
 ## Task 4: pipeline_status.sh — Sunday DOW Fix + Job Entry
 
 **Files:**
-- Modify: `/opt/data/projects/scripts/pipeline_status.sh`
+- Modify: `/opt/data/agentic-os-root/workspace/scripts/pipeline_status.sh`
 
 `date +%u` returns 7 for Sunday. The existing `check_job` only handles `*`, `1-5`, `6`. Need to add `7`.
 
 - [ ] **Step 1: Verify the gap**
 
 ```bash
-grep -n '"6"' /opt/data/projects/scripts/pipeline_status.sh
+grep -n '"6"' /opt/data/agentic-os-root/workspace/scripts/pipeline_status.sh
 # Expected: line showing the DOW=6 case — confirms "7" is missing
 ```
 
 - [ ] **Step 2: Add DOW=7 case to `check_job`**
 
-In `/opt/data/projects/scripts/pipeline_status.sh`, find the `case "$schedule"` block (around line 29) and add the `"7"` case:
+In `/opt/data/agentic-os-root/workspace/scripts/pipeline_status.sh`, find the `case "$schedule"` block (around line 29) and add the `"7"` case:
 
 Old:
 ```bash
@@ -629,7 +629,7 @@ check_job "amazon_storefront" "$LOGS_DIR/amazon_storefront.log" "[amazon_storefr
 - [ ] **Step 4: Syntax check**
 
 ```bash
-bash -n /opt/data/projects/scripts/pipeline_status.sh && echo "Syntax OK"
+bash -n /opt/data/agentic-os-root/workspace/scripts/pipeline_status.sh && echo "Syntax OK"
 # Expected: Syntax OK
 ```
 
@@ -638,7 +638,7 @@ bash -n /opt/data/projects/scripts/pipeline_status.sh && echo "Syntax OK"
 ```bash
 # Simulate a non-Sunday DOW
 DOW=3 bash -c '
-source /opt/data/projects/scripts/pipeline_status.sh 2>/dev/null || true
+source /opt/data/agentic-os-root/workspace/scripts/pipeline_status.sh 2>/dev/null || true
 # The check_job function for "7" should SKIPPED the amazon_storefront job
 echo "DOW=3 test passed if no error"
 ' 2>&1 | grep -E "(Syntax|passed|SKIP|amazon)" || echo "(manual inspection needed)"
@@ -647,8 +647,8 @@ echo "DOW=3 test passed if no error"
 - [ ] **Step 6: Commit**
 
 ```bash
-git -C /opt/data/projects add projects/scripts/pipeline_status.sh
-git -C /opt/data/projects commit -m "fix(pipeline_status): add DOW=7 Sunday case and register amazon_storefront job"
+git -C /opt/data/agentic-os-root/workspace add projects/scripts/pipeline_status.sh
+git -C /opt/data/agentic-os-root/workspace commit -m "fix(pipeline_status): add DOW=7 Sunday case and register amazon_storefront job"
 ```
 
 ---
@@ -656,13 +656,13 @@ git -C /opt/data/projects commit -m "fix(pipeline_status): add DOW=7 Sunday case
 ## Task 5: daily_brief.sh — STOREFRONT Section
 
 **Files:**
-- Modify: `/opt/data/projects/scripts/daily_brief.sh`
+- Modify: `/opt/data/agentic-os-root/workspace/scripts/daily_brief.sh`
 
 Add a STOREFRONT section that reads `latest_opportunity.md` if it exists and is ≤7 days old. The section is omitted (not an error) if the file is absent or stale.
 
 - [ ] **Step 1: Add storefront data-loading block**
 
-In `/opt/data/projects/scripts/daily_brief.sh`, after the trading snapshot block (after line ~131), add:
+In `/opt/data/agentic-os-root/workspace/scripts/daily_brief.sh`, after the trading snapshot block (after line ~131), add:
 
 ```bash
 # ── Amazon Storefront opportunity ───────────────────────────────────────────
@@ -712,22 +712,22 @@ Review: [listing file path]
 - [ ] **Step 5: Syntax check**
 
 ```bash
-bash -n /opt/data/projects/scripts/daily_brief.sh && echo "Syntax OK"
+bash -n /opt/data/agentic-os-root/workspace/scripts/daily_brief.sh && echo "Syntax OK"
 # Expected: Syntax OK
 ```
 
 - [ ] **Step 6: Dry run with DATE_OVERRIDE**
 
 ```bash
-DATE_OVERRIDE=2026-06-23 bash -x /opt/data/projects/scripts/daily_brief.sh 2>&1 | grep -E "(storefront|STOREFRONT|opportunity)" | head -5
+DATE_OVERRIDE=2026-06-23 bash -x /opt/data/agentic-os-root/workspace/scripts/daily_brief.sh 2>&1 | grep -E "(storefront|STOREFRONT|opportunity)" | head -5
 # Expected: lines showing storefront file check (either "loaded" or "No storefront opportunity file")
 ```
 
 - [ ] **Step 7: Commit**
 
 ```bash
-git -C /opt/data/projects add projects/scripts/daily_brief.sh
-git -C /opt/data/projects commit -m "feat(daily_brief): add STOREFRONT section with 7-day TTL guard"
+git -C /opt/data/agentic-os-root/workspace add projects/scripts/daily_brief.sh
+git -C /opt/data/agentic-os-root/workspace commit -m "feat(daily_brief): add STOREFRONT section with 7-day TTL guard"
 ```
 
 ---
@@ -735,7 +735,7 @@ git -C /opt/data/projects commit -m "feat(daily_brief): add STOREFRONT section w
 ## Task 6: CLAUDE.md + Crontab + ingest_vectors
 
 **Files:**
-- Modify: `/opt/data/projects/CLAUDE.md`
+- Modify: `/opt/data/agentic-os-root/workspace/CLAUDE.md`
 
 - [ ] **Step 1: Add `amazon_storefront/` to the directory map in CLAUDE.md**
 
@@ -768,11 +768,11 @@ crontab -l > /tmp/crontab_backup.txt
 echo "Current crontab backed up to /tmp/crontab_backup.txt"
 
 # Add the job
-(crontab -l; echo "0 8 * * 0 /bin/bash /opt/data/projects/scripts/amazon_storefront.sh >> /opt/data/agentic-os-root/system/logs/amazon_storefront.log 2>&1") | crontab -
+(crontab -l; echo "0 8 * * 0 /bin/bash /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh >> /opt/data/agentic-os-root/system/logs/amazon_storefront.log 2>&1") | crontab -
 
 # Verify
 crontab -l | grep amazon_storefront
-# Expected: 0 8 * * 0 /bin/bash /opt/data/projects/scripts/amazon_storefront.sh >> ...
+# Expected: 0 8 * * 0 /bin/bash /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh >> ...
 ```
 
 - [ ] **Step 5: Run ingest_vectors.py to index the new SOUL.md**
@@ -785,8 +785,8 @@ crontab -l | grep amazon_storefront
 - [ ] **Step 6: Commit CLAUDE.md**
 
 ```bash
-git -C /opt/data/projects add projects/CLAUDE.md
-git -C /opt/data/projects commit -m "docs: add amazon_storefront to CLAUDE.md directory map, cron table, and revenue streams"
+git -C /opt/data/agentic-os-root/workspace add projects/CLAUDE.md
+git -C /opt/data/agentic-os-root/workspace commit -m "docs: add amazon_storefront to CLAUDE.md directory map, cron table, and revenue streams"
 ```
 
 ---
@@ -798,27 +798,27 @@ Manually trigger the bootstrap run to confirm it produces all expected files.
 - [ ] **Step 1: Confirm brand.md does not exist (clean state)**
 
 ```bash
-ls /opt/data/projects/amazon_storefront/brand/
+ls /opt/data/agentic-os-root/workspace/amazon_storefront/brand/
 # Expected: empty (no brand.md)
 ```
 
 - [ ] **Step 2: Run bootstrap manually (will call Hermes — takes ~2–3 min)**
 
 ```bash
-bash /opt/data/projects/scripts/amazon_storefront.sh 2>&1 | tee /tmp/storefront_bootstrap_test.log
+bash /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh 2>&1 | tee /tmp/storefront_bootstrap_test.log
 ```
 
 - [ ] **Step 3: Verify bootstrap outputs**
 
 ```bash
 # Brand file created with machine-readable header
-grep '^\*\*Niche:\*\*' /opt/data/projects/amazon_storefront/brand/brand.md
-grep '^\*\*Brand:\*\*' /opt/data/projects/amazon_storefront/brand/brand.md
-grep '^\*\*Slogan:\*\*' /opt/data/projects/amazon_storefront/brand/brand.md
+grep '^\*\*Niche:\*\*' /opt/data/agentic-os-root/workspace/amazon_storefront/brand/brand.md
+grep '^\*\*Brand:\*\*' /opt/data/agentic-os-root/workspace/amazon_storefront/brand/brand.md
+grep '^\*\*Slogan:\*\*' /opt/data/agentic-os-root/workspace/amazon_storefront/brand/brand.md
 # Expected: three lines with non-empty values
 
 # Strategy file created
-wc -l /opt/data/projects/amazon_storefront/brand/strategy.md
+wc -l /opt/data/agentic-os-root/workspace/amazon_storefront/brand/strategy.md
 # Expected: > 10 lines
 
 # Success signal in log
@@ -829,19 +829,19 @@ grep "\[amazon_storefront\] Done" /tmp/storefront_bootstrap_test.log
 - [ ] **Step 4: Run weekly pipeline (brand.md now exists)**
 
 ```bash
-bash /opt/data/projects/scripts/amazon_storefront.sh 2>&1 | tee /tmp/storefront_weekly_test.log
+bash /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh 2>&1 | tee /tmp/storefront_weekly_test.log
 ```
 
 - [ ] **Step 5: Verify weekly outputs**
 
 ```bash
 # Product directory created
-ls /opt/data/projects/amazon_storefront/products/
+ls /opt/data/agentic-os-root/workspace/amazon_storefront/products/
 # Expected: one directory like 2026-W26_<slug>/
 
 # All three product files present
-PROD_DIR=$(ls /opt/data/projects/amazon_storefront/products/ | head -1)
-ls "/opt/data/projects/amazon_storefront/products/$PROD_DIR/"
+PROD_DIR=$(ls /opt/data/agentic-os-root/workspace/amazon_storefront/products/ | head -1)
+ls "/opt/data/agentic-os-root/workspace/amazon_storefront/products/$PROD_DIR/"
 # Expected: research.md  suppliers.md  listing.md
 
 # latest_opportunity.md written
@@ -849,7 +849,7 @@ cat /opt/data/agentic-os-root/data/amazon_storefront/latest_opportunity.md
 # Expected: structured file with Niche, Brand, Product, Opportunity, Status fields
 
 # MEMORY.md updated
-grep 'Latest Product' /opt/data/projects/amazon_storefront/MEMORY.md
+grep 'Latest Product' /opt/data/agentic-os-root/workspace/amazon_storefront/MEMORY.md
 # Expected: **Latest Product:** [product name]
 
 # Session buffer written
@@ -864,7 +864,7 @@ grep "\[amazon_storefront\] Done" /tmp/storefront_weekly_test.log
 - [ ] **Step 6: Test daily brief includes STOREFRONT section**
 
 ```bash
-DATE_OVERRIDE=$(TZ=America/Edmonton date +%Y-%m-%d) bash /opt/data/projects/scripts/daily_brief.sh 2>&1 | grep -E "(storefront|Storefront|STOREFRONT|loaded)" | head -5
+DATE_OVERRIDE=$(TZ=America/Edmonton date +%Y-%m-%d) bash /opt/data/agentic-os-root/workspace/scripts/daily_brief.sh 2>&1 | grep -E "(storefront|Storefront|STOREFRONT|loaded)" | head -5
 # Expected: "Storefront opportunity loaded" in log output
 ```
 

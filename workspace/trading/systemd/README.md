@@ -61,7 +61,7 @@ systemctl --user daemon-reload
 
 ## Environment
 
-- `EnvironmentFile=/opt/data/projects/trading/.env` supplies
+- `EnvironmentFile=/opt/data/agentic-os-root/workspace/trading/.env` supplies
   `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY`.
 - `TZ=America/Edmonton` so the 14:00 MDT market-close logic works correctly.
 - Python interpreter: `/opt/hermes/.venv/bin/python3` (project virtualenv).

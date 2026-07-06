@@ -17,7 +17,7 @@ boundaries:
   - no_external_platform_triggers
   - no_live_capital_triggers
 schedule: "*/10 6-14 * * *"
-script: /opt/data/projects/scripts/orchestrator.sh
+script: /opt/data/agentic-os-root/workspace/scripts/orchestrator.sh
 tools:
   - hermes_plain
 status: active

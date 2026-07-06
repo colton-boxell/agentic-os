@@ -18,7 +18,7 @@ An autonomous weekly pipeline that discovers low-competition Amazon FBA product 
 ## 2. Directory Structure
 
 ```
-/opt/data/projects/amazon_storefront/
+/opt/data/agentic-os-root/workspace/amazon_storefront/
 ├── SOUL.md                        — agent identity, brand guardian role, operating principles
 ├── MEMORY.md                      — current state: niche, active products, pipeline status
 ├── LEARNINGS.md                   — proposed rule updates (human-gated before SOUL.md integration)
@@ -156,7 +156,7 @@ SLOGAN=$(grep '^\*\*Slogan:\*\*' "$BRAND_FILE" | sed 's/\*\*Slogan:\*\* //')
 
 ## 6. Script Architecture
 
-**File:** `/opt/data/projects/scripts/amazon_storefront.sh`
+**File:** `/opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh`
 
 ```
 exports → preflight check → bootstrap? 
@@ -175,7 +175,7 @@ exports → preflight check → bootstrap?
 
 **Cron entry:**
 ```
-0 8 * * 0 /bin/bash /opt/data/projects/scripts/amazon_storefront.sh >> /opt/data/agentic-os-root/system/logs/amazon_storefront.log 2>&1
+0 8 * * 0 /bin/bash /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh >> /opt/data/agentic-os-root/system/logs/amazon_storefront.log 2>&1
 ```
 
 ---

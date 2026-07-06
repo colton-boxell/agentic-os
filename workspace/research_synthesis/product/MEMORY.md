@@ -10,7 +10,7 @@
 | Generating Real Value with AI and Machine Systems | `ai_value_research_report.pdf` | Prototype complete | Needs commercial repackaging |
 | The Chinook Brief (Organizational Readiness) | `ai_organizational_readiness_BRANDED.pdf` | Commercially repackaged — awaiting quality gate review | First launch candidate |
 
-**Storage location:** `/opt/data/projects/research_synthesis/product/`
+**Storage location:** `/opt/data/agentic-os-root/workspace/research_synthesis/product/`
 **Source content:** `tools/ai_organizational_readiness_content.json`
 
 ---

@@ -15,7 +15,7 @@ agents:
     learnings: market/LEARNINGS.md
     capabilities: [job_board_search, employer_research, keyword_intelligence, role_scoring]
     schedule: "0 10 * * *"
-    script: /opt/data/projects/scripts/career_market_search.sh
+    script: /opt/data/agentic-os-root/workspace/scripts/career_market_search.sh
   - agent_id: career.marcus
     name: Marcus
     soul: brand/SOUL.md

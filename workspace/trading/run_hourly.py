@@ -9,8 +9,9 @@ import json
 import subprocess
 from datetime import datetime
 
-TRADING_ROOT = "/opt/data/projects/trading"
-DATA_ROOT = "/opt/data/agentic-os-root/data/trading"
+OS_ROOT = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
+TRADING_ROOT = f"{OS_ROOT}/workspace/trading"
+DATA_ROOT = f"{OS_ROOT}/data/trading"
 
 def log(msg):
     timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S %Z')

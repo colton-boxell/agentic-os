@@ -2,9 +2,9 @@ name: Priya Sharma
 role: Market Intelligence
 agent_id: career.priya
 project: career
-soul: /opt/data/projects/career/market/SOUL.md
-memory: /opt/data/projects/career/market/MEMORY.md
-learnings: /opt/data/projects/career/market/LEARNINGS.md
+soul: /opt/data/agentic-os-root/workspace/career/market/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/career.priya.md
+learnings: /opt/data/agentic-os-root/workspace/career/market/LEARNINGS.md
 authority: advisory
 capabilities:
   - job_board_search
@@ -24,7 +24,7 @@ inference:
   toolsets: [web]
   model: default
 automation:
-  script: /opt/data/projects/scripts/career_market_search.sh
+  script: /opt/data/agentic-os-root/workspace/scripts/career_market_search.sh
   schedule: "0 10 * * *"
   log: /opt/data/agentic-os-root/system/logs/career_market_search.log
 notes: >

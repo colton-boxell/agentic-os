@@ -15,7 +15,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 DATA_DIR = Path("/opt/data/agentic-os-root/data/trading")
-TRADE_LOG = Path("/opt/data/projects/trading/performance_log.csv")
+TRADE_LOG = Path("/opt/data/agentic-os-root/workspace/trading/performance_log.csv")
 PORTFOLIO = DATA_DIR / "portfolio_state.json"
 
 EQUITY_RE = re.compile(r"Equity:\s*\$([\d,]+\.?\d*)\s*\(([+-])\$([\d,]+\.?\d*) today\)")

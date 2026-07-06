@@ -15,4 +15,4 @@ boundaries:
   - no_live_deployment_without_human_approval
   - 6_month_positive_sharpe_required
 schedule: "*/5 7-13 * * 1-5"
-script: /opt/data/projects/trading/run_cycle.sh
+script: /opt/data/agentic-os-root/workspace/trading/run_cycle.sh

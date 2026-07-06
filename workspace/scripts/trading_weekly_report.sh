@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # trading_weekly_report.sh — Sunday-evening trading performance summary → Telegram.
 # Local computation (trading_weekly_report.py); optional free-model narrative on top.
-# Cron: 0 18 * * 0 /opt/data/projects/scripts/trading_weekly_report.sh >> /opt/data/agentic-os-root/system/logs/trading_weekly_report.log 2>&1
+# Cron: 0 18 * * 0 ${WORKSPACE}/scripts/trading_weekly_report.sh >> /opt/data/agentic-os-root/system/logs/trading_weekly_report.log 2>&1
 set -euo pipefail
 
 export HERMES_HOME="/opt/data"
@@ -15,7 +15,7 @@ with_lock trading_weekly_report
 
 echo "$LOG_TAG Starting at $(date '+%F %T')"
 
-if ! REPORT=$(/usr/bin/python3 /opt/data/projects/scripts/trading_weekly_report.py); then
+if ! REPORT=$(/usr/bin/python3 ${WORKSPACE}/scripts/trading_weekly_report.py); then
   echo "$LOG_TAG ERROR: report generation failed" >&2
   telegram_send "⚠️ Vera alert: trading weekly report failed to generate." || true
   exit 1

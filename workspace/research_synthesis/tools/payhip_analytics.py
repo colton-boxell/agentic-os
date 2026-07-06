@@ -4,8 +4,8 @@
 First run: headed browser (visible) so you can solve Cloudflare Turnstile.
 Subsequent runs: replays saved cookies, fully automated.
 
-Output: /opt/data/projects/research_synthesis/marketing/analytics/payhip_analytics_YYYY-MM-DD.json
-        /opt/data/projects/research_synthesis/marketing/analytics/latest.md  (human-readable)
+Output: /opt/data/agentic-os-root/workspace/research_synthesis/marketing/analytics/payhip_analytics_YYYY-MM-DD.json
+        /opt/data/agentic-os-root/workspace/research_synthesis/marketing/analytics/latest.md  (human-readable)
 
 Usage:
   python3 payhip_analytics.py          # auto: headed first time, then cookie replay
@@ -25,7 +25,7 @@ from playwright_stealth import Stealth
 # ── Paths ─────────────────────────────────────────────────────────────────────
 ENV_FILE    = Path("/opt/data/.env")
 SCRIPT_DIR  = Path(__file__).parent
-OUT_DIR     = Path("/opt/data/projects/research_synthesis/marketing/analytics")
+OUT_DIR     = Path("/opt/data/agentic-os-root/workspace/research_synthesis/marketing/analytics")
 COOKIE_FILE = OUT_DIR / ".payhip_session.json"
 TZ          = "America/Edmonton"
 

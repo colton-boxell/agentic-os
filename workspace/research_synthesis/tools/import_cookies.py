@@ -16,7 +16,7 @@ import sys
 import time
 from pathlib import Path
 
-OUT_DIR     = Path("/opt/data/projects/research_synthesis/marketing/analytics")
+OUT_DIR     = Path("/opt/data/agentic-os-root/workspace/research_synthesis/marketing/analytics")
 COOKIE_FILE = OUT_DIR / ".payhip_session.json"
 
 OUT_DIR.mkdir(parents=True, exist_ok=True)

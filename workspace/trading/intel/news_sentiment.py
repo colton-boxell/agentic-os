@@ -6,7 +6,7 @@ per ticker using a financial keyword lexicon, and writes sentiment_state.json
 in the exact format strategy.py's _sentiment() method expects.
 
 Run as a cron every 10 minutes (matching OpenAlice's collection interval):
-  */10 * * * * cd /opt/data/projects/trading && python news_sentiment.py
+  */10 * * * * cd /opt/data/agentic-os-root/workspace/trading && python news_sentiment.py
 
 Or call once before a manual strategy cycle:
   python news_sentiment.py && python strategy.py --once

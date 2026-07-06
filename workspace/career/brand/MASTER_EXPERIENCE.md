@@ -44,7 +44,7 @@
 - Copy the exact phrasing from the posting. If the posting says "lockout/tagout," the resume must say "lockout/tagout" — not "LOTO" alone (include both).
 - If the posting says "three-phase power systems," that exact phrase must appear — not "3-phase" or "3φ."
 - Target keyword density: every hard-skill keyword from the posting appears at least once in Technical Skills and ideally once more in an experience bullet.
-- Use the keyword library in `/opt/data/projects/career/market/MEMORY.md` as the standing source for Alberta-specific posting language.
+- Use the keyword library in `/opt/data/agentic-os-root/memory/agents/career.priya.md` as the standing source for Alberta-specific posting language.
 - Never keyword-stuff in a block at the bottom — weave keywords into bullets where they are truthful and specific.
 
 ---

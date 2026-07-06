@@ -1,9 +1,11 @@
 #!/bin/bash
 # Script to check for new files in raw directory and run finance pipeline if new files are present
 
-RAW_DIR="/opt/data/projects/accounting_and_forecast_new/raw"
-PROCESSED_LIST="/opt/data/projects/accounting_and_forecast_new/processed_files.txt"
-LOG_FILE="/opt/data/projects/accounting_and_forecast_new/logs/raw_check.log"
+OS_ROOT="${OS_ROOT:-/opt/data/agentic-os-root}"
+PROJ_DIR="$OS_ROOT/workspace/accounting_and_forecast_new"
+RAW_DIR="$PROJ_DIR/raw"
+PROCESSED_LIST="$PROJ_DIR/processed_files.txt"
+LOG_FILE="$PROJ_DIR/logs/raw_check.log"
 HERMES_LAST_RUN="/tmp/finance_hermes_last_run"
 MIN_INTERVAL=300  # 5 minutes in seconds
 
@@ -46,7 +48,7 @@ if [ -n "$NEW_FILES" ]; then
     echo "$(date): New files detected:" >> "$LOG_FILE"
     echo "$NEW_FILES" >> "$LOG_FILE"
     # Run the finance pipeline
-    cd /opt/data/projects/accounting_and_forecast_new && ./run_pipeline.sh >> "$LOG_FILE" 2>&1
+    cd "$PROJ_DIR" && ./run_pipeline.sh >> "$LOG_FILE" 2>&1
     PIPELINE_EXIT_CODE=$?
     if [ $PIPELINE_EXIT_CODE -eq 0 ]; then
         echo "$(date): Pipeline run completed successfully." >> "$LOG_FILE"

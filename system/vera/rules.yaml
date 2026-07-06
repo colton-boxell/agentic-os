@@ -67,7 +67,7 @@ rules:
       timezone: America/Edmonton
     action:
       type: trigger_script
-      script: /opt/data/projects/scripts/career_market_search.sh
+      script: /opt/data/agentic-os-root/workspace/scripts/career_market_search.sh
       agent: career.priya
     reason: "Priya output stale past search window"
     throttle_minutes: 120
@@ -82,7 +82,7 @@ rules:
       target_stale_hours: 20
     action:
       type: trigger_script
-      script: /opt/data/projects/scripts/jordan_market_review.sh
+      script: /opt/data/agentic-os-root/workspace/scripts/jordan_market_review.sh
       agent: career.jordan
     reason: "Priya succeeded and Jordan brief is missing"
     throttle_minutes: 30

@@ -1,8 +1,8 @@
 name: Finance Pipeline
 role: Personal Finance Aggregation & Analysis
 agent_id: finance.pipeline
-project: accounting_and_forecast
-soul: /opt/data/projects/accounting_and_forecast/SOUL.md
+project: accounting_and_forecast_new
+soul: /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/SOUL.md
 memory: null
 authority: read_only_advisory
 capabilities:

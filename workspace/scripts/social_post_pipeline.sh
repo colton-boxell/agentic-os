@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # social_post_pipeline.sh — Every-other-day LinkedIn post consensus pipeline
 # Alex Reyes selects draft → 5 agents review → synthesis → latest_queued_post.md
-# Cron: 30 5 */2 * * /opt/data/projects/scripts/social_post_pipeline.sh >> /opt/data/agentic-os-root/system/logs/social_post_pipeline.log 2>&1
+# Cron: 30 5 */2 * * ${WORKSPACE}/scripts/social_post_pipeline.sh >> /opt/data/agentic-os-root/system/logs/social_post_pipeline.log 2>&1
 set -euo pipefail
 
 export HERMES_HOME="/opt/data"
 OS_ROOT="${OS_ROOT:-${HERMES_HOME}/agentic-os-root}"
+WORKSPACE="${WORKSPACE:-$OS_ROOT/workspace}"
 HERMES_BIN="${HERMES_BIN:-/opt/hermes/.venv/bin/hermes}"
 TODAY=$(TZ=America/Edmonton date +%Y-%m-%d)
-RS_ROOT="/opt/data/projects/research_synthesis"
+RS_ROOT="${WORKSPACE}/research_synthesis"
 DRAFTS_DIR="$RS_ROOT/marketing/social_media/drafts"
 USED_DIR="$DRAFTS_DIR/used"
 OUTPUT_FILE="$RS_ROOT/marketing/social_media/latest_queued_post.md"
