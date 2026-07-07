@@ -120,3 +120,70 @@ def restore_locked(text, blocks):
     if dropped:
         text = text.rstrip() + "\n\n## Human-locked (restored)\n\n" + "\n\n".join(dropped) + "\n"
     return text
+
+
+_RULES_BLOCK = """RULES:
+- Output ONLY the TODO.md markdown. No preamble, no code fences.
+- Keep any line matching <<<HUMAN_LOCKED_BLOCK_N>>> EXACTLY as-is, on its own line.
+- Base every checklist item on the FACTS given. Do not invent files or state.
+- Sections in order: Goal, Autonomy checklist (each item ✓ or ✗ with the fact),
+  Next actions (ordered path to end-to-end autonomy), Blockers.
+"""
+
+
+def build_project_prompt(project, goal_text, todo_stripped, audit):
+    facts = json.dumps(audit, indent=2)
+    return (
+        "You are Iris, a terse systems-planning analyst. Write the TODO.md for "
+        "project '{0}'.\n\n".format(project)
+        + "GOAL (from GOALS.md):\n{0}\n\n".format(goal_text.strip() or "(undefined)")
+        + "VERIFIED FILESYSTEM FACTS (the autonomy audit):\n{0}\n\n".format(facts)
+        + "CURRENT TODO (for continuity; may contain locked-block sentinels):\n"
+        + "{0}\n\n".format(todo_stripped.strip() or "(none)")
+        + "'Done' for this project = pipeline runs end-to-end on its own: script "
+        "executable, agent registered, schedule present (or intentionally null), "
+        "output produced on a fresh cadence, logs clean.\n\n"
+        + _RULES_BLOCK
+    )
+
+
+def build_global_prompt(goals_text, todo_stripped, stream_rollup):
+    return (
+        "You are Iris, a terse systems-planning analyst. Write the GLOBAL "
+        "portfolio docs/TODO.md.\n\n"
+        + "PORTFOLIO GOALS (from GOALS.md):\n{0}\n\n".format(goals_text.strip() or "(undefined)")
+        + "PER-STREAM STATUS (verified filesystem roll-up):\n{0}\n\n".format(stream_rollup)
+        + "CURRENT TODO (preserve locked-block sentinels verbatim):\n{0}\n\n".format(
+            todo_stripped.strip() or "(none)")
+        + "'Done' at portfolio level = each stream both produces AND measures "
+        "revenue autonomously.\n\n"
+        + _RULES_BLOCK
+    )
+
+
+def call_hermes(prompt, model):
+    hermes_bin = os.environ.get("HERMES_BIN", "/opt/hermes/.venv/bin/hermes")
+    env = {**os.environ, "HERMES_HOME": os.environ.get("HERMES_HOME", "/opt/data")}
+    proc = subprocess.run(
+        [hermes_bin, "-m", model, "-z", prompt],
+        env=env, capture_output=True, text=True, timeout=600)
+    if proc.returncode != 0:
+        raise RuntimeError("hermes failed ({0}): {1}".format(proc.returncode, proc.stderr[-500:]))
+    return proc.stdout.strip()
+
+
+def git_snapshot(os_root, rel_path, label):
+    subprocess.run(["git", "-C", os_root, "add", rel_path], check=False,
+                   capture_output=True)
+    subprocess.run(
+        ["git", "-C", os_root, "commit", "-q", "-m",
+         "iris: snapshot {0} before rewrite".format(label), "--only", rel_path],
+        check=False, capture_output=True)
+
+
+def write_todo(os_root, rel_path, content, label):
+    target = Path(os_root) / rel_path
+    if target.exists():
+        git_snapshot(os_root, rel_path, label)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content if content.endswith("\n") else content + "\n")

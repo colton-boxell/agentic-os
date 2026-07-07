@@ -1,4 +1,4 @@
-import os, sys, tempfile, json, time, pathlib
+import os, sys, tempfile, json, time, pathlib, subprocess
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "system", "scripts"))
 import iris_plan
 
@@ -73,9 +73,43 @@ def test_locked_restore_when_llm_drops_sentinel():
     assert "Human-locked (restored)" in restored
     print("test_locked_restore_when_llm_drops_sentinel PASS")
 
+def test_prompt_contains_facts_and_rules():
+    audit = {"project": "demo", "project_yaml": True, "goals_present": True,
+             "todo_present": False,
+             "agents": {"demo.agent": {"script_path": "/s.sh",
+                        "script_executable": False, "scheduled": False,
+                        "output_dir": "/d", "output_fresh": False,
+                        "log_recent_success": False, "soul_present": True,
+                        "memory_present": True}}}
+    p = iris_plan.build_project_prompt("demo", "reach autonomy", "old todo", audit)
+    assert "demo.agent" in p
+    assert "script_executable" in p or "executable" in p
+    assert "human-locked" in p.lower() or "HUMAN_LOCKED" in p
+    assert "reach autonomy" in p
+    print("test_prompt_contains_facts_and_rules PASS")
+
+def test_write_todo_snapshots_and_writes(tmp_is_git=True):
+    with tempfile.TemporaryDirectory() as root:
+        subprocess.run(["git", "-C", root, "init", "-q"], check=True)
+        subprocess.run(["git", "-C", root, "config", "user.email", "t@t"], check=True)
+        subprocess.run(["git", "-C", root, "config", "user.name", "t"], check=True)
+        _mk(root, "docs/TODO.md", "original\n")
+        subprocess.run(["git", "-C", root, "add", "-A"], check=True)
+        subprocess.run(["git", "-C", root, "commit", "-q", "-m", "init"], check=True)
+        # mutate uncommitted, then write_todo must snapshot before overwrite
+        (pathlib.Path(root) / "docs/TODO.md").write_text("uncommitted change\n")
+        iris_plan.write_todo(root, "docs/TODO.md", "brand new\n", "global")
+        assert (pathlib.Path(root) / "docs/TODO.md").read_text() == "brand new\n"
+        log = subprocess.run(["git", "-C", root, "log", "--oneline"],
+                             capture_output=True, text=True).stdout
+        assert "snapshot" in log  # pre-write state was committed
+        print("test_write_todo_snapshots_and_writes PASS")
+
 if __name__ == "__main__":
     test_audit_project_reports_facts()
     test_layer_is_stale()
     test_locked_roundtrip()
     test_locked_restore_when_llm_drops_sentinel()
+    test_prompt_contains_facts_and_rules()
+    test_write_todo_snapshots_and_writes()
     print("ALL PASS")
