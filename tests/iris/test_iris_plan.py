@@ -23,6 +23,7 @@ def test_audit_project_reports_facts():
             "project": "demo",
             "automation": {"script": script, "schedule": "0 8 * * *"},
             "output_dir": os.path.join(root, "data/demo"),
+            "log": os.path.join(root, "system/logs/demo.agent.log"),
         }}}
         a = iris_plan.audit_project(root, "demo", manifest)
         assert a["project_yaml"] is True
@@ -32,6 +33,7 @@ def test_audit_project_reports_facts():
         assert ag["script_executable"] is True
         assert ag["scheduled"] is True
         assert ag["output_fresh"] is True
+        assert ag["log_recent_success"] is True
         print("test_audit_project_reports_facts PASS")
 
 if __name__ == "__main__":
