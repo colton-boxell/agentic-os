@@ -1,3 +1,7 @@
+<!-- human-locked -->
+HUMAN NOTE 4711: park-by date is 2026-07-18. DO NOT REGENERATE THIS LINE.
+<!-- /human-locked -->
+
 #Goal — Amazon Storefront
 
 Ship one profitable FBA listing (real margin math clearing FBA fees) or park the
