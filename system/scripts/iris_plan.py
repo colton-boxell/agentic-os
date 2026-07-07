@@ -269,6 +269,19 @@ def plan_global(os_root, manifest, model, dry_run, force):
     return "written"
 
 
+def _stamp_state(os_root, key):
+    p = Path(os_root) / "system" / "vera" / "state.json"
+    try:
+        state = json.loads(p.read_text()) if p.exists() else {}
+    except Exception:
+        state = {}
+    state[key] = time.time()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(state, indent=2))
+    tmp.replace(p)
+
+
 def parse_args(argv):
     ap = argparse.ArgumentParser(prog="iris_plan")
     ap.add_argument("project", nargs="?", default=None)
@@ -301,6 +314,8 @@ def main(argv):
                                                       model, ns.dry_run, ns.force)))
         for name, r in results:
             print("iris: {0} -> {1}".format(name, r))
+        if not ns.dry_run and results:
+            _stamp_state(os_root, "iris_last_plan")
         return 0
     except Exception as e:
         print("iris: ERROR {0}".format(e), file=sys.stderr)

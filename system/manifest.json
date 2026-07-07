@@ -750,6 +750,25 @@
         "log": "system/logs/ingest_vectors.log"
       },
       "status": "active"
+    },
+    "system.iris": {
+      "name": "Iris \u2014 Planner",
+      "project": "orchestrator",
+      "soul": "/opt/data/agentic-os-root/workspace/orchestrator/iris/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/system.iris.md",
+      "capabilities": [
+        "goal_decomposition",
+        "filesystem_gap_analysis",
+        "todo_synthesis",
+        "autonomy_wiring_audit",
+        "portfolio_milestone_tracking"
+      ],
+      "status": "active",
+      "automation": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/iris_plan.sh",
+        "schedule": null,
+        "log": "system/logs/system.iris.log"
+      }
     }
   },
   "data_domains": {

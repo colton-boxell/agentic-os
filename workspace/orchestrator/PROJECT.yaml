@@ -1,23 +1,46 @@
-agent_id: system.vera
-name: Vera — Orchestrator
+name: orchestrator
 data_domain: vera
-soul: SOUL.md
-memory: MEMORY.md
-learnings: LEARNINGS.md
-capabilities:
-  - system_orchestration
-  - agent_triggering
-  - failure_diagnosis
-  - cross_agent_synthesis
-  - health_reporting
-  - learnings_routing
-boundaries:
-  - no_soul_modification
-  - no_script_modification
-  - no_external_platform_triggers
-  - no_live_capital_triggers
-schedule: "*/10 6-14 * * *"
-script: /opt/data/agentic-os-root/workspace/scripts/orchestrator.sh
-tools:
-  - hermes_plain
-status: active
+agents:
+  - agent_id: system.vera
+    name: Vera — Orchestrator
+    soul: SOUL.md
+    memory: MEMORY.md
+    learnings: LEARNINGS.md
+    capabilities:
+      - system_orchestration
+      - agent_triggering
+      - failure_diagnosis
+      - cross_agent_synthesis
+      - health_reporting
+      - learnings_routing
+    boundaries:
+      - no_soul_modification
+      - no_script_modification
+      - no_external_platform_triggers
+      - no_live_capital_triggers
+    schedule: "*/10 6-14 * * *"
+    script: /opt/data/agentic-os-root/workspace/scripts/orchestrator.sh
+    tools:
+      - hermes_plain
+    status: active
+  - agent_id: system.iris
+    name: Iris — Planner
+    soul: iris/SOUL.md
+    memory: /opt/data/agentic-os-root/memory/agents/system.iris.md
+    learnings: /opt/data/agentic-os-root/memory/agents/system.iris.learnings.md
+    capabilities:
+      - goal_decomposition
+      - filesystem_gap_analysis
+      - todo_synthesis
+      - autonomy_wiring_audit
+      - portfolio_milestone_tracking
+    boundaries:
+      - no_soul_modification
+      - writes_only_todo_and_own_memory
+      - advisory_on_spend_and_publish
+      - free_tier_models_only
+      - preserve_human_locked_blocks
+    script: /opt/data/agentic-os-root/workspace/scripts/iris_plan.sh
+    tools:
+      - hermes_plain
+    status: active

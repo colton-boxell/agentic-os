@@ -117,6 +117,9 @@ def main() -> int:
         auto = agent.get("automation")
         if not auto or not auto.get("script"):
             continue
+        # schedule: null means intentionally unscheduled — skip scheduler checks
+        if auto.get("schedule") is None:
+            continue
         job = jobs_by_script.get(auto["script"])
         if job is None:
             issues.append(

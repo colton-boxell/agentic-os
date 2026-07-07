@@ -156,3 +156,16 @@ rules:
       type: hermes_workflow
       workflow: agent_health_report
     reason: "Monthly health report due"
+
+  - id: iris_replan
+    priority: 8
+    trigger:
+      type: state_age
+      state_key: iris_last_plan
+      max_age_hours: 24
+    action:
+      type: trigger_script
+      agent: system.iris
+      script: /opt/data/agentic-os-root/workspace/scripts/iris_plan.sh
+    reason: "Daily TODO reconcile — Iris re-audits goals vs filesystem; no-ops on fresh layers"
+    throttle_minutes: 720
