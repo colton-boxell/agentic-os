@@ -85,6 +85,26 @@ LOCKED_RE = re.compile(
     r"<!--\s*human-locked\s*-->.*?<!--\s*/human-locked\s*-->", re.DOTALL)
 
 
+def global_is_stale(os_root, manifest, force):
+    """Global reconciles only when portfolio state changed: force, root GOALS.md
+    newer than docs/TODO.md, or any project TODO newer than docs/TODO.md."""
+    if force:
+        return True
+    root = Path(os_root)
+    todo = root / "docs" / "TODO.md"
+    if not todo.exists():
+        return True
+    todo_mtime = todo.stat().st_mtime
+    goals = root / "GOALS.md"
+    if goals.exists() and goals.stat().st_mtime >= todo_mtime:
+        return True
+    for proj in discover_projects(os_root):
+        ptodo = root / "workspace" / proj / "TODO.md"
+        if ptodo.exists() and ptodo.stat().st_mtime > todo_mtime:
+            return True
+    return False
+
+
 def layer_is_stale(goals_path, todo_path, structural_changed):
     if structural_changed:
         return True
@@ -114,7 +134,8 @@ def restore_locked(text, blocks):
     for i, block in enumerate(blocks):
         sentinel = "<<<HUMAN_LOCKED_BLOCK_{0}>>>".format(i)
         if sentinel in text:
-            text = text.replace(sentinel, block)
+            text = text.replace(sentinel, block, 1)
+            text = text.replace(sentinel, "")   # strip stray duplicate sentinels
         else:
             dropped.append(block)
     if dropped:
@@ -178,10 +199,19 @@ def git_snapshot(os_root, rel_path, label):
     if r.returncode != 0:
         raise RuntimeError("git add failed for {0}: {1}".format(
             rel_path, r.stderr.decode(errors="ignore")[-300:]))
-    subprocess.run(
+    # Nothing staged for this path -> nothing to snapshot (clean no-op).
+    staged = subprocess.run(
+        ["git", "-C", os_root, "diff", "--cached", "--quiet", "--", rel_path],
+        check=False)
+    if staged.returncode == 0:
+        return
+    c = subprocess.run(
         ["git", "-C", os_root, "commit", "-q", "-m",
          "iris: snapshot {0} before rewrite".format(label), "--only", rel_path],
         check=False, capture_output=True)
+    if c.returncode != 0:
+        raise RuntimeError("git commit (snapshot) failed for {0}: {1}".format(
+            rel_path, c.stderr.decode(errors="ignore")[-300:]))
 
 
 def write_todo(os_root, rel_path, content, label):
@@ -253,9 +283,9 @@ def plan_global(os_root, manifest, model, dry_run, force):
     todo_path = Path(os_root) / "docs" / "TODO.md"
     if not goals_path.exists() or goals_path.read_text(errors="ignore").strip() == "":
         return "undefined"
-    # Global intentionally always reconciles when triggered: its rollup depends on
-    # every project's state, so a GOALS-vs-TODO mtime check is not a sufficient
-    # staleness signal. `force` is accepted for call-site symmetry with plan_project.
+    # Global reconciles only when portfolio state changed (see global_is_stale).
+    if not global_is_stale(os_root, manifest, force):
+        return "skip"
     old_todo = todo_path.read_text(errors="ignore") if todo_path.exists() else ""
     stripped, blocks = extract_locked(old_todo)
     prompt = build_global_prompt(goals_path.read_text(errors="ignore"),
@@ -298,7 +328,7 @@ def parse_args(argv):
 def main(argv):
     ns = parse_args(argv)
     os_root = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
-    model = os.environ.get("IRIS_MODEL", "deepseek/deepseek-chat-v3-0324:free")
+    model = os.environ.get("IRIS_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free")
     manifest = load_manifest(os_root)
     results = []
     try:

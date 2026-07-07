@@ -1,3 +1,4 @@
+<!-- human-locked -->
 # TODO — Portfolio priorities (written 2026-07-04)
 
 Goal of this deployment: wealth creation and lifestyle optimization. This file
@@ -112,3 +113,4 @@ Bootstrapped 2026-06-23, one research run since. Give it a deadline.
   truth. Read `system/policies/global.md` before any external action.
 - Canvas/workflow edits stage only; never auto-apply. No SOUL.md edits.
 - Anything spending money or publishing externally: propose, don't execute.
+<!-- /human-locked -->

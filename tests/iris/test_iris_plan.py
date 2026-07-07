@@ -148,6 +148,30 @@ def test_plan_project_flags_undefined_goal():
         assert r == "undefined", r
         print("test_plan_project_flags_undefined_goal PASS")
 
+def test_global_is_stale_gates_on_change():
+    with tempfile.TemporaryDirectory() as root:
+        _mk(root, "GOALS.md", "# g", mtime=1000)
+        _mk(root, "docs/TODO.md", "# t", mtime=2000)
+        m = {"agents": {}}
+        assert iris_plan.global_is_stale(root, m, False) is False   # nothing newer
+        assert iris_plan.global_is_stale(root, m, True) is True     # force
+        os.utime(pathlib.Path(root)/"GOALS.md", (3000, 3000))
+        assert iris_plan.global_is_stale(root, m, False) is True    # goals newer
+        os.utime(pathlib.Path(root)/"GOALS.md", (1000, 1000))
+        _mk(root, "workspace/demo/PROJECT.yaml", "name: demo")
+        _mk(root, "workspace/demo/TODO.md", "# p", mtime=5000)
+        assert iris_plan.global_is_stale(root, m, False) is True    # a project TODO newer
+        print("test_global_is_stale_gates_on_change PASS")
+
+def test_restore_locked_replaces_sentinel_once():
+    _, blocks = iris_plan.extract_locked(
+        "x\n<!-- human-locked -->\nkeep me once\n<!-- /human-locked -->\n")
+    dup = "<<<HUMAN_LOCKED_BLOCK_0>>>\n<<<HUMAN_LOCKED_BLOCK_0>>>\n"
+    out = iris_plan.restore_locked(dup, blocks)
+    assert out.count("keep me once") == 1, out
+    assert "<<<HUMAN_LOCKED_BLOCK_0>>>" not in out, out
+    print("test_restore_locked_replaces_sentinel_once PASS")
+
 if __name__ == "__main__":
     test_audit_project_reports_facts()
     test_layer_is_stale()
@@ -159,4 +183,6 @@ if __name__ == "__main__":
     test_discover_projects_excludes_reserved()
     test_main_zero_arg_is_all()
     test_plan_project_flags_undefined_goal()
+    test_global_is_stale_gates_on_change()
+    test_restore_locked_replaces_sentinel_once()
     print("ALL PASS")
