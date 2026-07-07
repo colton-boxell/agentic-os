@@ -253,9 +253,9 @@ def plan_global(os_root, manifest, model, dry_run, force):
     todo_path = Path(os_root) / "docs" / "TODO.md"
     if not goals_path.exists() or goals_path.read_text(errors="ignore").strip() == "":
         return "undefined"
-    if not force and not layer_is_stale(str(goals_path), str(todo_path), True):
-        # global uses structural_changed=True so it always reconciles when nudged
-        pass
+    # Global intentionally always reconciles when triggered: its rollup depends on
+    # every project's state, so a GOALS-vs-TODO mtime check is not a sufficient
+    # staleness signal. `force` is accepted for call-site symmetry with plan_project.
     old_todo = todo_path.read_text(errors="ignore") if todo_path.exists() else ""
     stripped, blocks = extract_locked(old_todo)
     prompt = build_global_prompt(goals_path.read_text(errors="ignore"),
@@ -299,12 +299,12 @@ def main(argv):
         elif ns.project:
             results.append((ns.project, plan_project(os_root, ns.project, manifest,
                                                       model, ns.dry_run, ns.force)))
+        for name, r in results:
+            print("iris: {0} -> {1}".format(name, r))
+        return 0
     except Exception as e:
         print("iris: ERROR {0}".format(e), file=sys.stderr)
         return 1
-    for name, r in results:
-        print("iris: {0} -> {1}".format(name, r))
-    return 0
 
 
 if __name__ == "__main__":

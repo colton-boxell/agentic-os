@@ -119,6 +119,7 @@ def test_write_todo_refuses_overwrite_when_snapshot_fails():
         assert target.read_text() == "precious original\n", "file must be untouched"
         print("test_write_todo_refuses_overwrite_when_snapshot_fails PASS")
 
+
 def test_discover_projects_excludes_reserved():
     with tempfile.TemporaryDirectory() as root:
         _mk(root, "workspace/alpha/PROJECT.yaml", "name: alpha")
@@ -128,6 +129,7 @@ def test_discover_projects_excludes_reserved():
         assert got == ["alpha"], got
         print("test_discover_projects_excludes_reserved PASS")
 
+
 def test_main_zero_arg_is_all():
     ns = iris_plan.parse_args([])
     assert ns.all is True and ns.project is None and ns.glob is False
@@ -136,6 +138,7 @@ def test_main_zero_arg_is_all():
     ns3 = iris_plan.parse_args(["trading"])
     assert ns3.project == "trading" and ns3.all is False
     print("test_main_zero_arg_is_all PASS")
+
 
 def test_plan_project_flags_undefined_goal():
     with tempfile.TemporaryDirectory() as root:
