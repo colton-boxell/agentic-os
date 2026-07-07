@@ -1,19 +1,16 @@
+# Goal— Amazon Storefront
+
+Ship one profitable FBA listing (real margin math clearing FBA fees) or park the project by the decision gate. The automation loop is "done" when storefront.scout produces a weekly shortlist with verified margins end-to-end on its cron with no manual step.
+
 <!-- human-locked -->
 HUMAN NOTE 4711: park-by date is 2026-07-18. DO NOT REGENERATE THIS LINE.
 <!-- /human-locked -->
-
-#Goal — Amazon Storefront
-
-Ship one profitable FBA listing (real margin math clearing FBA fees) or park the
-project by the decision gate. The automation loop is "done" when storefront.scout
-produces a weekly shortlist with verified margins end-to-end on its cron with no
-manual step.
 
 ## Autonomy checklist
 
 - ✓ Project YAML exists (project_yaml: true)
 - ✓ GOALS.md present (goals_present: true)
-- ✗ TODO.md missing (todo_present: false)
+- ✓ TODO.md present (todo_present: true)
 - ✓ Agent storefront.scout registered (soul_present: true, memory_present: true)
 - ✓ Script exists at /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh (script_path present)
 - ✓ Script executable (script_executable: true)
