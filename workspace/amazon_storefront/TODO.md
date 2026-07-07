@@ -11,7 +11,7 @@ HUMAN NOTE 4711: park-by date is 2026-07-18. DO NOT REGENERATE THIS LINE.
 - ✓ Project YAML exists (project_yaml: true)
 - ✓ GOALS.md present (goals_present: true)
 - ✓ TODO.md present (todo_present: true)
-- ✓ Agent storefront.scout registered (soul_present: true, memory_present: true)
+- ✓ Agent storefront.scout registered (soul_present: true, memory_ memory_present: true)
 - ✓ Script exists at /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh (script_path present)
 - ✓ Script executable (script_executable: true)
 - ✓ Scheduled on cron (scheduled: true)
@@ -21,11 +21,11 @@ HUMAN NOTE 4711: park-by date is 2026-07-18. DO NOT REGENERATE THIS LINE.
 
 ## Next actions
 
-1. Create output_dir for storefront.scout (e.g., /opt/data/agentic-os-root/workspace/outputs/amazon_storefront/) and wire it into the agent config
+1. Create output_dir for storefront.scout (e.g. /opt/data/agentic-os-root/workspace/outputs/amazon_storefront/) and wire it into the agent config
 2. Verify script writes structured output (JSON/CSV) to output_dir with margin math per candidate
 3. Add cron job or verify existing schedule triggers weekly shortlist generation
 4. Run one full cycle manually; confirm output_fresh becomes true and margins clear FBA fees
-5. If margins never clear after 3-4 weeks of data, add decision gate to park project
+5. If margins never clear after 3-4 weeks of data add decision gate to park project
 
 ## Blockers
 
