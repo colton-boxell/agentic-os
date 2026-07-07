@@ -190,3 +190,122 @@ def write_todo(os_root, rel_path, content, label):
         git_snapshot(os_root, rel_path, label)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(content if content.endswith("\n") else content + "\n")
+
+
+EXCLUDED = {"scripts", "graphify-out", "curiosity_physics",
+            "fractal-reflectarray-explorer", "accounting_and_forecast_logs",
+            "accounting_and_forecast_raw"}
+
+
+def discover_projects(os_root):
+    ws = Path(os_root) / "workspace"
+    out = []
+    if not ws.is_dir():
+        return out
+    for d in ws.iterdir():
+        if d.is_dir() and d.name not in EXCLUDED and (d / "PROJECT.yaml").exists():
+            out.append(d.name)
+    return out
+
+
+def roll_up_streams(os_root, manifest):
+    lines = []
+    for proj in sorted(discover_projects(os_root)):
+        a = audit_project(os_root, proj, manifest)
+        wired = sum(1 for ag in a["agents"].values() if ag["script_executable"])
+        fresh = any(ag["output_fresh"] for ag in a["agents"].values())
+        lines.append(
+            "- {0}: {1} agent(s), {2} wired, output_fresh={3}, goals={4}".format(
+                proj, len(a["agents"]), wired, fresh, a["goals_present"]))
+    return "\n".join(lines) if lines else "(no projects)"
+
+
+def plan_project(os_root, project, manifest, model, dry_run, force):
+    proj_dir = Path(os_root) / "workspace" / project
+    goals_path = proj_dir / "GOALS.md"
+    todo_path = proj_dir / "TODO.md"
+    if not goals_path.exists() or goals_path.read_text(errors="ignore").strip() == "":
+        msg = ("# TODO — {0}\n\n> ⚠ goal undefined: create "
+               "workspace/{0}/GOALS.md. Iris will not invent one.\n".format(project))
+        if dry_run:
+            print(msg)
+            return "undefined"
+        write_todo(os_root, "workspace/{0}/TODO.md".format(project), msg, project)
+        return "undefined"
+    if not force and not layer_is_stale(str(goals_path), str(todo_path), False):
+        return "skip"
+    audit = audit_project(os_root, project, manifest)
+    old_todo = todo_path.read_text(errors="ignore") if todo_path.exists() else ""
+    stripped, blocks = extract_locked(old_todo)
+    prompt = build_project_prompt(project, goals_path.read_text(errors="ignore"),
+                                  stripped, audit)
+    generated = call_hermes(prompt, model)
+    final = restore_locked(generated, blocks)
+    if dry_run:
+        print(final)
+        return "dry"
+    write_todo(os_root, "workspace/{0}/TODO.md".format(project), final, project)
+    return "written"
+
+
+def plan_global(os_root, manifest, model, dry_run, force):
+    goals_path = Path(os_root) / "GOALS.md"
+    todo_path = Path(os_root) / "docs" / "TODO.md"
+    if not goals_path.exists() or goals_path.read_text(errors="ignore").strip() == "":
+        return "undefined"
+    if not force and not layer_is_stale(str(goals_path), str(todo_path), True):
+        # global uses structural_changed=True so it always reconciles when nudged
+        pass
+    old_todo = todo_path.read_text(errors="ignore") if todo_path.exists() else ""
+    stripped, blocks = extract_locked(old_todo)
+    prompt = build_global_prompt(goals_path.read_text(errors="ignore"),
+                                 stripped, roll_up_streams(os_root, manifest))
+    generated = call_hermes(prompt, model)
+    final = restore_locked(generated, blocks)
+    if dry_run:
+        print(final)
+        return "dry"
+    write_todo(os_root, "docs/TODO.md", final, "global")
+    return "written"
+
+
+def parse_args(argv):
+    ap = argparse.ArgumentParser(prog="iris_plan")
+    ap.add_argument("project", nargs="?", default=None)
+    ap.add_argument("--global", dest="glob", action="store_true")
+    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--dry-run", dest="dry_run", action="store_true")
+    ap.add_argument("--force", action="store_true")
+    ns = ap.parse_args(argv)
+    if not ns.glob and not ns.all and ns.project is None:
+        ns.all = True  # zero-arg == --all (Vera calls with no args)
+    return ns
+
+
+def main(argv):
+    ns = parse_args(argv)
+    os_root = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
+    model = os.environ.get("IRIS_MODEL", "deepseek/deepseek-chat-v3-0324:free")
+    manifest = load_manifest(os_root)
+    results = []
+    try:
+        if ns.glob or ns.all:
+            results.append(("global", plan_global(os_root, manifest, model,
+                                                   ns.dry_run, ns.force)))
+        if ns.all:
+            for proj in discover_projects(os_root):
+                results.append((proj, plan_project(os_root, proj, manifest, model,
+                                                    ns.dry_run, ns.force)))
+        elif ns.project:
+            results.append((ns.project, plan_project(os_root, ns.project, manifest,
+                                                      model, ns.dry_run, ns.force)))
+    except Exception as e:
+        print("iris: ERROR {0}".format(e), file=sys.stderr)
+        return 1
+    for name, r in results:
+        print("iris: {0} -> {1}".format(name, r))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

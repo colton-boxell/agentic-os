@@ -119,6 +119,32 @@ def test_write_todo_refuses_overwrite_when_snapshot_fails():
         assert target.read_text() == "precious original\n", "file must be untouched"
         print("test_write_todo_refuses_overwrite_when_snapshot_fails PASS")
 
+def test_discover_projects_excludes_reserved():
+    with tempfile.TemporaryDirectory() as root:
+        _mk(root, "workspace/alpha/PROJECT.yaml", "name: alpha")
+        _mk(root, "workspace/scripts/PROJECT.yaml", "name: scripts")  # excluded
+        _mk(root, "workspace/beta/README.md", "x")  # no PROJECT.yaml
+        got = sorted(iris_plan.discover_projects(root))
+        assert got == ["alpha"], got
+        print("test_discover_projects_excludes_reserved PASS")
+
+def test_main_zero_arg_is_all():
+    ns = iris_plan.parse_args([])
+    assert ns.all is True and ns.project is None and ns.glob is False
+    ns2 = iris_plan.parse_args(["--global"])
+    assert ns2.glob is True and ns2.all is False
+    ns3 = iris_plan.parse_args(["trading"])
+    assert ns3.project == "trading" and ns3.all is False
+    print("test_main_zero_arg_is_all PASS")
+
+def test_plan_project_flags_undefined_goal():
+    with tempfile.TemporaryDirectory() as root:
+        _mk(root, "workspace/demo/PROJECT.yaml", "name: demo")  # no GOALS.md
+        r = iris_plan.plan_project(root, "demo", {"agents": {}}, "m:free",
+                                   dry_run=True, force=False)
+        assert r == "undefined", r
+        print("test_plan_project_flags_undefined_goal PASS")
+
 if __name__ == "__main__":
     test_audit_project_reports_facts()
     test_layer_is_stale()
@@ -127,4 +153,7 @@ if __name__ == "__main__":
     test_prompt_contains_facts_and_rules()
     test_write_todo_snapshots_and_writes()
     test_write_todo_refuses_overwrite_when_snapshot_fails()
+    test_discover_projects_excludes_reserved()
+    test_main_zero_arg_is_all()
+    test_plan_project_flags_undefined_goal()
     print("ALL PASS")
