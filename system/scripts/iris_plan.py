@@ -173,8 +173,11 @@ def call_hermes(prompt, model):
 
 
 def git_snapshot(os_root, rel_path, label):
-    subprocess.run(["git", "-C", os_root, "add", rel_path], check=False,
-                   capture_output=True)
+    r = subprocess.run(["git", "-C", os_root, "add", rel_path],
+                       check=False, capture_output=True)
+    if r.returncode != 0:
+        raise RuntimeError("git add failed for {0}: {1}".format(
+            rel_path, r.stderr.decode(errors="ignore")[-300:]))
     subprocess.run(
         ["git", "-C", os_root, "commit", "-q", "-m",
          "iris: snapshot {0} before rewrite".format(label), "--only", rel_path],

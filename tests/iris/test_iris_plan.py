@@ -105,6 +105,20 @@ def test_write_todo_snapshots_and_writes(tmp_is_git=True):
         assert "snapshot" in log  # pre-write state was committed
         print("test_write_todo_snapshots_and_writes PASS")
 
+def test_write_todo_refuses_overwrite_when_snapshot_fails():
+    with tempfile.TemporaryDirectory() as root:  # NOT a git repo
+        target = pathlib.Path(root) / "docs/TODO.md"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("precious original\n")
+        raised = False
+        try:
+            iris_plan.write_todo(root, "docs/TODO.md", "overwrite\n", "global")
+        except RuntimeError:
+            raised = True
+        assert raised, "expected RuntimeError when snapshot cannot commit"
+        assert target.read_text() == "precious original\n", "file must be untouched"
+        print("test_write_todo_refuses_overwrite_when_snapshot_fails PASS")
+
 if __name__ == "__main__":
     test_audit_project_reports_facts()
     test_layer_is_stale()
@@ -112,4 +126,5 @@ if __name__ == "__main__":
     test_locked_restore_when_llm_drops_sentinel()
     test_prompt_contains_facts_and_rules()
     test_write_todo_snapshots_and_writes()
+    test_write_todo_refuses_overwrite_when_snapshot_fails()
     print("ALL PASS")
