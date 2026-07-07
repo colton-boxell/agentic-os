@@ -79,3 +79,44 @@ def _output_fresh(out_dir):
         return False
     newest = max(e.stat().st_mtime for e in entries)
     return (time.time() - newest) < OUTPUT_FRESH_DAYS * 86400
+
+
+LOCKED_RE = re.compile(
+    r"<!--\s*human-locked\s*-->.*?<!--\s*/human-locked\s*-->", re.DOTALL)
+
+
+def layer_is_stale(goals_path, todo_path, structural_changed):
+    if structural_changed:
+        return True
+    todo = Path(todo_path)
+    if not todo.exists():
+        return True
+    goals = Path(goals_path)
+    if not goals.exists():
+        return False  # no goal -> caller flags "undefined", not a rewrite
+    return goals.stat().st_mtime >= todo.stat().st_mtime
+
+
+def extract_locked(text):
+    blocks = []
+
+    def _sub(m):
+        idx = len(blocks)
+        blocks.append(m.group(0))
+        return "<<<HUMAN_LOCKED_BLOCK_{0}>>>".format(idx)
+
+    stripped = LOCKED_RE.sub(_sub, text)
+    return stripped, blocks
+
+
+def restore_locked(text, blocks):
+    dropped = []
+    for i, block in enumerate(blocks):
+        sentinel = "<<<HUMAN_LOCKED_BLOCK_{0}>>>".format(i)
+        if sentinel in text:
+            text = text.replace(sentinel, block)
+        else:
+            dropped.append(block)
+    if dropped:
+        text = text.rstrip() + "\n\n## Human-locked (restored)\n\n" + "\n\n".join(dropped) + "\n"
+    return text

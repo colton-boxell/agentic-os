@@ -36,6 +36,46 @@ def test_audit_project_reports_facts():
         assert ag["log_recent_success"] is True
         print("test_audit_project_reports_facts PASS")
 
+def test_layer_is_stale():
+    with tempfile.TemporaryDirectory() as root:
+        goals = _mk(root, "GOALS.md", "# g", mtime=1000)
+        # No TODO -> stale
+        assert iris_plan.layer_is_stale(goals, os.path.join(root, "TODO.md"), False) is True
+        # TODO newer than GOALS, no structural change -> not stale
+        todo = _mk(root, "TODO.md", "# t", mtime=2000)
+        assert iris_plan.layer_is_stale(goals, todo, False) is False
+        # structural change forces stale
+        assert iris_plan.layer_is_stale(goals, todo, True) is True
+        # GOALS newer than TODO -> stale
+        os.utime(goals, (3000, 3000))
+        assert iris_plan.layer_is_stale(goals, todo, False) is True
+        print("test_layer_is_stale PASS")
+
+def test_locked_roundtrip():
+    text = ("intro\n<!-- human-locked -->\nP1 ranking do not touch\n"
+            "<!-- /human-locked -->\ntail\n")
+    stripped, blocks = iris_plan.extract_locked(text)
+    assert "P1 ranking" not in stripped
+    assert "<<<HUMAN_LOCKED_BLOCK_0>>>" in stripped
+    assert len(blocks) == 1
+    # LLM keeps sentinel -> exact restore
+    restored = iris_plan.restore_locked(stripped, blocks)
+    assert "P1 ranking do not touch" in restored
+    assert "<<<HUMAN_LOCKED_BLOCK_0>>>" not in restored
+    print("test_locked_roundtrip PASS")
+
+def test_locked_restore_when_llm_drops_sentinel():
+    _, blocks = iris_plan.extract_locked(
+        "a\n<!-- human-locked -->\nkeep me\n<!-- /human-locked -->\n")
+    generated = "brand new todo with no sentinel\n"
+    restored = iris_plan.restore_locked(generated, blocks)
+    assert "keep me" in restored
+    assert "Human-locked (restored)" in restored
+    print("test_locked_restore_when_llm_drops_sentinel PASS")
+
 if __name__ == "__main__":
     test_audit_project_reports_facts()
+    test_layer_is_stale()
+    test_locked_roundtrip()
+    test_locked_restore_when_llm_drops_sentinel()
     print("ALL PASS")
