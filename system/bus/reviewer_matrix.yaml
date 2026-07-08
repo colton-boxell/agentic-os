@@ -1,0 +1,94 @@
+# reviewer_matrix.yaml — Mandatory reviewer rules for the consult_router.
+#
+# Rules are evaluated deterministically (no LLM) in the order listed.
+# A reviewer is added to every RFC routed by consult_router.py if ANY
+# keyword trigger matches the RFC subject+body (case-insensitive).
+#
+# Fields:
+#   reviewer_id: agent_id to add as mandatory reviewer
+#   reason:      human-readable label shown in routing log
+#   trigger:     "always" OR list of keyword strings (any match = trigger)
+#
+# Ground rule: division lead is ALWAYS a mandatory reviewer (see "always" entry).
+# Spec §5.1 deterministic keywords: finance.cfo if money; legal.counsel if
+# external platform; eng.lead if new automation.
+
+mandatory_reviewers:
+
+  # Division lead is always included — consult_router resolves the actual
+  # division lead from the sender's manifest entry at runtime.
+  - reviewer_id: "__division_lead__"
+    reason: "division lead always reviews RFC from their division"
+    trigger: "always"
+
+  - reviewer_id: "finance.cfo"
+    reason: "money/budget/cost/revenue mentioned"
+    trigger:
+      - "money"
+      - "budget"
+      - "cost"
+      - "revenue"
+      - "spend"
+      - "paid"
+      - "fee"
+      - "price"
+      - "invoice"
+      - "treasury"
+      - "profit"
+      - "loss"
+      - "salary"
+      - "wage"
+      - "inference budget"
+      - "subscription"
+      - "api key"
+      - "billing"
+
+  - reviewer_id: "legal.counsel"
+    reason: "external platform / ToS / compliance / legal mentioned"
+    trigger:
+      - "external platform"
+      - "publish"
+      - "payhip"
+      - "amazon"
+      - "linkedin"
+      - "upwork"
+      - "fiverr"
+      - "mturk"
+      - "moltlaunch"
+      - "clawhub"
+      - "polymarket"
+      - "compliance"
+      - "legal"
+      - "tos"
+      - "terms of service"
+      - "contract"
+      - "wallet"
+      - "crypto"
+      - "blockchain"
+      - "gdpr"
+      - "privacy"
+      - "copyright"
+      - "ip"
+      - "intellectual property"
+      - "license"
+
+  - reviewer_id: "eng.lead"
+    reason: "new automation / script / cron / infrastructure mentioned"
+    trigger:
+      - "new automation"
+      - "new script"
+      - "cron"
+      - "schedule"
+      - "infrastructure"
+      - "deploy"
+      - "pipeline"
+      - "bus"
+      - "guardrail"
+      - "daemon"
+      - "service"
+      - "api"
+      - "database"
+      - "schema"
+      - "migration"
+      - "build"
+      - "ci"
