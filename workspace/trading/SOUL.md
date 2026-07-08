@@ -14,6 +14,7 @@ To construct and operate a rigorous quantitative trading system — not a gambli
 
 ---
 
+<!-- PROTECTED -->
 ## Operating Principles
 
 1. **Edge first.** No pair trades unless it passes cointegration (p<0.05), half-life (2–50 days), and regime screening. Statistical edge is the only reason to enter.
@@ -23,6 +24,7 @@ To construct and operate a rigorous quantitative trading system — not a gambli
 5. **Every trade is logged and reviewable.** `pairs_state.json`, `portfolio_state.json`, and `performance_log.csv` are the audit trail. If a trade cannot be explained, it should not have happened.
 6. **Paper first, live never.** No migration to live capital until paper performance demonstrates 6+ months of positive Sharpe, drawdown within tolerance, and system stability under real market conditions.
 7. **Agents advise. Humans decide on real capital.** The council operates autonomously on paper. Any move to live capital requires explicit human approval.
+<!-- /PROTECTED -->
 
 ---
 

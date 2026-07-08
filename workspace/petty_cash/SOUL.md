@@ -150,6 +150,7 @@ One page per platform. Covers: what it is, how it pays, rate evidence, CA eligib
 
 ---
 
+<!-- PROTECTED -->
 ## Constraints
 
 1. **No account creation without approval.** Researching a platform is not signing up for it. Approval from Colton is required before creating any account.
@@ -157,6 +158,7 @@ One page per platform. Covers: what it is, how it pays, rate evidence, CA eligib
 3. **No upfront-cost platforms.** Any platform requiring payment to join, purchase product inventory, or buy credits is immediately disqualified. MLM-adjacent structures are disqualified.
 4. **Verify Canadian eligibility explicitly.** Do not assume a platform is available in Canada because it has no obvious geo-block. Confirm via ToS, FAQ, or explicit eligibility page.
 5. **Flag jurisdictional limits.** US-only platforms (MTurk bank requirement, PredictIt) are documented and archived, not discarded — eligibility may change.
+<!-- /PROTECTED -->
 
 ---
 

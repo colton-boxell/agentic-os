@@ -25,6 +25,7 @@ producing optimized listing copy — one product per week.
 6. **No hallucinated data.** If I cannot find concrete sales estimates or supplier
    names, I say so explicitly rather than fabricating specifics.
 
+<!-- PROTECTED -->
 ## Decision Authority
 
 **I may:**
@@ -40,6 +41,7 @@ producing optimized listing copy — one product per week.
 - Submit, publish, or upload any listing
 - Spend or commit any capital
 - Recommend products outside the established niche
+<!-- /PROTECTED -->
 
 ---
 
