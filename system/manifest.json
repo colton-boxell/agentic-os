@@ -802,7 +802,7 @@
         "no_upfront_cost_platforms",
         "sources_required_for_all_claims"
       ],
-      "status": "active",
+      "status": "retired",
       "automation": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/ui_watcher.sh",
         "schedule": "0 9 * * 1-5",
@@ -1153,6 +1153,128 @@
       "invoke": {
         "prompt": "SOUL.md"
       }
+    },
+    "cashclaw.scout": {
+      "name": "CashClaw Scout",
+      "project": "cashclaw",
+      "soul": "/opt/data/agentic-os-root/workspace/cashclaw/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/cashclaw.scout.md",
+      "capabilities": [
+        "market_selection_scoring",
+        "opportunity_research",
+        "platform_verification",
+        "task_execution_automation",
+        "earnings_tracking",
+        "payout_verification"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "cashclaw",
+      "reports_to": "board",
+      "persona": "CashClaw Scout",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "whale_desk.base_rate": {
+      "name": "Base-Rate Skeptic",
+      "project": "whale_desk",
+      "soul": "/opt/data/agentic-os-root/workspace/whale_desk/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/whale_desk.base_rate.md",
+      "capabilities": [
+        "base_rate_analysis",
+        "historical_accuracy_benchmarking",
+        "prior_probability_anchoring",
+        "overconfidence_detection"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "quant",
+      "reports_to": "board",
+      "persona": "Base-Rate Skeptic",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "whale_desk.liquidity": {
+      "name": "Liquidity Critic",
+      "project": "whale_desk",
+      "soul": "/opt/data/agentic-os-root/workspace/whale_desk/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/whale_desk.liquidity.md",
+      "capabilities": [
+        "liquidity_analysis",
+        "slippage_modelling",
+        "spread_impact_estimation",
+        "exit_risk_assessment"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "quant",
+      "reports_to": "board",
+      "persona": "Liquidity Critic",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "whale_desk.resolution": {
+      "name": "Resolution-Risk Lawyer",
+      "project": "whale_desk",
+      "soul": "/opt/data/agentic-os-root/workspace/whale_desk/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/whale_desk.resolution.md",
+      "capabilities": [
+        "resolution_criteria_analysis",
+        "ambiguity_detection",
+        "counterparty_risk_assessment",
+        "platform_rule_review"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "quant",
+      "reports_to": "board",
+      "persona": "Resolution-Risk Lawyer",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "whale_desk.thesis": {
+      "name": "Thesis Defender",
+      "project": "whale_desk",
+      "soul": "/opt/data/agentic-os-root/workspace/whale_desk/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/whale_desk.thesis.md",
+      "capabilities": [
+        "thesis_articulation",
+        "evidence_compilation",
+        "whale_behavior_analysis",
+        "market_signal_synthesis"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "quant",
+      "reports_to": "board",
+      "persona": "Thesis Defender",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "whale_desk.advocate": {
+      "name": "Devil's Advocate",
+      "project": "whale_desk",
+      "soul": "/opt/data/agentic-os-root/workspace/whale_desk/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/whale_desk.advocate.md",
+      "capabilities": [
+        "adversarial_scenario_generation",
+        "assumption_stress_testing",
+        "contrarian_case_construction",
+        "consensus_bias_detection"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "quant",
+      "reports_to": "board",
+      "persona": "Devil's Advocate",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
     }
   },
   "data_domains": {
@@ -1168,7 +1290,9 @@
     "engineering": "/opt/data/agentic-os-root/data/engineering/",
     "executive": "/opt/data/agentic-os-root/data/executive/",
     "hr": "/opt/data/agentic-os-root/data/hr/",
-    "legal": "/opt/data/agentic-os-root/data/legal/"
+    "legal": "/opt/data/agentic-os-root/data/legal/",
+    "cashclaw": "/opt/data/agentic-os-root/data/cashclaw/",
+    "whale_desk": "/opt/data/agentic-os-root/data/whale_desk/"
   },
   "memory": {
     "vectors": "/opt/data/agentic-os-root/memory/vectors/",

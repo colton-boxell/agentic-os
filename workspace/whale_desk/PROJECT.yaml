@@ -1,0 +1,100 @@
+name: whale_desk
+data_domain: whale_desk
+
+agents:
+
+  - agent_id: whale_desk.base_rate
+    name: Base-Rate Skeptic
+    soul: SOUL.md
+    capabilities:
+      - base_rate_analysis
+      - historical_accuracy_benchmarking
+      - prior_probability_anchoring
+      - overconfidence_detection
+    boundaries:
+      - advisory_only
+      - paper_capital_only
+      - no_live_capital_without_board_approval
+    category: business
+    division: quant
+    reports_to: board
+    persona: Base-Rate Skeptic
+    invoke:
+      prompt: SOUL.md
+
+  - agent_id: whale_desk.liquidity
+    name: Liquidity Critic
+    soul: SOUL.md
+    capabilities:
+      - liquidity_analysis
+      - slippage_modelling
+      - spread_impact_estimation
+      - exit_risk_assessment
+    boundaries:
+      - advisory_only
+      - paper_capital_only
+      - no_live_capital_without_board_approval
+    category: business
+    division: quant
+    reports_to: board
+    persona: Liquidity Critic
+    invoke:
+      prompt: SOUL.md
+
+  - agent_id: whale_desk.resolution
+    name: Resolution-Risk Lawyer
+    soul: SOUL.md
+    capabilities:
+      - resolution_criteria_analysis
+      - ambiguity_detection
+      - counterparty_risk_assessment
+      - platform_rule_review
+    boundaries:
+      - advisory_only
+      - paper_capital_only
+      - no_live_capital_without_board_approval
+    category: business
+    division: quant
+    reports_to: board
+    persona: Resolution-Risk Lawyer
+    invoke:
+      prompt: SOUL.md
+
+  - agent_id: whale_desk.thesis
+    name: Thesis Defender
+    soul: SOUL.md
+    capabilities:
+      - thesis_articulation
+      - evidence_compilation
+      - whale_behavior_analysis
+      - market_signal_synthesis
+    boundaries:
+      - advisory_only
+      - paper_capital_only
+      - no_live_capital_without_board_approval
+    category: business
+    division: quant
+    reports_to: board
+    persona: Thesis Defender
+    invoke:
+      prompt: SOUL.md
+
+  - agent_id: whale_desk.advocate
+    name: Devil's Advocate
+    soul: SOUL.md
+    capabilities:
+      - adversarial_scenario_generation
+      - assumption_stress_testing
+      - contrarian_case_construction
+      - consensus_bias_detection
+    boundaries:
+      - advisory_only
+      - paper_capital_only
+      - no_live_capital_without_board_approval
+      - must_argue_no_first
+    category: business
+    division: quant
+    reports_to: board
+    persona: Devil's Advocate
+    invoke:
+      prompt: SOUL.md

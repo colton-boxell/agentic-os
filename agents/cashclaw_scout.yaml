@@ -1,0 +1,28 @@
+id: cashclaw.scout
+name: CashClaw Scout
+version: '1.0'
+project: cashclaw
+soul: /opt/data/agentic-os-root/workspace/cashclaw/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/cashclaw.scout.md
+learnings: /opt/data/agentic-os-root/memory/agents/cashclaw.scout.learnings.md
+schedule: null
+script: null
+output_dir: /opt/data/agentic-os-root/data/cashclaw
+log: /opt/data/agentic-os-root/system/logs/cashclaw.scout.log
+capabilities:
+- market_selection_scoring
+- opportunity_research
+- platform_verification
+- task_execution_automation
+- earnings_tracking
+- payout_verification
+boundaries:
+- advisory_only
+- no_account_creation_without_approval
+- no_payment_submission_without_approval
+- no_credential_storage
+- no_wallet_access_without_engineering_and_cass_review
+- external_actions_human_gated
+tools:
+- hermes_web
+- hermes_plain

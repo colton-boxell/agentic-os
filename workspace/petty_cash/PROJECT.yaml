@@ -27,4 +27,4 @@ tools:
   - playwright
   - firecrawl
 
-status: active
+status: retired

@@ -19,6 +19,9 @@ the manifest and are rendered here. Do not hand-edit this file — run
 - **audit**
   - `code_audit.cass` — Cass → reports to `board`
 
+- **cashclaw**
+  - `cashclaw.scout` — CashClaw Scout → reports to `board`
+
 - **engineering**
   - `eng.automation` — Ruby Tran → reports to `eng.lead`
   - `eng.lead` — Elias Kovac → reports to `board`
@@ -59,6 +62,11 @@ the manifest and are rendered here. Do not hand-edit this file — run
   - `trading.risk` — Risk Engine → reports to `board` _(deprecated)_
   - `trading.scanner` — Discovery Engine → reports to `board` _(deprecated)_
   - `trading.strategies` — Strategies Engine → reports to `board` _(deprecated)_
+  - `whale_desk.advocate` — Devil's Advocate → reports to `board`
+  - `whale_desk.base_rate` — Base-Rate Skeptic → reports to `board`
+  - `whale_desk.liquidity` — Liquidity Critic → reports to `board`
+  - `whale_desk.resolution` — Resolution-Risk Lawyer → reports to `board`
+  - `whale_desk.thesis` — Thesis Defender → reports to `board`
 
 - **storefront**
   - `storefront.scout` — Amazon Storefront Scout → reports to `board`
@@ -66,7 +74,7 @@ the manifest and are rendered here. Do not hand-edit this file — run
 ### home
 
 - **(unassigned)**
-  - `petty_cash.scout` — Petty Cash Scout → reports to `board`
+  - `petty_cash.scout` — Petty Cash Scout → reports to `board` _(retired)_
   - `system.daily_brief` — Daily Brief Orchestrator → reports to `board`
   - `system.health_report` — System Health Sentinel → reports to `board`
   - `system.sync` — Workspace Sync → reports to `board`
@@ -88,6 +96,7 @@ the manifest and are rendered here. Do not hand-edit this file — run
 | Marcus Lee | `career.marcus` | home | home | `board` |
 | Priya Sharma | `career.priya` | home | home | `board` |
 | Sam Reyes | `career.sam` | home | home | `board` |
+| CashClaw Scout | `cashclaw.scout` | business | cashclaw | `board` |
 | Cass | `code_audit.cass` | business | audit | `board` |
 | Ruby Tran | `eng.automation` | business | engineering | `eng.lead` |
 | Elias Kovac | `eng.lead` | business | engineering | `board` |
@@ -122,6 +131,11 @@ the manifest and are rendered here. Do not hand-edit this file — run
 | Risk Engine | `trading.risk` | business | quant | `board` |
 | Discovery Engine | `trading.scanner` | business | quant | `board` |
 | Strategies Engine | `trading.strategies` | business | quant | `board` |
+| Devil's Advocate | `whale_desk.advocate` | business | quant | `board` |
+| Base-Rate Skeptic | `whale_desk.base_rate` | business | quant | `board` |
+| Liquidity Critic | `whale_desk.liquidity` | business | quant | `board` |
+| Resolution-Risk Lawyer | `whale_desk.resolution` | business | quant | `board` |
+| Thesis Defender | `whale_desk.thesis` | business | quant | `board` |
 
 ## 3. Automations Inventory
 

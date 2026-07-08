@@ -1,0 +1,36 @@
+name: cashclaw
+data_domain: cashclaw
+
+agent_id: cashclaw.scout
+name: CashClaw Scout
+soul: SOUL.md
+memory: MEMORY.md
+
+capabilities:
+  - market_selection_scoring
+  - opportunity_research
+  - platform_verification
+  - task_execution_automation
+  - earnings_tracking
+  - payout_verification
+
+boundaries:
+  - advisory_only
+  - no_account_creation_without_approval
+  - no_payment_submission_without_approval
+  - no_credential_storage
+  - no_wallet_access_without_engineering_and_cass_review
+  - external_actions_human_gated
+
+tools:
+  - hermes_web
+  - hermes_plain
+
+status: active
+
+category: business
+division: cashclaw
+reports_to: board
+persona: CashClaw Scout
+invoke:
+  prompt: SOUL.md
