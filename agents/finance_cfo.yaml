@@ -1,0 +1,24 @@
+id: finance.cfo
+name: CFO
+version: '1.0'
+project: executive
+soul: /opt/data/agentic-os-root/workspace/executive/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/finance.cfo.md
+learnings: /opt/data/agentic-os-root/memory/agents/finance.cfo.learnings.md
+schedule: null
+script: null
+output_dir: /opt/data/agentic-os-root/data/executive
+log: /opt/data/agentic-os-root/system/logs/finance.cfo.log
+capabilities:
+- revenue_ledger_ownership
+- treasury_cap_enforcement
+- cost_benefit_rulings
+- ren_paid_model_memo_review
+- budget_tracking
+- financial_forecasting
+boundaries:
+- advisory_only
+- no_external_spend_without_board_approval
+- no_capital_commitment_without_board_approval
+tools:
+- hermes_plain

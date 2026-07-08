@@ -1,0 +1,69 @@
+name: legal
+data_domain: legal
+
+agents:
+  - agent_id: legal.counsel
+    name: Naomi Reyes
+    soul: SOUL.md
+    capabilities:
+      - legal_opinion_drafting
+      - pre_launch_compliance_notes
+      - regulatory_platform_arbitration
+      - tax_flag_routing_to_cfo
+      - board_legal_liaison
+    boundaries:
+      - advisory_only
+      - no_external_legal_filings_without_board_approval
+      - no_capital_commitment
+    tools:
+      - hermes_plain
+    category: business
+    division: legal
+    reports_to: board
+    persona: Naomi Reyes
+    invoke:
+      prompt: SOUL.md
+
+  - agent_id: legal.regulatory
+    name: Owen Marsh
+    soul: SOUL.md
+    capabilities:
+      - prediction_market_law_analysis
+      - securities_and_gambling_law_watch
+      - polymarket_alberta_status_tracking
+      - alpaca_regulatory_monitoring
+      - fba_regulatory_monitoring
+    boundaries:
+      - advisory_only
+      - no_external_filings_without_counsel_approval
+      - no_capital_commitment
+    tools:
+      - hermes_plain
+    category: business
+    division: legal
+    reports_to: legal.counsel
+    persona: Owen Marsh
+    invoke:
+      prompt: SOUL.md
+
+  - agent_id: legal.platform
+    name: Tessa Lin
+    soul: SOUL.md
+    capabilities:
+      - tos_compliance_review
+      - ip_licensing_review
+      - ai_generated_content_review
+      - privacy_review
+      - platform_policy_monitoring
+    boundaries:
+      - advisory_only
+      - no_external_filings_without_counsel_approval
+      - no_capital_commitment
+    tools:
+      - hermes_plain
+    category: business
+    division: legal
+    reports_to: legal.counsel
+    persona: Tessa Lin
+    invoke:
+      prompt: SOUL.md

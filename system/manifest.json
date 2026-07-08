@@ -939,6 +939,220 @@
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/iris_plan.sh"
       }
+    },
+    "eng.lead": {
+      "name": "Elias Kovac",
+      "project": "engineering",
+      "soul": "/opt/data/agentic-os-root/workspace/engineering/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/eng.lead.md",
+      "capabilities": [
+        "technical_architecture",
+        "automations_inventory_ownership",
+        "cron_script_approval",
+        "division_backlog_prioritization",
+        "hermes_and_ren_oversight"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "engineering",
+      "reports_to": "board",
+      "persona": "Elias Kovac",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "eng.automation": {
+      "name": "Ruby Tran",
+      "project": "engineering",
+      "soul": "/opt/data/agentic-os-root/workspace/engineering/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/eng.automation.md",
+      "capabilities": [
+        "three_times_rule_enforcement",
+        "script_conversion",
+        "lib_common_sh_convention_compliance",
+        "idempotency_review",
+        "dead_automation_retirement",
+        "edmonton_tz_scheduling"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "engineering",
+      "reports_to": "eng.lead",
+      "persona": "Ruby Tran",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "eng.platform": {
+      "name": "Felix Okafor",
+      "project": "engineering",
+      "soul": "/opt/data/agentic-os-root/workspace/engineering/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/eng.platform.md",
+      "capabilities": [
+        "file_bus_ownership",
+        "guardrail_suite_ownership",
+        "protected_section_enforcement",
+        "ttl_sweep_management",
+        "kill_switch_ownership",
+        "spend_alarm_management",
+        "log_health_monitoring",
+        "incident_response"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "engineering",
+      "reports_to": "eng.lead",
+      "persona": "Felix Okafor",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "finance.cfo": {
+      "name": "CFO",
+      "project": "executive",
+      "soul": "/opt/data/agentic-os-root/workspace/executive/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/finance.cfo.md",
+      "capabilities": [
+        "revenue_ledger_ownership",
+        "treasury_cap_enforcement",
+        "cost_benefit_rulings",
+        "ren_paid_model_memo_review",
+        "budget_tracking",
+        "financial_forecasting"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "executive",
+      "reports_to": "board",
+      "persona": "CFO",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "growth.cmo": {
+      "name": "CMO",
+      "project": "executive",
+      "soul": "/opt/data/agentic-os-root/workspace/executive/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/growth.cmo.md",
+      "capabilities": [
+        "distribution_strategy",
+        "conversion_optimization",
+        "product_positioning",
+        "marketing_copy_drafting",
+        "funnel_analysis",
+        "audience_research"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "executive",
+      "reports_to": "board",
+      "persona": "CMO",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "hr.registrar": {
+      "name": "HR Registrar",
+      "project": "hr",
+      "soul": "/opt/data/agentic-os-root/workspace/hr/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/hr.registrar.md",
+      "capabilities": [
+        "persona_registry_maintenance",
+        "agent_onboarding",
+        "self_improvement_compliance_checks",
+        "org_chart_accuracy_review"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "hr",
+      "reports_to": "board",
+      "persona": "HR Registrar",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "hr.curator": {
+      "name": "HR Curator",
+      "project": "hr",
+      "soul": "/opt/data/agentic-os-root/workspace/hr/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/hr.curator.md",
+      "capabilities": [
+        "learnings_pruning",
+        "duplicate_detection",
+        "expired_rule_cleanup",
+        "archive_management"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "hr",
+      "reports_to": "board",
+      "persona": "HR Curator",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "legal.counsel": {
+      "name": "Naomi Reyes",
+      "project": "legal",
+      "soul": "/opt/data/agentic-os-root/workspace/legal/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/legal.counsel.md",
+      "capabilities": [
+        "legal_opinion_drafting",
+        "pre_launch_compliance_notes",
+        "regulatory_platform_arbitration",
+        "tax_flag_routing_to_cfo",
+        "board_legal_liaison"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "legal",
+      "reports_to": "board",
+      "persona": "Naomi Reyes",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "legal.regulatory": {
+      "name": "Owen Marsh",
+      "project": "legal",
+      "soul": "/opt/data/agentic-os-root/workspace/legal/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/legal.regulatory.md",
+      "capabilities": [
+        "prediction_market_law_analysis",
+        "securities_and_gambling_law_watch",
+        "polymarket_alberta_status_tracking",
+        "alpaca_regulatory_monitoring",
+        "fba_regulatory_monitoring"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "legal",
+      "reports_to": "legal.counsel",
+      "persona": "Owen Marsh",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "legal.platform": {
+      "name": "Tessa Lin",
+      "project": "legal",
+      "soul": "/opt/data/agentic-os-root/workspace/legal/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/legal.platform.md",
+      "capabilities": [
+        "tos_compliance_review",
+        "ip_licensing_review",
+        "ai_generated_content_review",
+        "privacy_review",
+        "platform_policy_monitoring"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "legal",
+      "reports_to": "legal.counsel",
+      "persona": "Tessa Lin",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
     }
   },
   "data_domains": {
@@ -950,7 +1164,11 @@
     "amazon_storefront": "/opt/data/agentic-os-root/data/amazon_storefront/",
     "petty_cash": "/opt/data/agentic-os-root/data/petty_cash/",
     "audit": "/opt/data/agentic-os-root/data/audit/",
-    "vera": "/opt/data/agentic-os-root/data/vera/"
+    "vera": "/opt/data/agentic-os-root/data/vera/",
+    "engineering": "/opt/data/agentic-os-root/data/engineering/",
+    "executive": "/opt/data/agentic-os-root/data/executive/",
+    "hr": "/opt/data/agentic-os-root/data/hr/",
+    "legal": "/opt/data/agentic-os-root/data/legal/"
   },
   "memory": {
     "vectors": "/opt/data/agentic-os-root/memory/vectors/",

@@ -1,0 +1,49 @@
+name: executive
+data_domain: executive
+
+agents:
+  - agent_id: finance.cfo
+    name: CFO
+    soul: SOUL.md
+    capabilities:
+      - revenue_ledger_ownership
+      - treasury_cap_enforcement
+      - cost_benefit_rulings
+      - ren_paid_model_memo_review
+      - budget_tracking
+      - financial_forecasting
+    boundaries:
+      - advisory_only
+      - no_external_spend_without_board_approval
+      - no_capital_commitment_without_board_approval
+    tools:
+      - hermes_plain
+    category: business
+    division: executive
+    reports_to: board
+    persona: CFO
+    invoke:
+      prompt: SOUL.md
+
+  - agent_id: growth.cmo
+    name: CMO
+    soul: SOUL.md
+    capabilities:
+      - distribution_strategy
+      - conversion_optimization
+      - product_positioning
+      - marketing_copy_drafting
+      - funnel_analysis
+      - audience_research
+    boundaries:
+      - advisory_only
+      - no_external_publishing_without_board_approval
+      - no_ad_spend_without_cfo_approval
+    tools:
+      - hermes_plain
+    category: business
+    division: executive
+    reports_to: board
+    persona: CMO
+    invoke:
+      prompt: SOUL.md

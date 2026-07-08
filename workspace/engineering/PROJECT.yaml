@@ -1,0 +1,73 @@
+name: engineering
+data_domain: engineering
+
+agents:
+  - agent_id: eng.lead
+    name: Elias Kovac
+    soul: SOUL.md
+    capabilities:
+      - technical_architecture
+      - automations_inventory_ownership
+      - cron_script_approval
+      - division_backlog_prioritization
+      - hermes_and_ren_oversight
+    boundaries:
+      - advisory_only
+      - no_production_script_deployment_without_board_approval
+      - no_new_external_dependencies_without_approval
+    tools:
+      - hermes_plain
+    category: business
+    division: engineering
+    reports_to: board
+    persona: Elias Kovac
+    invoke:
+      prompt: SOUL.md
+
+  - agent_id: eng.automation
+    name: Ruby Tran
+    soul: SOUL.md
+    capabilities:
+      - three_times_rule_enforcement
+      - script_conversion
+      - lib_common_sh_convention_compliance
+      - idempotency_review
+      - dead_automation_retirement
+      - edmonton_tz_scheduling
+    boundaries:
+      - advisory_only
+      - no_cron_installation_without_eng_lead_approval
+      - no_script_deployment_without_review
+    tools:
+      - hermes_plain
+    category: business
+    division: engineering
+    reports_to: eng.lead
+    persona: Ruby Tran
+    invoke:
+      prompt: SOUL.md
+
+  - agent_id: eng.platform
+    name: Felix Okafor
+    soul: SOUL.md
+    capabilities:
+      - file_bus_ownership
+      - guardrail_suite_ownership
+      - protected_section_enforcement
+      - ttl_sweep_management
+      - kill_switch_ownership
+      - spend_alarm_management
+      - log_health_monitoring
+      - incident_response
+    boundaries:
+      - advisory_only
+      - no_guardrail_bypass_without_board_approval
+      - no_killswitch_activation_without_board_authorization
+    tools:
+      - hermes_plain
+    category: business
+    division: engineering
+    reports_to: eng.lead
+    persona: Felix Okafor
+    invoke:
+      prompt: SOUL.md

@@ -1,0 +1,47 @@
+name: hr
+data_domain: hr
+
+agents:
+  - agent_id: hr.registrar
+    name: HR Registrar
+    soul: SOUL.md
+    capabilities:
+      - persona_registry_maintenance
+      - agent_onboarding
+      - self_improvement_compliance_checks
+      - org_chart_accuracy_review
+    boundaries:
+      - advisory_only
+      - no_modification_of_soul_content_without_approval
+      - no_deletion_of_protected_sections
+    tools:
+      - hermes_plain
+    category: business
+    division: hr
+    reports_to: board
+    persona: HR Registrar
+    invoke:
+      prompt: SOUL.md
+
+  - agent_id: hr.curator
+    name: HR Curator
+    soul: SOUL.md
+    capabilities:
+      - learnings_pruning
+      - duplicate_detection
+      - expired_rule_cleanup
+      - archive_management
+    boundaries:
+      - advisory_only
+      - auto_promoted_and_expired_and_duplicate_entries_only
+      - never_protected_sections
+      - never_human_approved_rules
+      - every_prune_archived_not_deleted
+    tools:
+      - hermes_plain
+    category: business
+    division: hr
+    reports_to: board
+    persona: HR Curator
+    invoke:
+      prompt: SOUL.md

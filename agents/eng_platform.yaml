@@ -1,0 +1,26 @@
+id: eng.platform
+name: Felix Okafor
+version: '1.0'
+project: engineering
+soul: /opt/data/agentic-os-root/workspace/engineering/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/eng.platform.md
+learnings: /opt/data/agentic-os-root/memory/agents/eng.platform.learnings.md
+schedule: null
+script: null
+output_dir: /opt/data/agentic-os-root/data/engineering
+log: /opt/data/agentic-os-root/system/logs/eng.platform.log
+capabilities:
+- file_bus_ownership
+- guardrail_suite_ownership
+- protected_section_enforcement
+- ttl_sweep_management
+- kill_switch_ownership
+- spend_alarm_management
+- log_health_monitoring
+- incident_response
+boundaries:
+- advisory_only
+- no_guardrail_bypass_without_board_approval
+- no_killswitch_activation_without_board_authorization
+tools:
+- hermes_plain

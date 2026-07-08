@@ -20,14 +20,28 @@ the manifest and are rendered here. Do not hand-edit this file — run
   - `code_audit.cass` — Cass → reports to `board`
 
 - **engineering**
+  - `eng.automation` — Ruby Tran → reports to `eng.lead`
+  - `eng.lead` — Elias Kovac → reports to `board`
+  - `eng.platform` — Felix Okafor → reports to `eng.lead`
   - `system.network_coordinator` — Ren → reports to `eng.lead`
 
 - **executive**
+  - `finance.cfo` — CFO → reports to `board`
+  - `growth.cmo` — CMO → reports to `board`
   - `system.iris` — Iris → reports to `board`
   - `system.vera` — Vera → reports to `board`
 
 - **finance**
   - `finance.pipeline` — Finance Pipeline → reports to `board`
+
+- **hr**
+  - `hr.curator` — HR Curator → reports to `board`
+  - `hr.registrar` — HR Registrar → reports to `board`
+
+- **legal**
+  - `legal.counsel` — Naomi Reyes → reports to `board`
+  - `legal.platform` — Tessa Lin → reports to `legal.counsel`
+  - `legal.regulatory` — Owen Marsh → reports to `legal.counsel`
 
 - **products-rnd**
   - `research.alex` — Alex Reyes → reports to `board`
@@ -75,7 +89,17 @@ the manifest and are rendered here. Do not hand-edit this file — run
 | Priya Sharma | `career.priya` | home | home | `board` |
 | Sam Reyes | `career.sam` | home | home | `board` |
 | Cass | `code_audit.cass` | business | audit | `board` |
+| Ruby Tran | `eng.automation` | business | engineering | `eng.lead` |
+| Elias Kovac | `eng.lead` | business | engineering | `board` |
+| Felix Okafor | `eng.platform` | business | engineering | `eng.lead` |
+| CFO | `finance.cfo` | business | executive | `board` |
 | Finance Pipeline | `finance.pipeline` | business | finance | `board` |
+| CMO | `growth.cmo` | business | executive | `board` |
+| HR Curator | `hr.curator` | business | hr | `board` |
+| HR Registrar | `hr.registrar` | business | hr | `board` |
+| Naomi Reyes | `legal.counsel` | business | legal | `board` |
+| Tessa Lin | `legal.platform` | business | legal | `legal.counsel` |
+| Owen Marsh | `legal.regulatory` | business | legal | `legal.counsel` |
 | Petty Cash Scout | `petty_cash.scout` | home | (unassigned) | `board` |
 | Alex Reyes | `research.alex` | business | products-rnd | `board` |
 | Dana Kowalski | `research.dana` | business | products-rnd | `board` |
