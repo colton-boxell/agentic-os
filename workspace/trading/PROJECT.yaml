@@ -1,18 +1,124 @@
-agent_id: trading.counsel
-name: trading.counsel
+name: trading
 data_domain: trading
-soul: SOUL.md
-memory: null
-capabilities:
-  - pair_discovery
-  - cointegration_analysis
-  - mean_reversion_trading
-  - risk_management
-  - sentiment_veto
-boundaries:
-  - autonomous_paper_only
-  - paper_capital_only
-  - no_live_deployment_without_human_approval
-  - 6_month_positive_sharpe_required
-schedule: "*/5 7-13 * * 1-5"
-script: /opt/data/agentic-os-root/workspace/trading/run_cycle.sh
+
+agents:
+  - agent_id: trading.counsel
+    name: Trading Counsel
+    soul: SOUL.md
+    memory: null
+    capabilities:
+      - pair_discovery
+      - cointegration_analysis
+      - mean_reversion_trading
+      - risk_management
+      - sentiment_veto
+    boundaries:
+      - autonomous_paper_only
+      - paper_capital_only
+      - no_live_deployment_without_human_approval
+      - 6_month_positive_sharpe_required
+    schedule: "*/5 7-13 * * 1-5"
+    script: /opt/data/agentic-os-root/workspace/trading/run_cycle.sh
+    category: business
+    division: quant
+    reports_to: board
+    persona: Trading Counsel
+    invoke:
+      script: /opt/data/agentic-os-root/workspace/trading/run_cycle.sh
+
+  - agent_id: trading.quant
+    name: Quant Engine
+    soul: quant/SOUL.md
+    capabilities:
+      - cointegration_validation
+      - zscore_signal_generation
+      - regime_filtering
+      - order_execution
+      - backtesting
+    boundaries:
+      - paper_capital_only
+      - no_live_deployment_without_human_approval
+      - 6_month_positive_sharpe_required
+    category: business
+    division: quant
+    reports_to: board
+    persona: Quant Engine
+    invoke:
+      script: /opt/data/agentic-os-root/workspace/trading/run_cycle.sh
+
+  - agent_id: trading.risk
+    name: Risk Engine
+    soul: risk/SOUL.md
+    capabilities:
+      - drawdown_enforcement
+      - performance_tracking
+      - rolling_sharpe
+      - system_health_monitoring
+    boundaries:
+      - paper_capital_only
+      - no_live_deployment_without_human_approval
+      - hard_stop_overrides_quant_engine
+    category: business
+    division: quant
+    reports_to: board
+    persona: Risk Engine
+    invoke:
+      script: /opt/data/agentic-os-root/workspace/trading/run_cycle.sh
+
+  - agent_id: trading.intel
+    name: Intelligence Engine
+    soul: intel/SOUL.md
+    capabilities:
+      - news_ingestion
+      - sentiment_scoring
+      - veto_signal_generation
+      - ticker_alias_matching
+    boundaries:
+      - veto_only_no_trade_initiation
+    category: business
+    division: quant
+    reports_to: board
+    persona: Intelligence Engine
+    invoke:
+      script: /opt/data/agentic-os-root/workspace/trading/run_cycle.sh
+
+  - agent_id: trading.scanner
+    name: Discovery Engine
+    soul: scanner/SOUL.md
+    capabilities:
+      - universe_scanning
+      - cointegration_testing
+      - sector_diversification
+      - pair_ranking
+    boundaries:
+      - paper_capital_only
+      - no_live_deployment_without_human_approval
+    category: business
+    division: quant
+    reports_to: board
+    persona: Discovery Engine
+    invoke:
+      script: /opt/data/agentic-os-root/workspace/trading/run_cycle.sh
+
+  - agent_id: trading.strategies
+    name: Strategies Engine
+    soul: strategies/SOUL.md
+    capabilities:
+      - deep_research
+      - strategy_discovery
+      - arbitrage_analysis
+      - risk_profiling
+      - performance_modelling
+      - implementation_spec_writing
+      - pipeline_management
+    boundaries:
+      - no_implementation_without_approval
+      - no_live_capital_without_approval
+      - no_modification_of_active_agents
+      - sources_required_for_all_strategy_claims
+    category: business
+    division: quant
+    reports_to: board
+    persona: Strategies Engine
+    invoke:
+      prompt: strategies/SOUL.md

@@ -24,3 +24,9 @@ tools:
   - mcp_stdio
 
 status: active
+category: business
+division: engineering
+reports_to: eng.lead
+persona: Ren
+invoke:
+  prompt: SOUL.md

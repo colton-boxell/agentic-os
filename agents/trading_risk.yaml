@@ -1,0 +1,20 @@
+id: trading.risk
+name: Risk Engine
+version: '1.0'
+project: trading
+soul: /opt/data/agentic-os-root/workspace/trading/risk/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/trading.risk.md
+learnings: /opt/data/agentic-os-root/memory/agents/trading.risk.learnings.md
+schedule: null
+script: null
+output_dir: /opt/data/agentic-os-root/data/trading
+log: /opt/data/agentic-os-root/system/logs/trading.risk.log
+capabilities:
+- drawdown_enforcement
+- performance_tracking
+- rolling_sharpe
+- system_health_monitoring
+boundaries:
+- paper_capital_only
+- no_live_deployment_without_human_approval
+- hard_stop_overrides_quant_engine

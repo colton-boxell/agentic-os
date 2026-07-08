@@ -26,7 +26,14 @@
         "script": "/opt/data/agentic-os-root/workspace/scripts/jordan_market_review.sh",
         "schedule": "30 10 * * *",
         "log": "system/logs/jordan_market_review.log"
-      }
+      },
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Jordan Walsh",
+      "invoke": {
+        "prompt": "strategy/SOUL.md"
+      },
+      "division": "home"
     },
     "career.priya": {
       "name": "Priya Sharma",
@@ -50,7 +57,14 @@
         "schedule": "0 10 * * *",
         "log": "system/logs/career_market_search.log"
       },
-      "status": "active"
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Priya Sharma",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/career_market_search.sh"
+      },
+      "division": "home"
     },
     "career.marcus": {
       "name": "Marcus Lee",
@@ -68,7 +82,14 @@
         "data/career/top_roles_*.md"
       ],
       "data_writes": [],
-      "status": "active"
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Marcus Lee",
+      "invoke": {
+        "prompt": "brand/SOUL.md"
+      },
+      "division": "home"
     },
     "career.dana": {
       "name": "Dana Hill",
@@ -84,7 +105,14 @@
       "authority": "advisory",
       "data_reads": [],
       "data_writes": [],
-      "status": "active"
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Dana Hill",
+      "invoke": {
+        "prompt": "credentials/SOUL.md"
+      },
+      "division": "home"
     },
     "career.sam": {
       "name": "Sam Reyes",
@@ -100,7 +128,14 @@
       "authority": "advisory",
       "data_reads": [],
       "data_writes": [],
-      "status": "active"
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Sam Reyes",
+      "invoke": {
+        "prompt": "compensation/SOUL.md"
+      },
+      "division": "home"
     },
     "trading.counsel": {
       "name": "Trading Counsel",
@@ -130,7 +165,14 @@
         "no_live_deployment_without_human_approval",
         "6_month_positive_sharpe_required"
       ],
-      "status": "deprecated"
+      "status": "deprecated",
+      "category": "business",
+      "division": "quant",
+      "reports_to": "board",
+      "persona": "Trading Counsel",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/trading/run_cycle.sh"
+      }
     },
     "trading.quant": {
       "name": "Quant Engine",
@@ -160,7 +202,14 @@
         "no_live_deployment_without_human_approval",
         "6_month_positive_sharpe_required"
       ],
-      "status": "deprecated"
+      "status": "deprecated",
+      "category": "business",
+      "division": "quant",
+      "reports_to": "board",
+      "persona": "Quant Engine",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/trading/run_cycle.sh"
+      }
     },
     "trading.risk": {
       "name": "Risk Engine",
@@ -188,7 +237,14 @@
         "no_live_deployment_without_human_approval",
         "hard_stop_overrides_quant_engine"
       ],
-      "status": "deprecated"
+      "status": "deprecated",
+      "category": "business",
+      "division": "quant",
+      "reports_to": "board",
+      "persona": "Risk Engine",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/trading/run_cycle.sh"
+      }
     },
     "trading.intel": {
       "name": "Intelligence Engine",
@@ -215,7 +271,14 @@
         "veto_only_no_trade_initiation",
         "openalice_dependency_non_critical"
       ],
-      "status": "deprecated"
+      "status": "deprecated",
+      "category": "business",
+      "division": "quant",
+      "reports_to": "board",
+      "persona": "Intelligence Engine",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/trading/run_cycle.sh"
+      }
     },
     "trading.scanner": {
       "name": "Discovery Engine",
@@ -240,7 +303,14 @@
         "paper_capital_only",
         "no_live_deployment_without_human_approval"
       ],
-      "status": "deprecated"
+      "status": "deprecated",
+      "category": "business",
+      "division": "quant",
+      "reports_to": "board",
+      "persona": "Discovery Engine",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/trading/run_cycle.sh"
+      }
     },
     "trading.strategies": {
       "name": "Strategies Engine",
@@ -275,7 +345,14 @@
       "skills": [
         "academic-research-skills:deep-research"
       ],
-      "status": "deprecated"
+      "status": "deprecated",
+      "category": "business",
+      "division": "quant",
+      "reports_to": "board",
+      "persona": "Strategies Engine",
+      "invoke": {
+        "prompt": "strategies/SOUL.md"
+      }
     },
     "finance.pipeline": {
       "name": "Finance Pipeline",
@@ -302,6 +379,13 @@
         "script": "/opt/data/agentic-os-root/workspace/scripts/finance_weekly_snapshot.sh",
         "schedule": "30 18 * * 0",
         "log": "system/logs/finance_weekly_snapshot.log"
+      },
+      "category": "business",
+      "reports_to": "board",
+      "division": "finance",
+      "persona": "Finance Pipeline",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/finance_weekly_snapshot.sh"
       }
     },
     "code_audit.cass": {
@@ -337,7 +421,14 @@
         "no_code_modification",
         "suggestions_require_human_review"
       ],
-      "status": "active"
+      "status": "active",
+      "category": "business",
+      "reports_to": "board",
+      "division": "audit",
+      "persona": "Cass",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/code_audit.sh"
+      }
     },
     "storefront.scout": {
       "name": "Amazon Storefront Scout",
@@ -369,7 +460,14 @@
         "no_brand_modification",
         "human_review_required_before_any_external_action"
       ],
-      "status": "active"
+      "status": "active",
+      "category": "business",
+      "reports_to": "board",
+      "division": "storefront",
+      "persona": "Amazon Storefront Scout",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh"
+      }
     },
     "system.vera": {
       "name": "Vera",
@@ -407,7 +505,14 @@
         "no_external_platform_triggers",
         "no_live_capital_triggers"
       ],
-      "status": "active"
+      "status": "active",
+      "category": "business",
+      "reports_to": "board",
+      "division": "executive",
+      "persona": "Vera",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/orchestrator.sh"
+      }
     },
     "system.daily_brief": {
       "name": "Daily Brief Orchestrator",
@@ -497,7 +602,14 @@
         "no_autonomous_publication",
         "human_review_required_before_distribution"
       ],
-      "status": "active"
+      "status": "active",
+      "category": "business",
+      "division": "products-rnd",
+      "reports_to": "board",
+      "persona": "Victoria Chen",
+      "invoke": {
+        "prompt": "strategy/SOUL.md"
+      }
     },
     "research.marcus": {
       "name": "Marcus Reid",
@@ -519,7 +631,14 @@
         "no_autonomous_publication",
         "human_review_required_before_distribution"
       ],
-      "status": "active"
+      "status": "active",
+      "category": "business",
+      "division": "products-rnd",
+      "reports_to": "board",
+      "persona": "Marcus Reid",
+      "invoke": {
+        "prompt": "finance/SOUL.md"
+      }
     },
     "research.sophia": {
       "name": "Sophia Alvarez",
@@ -541,7 +660,14 @@
         "no_autonomous_publication",
         "human_review_required_before_distribution"
       ],
-      "status": "active"
+      "status": "active",
+      "category": "business",
+      "division": "products-rnd",
+      "reports_to": "board",
+      "persona": "Sophia Alvarez",
+      "invoke": {
+        "prompt": "marketing/SOUL.md"
+      }
     },
     "research.alex": {
       "name": "Alex Reyes",
@@ -569,6 +695,13 @@
         "script": "/opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh",
         "schedule": "0 4 */2 * *",
         "log": "system/logs/social_post_pipeline.log"
+      },
+      "category": "business",
+      "division": "products-rnd",
+      "reports_to": "board",
+      "persona": "Alex Reyes",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh"
       }
     },
     "research.james": {
@@ -595,7 +728,14 @@
         "human_review_required_before_distribution",
         "citation_integrity_required"
       ],
-      "status": "active"
+      "status": "active",
+      "category": "business",
+      "division": "products-rnd",
+      "reports_to": "board",
+      "persona": "James Okafor",
+      "invoke": {
+        "prompt": "product/SOUL.md"
+      }
     },
     "research.dana": {
       "name": "Dana Kowalski",
@@ -620,7 +760,14 @@
         "no_credential_storage",
         "human_review_required_before_distribution"
       ],
-      "status": "active"
+      "status": "active",
+      "category": "business",
+      "division": "products-rnd",
+      "reports_to": "board",
+      "persona": "Dana Kowalski",
+      "invoke": {
+        "prompt": "operations/SOUL.md"
+      }
     },
     "petty_cash.scout": {
       "name": "Petty Cash Scout",
@@ -660,7 +807,9 @@
         "script": "/opt/data/agentic-os-root/workspace/scripts/ui_watcher.sh",
         "schedule": "0 9 * * 1-5",
         "log": "system/logs/ui_watcher.log"
-      }
+      },
+      "category": "home",
+      "reports_to": "board"
     },
     "research.synthesis": {
       "name": "research.synthesis",
@@ -672,7 +821,14 @@
         "pdf_generation",
         "content_pipeline"
       ],
-      "status": "active"
+      "status": "active",
+      "category": "business",
+      "division": "products-rnd",
+      "reports_to": "board",
+      "persona": "Research Synthesis",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
     },
     "system.network_coordinator": {
       "name": "Ren (Network Coordinator)",
@@ -699,7 +855,14 @@
         "no_autonomous_api_initiation",
         "no_soul_modification"
       ],
-      "status": "active"
+      "status": "active",
+      "category": "business",
+      "reports_to": "eng.lead",
+      "division": "engineering",
+      "persona": "Ren",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
     },
     "system.sync": {
       "name": "Workspace Sync",
@@ -768,6 +931,13 @@
         "script": "/opt/data/agentic-os-root/workspace/scripts/iris_plan.sh",
         "schedule": null,
         "log": "system/logs/system.iris.log"
+      },
+      "category": "business",
+      "reports_to": "board",
+      "division": "executive",
+      "persona": "Iris",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/iris_plan.sh"
       }
     }
   },

@@ -19,3 +19,9 @@ script: /opt/data/agentic-os-root/workspace/scripts/code_audit.sh
 tools:
   - hermes_plain
 status: active
+category: business
+division: audit
+reports_to: board
+persona: Cass
+invoke:
+  script: /opt/data/agentic-os-root/workspace/scripts/code_audit.sh

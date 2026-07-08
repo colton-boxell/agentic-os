@@ -1,5 +1,5 @@
 id: research.synthesis
-name: research.synthesis
+name: Research Synthesis (legacy)
 version: '1.0'
 project: research_synthesis
 soul: /opt/data/agentic-os-root/workspace/research_synthesis/SOUL.md

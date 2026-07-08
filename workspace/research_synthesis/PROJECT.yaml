@@ -1,13 +1,133 @@
-agent_id: research.synthesis
-name: research.synthesis
+name: research_synthesis
 data_domain: research
-soul: SOUL.md
-memory: null
-capabilities:
-  - literature_synthesis
-  - pdf_generation
-  - content_pipeline
-boundaries:
-  - advisory
-  - no_autonomous_publication
-  - human_review_required_before_distribution
+
+agents:
+  - agent_id: research.victoria
+    name: Victoria Chen
+    soul: strategy/SOUL.md
+    capabilities:
+      - business_strategy
+      - product_positioning
+      - revenue_modelling
+    boundaries:
+      - no_autonomous_publication
+      - human_review_required_before_distribution
+    category: business
+    division: products-rnd
+    reports_to: board
+    persona: Victoria Chen
+    invoke:
+      prompt: strategy/SOUL.md
+
+  - agent_id: research.marcus
+    name: Marcus Reid
+    soul: finance/SOUL.md
+    capabilities:
+      - financial_modelling
+      - pricing_strategy
+      - revenue_forecasting
+    boundaries:
+      - no_autonomous_publication
+      - human_review_required_before_distribution
+    category: business
+    division: products-rnd
+    reports_to: board
+    persona: Marcus Reid
+    invoke:
+      prompt: finance/SOUL.md
+
+  - agent_id: research.sophia
+    name: Sophia Alvarez
+    soul: marketing/SOUL.md
+    capabilities:
+      - content_marketing
+      - distribution_strategy
+      - linkedin_funnel
+    boundaries:
+      - no_autonomous_publication
+      - human_review_required_before_distribution
+    category: business
+    division: products-rnd
+    reports_to: board
+    persona: Sophia Alvarez
+    invoke:
+      prompt: marketing/SOUL.md
+
+  - agent_id: research.alex
+    name: Alex Reyes
+    soul: marketing/social_media/SOUL.md
+    capabilities:
+      - social_media_strategy
+      - linkedin_content
+      - engagement_optimization
+    boundaries:
+      - no_autonomous_publication
+      - human_review_required_before_distribution
+      - linkedin_approved_tools_only
+    schedule: "0 4 */2 * *"
+    script: /opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh
+    tools:
+      - hermes_web
+      - hermes_plain
+    category: business
+    division: products-rnd
+    reports_to: board
+    persona: Alex Reyes
+    invoke:
+      script: /opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh
+
+  - agent_id: research.james
+    name: James Okafor
+    soul: product/SOUL.md
+    capabilities:
+      - content_integrity
+      - pdf_production
+      - citation_verification
+      - research_synthesis
+    boundaries:
+      - no_autonomous_publication
+      - human_review_required_before_distribution
+      - citation_integrity_required
+    category: business
+    division: products-rnd
+    reports_to: board
+    persona: James Okafor
+    invoke:
+      prompt: product/SOUL.md
+
+  - agent_id: research.dana
+    name: Dana Kowalski
+    soul: operations/SOUL.md
+    capabilities:
+      - pipeline_automation
+      - tool_integration
+      - operations_management
+    boundaries:
+      - no_autonomous_publication
+      - no_credential_storage
+      - human_review_required_before_distribution
+    category: business
+    division: products-rnd
+    reports_to: board
+    persona: Dana Kowalski
+    invoke:
+      prompt: operations/SOUL.md
+
+  - agent_id: research.synthesis
+    name: Research Synthesis (legacy)
+    soul: SOUL.md
+    memory: null
+    capabilities:
+      - literature_synthesis
+      - pdf_generation
+      - content_pipeline
+    boundaries:
+      - advisory
+      - no_autonomous_publication
+      - human_review_required_before_distribution
+    category: business
+    division: products-rnd
+    reports_to: board
+    persona: Research Synthesis
+    invoke:
+      prompt: SOUL.md

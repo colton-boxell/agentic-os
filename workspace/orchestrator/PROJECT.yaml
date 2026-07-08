@@ -23,6 +23,12 @@ agents:
     tools:
       - hermes_plain
     status: active
+    category: business
+    division: executive
+    reports_to: board
+    persona: Vera
+    invoke:
+      script: /opt/data/agentic-os-root/workspace/scripts/orchestrator.sh
   - agent_id: system.iris
     name: Iris — Planner
     soul: iris/SOUL.md
@@ -44,3 +50,9 @@ agents:
     tools:
       - hermes_plain
     status: active
+    category: business
+    division: executive
+    reports_to: board
+    persona: Iris
+    invoke:
+      script: /opt/data/agentic-os-root/workspace/scripts/iris_plan.sh

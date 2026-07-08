@@ -1,5 +1,5 @@
 id: storefront.scout
-name: storefront.scout
+name: Storefront Scout
 version: '1.0'
 project: amazon_storefront
 soul: /opt/data/agentic-os-root/workspace/amazon_storefront/SOUL.md

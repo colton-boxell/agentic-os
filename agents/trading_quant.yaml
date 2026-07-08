@@ -1,0 +1,21 @@
+id: trading.quant
+name: Quant Engine
+version: '1.0'
+project: trading
+soul: /opt/data/agentic-os-root/workspace/trading/quant/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/trading.quant.md
+learnings: /opt/data/agentic-os-root/memory/agents/trading.quant.learnings.md
+schedule: null
+script: null
+output_dir: /opt/data/agentic-os-root/data/trading
+log: /opt/data/agentic-os-root/system/logs/trading.quant.log
+capabilities:
+- cointegration_validation
+- zscore_signal_generation
+- regime_filtering
+- order_execution
+- backtesting
+boundaries:
+- paper_capital_only
+- no_live_deployment_without_human_approval
+- 6_month_positive_sharpe_required
