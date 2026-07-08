@@ -1,5 +1,5 @@
 {
-  "last_pass": 1783300008.6008077,
+  "last_pass": 1783426801.6066732,
   "audit_last_processed": 1782878494.3801544,
   "last_synthesis": 1782892360.691206,
   "last_health_report": 1782287173.317624,
@@ -276,5 +276,6 @@
       "at": 1783224017.7497106,
       "reason": "Weekly LEARNINGS review due \u2014 scanning for promotable entries"
     }
-  ]
+  ],
+  "iris_last_plan": 1783387181.61206
 }

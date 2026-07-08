@@ -1,151 +1,201 @@
 # Code Audit — SUGGESTIONS.md
-**Audit Date:** 2026-06-30
+**Audit Date:** 2026-07-07
 **Agent:** Cass (code_audit.cass)
 **Files Audited:** 5
 
 ---
 
-**Overall Status: CRITICAL — Trading execution uses raw float arithmetic for financial calculations, fuzzy matching lacks deterministic tie-breaking, and multiple agent-call paths swallow errors without actionable context.**
+# Code Audit — SUGGESTIONS.md
+**Audit Date:** 2026-07-07
+**Agent:** Cass (code_audit.cass)
+**Files Audited:** 5
 
 ---
 
-## 1. projects/trading/run_cycle.sh
+## Overall Status: CRITICAL - Multiple blocking issues found in trading and system scripts that could lead to financial loss, incorrect trading decisions, or system failure.
 
-**Summary:** Wrapper script functional but brittle — hardcoded paths, no health checks, log rotation truncates instead of rotates, and success marker writes to two different LEARNINGS.md files creating drift.
+### FILE: agentic-os-root/workspace/trading/strategies/prediction_market/discrepancy.py
+**Summary:** Implements arbitrage discrepancy detection between Polymarket and Kalshi, including market matching, spread calculation, and Kelly criterion-based position sizing.
 
-### Critical Findings (Blockers)
+**Critical Findings (Blockers):**
+1. **Incorrect Kelly Formula in `kelly_size` function:** The function uses `kelly = edge / odds` where `edge` is the spread in decimal form and `odds` is set to `1.0 - buy_snap.yes_ask`. This is not the standard Kelly criterion formula and may produce incorrect bet sizing, leading to potential financial losses. The function lacks input validation (e.g., ensuring `bankroll > 0`, `fractional` in [0,1]) and does not ensure the Kelly fraction is bounded (though it caps the bet at the bankroll).
+   - Before:
+     ```python
+     def kelly_size(
+         edge: float,
+         odds: float,
+         bankroll: float,
+         fractional: float = 0.25,
+     ) -> float:
+         """Fractional Kelly position sizing.
 
-| # | Issue | Before | After |
-|---|-------|--------|-------|
-| 1 | **Log truncation loses forensic history** — `truncate -s 0` destroys evidence needed for post-mortem | `truncate -s 0 "${LOG_FILE}"` | `mv "${LOG_FILE}" "${LOG_FILE}.$(date +%s)" && touch "${LOG_FILE}"` |
-| 2 | **Dual LEARNINGS.md writes create drift** — writes to both `/opt/data/agentic-os-root/data/trading/.last_success` AND `/opt/data/projects/trading/LEARNINGS.md` | Two separate append operations | Single source of truth: write to one canonical location, symlink if needed |
-| 3 | **No strategy health validation** — script assumes `--once` succeeds; no check that orders actually placed or positions reconciled | `"${PYTHON}" "${STRATEGY}" --once` | Capture exit code + parse strategy output for `orders_placed:` metric; alert if 0 for N consecutive cycles |
-| 4 | **Hardcoded Python path** — prefers Hermes venv but no version check; statsmodels import may fail silently | `PYTHON="/opt/hermes/.venv/bin/python3"` | `PYTHON="$(command -v python3)"` + `python3 -c "import statsmodels" 2>/dev/null || PYTHON=/fallback` |
+         ``edge`` and ``odds`` are expressed as decimals (e.g., 0.05 for 5%).
+         """
+         if odds <= 0:
+             return 0.0
+         kelly = edge / odds
+         return max(0.0, min(bankroll, fractional * kelly * bankroll))
+     ```
+   - After: Requires review by a quantitative finance expert to correct the formula and add proper input validation. The function should implement the standard Kelly fraction: `f* = (bp - q) / b` for decimal odds `b`, probability `p`, and `q = 1-p`, or equivalent formulation for the given domain.
 
-### Optimization Recommendations
-- Add `set -o pipefail` (already have `set -euo pipefail` — good)
-- Rotate logs with timestamped archives, keep last 7 days
-- Emit structured JSON log lines for agent ingestion (timestamp, cycle_id, orders, pnl, latency_ms)
+2. **Silent Error Handling in `match_markets` function:** The `try/except` block that writes to the match log file catches `OSError` and does nothing (`pass`), swallowing context and preventing any corrective action. This violates the self-healing error principle.
+   - Before:
+     ```python
+     try:
+         Path(_MATCH_LOG).parent.mkdir(parents=True, exist_ok=True)
+         with open(_MATCH_LOG, "a") as _f:
+             for entry in log_entries:
+                 _f.write(json.dumps(entry) + "\n")
+     except OSError:
+         pass
+     ```
+   - After: Log the error and consider retrying or alerting:
+     ```python
+     try:
+         Path(_MATCH_LOG).parent.mkdir(parents=True, exist_ok=True)
+         with open(_MATCH_LOG, "a") as _f:
+             for entry in log_entries:
+                 _f.write(json.dumps(entry) + "\n")
+     except OSError as e:
+         _log.error(f"Failed to write match log: {e}")
+         # Consider implementing a retry mechanism or alerting here
+     ```
 
-### Actionable Tasks
-- [Task] Replace log truncation with rotation + retention policy
-- [Task] Consolidate LEARNINGS.md to single canonical path
-- [Task] Add strategy output parsing: require `orders_placed > 0` or `reason: "no_signal"` in JSON stdout
-- [Task] Add Python dependency verification before strategy invocation
+**Optimization Recommendations:**
+- **Logging Inefficiency:** The `match_markets` function opens and closes the log file for each poly market, which is inefficient. Consider using Python's logging module with a file handler or batching writes.
+- **Unnecessary Computation:** The function calculates similarities for all kalshi markets for each poly market, even when many scores are below 0.5. Consider pre-filtering or using approximate nearest neighbor search for large datasets.
 
----
+**Actionable Tasks:**
+- [Task] Review and correct the Kelly formula in `kelly_size` function with input validation.
+- [Task] Replace silent `OSError` handling in `match_markets` with proper logging and error recovery.
+- [Task] Optimize logging in `match_markets` to reduce file I/O overhead.
+- [Task] Consider optimizing market matching algorithm for large datasets.
 
-## 2. projects/trading/strategies/prediction_market/execution.py
+### FILE: agentic-os-root/workspace/trading/intel/news_sentiment.py
+**Summary:** Processes OpenAlice news JSONL to generate sentiment scores per ticker using a financial keyword lexicon, outputting `sentiment_state.json` for strategy consumption.
 
-**Summary:** Paper executor has **critical financial arithmetic bugs** — raw float for position sizing, P&L, and slippage; `simulate_fill` references undefined `opp.market_pair` and `market.yes_ask` attributes; `mark_to_market` assumes `yes_bid/yes_ask/no_bid/no_ask` on `MarketSnapshot` but model only defines `bid/ask`.
+**Critical Findings (Blockers):**
+1. **Case-Sensitive Bare Ticker Matching:** The `_extract_tickers` function uses case-sensitive regex for bare ticker matching (e.g., `r'\b' + re.escape(ticker) + r'\b'`). This fails to match lowercase ticker mentions (e.g., 'jpm' for 'JPM'), causing false negatives. Additionally, single-letter tickers like 'C' produce false positives (e.g., matching 'Company').
+   - Before:
+     ```python
+     # Bare ticker: word-boundary, case-sensitive (avoid 'ms' in 'customers')
+     if re.search(r'\b' + re.escape(ticker) + r'\b', text):
+         found.add(ticker)
+         continue
+     ```
+   - After: Make bare ticker check case-insensitive and consider excluding single-letter tickers from bare matching (relying solely on aliases for them):
+     ```python
+     # Bare ticker: word-boundary, case-insensitive
+     if re.search(r'\b' + re.escape(ticker) + r'\b', text, re.IGNORECASE):
+         found.add(ticker)
+         continue
+     ```
+     Additionally, for single-letter tickers, skip bare matching and rely exclusively on aliases to avoid false positives.
 
-### Critical Findings (Blockers)
+2. **Silent Exception Handling in `_active_tickers`:** The `try/except` blocks when reading `portfolio_state.json` and `discovered_pairs.json` catch all exceptions and do nothing (`pass`), hiding potential configuration or file issues.
+   - Before:
+     ```python
+     try:
+         pf = os.path.join(TRADING_ROOT, 'portfolio_state.json')
+         if os.path.exists(pf):
+             with open(pf) as f:
+                 positions = json.load(f)
+         tickers.update(sym for sym, qty in positions.items() if qty != 0)
+     except Exception:
+         pass
+     ```
+   - After: Log exceptions and consider falling back to safe defaults:
+     ```python
+     try:
+         pf = os.path.join(TRADING_ROOT, 'portfolio_state.json')
+         if os.path.exists(pf):
+             with open(pf) as f:
+                 positions = json.load(f)
+         tickers.update(sym for sym, qty in positions.items() if qty != 0)
+     except Exception as e:
+         _log.warning(f"Failed to read portfolio_state.json: {e}")
+     ```
 
-| # | Issue | Before | After |
-|---|-------|--------|-------|
-| 1 | **Float arithmetic on financial values** — `slippage_bps / 10000.0`, `price * (1 - slippage)`, `(price - entry_price) * quantity` all use `float` | `self.slippage = config.get("execution", {}).get("slippage_bps", 10) / 10_000.0` | `from decimal import Decimal, ROUND_HALF_UP`<br>`self.slippage = (Decimal(str(config.get("execution", {}).get("slippage_bps", 10))) / Decimal("10000")).quantize(Decimal("0.0001"))` |
-| 2 | **`simulate_fill` accesses non-existent attributes** — `opp.market_pair[0]`, `market.yes_ask`, `market.yes_bid`, `market.question` — `ArbOpportunity` has `market_a_id`, `market_b_id`, `venue_a`, `venue_b`, `implied_spread_bps`, `size_usd`, `direction` | `market = opp.market_pair[0]`<br>`price = market.yes_ask` | Requires `MarketSnapshot` objects passed in or fetched. `ArbOpportunity` must carry snapshots or IDs to resolve them. |
-| 3 | **`mark_to_market` assumes `yes_bid/yes_ask/no_bid/no_ask` on `MarketSnapshot`** — model only has `bid`, `ask` | `price = (snap.yes_bid + snap.yes_ask) / 2` | `price = (snap.bid + snap.ask) / 2` — or extend `MarketSnapshot` with side-specific fields |
-| 4 | **`Fill.model_dump_json()`** — `NamedTuple` has no `model_dump_json()`; this will raise `AttributeError` at runtime | `f.write(fill.model_dump_json() + "\n")` | `import json`<br>`f.write(json.dumps(fill._asdict(), default=str) + "\n")` |
-| 5 | **No input validation on `execute_opportunity`** — `opp.max_size <= 0` check but `max_size` not in `ArbOpportunity` dataclass | `if opp.max_size <= 0:` | `ArbOpportunity` needs `max_size: float` field; validate `> 0` and `< max_position_usd` |
+**Optimization Recommendations:**
+- **Inefficient Ticker Extraction:** The `_extract_tickets` function iterates over all tickers and aliases for every text, resulting in O(n*m) complexity. Consider building a combined regex pattern or trie for O(n) lookup.
+- **Redundant Lowercasing:** The function converts text to lowercase for alias checks but not for bare ticker checks (after fix). Consider standardizing case once.
 
-### Optimization Recommendations
-- All monetary values as `Decimal` with explicit quantization (4 decimal places for prices, 2 for USD)
-- Add `__post_init__` validation to dataclasses
-- `persist_fills` should use atomic write (temp file + rename)
+**Actionable Tasks:**
+- [Task] Fix bare ticker matching in `_extract_tickers` to be case-insensitive and handle single-letter tickers safely.
+- [Task] Replace silent exception handling in `_active_tickers` with proper logging.
+- [Task] Optimize ticker extraction using regex compilation or trie for large watchlists.
+- [Task] Consider adding unit tests for ticker extraction edge cases.
 
-### Actionable Tasks
-- [Task] Migrate all financial arithmetic to `Decimal` with quantization
-- [Task] Fix `ArbOpportunity` dataclass: add `max_size`, `market_a_snapshot`, `market_b_snapshot` (or IDs + resolver)
-- [Task] Fix `MarketSnapshot` model or `mark_to_market` to use consistent field names
-- [Task] Replace `Fill.model_dump_json()` with `json.dumps(fill._asdict(), default=str)`
-- [Task] Add `__post_init__` validation: `quantity > 0`, `0 < price < 1`, `entry_price > 0`
+### FILE: agentic-os-root/system/scripts/orchestrator.py
+**Summary:** Vera — Agentic OS Orchestrator implementing a sense→decide→act loop to manage agent execution based on rules and system state.
 
----
+**Critical Findings (Blockers):**
+1. **Undefined Function Call:** The `act` function is invoked in the main block (`act(actions, state, os_root)`) but is never defined or imported in this file, causing a `NameError` when the script is executed.
+   - Evidence: Line 540: `act(actions, state, os_root)` — no definition of `act` in the file.
+   - After: Either define the `act` function in this file or import it from the correct module.
 
-## 3. projects/trading/strategies/prediction_market/discrepancy.py
+2. **Unhandled JSON Decode Error in `sense` Function:** The `manifest.json` file is read without catching `json.JSONDecodeError`. If the file contains invalid JSON, the orchestrator will crash with an unhandled exception.
+   - Before:
+     ```python
+     manifest_path = Path(os_root) / "system" / "manifest.json"
+     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+     ```
+   - After: Wrap the JSON parsing in a try/except block:
+     ```python
+     manifest_path = Path(os_root) / "system" / "manifest.json"
+     if manifest_path.exists():
+         try:
+             manifest = json.loads(manifest_path.read_text())
+         except json.JSONDecodeError as e:
+             log.error(f"[vera] Failed to parse manifest.json: {e}; proceeding with empty manifest")
+             manifest = {}
+     else:
+         manifest = {}
+     ```
 
-**Summary:** Fuzzy matching logic truncated but visible issues: no deterministic tie-breaking when multiple Kalshi markets score equally, `min_similarity` as float threshold without calibration, and `rapidfuzz` token sort ratio can match semantically unrelated questions.
+**Optimization Recommendations:**
+- **Complex Failure Parsing:** The `_parse_consecutive_failures` function uses complex logic to parse log files. Consider simplifying by having agents write a simple status file or using structured logging.
+- **Rule Evaluation Efficiency:** The `decide` function evaluates all rules sequentially. For large rule sets, consider indexing rules by trigger type for faster lookup.
 
-### Critical Findings (Blockers)
+**Actionable Tasks:**
+- [Task] Define or import the missing `act` function to resolve the `NameError`.
+- [Task] Add `JSONDecodeError` handling when reading `manifest.json` in the `sense` function.
+- [Task] Refactor `_parse_consecutive_failures` for simplicity and robustness.
+- [Task] Consider indexing rules by trigger type to optimize `decide` performance.
 
-| # | Issue | Before | After |
-|---|-------|--------|-------|
-| 1 | **Non-deterministic match selection** — loop picks first `best_score` but dict iteration order is arbitrary (Python 3.7+ preserves insertion order, but `kalshi_index` built from list comprehension) | `for k_norm, k_snap in kalshi_index.items():` | Sort candidates by `(-score, k_norm)` then take first |
-| 2 | **No semantic validation** — "Will Trump win 2024?" vs "Will Trump lose 2024?" can score high on token sort | `score = fuzz.token_sort_ratio(norm, k_norm)` | Add negation detection: `if "not " in norm or "lose" in norm:` invert logic or require manual review |
-| 3 | **Threshold uncalibrated** — `0.8` arbitrary; no precision/recall data | `min_similarity: float = 0.8` | Make configurable via config; log match scores for audit |
+### FILE: agentic-os-root/workspace/scripts/code_audit.sh
+**Summary:** Biweekly script that collects target files and invokes Hermes to generate an agentic code audit report.
 
-### Optimization Recommendations
-- Pre-filter by category/ticker/expiry before fuzzy match
-- Cache normalized questions
-- Emit match score in `ArbOpportunity` for downstream filtering
+**Critical Findings (Blockers):**
+- None identified. The script follows defensive practices (`set -euo pipefail`, temporary directory cleanup, existence checks for directories).
 
-### Actionable Tasks
-- [Task] Add deterministic tie-breaking: `sorted(candidates, key=lambda x: (-x[1], x[0].question))[0]`
-- [Task] Add negation/antonym detection in `normalize_question` or post-match filter
-- [Task] Make `min_similarity` config-driven with default 0.85
-- [Task] Log all match scores (poly_q, kalshi_q, score) to JSONL for calibration
+**Optimization Recommendations:**
+- **Explicit File Existence Checks:** While `set -e` catches missing files, adding explicit checks for critical files (e.g., `SOUL_FILE`) with user-friendly error messages would improve usability.
+- **Logging Enhancement:** Consider logging the number of files collected per target directory for debugging.
 
----
+**Actionable Tasks:**
+- [Task] Add explicit existence checks for `SOUL_FILE` and `MEMORY_FILE` with informative error messages.
+- [Task] Log file counts per target during collection for better observability.
 
-## 4. agentic-os-root/system/scripts/vera_workflows.py
+### FILE: agentic-os-root/workspace/scripts/social_post_pipeline.sh
+**Summary:** Every-other-day LinkedIn post consensus pipeline: draft selection → 5-agent review → synthesis → publishing.
 
-**Summary:** Workflow orchestration has **error-swallowing patterns** that leave agents blind: `call_hermes` raises generic `RuntimeError` without stderr context, `learnings_routing` catches `Exception` and returns string instead of re-raising, `_load_manifest` returns `{}` on parse failure silently.
+**Critical Findings (Blockers):**
+1. **Missing Directory Creation for Output Files:** The script writes to `OUTPUT_FILE` and `PIPELINE_STATE` without ensuring their parent directory (`$RS_ROOT/marketing/social_media/`) exists, risking failure if the directory is absent.
+   - Before: No `mkdir -p` for the output directory.
+   - After: Add directory creation:
+     ```bash
+     mkdir -p "$RS_ROOT/marketing/social_media"
+     ```
 
-### Critical Findings (Blockers)
+**Optimization Recommendations:**
+- **Modularity:** Break the monolithic script into smaller, reusable functions (e.g., for reviewer calls, synthesis) to improve readability and maintainability.
+- **Configuration Centralization:** Move hardcoded paths and variables to a configuration file or environment-specific defaults.
 
-| # | Issue | Before | After |
-|---|-------|--------|-------|
-| 1 | **Generic exception swallowing** — `except Exception as e:` in `learnings_routing` loses stack trace and context | `except Exception as e:`<br>`log.error(...)`<br>`return f"failed: {e}"` | `except (json.JSONDecodeError, RuntimeError) as e:`<br>`log.exception(...)`<br>`raise` |
-| 2 | **`call_hermes` truncates stderr to 200 chars** — hides root cause (OOM, auth, timeout) | `result.stderr[:200]` | `result.stderr[:2000]` or full stderr in exception |
-| 3 | **`_load_manifest` returns `{}` on JSON decode error** — downstream code assumes keys exist, fails silently later | `except Exception:`<br>`return {}` | `except json.JSONDecodeError as e:`<br>`log.error(f"Manifest corrupt: {e}")`<br>`raise` |
-| 4 | **`MANIFEST_AGENT_LEARNINGS` built at import time** — stale if manifest changes; no reload mechanism | `_MANIFEST: dict = _load_manifest()`<br>`MANIFEST_AGENT_LEARNINGS = _build_learnings_map()` | Function `get_learnings_map()` that reads manifest on demand, or add `reload_manifest()` |
-| 5 | **`_append_to_md` not atomic under concurrent writes** — two workflows can interleave | `tmp.write_text(...)`<br>`os.replace(tmp, p)` | Good pattern but needs file lock (`fcntl` or `portalocker`) for multi-process safety |
+**Actionable Tasks:**
+- [Task] Add `mkdir -p "$RS_ROOT/marketing/social_media"` before writing `OUTPUT_FILE` and `PIPELINE_STATE`.
+- [Task] Refactor the script into modular functions for better maintainability.
+- [Task] Consider externalizing configuration (paths, reviewer souls) to a config file.
 
-### Optimization Recommendations
-- `call_hermes`: return structured result `{stdout, stderr, exit_code, duration_ms}` instead of raising on non-zero
-- `learnings_routing`: emit structured JSON to stdout for Vera state machine, not plain text
-- Add type hints to all public functions (missing on `learnings_routing`, `failure_diagnosis`)
-
-### Actionable Tasks
-- [Task] Replace bare `except Exception` with specific exception types + `log.exception` + re-raise
-- [Task] Increase stderr capture in `call_hermes` to 2000 chars; include in exception message
-- [Task] Make `_load_manifest` raise on corrupt JSON; add `reload_manifest()` for runtime updates
-- [Task] Add file locking to `_append_to_md` using `fcntl.flock`
-- [Task] Add type hints to all workflow functions per project convention
-
----
-
-## 5. projects/scripts/social_post_pipeline.sh
-
-**Summary:** Pipeline functional but **fragile** — heredoc Python blocks embed secrets in process table, `timeout` kills without cleanup, reviewer prompt constructs 5 souls + draft in single call (token bloat), no validation of review output format before parsing.
-
-### Critical Findings (Blockers)
-
-| # | Issue | Before | After |
-|---|-------|--------|-------|
-| 1 | **Heredoc Python exposes env vars in `ps aux`** — `SOUL_PATH`, `DRAFTS_DIR`, `TODAY` visible to all users | `ALEX_PROMPT=$(DRAFTS_DIR=... python3 - <<'PYEOF'` | Write prompt to temp file with `chmod 600`, pass file path to Python |
-| 2 | **Single batched reviewer call** — 5 souls + draft + style rules = ~15k tokens; failure loses all reviews | `ALL_REVIEWS=$(timeout 300 "$HERMES_BIN" -z "$COMBINED_REVIEWER_PROMPT")` | Loop 5 separate calls; each reviewer gets only their soul + draft (~3k tokens each) |
-| 3 | **No output format validation** — parser assumes exact delimiter format; any deviation silently corrupts `latest_queued_post.md` | `echo "$ALL_REVIEWS" | awk ...` | Validate each review block matches regex before synthesis; fail fast with raw output logged |
-| 4 | **`timeout` sends SIGTERM then SIGKILL** — Hermes may leave partial JSON in stdout; no retry | `timeout 300 "$HERMES_BIN" ...` | Wrap in retry loop (max 2) with exponential backoff; capture partial output |
-
-### Optimization Recommendations
-- Move reviewer souls to files, reference by path in prompt (reduces token cost)
-- Cache Alex selection for 24h if draft pool unchanged
-- Emit structured JSON from each reviewer instead of delimited text
-
-### Actionable Tasks
-- [Task] Replace heredoc env vars with temp file (`mktemp`, `chmod 600`, trap cleanup)
-- [Task] Split batched reviewer call into 5 independent calls with per-reviewer timeout
-- [Task] Add review output validator: regex for `VERDICT: (APPROVE|REVISE)`, `EDITS:`, `RATIONALE:`
-- [Task] Add retry wrapper for Hermes calls (max 2, backoff 5s/15s)
-
----
-
-## Cross-Cutting Actionable Tasks (Priority Order)
-
-1. **[Task][CRITICAL] projects/trading/strategies/prediction_market/execution.py** — Migrate all financial arithmetic to `Decimal`; fix `ArbOpportunity`/`MarketSnapshot` field mismatches; fix `Fill` serialization
-2. **[Task][CRITICAL] projects/trading/strategies/prediction_market/discrepancy.py** — Add deterministic tie-breaking; add negation detection; make threshold config-driven
-3. **[Task][HIGH] projects/trading/run_cycle.sh** — Log rotation + single LEARNINGS.md + strategy output validation
-4. **[Task][HIGH] agentic-os-root/system/scripts/vera_workflows.py** — Specific exception handling + stderr capture + manifest reload + file locking
-5. **[Task][MEDIUM] projects/scripts/social_post_pipeline.sh** — Temp file for prompts, split reviewer calls, output validation, retry wrapper
+--- 
+**END OF AUDIT REPORT**

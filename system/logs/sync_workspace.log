@@ -299,3 +299,21 @@
 [2026-07-05 19:06:03] [INFO] === sync_workspace start ===
 [2026-07-05 19:06:03] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
 [2026-07-05 19:06:03] [INFO] === sync_workspace end ===
+[2026-07-05 21:30:01] [INFO] === sync_workspace start ===
+[2026-07-05 21:30:01] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-05 21:30:01] [INFO] === sync_workspace end ===
+[2026-07-05 21:30:01] [INFO] === sync_workspace start ===
+[2026-07-05 21:30:01] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-05 21:30:01] [INFO] === sync_workspace end ===
+[2026-07-06 19:07:23] [INFO] === sync_workspace start ===
+[2026-07-06 19:07:23] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/system_iris.yaml
+[2026-07-06 19:07:23] [INFO] manifest: added agent system.iris
+[2026-07-06 19:07:23] [INFO] manifest written: /opt/data/agentic-os-root/system/manifest.json
+[2026-07-06 19:07:23] [INFO] SUMMARY: 0 data dirs created, 1 agents registered, 1 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-06 19:07:23] [INFO] === sync_workspace end ===
+[2026-07-06 21:30:02] [INFO] === sync_workspace start ===
+[2026-07-06 21:30:02] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-06 21:30:02] [INFO] === sync_workspace end ===
+[2026-07-06 21:30:02] [INFO] === sync_workspace start ===
+[2026-07-06 21:30:02] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-06 21:30:02] [INFO] === sync_workspace end ===

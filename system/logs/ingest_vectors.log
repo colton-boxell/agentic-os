@@ -1258,3 +1258,270 @@
 
 [ingest_vectors] COMPLETE — 241 total chunks in 0.4s
 [ingest_vectors] Index: /opt/data/agentic-os-root/memory/vectors/index.db (2436 KB)
+/opt/data/agentic-os-root/system/scripts/ingest_vectors.py:98: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  now = datetime.utcnow().isoformat()
+
+[agent_souls] Ingesting SOUL.md files...
+  OK: /opt/data/agentic-os-root/workspace/career/strategy/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/career/market/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/career/brand/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/career/credentials/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/career/compensation/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/trading/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/trading/quant/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/trading/risk/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/trading/intel/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/trading/scanner/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/trading/strategies/SOUL.md (5 chunks)
+  OK: /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/code_audit/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/amazon_storefront/SOUL.md (1 chunks)
+  OK: /opt/data/agentic-os-root/workspace/orchestrator/SOUL.md (1 chunks)
+  OK: /opt/data/agentic-os-root/workspace/system/health_report/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/research_synthesis/strategy/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/research_synthesis/finance/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/research_synthesis/marketing/SOUL.md (4 chunks)
+  OK: /opt/data/agentic-os-root/workspace/research_synthesis/marketing/social_media/SOUL.md (6 chunks)
+  OK: /opt/data/agentic-os-root/workspace/research_synthesis/product/SOUL.md (4 chunks)
+  OK: /opt/data/agentic-os-root/workspace/research_synthesis/operations/SOUL.md (4 chunks)
+  OK: /opt/data/agentic-os-root/workspace/petty_cash/SOUL.md (5 chunks)
+  OK: /opt/data/agentic-os-root/workspace/research_synthesis/SOUL.md (4 chunks)
+  OK: /opt/data/agentic-os-root/workspace/network_coordinator/SOUL.md (1 chunks)
+[agent_souls] Done — 80 chunks
+
+[agent_memory] Ingesting MEMORY.md and LEARNINGS.md files...
+  OK: /opt/data/agentic-os-root/memory/agents/career.jordan.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/career.jordan.learnings.md (3 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/career.jordan.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/career.priya.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/career.priya.learnings.md (3 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/career.priya.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/career.marcus.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/career.marcus.learnings.md (3 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/career.marcus.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/career.dana.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/career.dana.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/career.dana.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/career.sam.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/career.sam.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/career.sam.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/trading.quant.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/trading.quant.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/trading.quant.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/trading.risk.md (1 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/trading.risk.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/trading.risk.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/trading.intel.md (1 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/trading.intel.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/trading.intel.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/trading.scanner.md (1 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/trading.scanner.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/trading.scanner.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/trading.strategies.md (3 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/trading.strategies.learnings.md
+  OK: /opt/data/agentic-os-root/memory/agents/trading.strategies.lessons.md (3 chunks)
+  SKIP (empty): /opt/data/agentic-os-root/memory/agents/code_audit.cass.md
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/code_audit.cass.learnings.md
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/code_audit.cass.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/storefront.scout.md (1 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/storefront.scout.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/storefront.scout.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/system.vera.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/system.vera.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/system.vera.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/system.health_report.md (1 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/system.health_report.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/system.health_report.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/research.victoria.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/research.victoria.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/research.victoria.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/research.marcus.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/research.marcus.learnings.md (3 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/research.marcus.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/research.sophia.md (4 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/research.sophia.learnings.md (3 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/research.sophia.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/research.alex.md (4 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/research.alex.learnings.md (3 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/research.alex.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/research.james.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/research.james.learnings.md (4 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/research.james.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/research.dana.md (4 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/research.dana.learnings.md (4 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/research.dana.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/petty_cash.scout.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/petty_cash.scout.learnings.md
+  OK: /opt/data/agentic-os-root/memory/agents/petty_cash.scout.lessons.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/system.network_coordinator.md (3 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/system.network_coordinator.learnings.md
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/system.network_coordinator.lessons.md
+[agent_memory] Done — 96 chunks
+
+[career_postings] Ingesting top_roles_*.md files...
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-14.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-22.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-23.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-25.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-26.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-27.md (3 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-07-01.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-07-02.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-07-03.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-07-04.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-07-05.md (1 chunks)
+[career_postings] Done — 13 chunks
+
+[research] Ingesting research synthesis outputs...
+  OK: /opt/data/agentic-os-root/data/research/alex_latest_queued_post.md (3 chunks)
+  OK: /opt/data/agentic-os-root/data/research/alex_linkedin_about_me.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/research/alex_payhip_paper2_post_02.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/research/alex_payhip_paper2_post_03.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/research/alex_payhip_paper2_post_04.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/research/alex_payhip_paper2_post_05.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/research/dana_operations_template.md (4 chunks)
+  OK: /opt/data/agentic-os-root/data/research/james_cognitive_radio_sdr_howto_agent.md (15 chunks)
+  OK: /opt/data/agentic-os-root/data/research/james_cognitive_radio_sdr_synthesis.md (23 chunks)
+  OK: /opt/data/agentic-os-root/data/research/james_content_strategy.md (4 chunks)
+  OK: /opt/data/agentic-os-root/data/research/james_payhip_about_me.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/research/james_payhip_listing_copy_APPROVED.md (3 chunks)
+[research] Done — 58 chunks
+
+[ingest_vectors] COMPLETE — 247 total chunks in 0.4s
+[ingest_vectors] Index: /opt/data/agentic-os-root/memory/vectors/index.db (1792 KB)
+/opt/data/agentic-os-root/system/scripts/ingest_vectors.py:98: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  now = datetime.utcnow().isoformat()
+
+[agent_souls] Ingesting SOUL.md files...
+  OK: /opt/data/agentic-os-root/workspace/career/strategy/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/career/market/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/career/brand/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/career/credentials/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/career/compensation/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/trading/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/trading/quant/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/trading/risk/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/trading/intel/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/trading/scanner/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/trading/strategies/SOUL.md (5 chunks)
+  OK: /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/code_audit/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/amazon_storefront/SOUL.md (1 chunks)
+  OK: /opt/data/agentic-os-root/workspace/orchestrator/SOUL.md (1 chunks)
+  OK: /opt/data/agentic-os-root/workspace/system/health_report/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/research_synthesis/strategy/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/research_synthesis/finance/SOUL.md (3 chunks)
+  OK: /opt/data/agentic-os-root/workspace/research_synthesis/marketing/SOUL.md (4 chunks)
+  OK: /opt/data/agentic-os-root/workspace/research_synthesis/marketing/social_media/SOUL.md (6 chunks)
+  OK: /opt/data/agentic-os-root/workspace/research_synthesis/product/SOUL.md (4 chunks)
+  OK: /opt/data/agentic-os-root/workspace/research_synthesis/operations/SOUL.md (4 chunks)
+  OK: /opt/data/agentic-os-root/workspace/petty_cash/SOUL.md (5 chunks)
+  OK: /opt/data/agentic-os-root/workspace/research_synthesis/SOUL.md (4 chunks)
+  OK: /opt/data/agentic-os-root/workspace/network_coordinator/SOUL.md (1 chunks)
+  OK: /opt/data/agentic-os-root/workspace/orchestrator/iris/SOUL.md (1 chunks)
+[agent_souls] Done — 81 chunks
+
+[agent_memory] Ingesting MEMORY.md and LEARNINGS.md files...
+  OK: /opt/data/agentic-os-root/memory/agents/career.jordan.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/career.jordan.learnings.md (3 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/career.jordan.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/career.priya.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/career.priya.learnings.md (3 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/career.priya.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/career.marcus.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/career.marcus.learnings.md (3 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/career.marcus.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/career.dana.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/career.dana.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/career.dana.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/career.sam.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/career.sam.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/career.sam.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/trading.quant.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/trading.quant.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/trading.quant.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/trading.risk.md (1 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/trading.risk.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/trading.risk.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/trading.intel.md (1 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/trading.intel.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/trading.intel.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/trading.scanner.md (1 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/trading.scanner.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/trading.scanner.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/trading.strategies.md (3 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/trading.strategies.learnings.md
+  OK: /opt/data/agentic-os-root/memory/agents/trading.strategies.lessons.md (3 chunks)
+  SKIP (empty): /opt/data/agentic-os-root/memory/agents/code_audit.cass.md
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/code_audit.cass.learnings.md
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/code_audit.cass.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/storefront.scout.md (1 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/storefront.scout.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/storefront.scout.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/system.vera.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/system.vera.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/system.vera.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/system.health_report.md (1 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/system.health_report.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/system.health_report.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/research.victoria.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/research.victoria.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/research.victoria.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/research.marcus.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/research.marcus.learnings.md (3 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/research.marcus.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/research.sophia.md (4 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/research.sophia.learnings.md (3 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/research.sophia.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/research.alex.md (4 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/research.alex.learnings.md (3 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/research.alex.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/research.james.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/research.james.learnings.md (4 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/research.james.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/research.dana.md (4 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/research.dana.learnings.md (4 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/research.dana.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/petty_cash.scout.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/petty_cash.scout.learnings.md
+  OK: /opt/data/agentic-os-root/memory/agents/petty_cash.scout.lessons.md (3 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/system.network_coordinator.md (3 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/system.network_coordinator.learnings.md
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/system.network_coordinator.lessons.md
+  OK: /opt/data/agentic-os-root/memory/agents/system.iris.md (1 chunks)
+  OK: /opt/data/agentic-os-root/memory/agents/system.iris.learnings.md (1 chunks)
+  SKIP (not found): /opt/data/agentic-os-root/memory/agents/system.iris.lessons.md
+[agent_memory] Done — 98 chunks
+
+[career_postings] Ingesting top_roles_*.md files...
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-14.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-22.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-23.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-25.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-26.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-06-27.md (3 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-07-01.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-07-02.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-07-03.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-07-04.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-07-05.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/career/top_roles_2026-07-06.md (1 chunks)
+[career_postings] Done — 14 chunks
+
+[research] Ingesting research synthesis outputs...
+  OK: /opt/data/agentic-os-root/data/research/alex_latest_queued_post.md (3 chunks)
+  OK: /opt/data/agentic-os-root/data/research/alex_linkedin_about_me.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/research/alex_payhip_paper2_post_02.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/research/alex_payhip_paper2_post_03.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/research/alex_payhip_paper2_post_04.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/research/alex_payhip_paper2_post_05.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/research/dana_operations_template.md (4 chunks)
+  OK: /opt/data/agentic-os-root/data/research/james_cognitive_radio_sdr_howto_agent.md (15 chunks)
+  OK: /opt/data/agentic-os-root/data/research/james_cognitive_radio_sdr_synthesis.md (23 chunks)
+  OK: /opt/data/agentic-os-root/data/research/james_content_strategy.md (4 chunks)
+  OK: /opt/data/agentic-os-root/data/research/james_payhip_about_me.md (1 chunks)
+  OK: /opt/data/agentic-os-root/data/research/james_payhip_listing_copy_APPROVED.md (3 chunks)
+[research] Done — 58 chunks
+
+[ingest_vectors] COMPLETE — 251 total chunks in 0.4s
+[ingest_vectors] Index: /opt/data/agentic-os-root/memory/vectors/index.db (2124 KB)

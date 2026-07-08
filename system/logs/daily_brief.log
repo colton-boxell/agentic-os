@@ -223,3 +223,38 @@
 [daily_brief] Calling hermes with nvidia/nemotron-3-nano-30b-a3b:free...
 [daily_brief] WARN: nvidia/nemotron-3-nano-30b-a3b:free failed (98 chars) — trying fallback
 /opt/data/projects/scripts/daily_brief.sh: line 322: MAX_ATTEMPTS: unbound variable
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Mon Jul  6 06:00:01 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] OK: Career data for 2026-07-05 found
+[preflight:daily_brief] OK: Meal plan for W28 found
+[preflight:daily_brief] OK: Disk space OK (162504MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-07-06 (Monday), career data from 2026-07-05
+[daily_brief] Training resolved: Phase: GPP (Week 2 — Monday Jul 06)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief for 2026-07-05 (18 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Storefront opportunity loaded (age: 79146s)
+[daily_brief] No social post scheduled for 2026-07-06
+[daily_brief] Calling hermes with google/gemini-2.5-flash...
+[daily_brief] Model google/gemini-2.5-flash succeeded
+[daily_brief] Message generated (1384 chars)
+[daily_brief] Sent to Telegram OK
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Tue Jul  7 06:00:01 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] OK: Career data for 2026-07-06 found
+[preflight:daily_brief] OK: Meal plan for W28 found
+[preflight:daily_brief] OK: Disk space OK (162409MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-07-07 (Tuesday), career data from 2026-07-06
+[daily_brief] Training resolved: Phase: GPP (Week 2 — Tuesday Jul 07)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief for 2026-07-06 (14 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Storefront opportunity loaded (age: 165546s)
+[daily_brief] Social post loaded for 2026-07-07
+[daily_brief] Calling hermes with google/gemini-2.5-flash...
+[daily_brief] Model google/gemini-2.5-flash succeeded
+[daily_brief] Message generated (7776 chars)
+[daily_brief] ERROR: Telegram API returned HTTP 400
+{"ok":false,"error_code":400,"description":"Bad Request: message is too long"}

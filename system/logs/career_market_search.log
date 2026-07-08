@@ -212,3 +212,15 @@ session_id: 20260705_100149_96db5a
 [career_market_search] Search complete (251 chars)
 [career_market_search] ERROR: output invalid (251 chars, missing expected header) — likely API error or rate limit
 [send_telegram] Sent OK
+[preflight:career_market_search] Running pre-flight checks for career_market_search at Mon Jul  6 10:00:01 MDT 2026
+[preflight:career_market_search] OK: Vector index is 0 days old
+[preflight:career_market_search] OK: Hermes and API key available
+[preflight:career_market_search] OK: Disk space OK (162492MB free)
+[preflight:career_market_search] Pre-flight complete — proceeding
+[career_market_search] Starting search for 2026-07-06
+[career_market_search] Calling hermes (attempt 1/3)...
+[career_market_search] Search complete (596 chars)
+[career_market_search] Written: /opt/data/agentic-os-root/data/career/top_roles_2026-07-06.md
+[career_market_search] Updated: /opt/data/agentic-os-root/data/career/top_roles_today.md
+[career_market_search] Updated MEMORY.md search timestamp
+[career_market_search] Done

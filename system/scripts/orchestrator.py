@@ -281,6 +281,16 @@ def evaluate_trigger(trigger: dict, state: SystemState, os_root: str) -> tuple[b
         age_hours = (time.time() - last_ts) / 3600
         return age_hours >= max_age_hours, {}
 
+    if t_type == "audit_critical":
+        if not state.audit_critical_pending:
+            return False, {}
+        min_age = trigger.get("min_age_hours", 0)
+        if min_age and state.audit_last_run is not None:
+            age_hours = (time.time() - state.audit_last_run) / 3600
+            if age_hours < min_age:
+                return False, {}
+        return True, {}
+
     log.warning(f"{LOG_TAG} Unknown trigger type: {t_type}")
     return False, {}
 

@@ -63,6 +63,17 @@ Bootstrapped 2026-06-23, one research run since. Give it a deadline.
 
 ## P2 — Fix (hygiene, small but real)
 
+- [ ] **Social post pipeline — disable automated Hermes calls.** As of 2026-07-07,
+      the pipeline fails to cleanly extract Hermes output (UI noise, tool menus,
+      metadata pollute the response). Attempted fixes (stderr redirect, output
+      filtering, aggressive regex) are fragile and break on each Hermes update.
+      Root cause: `hermes chat -Q` does not suppress tool/skill listings to stdout.
+      **Solution**: disable automated reviewer calls; manual draft review + copy
+      instead. Route drafts to Colton for approval; send via Telegram when ready.
+      Script location: `/opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh`.
+      Affects: LinkedIn post automation (currently every-other-day cron).
+      **Workaround in place**: drafts pool is working; manually send best draft
+      each cycle.
 - [ ] **`career_priya_stale` trigger spam.** Vera has fired this hourly for 3+
       days (see `system/vera/state.json` triggers_issued). Either Priya's
       script (`/opt/data/projects/scripts/career_market_search.sh`, cron 10:00

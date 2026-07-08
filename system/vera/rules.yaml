@@ -42,6 +42,7 @@ rules:
       state_key: last_budget_alert
     action:
       type: telegram_alert
+      agent: budget.alert
       message: "🚨 Vera: API budget exceeded — OpenRouter 403 detected by Ren (network_coordinator). All Hermes calls are failing. Check openrouter.ai → Settings → Limits."
     reason: "OpenRouter budget cap hit — immediate action required"
     throttle_minutes: 360
@@ -169,3 +170,16 @@ rules:
       script: /opt/data/agentic-os-root/workspace/scripts/iris_plan.sh
     reason: "Daily TODO reconcile — Iris re-audits goals vs filesystem; no-ops on fresh layers"
     throttle_minutes: 720
+
+  - id: audit_critical_followup
+    priority: 4
+    trigger:
+      type: audit_critical
+      min_age_hours: 24
+    action:
+      type: telegram_alert
+      agent: audit.followup
+      message: "🚨 Vera: audit SUGGESTIONS.md is at Overall Status: CRITICAL and has sat unresolved for 24h+ — review data/audit/SUGGESTIONS.md and resolve or downgrade the findings."
+    reason: "Unresolved CRITICAL audit findings — queuing human follow-up"
+    throttle_minutes: 1440
+    max_daily_triggers: 1

@@ -1,11 +1,12 @@
 ⚠ No auxiliary LLM provider configured — context compression will drop middle turns without a summary. Run `hermes setup` or set OPENROUTER_API_KEY.
-TOP 3 CAREER OPPORTUNITIES – 2026-07-05
+TOP 3 CAREER OPPORTUNITIES – 2026-07-06
 
-1. Electrical Apprentice 3rd/4th Year (Nightshift) | Silent-Aire (Johnson Controls) | Nisku, AB
-   Jordan's take: This role offers excellent industrial controls experience in a specialized manufacturing environment, directly contributing to hour accumulation for the journeyman ticket.
-   Score: 10/15 (Wage: 3 | Stack: 4 | Skills: 3)
+Filtered out:
+1. Electrical Apprentice 3rd (Weekday Nightshift or Weekend Nightshift) | Johnson Controls | Nisku, AB
+   Reason: Wage information not available in posting, resulting in a low score.
+   Score: 8/15  (Wage: 0 | Stack: 4 | Skills: 4)
    Apply: https://jobs.johnsoncontrols.com/job/WD30268762
 
-Filtered out: No other roles found with sufficient detail or scoring above 10/15.
-Flagged for later: None at this time.
-Search conducted: 2026-07-05 | Sources: Indeed CA, Johnson Controls careers, LinkedIn
+Flagged for later: [none]
+
+Search conducted: 2026-07-06 | Sources: Indeed Canada, LinkedIn Jobs

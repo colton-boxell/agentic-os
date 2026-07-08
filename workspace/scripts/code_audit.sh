@@ -28,14 +28,16 @@ mkdir -p "$AUDIT_DIR"
 # ── File collector: gather target files up to MAX_CHARS total ─────────────────
 MAX_CHARS=24000
 
-COLLECTED_FILES=$(python3 - <<'PYEOF'
+COLLECTED_FILES=$(WORKSPACE="$WORKSPACE" python3 - <<'PYEOF'
 import os, sys
 
+WS = os.environ["WORKSPACE"]
+
 TARGETS = [
-    ("${WORKSPACE}/trading",                   [".py", ".sh"], 8000),
+    (f"{WS}/trading",                          [".py", ".sh"], 8000),
     ("/opt/data/agentic-os-root/system/scripts",     [".py", ".sh"], 6000),
-    ("${WORKSPACE}/scripts",                   [".sh", ".py"], 6000),
-    ("${WORKSPACE}/amazon_storefront",         [".py", ".sh"], 4000),
+    (f"{WS}/scripts",                          [".sh", ".py"], 6000),
+    (f"{WS}/amazon_storefront",                [".py", ".sh"], 4000),
 ]
 
 SKIP_DIRS = {"__pycache__", ".git", ".venv", "node_modules"}
@@ -99,12 +101,15 @@ if [[ -f "$FLAG_FILE" ]]; then
     LAST_RUN_NOTE="Previous audit: $(cat "$FLAG_FILE")"
 fi
 
-PROMPT=$(TODAY="$TODAY" python3 - <<'PYEOF'
+PROMPT=$(TODAY="$TODAY" WORKSPACE="$WORKSPACE" OS_ROOT="$OS_ROOT" python3 - <<'PYEOF'
 import os, sys
 
 today         = os.environ["TODAY"]
-soul          = open("${WORKSPACE}/code_audit/SOUL.md").read()
-memory_ctx    = open("${OS_ROOT}/memory/agents/code_audit.cass.md").read() if os.path.getsize("${OS_ROOT}/memory/agents/code_audit.cass.md") > 0 else ""
+ws            = os.environ["WORKSPACE"]
+os_root       = os.environ["OS_ROOT"]
+soul          = open(f"{ws}/code_audit/SOUL.md").read()
+mem_path      = f"{os_root}/memory/agents/code_audit.cass.md"
+memory_ctx    = open(mem_path).read() if os.path.exists(mem_path) and os.path.getsize(mem_path) > 0 else ""
 last_run_note = ""
 flag_file     = "/opt/data/agentic-os-root/data/audit/.last_run"
 if os.path.exists(flag_file):

@@ -30,13 +30,37 @@ trap 'rm -f "${PROMPT_FILE}"; rm -rf "${DEBUG_DIR}"' EXIT
 echo "$LOG_TAG Starting for $TODAY"
 
 # ── Retry wrapper ─────────────────────────────────────────────────────────────
-# Reads prompt from a file via stdin to keep content off the process table.
-# Max 3 attempts with 5 s / 15 s backoff.
+# Invokes Hermes with max output filtering. Use -z flag with PROMPT to avoid
+# stdin/stdout pollution from Hermes UI rendering.
+# Max 3 attempts with 5s / 15s backoff.
 call_hermes_with_retry() {
-  local prompt_file="$1" attempt=0 out
+  local prompt_file="$1" prompt attempt=0 out
+  prompt=$(cat "$prompt_file")
+
   while [[ $attempt -lt 3 ]]; do
-    out=$(timeout 120 "$HERMES_BIN" chat -Q < "$prompt_file" 2>/dev/null) \
-      && echo "$out" && return 0
+    # Use -z to pass prompt as argument (avoids some UI rendering)
+    # Redirect all stderr to /dev/null, only capture stdout
+    out=$(timeout 120 "$HERMES_BIN" chat -m claude-opus -z "$prompt" 2>/dev/null) || {
+      attempt=$((attempt + 1))
+      sleep $((attempt * 5))
+      continue
+    }
+    # Strip any remaining UI noise using Python
+    out=$(python3 - <<PYEOF
+import sys
+content = """${out}"""
+# Keep only content lines - remove Hermes metadata/UI
+keep = []
+for line in content.split('\n'):
+    # Skip Hermes UI patterns
+    if any(x in line for x in ['Welcome', 'Goodbye', 'Session:', 'Available', 'tools ·', 'commit behind', 'Input is not a terminal', 'Tip:', '╭', '╰']):
+        continue
+    keep.append(line)
+result = '\n'.join(keep).strip()
+print(result)
+PYEOF
+    )
+    [[ -n "$out" ]] && echo "$out" && return 0
     attempt=$((attempt + 1))
     sleep $((attempt * 5))
   done
@@ -360,21 +384,46 @@ trap 'rm -f "${SYNTH_FILE}"' EXIT
 printf '%s' "$SYNTHESIS" > "$SYNTH_FILE"
 
 FINAL_POST=$(SYNTH_FILE="$SYNTH_FILE" python3 - <<'PYEOF'
-import os
+import os, re
 with open(os.environ["SYNTH_FILE"]) as f:
     content = f.read()
+
+# Extract content after FINAL_POST: marker
 marker = "FINAL_POST:"
 idx = content.find(marker)
 if idx >= 0:
-    print(content[idx + len(marker):].strip())
+    final = content[idx + len(marker):].strip()
 else:
-    print(content.strip())
+    # Fallback: use entire content but filter UI noise
+    final = content.strip()
+
+# Remove Hermes UI artifacts (box drawing, tool menus, session info)
+lines = []
+skip_section = False
+for line in final.split('\n'):
+    # Skip box-drawing characters and UI elements
+    if any(c in line for c in ['│', '╭', '╰', '┌', '─', '┐']):
+        continue
+    # Skip Hermes metadata lines
+    if line.startswith(('Session:', 'Welcome to Hermes', 'Goodbye', 'Available', 'tools ·', '✦', '⚠')):
+        continue
+    # Skip empty lines at start
+    if not lines and not line.strip():
+        continue
+    lines.append(line)
+
+# Clean up trailing empty lines
+while lines and not lines[-1].strip():
+    lines.pop()
+
+result = '\n'.join(lines).strip()
+print(result if result else "(No content extracted)")
 PYEOF
 )
 
-if [[ -z "${FINAL_POST// /}" ]]; then
-  echo "$LOG_TAG WARN: Could not extract FINAL_POST — writing full synthesis output" >&2
-  FINAL_POST="$SYNTHESIS"
+if [[ -z "${FINAL_POST// /}" ]] || [[ "$FINAL_POST" == "(No content extracted)" ]]; then
+  echo "$LOG_TAG ERROR: Could not extract valid FINAL_POST from synthesis output" >&2
+  exit 1
 fi
 
 # ── Write output ──────────────────────────────────────────────────────────────
