@@ -200,6 +200,32 @@ def write_agent_yaml(rec, project, project_root, counters):
         counters["errors"] += 1
 
 
+def apply_org_fields(entry, rec):
+    """
+    Set the five frozen org-chart fields on a manifest agent entry from a
+    PROJECT.yaml record, returning True if anything changed.
+
+    Passthrough only: PROJECT.yaml values win when present; category and
+    reports_to default (home / board) when neither the record nor the existing
+    entry supplies them, so legacy agents that predate the schema never crash.
+    No other field on the entry is touched.
+    """
+    changed = False
+
+    def _set(key, value):
+        nonlocal changed
+        if value is not None and entry.get(key) != value:
+            entry[key] = value
+            changed = True
+
+    _set("category", rec.get("category") or entry.get("category") or "home")
+    _set("division", rec.get("division"))
+    _set("reports_to", rec.get("reports_to") or entry.get("reports_to") or "board")
+    _set("persona", rec.get("persona"))
+    _set("invoke", rec.get("invoke"))
+    return changed
+
+
 def patch_manifest(records, counters):
     """Additively patch manifest.json with new agents and data_domains."""
     new_agents = [r for r in records if r.get("agent_id")]
@@ -222,6 +248,14 @@ def patch_manifest(records, counters):
     for rec in new_agents:
         agent_id = rec["agent_id"]
         if agent_id in manifest["agents"]:
+            # Existing agent: passthrough of org-chart fields only. Every other
+            # field (authority, boundaries, automation, data_reads, ...) is left
+            # exactly as it is — this preserves the additive, never-clobber
+            # contract for symlinks, data dirs, agent configs, and memory stubs.
+            if apply_org_fields(manifest["agents"][agent_id], rec):
+                log("manifest: updated org fields for {0}".format(agent_id))
+                counters["manifest"] += 1
+                changed = True
             continue
         entry = {
             "name": rec.get("name") or agent_id,
@@ -231,6 +265,9 @@ def patch_manifest(records, counters):
             "capabilities": rec.get("capabilities") or [],
             "status": "active",
         }
+        # Org-chart fields (frozen schema). Missing values default so legacy
+        # projects that predate the schema never crash and land in a sane spot.
+        apply_org_fields(entry, rec)
         if rec.get("schedule") or rec.get("script"):
             entry["automation"] = {
                 "script": rec.get("script"),

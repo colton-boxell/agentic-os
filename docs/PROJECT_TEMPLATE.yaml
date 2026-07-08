@@ -63,6 +63,27 @@
 #                 Defaults to "active" when an agent is defined.
 #                 Use "workspace_only" for the no-agent variant.
 #
+#   --- ORG-CHART FIELDS (frozen schema; flow into the manifest + ORG.md) -----
+#   These five per-agent fields render the organization chart. They are DATA,
+#   not filesystem structure — no directory moves. Missing category/reports_to
+#   default to home/board so legacy projects never break.
+#
+#   category      OPTIONAL (per agent). "business" | "home". Defaults to "home".
+#                 Business agents carry a profit mandate; home agents do not.
+#   division      OPTIONAL (per agent). kebab-case string, e.g. "quant",
+#                 "engineering", "finance". Groups agents under a division in
+#                 ORG.md. Omit for home-category / unassigned agents.
+#   reports_to    OPTIONAL (per agent). An agent_id (e.g. "eng.lead") or the
+#                 literal "board". Defaults to "board".
+#   persona       OPTIONAL (per agent). Display name for the human persona in the
+#                 ORG.md roster. Falls back to `name` if omitted.
+#   invoke        OPTIONAL (per agent). Object describing how Vera wakes the
+#                 agent — exactly one of:
+#                     invoke: { script: /abs/path/to/script.sh }
+#                     invoke: { prompt: SOUL.md }   # path relative to project root
+#                 Bus-invoked agents (no cron) use `prompt`; scheduled agents
+#                 typically point `script` at their automation entrypoint.
+#
 # Paths in `soul`/`memory`/`learnings` are relative to the project root.
 # Paths in `script` are absolute (it runs from cron, no implied cwd).
 # =============================================================================
@@ -121,6 +142,15 @@ tools:                             # OPTIONAL. Identifiers the agent is allowed
 status: active                     # OPTIONAL. "active" | "paused" | "workspace_only".
                                    # Defaults to "active". Set "paused" to keep the
                                    # registration but skip the schedule.
+
+category: business                 # OPTIONAL. "business" | "home". Default "home".
+division: quant                    # OPTIONAL. kebab-case division for ORG.md.
+reports_to: board                  # OPTIONAL. agent_id or "board". Default "board".
+persona: Trading Counsel           # OPTIONAL. Display name in the ORG.md roster.
+invoke:                            # OPTIONAL. How Vera wakes the agent — exactly
+  script: /opt/data/agentic-os-root/workspace/scripts/trading_counsel.sh
+                                   # one of `script` (scheduled) or `prompt`
+                                   # (bus-invoked, path relative to project root).
 
 
 # ===========================================================================
