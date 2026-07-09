@@ -1,0 +1,33 @@
+{
+  "version": "1.0",
+  "agents": {
+    "system.vera": {
+      "name": "Vera",
+      "project": "orchestrator",
+      "soul": "workspace/orchestrator/SOUL.md",
+      "memory": "memory/agents/system.vera.md",
+      "capabilities": ["orchestration", "scheduling", "bus_routing"],
+      "status": "active",
+      "category": "business",
+      "division": "executive",
+      "reports_to": "board",
+      "persona": "Vera",
+      "invoke": {"prompt": "SOUL.md"}
+    },
+    "example.agent": {
+      "name": "Alex",
+      "project": "example_agent",
+      "soul": "workspace/example_agent/SOUL.md",
+      "memory": "memory/agents/example.agent.md",
+      "capabilities": ["demonstration", "bus_message_handling"],
+      "status": "active",
+      "category": "business",
+      "division": "engineering",
+      "reports_to": "board",
+      "persona": "Alex (example agent)",
+      "invoke": {"prompt": "SOUL.md"},
+      "data_domain": "data/example_agent/",
+      "data_writes": ["data/example_agent/"]
+    }
+  }
+}

@@ -1,0 +1,351 @@
+#!/usr/bin/env python3
+"""
+bus.py — File bus CLI for the Agentic OS.
+
+Commands:
+  send     Validate and deliver a message to a recipient's inbox.
+  validate Validate a message JSON file against schema.json without writing.
+  list     List messages in an agent's inbox or processed dir.
+
+Schema: system/bus/schema.json (single validation source, ground rule 3)
+Inbox:  system/bus/<agent_id>/inbox/<ts>-<id>.json
+RFCs:   system/bus/_open/<ts>-<id>.json  (to: "_open")
+
+Learning messages additionally append a pointer line to memory/agents/<agent_id>.md.
+All actions log structured lines to system/logs/bus.log.
+
+Usage:
+  python3 bus.py send <message.json>
+  python3 bus.py validate <message.json>
+  python3 bus.py list <agent_id> [--folder processed]
+"""
+
+import argparse
+import json
+import os
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+_EDMONTON = ZoneInfo("America/Edmonton")
+_OS_ROOT = Path(os.environ.get("OS_ROOT", str(Path(__file__).parent.parent.parent)))
+_BUS_DIR = _OS_ROOT / "system" / "bus"
+_SCHEMA_PATH = _BUS_DIR / "schema.json"
+_MANIFEST_PATH = _OS_ROOT / "system" / "manifest.json"
+_MEMORY_AGENTS_DIR = _OS_ROOT / "memory" / "agents"
+_LOG_PATH = _OS_ROOT / "system" / "logs" / "bus.log"
+
+# Allow tests to retarget these module-level paths
+def _reload_paths():
+    """Called by tests after setting OS_ROOT env var."""
+    global _OS_ROOT, _BUS_DIR, _SCHEMA_PATH, _MANIFEST_PATH, _MEMORY_AGENTS_DIR, _LOG_PATH
+    _OS_ROOT = Path(os.environ.get("OS_ROOT", str(Path(__file__).parent.parent.parent)))
+    _BUS_DIR = _OS_ROOT / "system" / "bus"
+    _SCHEMA_PATH = _BUS_DIR / "schema.json"
+    _MANIFEST_PATH = _OS_ROOT / "system" / "manifest.json"
+    _MEMORY_AGENTS_DIR = _OS_ROOT / "memory" / "agents"
+    _LOG_PATH = _OS_ROOT / "system" / "logs" / "bus.log"
+
+
+# ---------------------------------------------------------------------------
+# Logging
+# ---------------------------------------------------------------------------
+
+def _log(action: str, outcome: str, detail: str = "") -> None:
+    """Write a structured log line to bus.log."""
+    _LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    ts = datetime.now(_EDMONTON).isoformat()
+    line = f"{ts}\tagent=bus\taction={action}\toutcome={outcome}"
+    if detail:
+        line += f"\tdetail={detail}"
+    with _LOG_PATH.open("a") as f:
+        f.write(line + "\n")
+
+
+# ---------------------------------------------------------------------------
+# Schema validation
+# ---------------------------------------------------------------------------
+
+def _load_schema() -> dict:
+    if not _SCHEMA_PATH.exists():
+        raise FileNotFoundError(f"Schema not found: {_SCHEMA_PATH}")
+    return json.loads(_SCHEMA_PATH.read_text())
+
+
+def _load_manifest() -> dict:
+    if not _MANIFEST_PATH.exists():
+        raise FileNotFoundError(f"Manifest not found: {_MANIFEST_PATH}")
+    return json.loads(_MANIFEST_PATH.read_text())
+
+
+def _validate_message(msg: dict) -> list[str]:
+    """
+    Validate msg against schema. Returns list of error strings (empty = valid).
+    Does NOT depend on jsonschema — implements the fixed schema rules directly
+    so there are zero extra dependencies.
+    """
+    schema = _load_schema()
+    errors = []
+    required = schema.get("required", [])
+    props = schema.get("properties", {})
+
+    # Required fields present
+    for field in required:
+        if field not in msg:
+            errors.append(f"missing required field: {field!r}")
+
+    if errors:
+        return errors
+
+    # No extra fields (additionalProperties: false)
+    for key in msg:
+        if key not in props:
+            errors.append(f"unexpected field: {key!r}")
+
+    # Type checks
+    for field, spec in props.items():
+        if field not in msg:
+            continue
+        val = msg[field]
+        allowed_types = spec.get("type")
+        if isinstance(allowed_types, list):
+            # e.g. ["string", "null"]
+            ok = any(
+                (t == "null" and val is None) or (t != "null" and isinstance(val, str if t == "string" else int))
+                for t in allowed_types
+            )
+            if not ok:
+                errors.append(f"field {field!r}: expected one of {allowed_types}, got {type(val).__name__}")
+        elif allowed_types == "string":
+            if not isinstance(val, str):
+                errors.append(f"field {field!r}: expected string, got {type(val).__name__}")
+            elif spec.get("minLength", 0) > 0 and len(val) < spec["minLength"]:
+                errors.append(f"field {field!r}: must not be empty")
+        # enum check
+        if "enum" in spec and val not in spec["enum"]:
+            errors.append(f"field {field!r}: {val!r} not in {spec['enum']}")
+
+    # ts pattern check
+    if "ts" in msg and isinstance(msg.get("ts"), str):
+        import re
+        pat = props["ts"].get("pattern", "")
+        if pat and not re.match(pat, msg["ts"]):
+            errors.append(
+                f"field 'ts': {msg['ts']!r} does not match ISO-8601 pattern "
+                f"(expected e.g. 2026-07-07T14:30:00-06:00)"
+            )
+
+    return errors
+
+
+def _get_known_agent_ids() -> set[str]:
+    """Return all agent_ids from the manifest plus the special '_open' channel."""
+    try:
+        manifest = _load_manifest()
+        ids = set(manifest.get("agents", {}).keys())
+    except Exception:
+        ids = set()
+    ids.add("_open")
+    ids.add("board")
+    return ids
+
+
+# ---------------------------------------------------------------------------
+# Inbox / path helpers
+# ---------------------------------------------------------------------------
+
+def _inbox_path(agent_id: str) -> Path:
+    if agent_id == "_open":
+        return _BUS_DIR / "_open"
+    return _BUS_DIR / agent_id / "inbox"
+
+
+def _processed_path(agent_id: str) -> Path:
+    return _BUS_DIR / agent_id / "processed"
+
+
+def _message_filename(msg: dict) -> str:
+    # Sanitize ts for filename: replace colons and plus signs
+    ts_safe = msg["ts"].replace(":", "").replace("+", "p").replace("-", "").replace("T", "T")
+    return f"{ts_safe}-{msg['id']}.json"
+
+
+def _ensure_agent_dirs(agent_id: str) -> None:
+    """Lazily create inbox/ and processed/ for an agent (not for _open)."""
+    if agent_id == "_open":
+        _BUS_DIR.joinpath("_open").mkdir(parents=True, exist_ok=True)
+        return
+    _inbox_path(agent_id).mkdir(parents=True, exist_ok=True)
+    _processed_path(agent_id).mkdir(parents=True, exist_ok=True)
+
+
+# ---------------------------------------------------------------------------
+# Learning pointer
+# ---------------------------------------------------------------------------
+
+def _append_learning_pointer(agent_id: str, msg: dict) -> None:
+    """Append one pointer line to memory/agents/<agent_id>.md for learning messages."""
+    mem_file = _MEMORY_AGENTS_DIR / f"{agent_id}.md"
+    _MEMORY_AGENTS_DIR.mkdir(parents=True, exist_ok=True)
+    line = (
+        f"\n- [LEARNINGS INTAKE {msg['ts']}] From {msg['from']}: {msg['subject']} "
+        f"(bus message {msg['id']}, thread={msg.get('thread')})\n"
+    )
+    with mem_file.open("a") as f:
+        f.write(line)
+    _log("learning_pointer", "ok", f"agent={agent_id} msg_id={msg['id']}")
+
+
+# ---------------------------------------------------------------------------
+# Commands
+# ---------------------------------------------------------------------------
+
+def cmd_validate(args) -> int:
+    path = Path(args.file)
+    if not path.exists():
+        print(f"ERROR: file not found: {path}", file=sys.stderr)
+        _log("validate", "error", f"file_not_found={path}")
+        return 1
+    try:
+        msg = json.loads(path.read_text())
+    except json.JSONDecodeError as e:
+        print(f"ERROR: invalid JSON: {e}", file=sys.stderr)
+        _log("validate", "error", f"invalid_json={path} err={e}")
+        return 1
+    errors = _validate_message(msg)
+    if errors:
+        for err in errors:
+            print(f"INVALID: {err}", file=sys.stderr)
+        _log("validate", "rejected", f"file={path} errors={len(errors)}: {'; '.join(errors)}")
+        return 1
+    # Check recipient is known
+    known = _get_known_agent_ids()
+    if msg.get("to") not in known:
+        err = f"unknown recipient: {msg['to']!r} (not in manifest)"
+        print(f"INVALID: {err}", file=sys.stderr)
+        _log("validate", "rejected", f"file={path} {err}")
+        return 1
+    print(f"OK: message {msg['id']!r} is valid")
+    _log("validate", "ok", f"file={path} id={msg.get('id')}")
+    return 0
+
+
+def cmd_send(args) -> int:
+    path = Path(args.file)
+    if not path.exists():
+        print(f"ERROR: file not found: {path}", file=sys.stderr)
+        _log("send", "error", f"file_not_found={path}")
+        return 1
+    try:
+        msg = json.loads(path.read_text())
+    except json.JSONDecodeError as e:
+        print(f"ERROR: invalid JSON: {e}", file=sys.stderr)
+        _log("send", "error", f"invalid_json={path} err={e}")
+        return 1
+
+    # Validate schema
+    errors = _validate_message(msg)
+    if errors:
+        for err in errors:
+            print(f"REJECTED: {err}", file=sys.stderr)
+        _log("send", "rejected", f"schema_errors={'; '.join(errors)} id={msg.get('id', '?')}")
+        return 1
+
+    # Validate recipient
+    known = _get_known_agent_ids()
+    recipient = msg.get("to", "")
+    if recipient not in known:
+        err = f"unknown recipient: {recipient!r} (not in manifest)"
+        print(f"REJECTED: {err}", file=sys.stderr)
+        _log("send", "rejected", f"unknown_recipient={recipient} id={msg.get('id', '?')}")
+        return 1
+
+    # Determine destination
+    _ensure_agent_dirs(recipient)
+    dest_dir = _inbox_path(recipient)
+    filename = _message_filename(msg)
+    dest = dest_dir / filename
+
+    # Atomic write: temp file in same dir, then rename
+    fd, tmp = tempfile.mkstemp(dir=str(dest_dir), prefix=".tmp-")
+    try:
+        with os.fdopen(fd, "w") as f:
+            json.dump(msg, f, indent=2)
+            f.write("\n")
+        os.rename(tmp, str(dest))
+    except Exception as e:
+        os.unlink(tmp)
+        print(f"ERROR: write failed: {e}", file=sys.stderr)
+        _log("send", "error", f"write_failed={e} id={msg.get('id', '?')}")
+        return 1
+
+    _log("send", "ok", f"id={msg['id']} from={msg['from']} to={recipient} type={msg['type']} dest={dest}")
+    print(f"SENT: {dest}")
+
+    # Learning messages also append pointer to memory
+    if msg.get("type") == "learning" and recipient not in ("_open", "board"):
+        _append_learning_pointer(recipient, msg)
+
+    return 0
+
+
+def cmd_list(args) -> int:
+    agent_id = args.agent_id
+    folder = getattr(args, "folder", "inbox")
+
+    if agent_id == "_open":
+        target = _BUS_DIR / "_open"
+    elif folder == "processed":
+        target = _processed_path(agent_id)
+    else:
+        target = _inbox_path(agent_id)
+
+    if not target.exists():
+        print(f"(empty — {target} does not exist)")
+        return 0
+
+    files = sorted(target.glob("*.json"))
+    if not files:
+        print(f"(no messages in {target})")
+        return 0
+
+    for f in files:
+        try:
+            msg = json.loads(f.read_text())
+            print(f"  {f.name}  from={msg.get('from')} type={msg.get('type')} subject={msg.get('subject')!r}")
+        except Exception:
+            print(f"  {f.name}  [unreadable]")
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+
+def main():
+    parser = argparse.ArgumentParser(description="Agentic OS file bus CLI")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_send = sub.add_parser("send", help="Validate and deliver a message")
+    p_send.add_argument("file", help="Path to message JSON file")
+
+    p_val = sub.add_parser("validate", help="Validate a message without delivering")
+    p_val.add_argument("file", help="Path to message JSON file")
+
+    p_list = sub.add_parser("list", help="List messages for an agent")
+    p_list.add_argument("agent_id", help="Agent ID (or '_open' for RFC channel)")
+    p_list.add_argument("--folder", choices=["inbox", "processed"], default="inbox")
+
+    args = parser.parse_args()
+    if args.command == "send":
+        sys.exit(cmd_send(args))
+    elif args.command == "validate":
+        sys.exit(cmd_validate(args))
+    elif args.command == "list":
+        sys.exit(cmd_list(args))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,24 @@
+variant: single-agent
+project_name: example_agent
+description: "Reference implementation demonstrating the Agentic OS agent pattern"
+category: business
+division: engineering
+reports_to: board
+persona: "Alex (example agent)"
+
+agent_id: example.agent
+capabilities:
+  - demonstration
+  - bus_message_handling
+
+boundaries:
+  - Advisory only — no external actions
+  - Writes to data/example_agent/ only
+
+tools:
+  - filesystem_write
+
+invoke:
+  prompt: "SOUL.md"
+
+data_domain: data/example_agent/

@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agentic-os/bus/message/v1",
+  "title": "Bus Message",
+  "description": "Single validation source for the file bus message schema (ground rule 3). One JSON file per message at system/bus/<recipient>/inbox/<ts>-<id>.json; RFCs go to system/bus/_open/<ts>-<id>.json with to: \"_open\".",
+  "type": "object",
+  "required": ["id", "from", "to", "subject", "body", "thread", "type", "ts"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique message identifier (UUID or slug)",
+      "minLength": 1
+    },
+    "from": {
+      "type": "string",
+      "description": "Sender agent_id (must be a registered manifest agent)",
+      "minLength": 1
+    },
+    "to": {
+      "type": "string",
+      "description": "Recipient agent_id, or \"_open\" for RFC messages posted to the shared open channel",
+      "minLength": 1
+    },
+    "subject": {
+      "type": "string",
+      "description": "One-line summary of the message",
+      "minLength": 1
+    },
+    "body": {
+      "type": "string",
+      "description": "Full message body"
+    },
+    "thread": {
+      "type": ["string", "null"],
+      "description": "Thread id this message belongs to (null for root messages)"
+    },
+    "type": {
+      "type": "string",
+      "enum": ["request", "learning", "memo", "verdict", "rfc"],
+      "description": "Message type: request=approval request; learning=insight for LEARNINGS.md intake; memo=consultation reply; verdict=approval outcome; rfc=RFC posted to _open channel"
+    },
+    "ts": {
+      "type": "string",
+      "description": "ISO-8601 timestamp in America/Edmonton timezone (e.g. 2026-07-07T14:30:00-06:00)",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?[+-]\\d{2}:\\d{2}$"
+    }
+  }
+}

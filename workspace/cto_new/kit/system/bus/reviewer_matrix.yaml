@@ -1,0 +1,28 @@
+# reviewer_matrix.yaml — Mandatory reviewer rules for the consult_router.
+#
+# Rules are evaluated deterministically (no LLM) in order.
+# A reviewer is added to every RFC if ANY keyword trigger matches the subject+body.
+
+mandatory_reviewers:
+
+  # Division lead is always included — consult_router resolves this at runtime.
+  - reviewer_id: "__division_lead__"
+    reason: "division lead always reviews RFCs from their division"
+    trigger: "always"
+
+  # Add mandatory reviewers for specific domains here. Examples:
+  # - reviewer_id: "finance.lead"
+  #   reason: "money/budget/cost mentioned"
+  #   trigger:
+  #     - "money"
+  #     - "budget"
+  #     - "cost"
+  #     - "revenue"
+  #
+  # - reviewer_id: "legal.lead"
+  #   reason: "external platform or compliance mentioned"
+  #   trigger:
+  #     - "publish"
+  #     - "external"
+  #     - "legal"
+  #     - "compliance"

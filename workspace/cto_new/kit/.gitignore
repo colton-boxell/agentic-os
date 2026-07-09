@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+system/logs/
+system/vera/state.json
+system/bus/*/inbox/
+system/bus/*/processed/
+system/bus/_open/
+data/
+memory/agents/*.md
+.env

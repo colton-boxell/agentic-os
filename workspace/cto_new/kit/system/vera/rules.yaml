@@ -1,0 +1,53 @@
+rules:
+  # ── Bus routing: every ~9 minutes during active hours ─────────────────────
+  - id: bus_routing
+    priority: 1
+    trigger:
+      type: state_age
+      state_key: bus_last_route
+      max_age_hours: 0.15
+    action:
+      type: hermes_workflow
+      workflow: bus_routing
+    reason: "Bus pass — route messages, circulate RFCs, run board gateway"
+    throttle_minutes: 5
+
+  # ── Cross-agent synthesis: weekly ─────────────────────────────────────────
+  - id: weekly_synthesis
+    priority: 5
+    trigger:
+      type: state_age
+      state_key: last_synthesis
+      max_age_hours: 168
+    action:
+      type: hermes_workflow
+      workflow: cross_agent_synthesis
+    reason: "Weekly cross-agent pattern synthesis"
+    throttle_minutes: 60
+
+  # ── Failure diagnosis: 3 consecutive failures on any agent ────────────────
+  - id: failure_watch
+    priority: 3
+    trigger:
+      type: log_failure
+      consecutive: 3
+    action:
+      type: hermes_workflow
+      workflow: failure_diagnosis
+    reason: "Agent failure detected — diagnose root cause"
+    throttle_minutes: 120
+
+  # ── Example: trigger example_agent script on a schedule ───────────────────
+  # Uncomment and customize to activate:
+  # - id: example_agent_daily
+  #   priority: 10
+  #   trigger:
+  #     type: data_stale
+  #     path: data/example_agent/
+  #     max_age_hours: 24
+  #   action:
+  #     type: trigger_script
+  #     script: workspace/example_agent/scripts/invoke.sh
+  #     agent: example.agent
+  #   reason: "Daily example agent run"
+  #   throttle_minutes: 60
