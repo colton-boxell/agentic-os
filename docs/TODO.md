@@ -50,7 +50,17 @@ ranking is archaeology instead of a report.
 - [ ] Add a Vera rule idea (do NOT apply without Colton's approval — staging
       only): flag any stream with 90+ days of $0 revenue.
 
-### 3. Amazon storefront — ship one listing or park it
+### 3. cto.new — create or verify seller account
+Required before Elias can complete the Agentic OS Starter Kit listing. Spec at
+`/opt/claude/claude-workspace/docs/streams/cto-new-product-line.md`.
+
+- [ ] Log into or create a seller account at cto.new.
+- [ ] Confirm listing format (file download, pricing options, payout method).
+- [ ] Note account handle in `workspace/cto_new/SOUL.md` once the workspace exists.
+- Constraint: agents have the kit and copy ready before this gate; this is the
+  only human-only blocker between the spec and a live listing.
+
+### 4. Amazon storefront — ship one listing or park it
 Bootstrapped 2026-06-23, one research run since. Give it a deadline.
 
 - [ ] Have `storefront.scout` (weekly cron, Sun 08:00) produce a shortlist with

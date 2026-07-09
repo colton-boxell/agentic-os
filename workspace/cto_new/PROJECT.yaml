@@ -1,0 +1,32 @@
+variant: single-agent
+project_name: cto_new
+description: "Agentic OS Starter Kit — packaged deployable system for CTO buyers on cto.new"
+category: business
+division: engineering
+reports_to: eng.lead
+persona: "Elias Kovac (packaging lead), growth.cmo (copy), finance.cfo (ledger)"
+
+agent_id: cto_new
+capabilities:
+  - kit_packaging
+  - product_documentation
+  - listing_copy_production
+
+boundaries:
+  - No personal data, credentials, or live Vera rule files in kit output
+  - No external listing or publish without board_gateway approval
+  - Kit output path: workspace/cto_new/kit/
+  - Copy output path: workspace/cto_new/copy/
+
+tools:
+  - filesystem_read
+  - filesystem_write
+
+invoke:
+  prompt: |
+    You are coordinating the Agentic OS Starter Kit project. Route packaging requests
+    to engineering.elias and copy requests to growth.cmo. All outputs are advisory;
+    no external action without board_gateway approval.
+
+schedule: ~
+script: ~
