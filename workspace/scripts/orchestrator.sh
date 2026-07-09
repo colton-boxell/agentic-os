@@ -4,6 +4,11 @@
 # Overnight:     0 * * * *        TZ=America/Edmonton ${WORKSPACE}/scripts/orchestrator.sh >> /opt/data/agentic-os-root/system/logs/vera.log 2>&1
 set -euo pipefail
 
+# Run-lock: skip pass if a prior invocation is still running
+LOCK_FILE=/tmp/vera-orchestrator.lock
+exec 9>"$LOCK_FILE"
+flock -n 9 || { echo "[$(date -Iseconds)] [WARN] [vera] orchestrator already running — skipping"; exit 0; }
+
 export HERMES_HOME="${HERMES_HOME:-/opt/data}"
 export OS_ROOT="${OS_ROOT:-${HERMES_HOME}/agentic-os-root}"
 WORKSPACE="${WORKSPACE:-$OS_ROOT/workspace}"
