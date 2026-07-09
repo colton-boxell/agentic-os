@@ -601,7 +601,11 @@ RFC_WINDOW_SECONDS = 2 * 10 * 60  # two Vera passes: silence = no objection
 def _bus_move_processed(msg_path: Path) -> None:
     processed = msg_path.parent.parent / "processed"
     processed.mkdir(parents=True, exist_ok=True)
-    msg_path.rename(processed / msg_path.name)
+    try:
+        msg_path.rename(processed / msg_path.name)
+    except FileNotFoundError:
+        # An overlapping pass already moved it — skip, log, never crash the pass.
+        log.warning(f"{LOG_TAG} bus: {msg_path.name} already moved — skipped")
 
 
 def _bus_send(payload: dict) -> bool:
@@ -681,7 +685,10 @@ def bus_routing(state: Any, vera_state: dict, os_root: str, params: dict) -> str
                        "ts": datetime.now(EDMONTON).isoformat()})
         processed = open_dir / "processed"
         processed.mkdir(exist_ok=True)
-        rfc_path.rename(processed / rfc_path.name)
+        try:
+            rfc_path.rename(processed / rfc_path.name)
+        except FileNotFoundError:
+            log.warning(f"{LOG_TAG} bus: RFC {rfc_path.name} already moved — skipped")
 
     # 2) Board gateway: mirror unhandled requests to Telegram, apply safe-default timeouts.
     board_inbox = bus / "board" / "inbox"
