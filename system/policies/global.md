@@ -1,8 +1,8 @@
 # Global Policies — Agentic OS
 
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Owner:** Colton Boxell  
-**Last updated:** 2026-06-23
+**Last updated:** 2026-07-08
 
 ---
 
@@ -10,7 +10,7 @@
 
 - No agent may autonomously publish, post, send, or submit anything to an external platform or person on Colton's behalf.
 - All outputs reaching external systems (job applications, social posts, emails, live capital trades) require explicit human review and approval.
-- The single exception is `system.daily_brief` → Telegram personal channel, which is pre-approved for autonomous delivery.
+- Two exceptions are pre-approved for autonomous delivery, both to Colton's personal Telegram channel only: `system.daily_brief`, and `board_gateway` (delivers approval requests *to* the Board — never content to anyone else). No other autonomous external delivery exists.
 
 ## 2. Capital Protection
 
@@ -34,6 +34,7 @@
 
 - Inference must route through Hermes (OpenRouter/free tier) unless a project has independently budgeted paid API access.
 - No agent may add new paid API dependencies without human approval.
+- **Paid-model access (v0.2.0):** Ren (`system.network_coordinator`) may request paid-model access via a cost/benefit memo to `finance.cfo`. Approval requires CFO sign-off AND fit within the Board-set monthly inference budget line of **$25 CAD/month** (all paid inference combined). Rulings are logged as bus `verdict` messages. Exceeding the line requires a new Board decision, not a memo.
 
 ## 6. Observability
 
@@ -41,8 +42,19 @@
 - Log entries must include: timestamp, agent id, action, outcome.
 - Errors must be surfaced — silent failures are a policy violation.
 
-## 7. Self-Improvement
+## 7. Self-Improvement (v0.2.0 — two-tier scheme)
 
-- Agents may propose rule updates via their LEARNINGS.md files.
-- No rule becomes active in a SOUL.md without human approval.
+- **Tier 1 — autonomous, self-scoped changes only**, inside deterministic guardrails (`system/scripts/guardrails/`): protected SOUL.md sections may never be auto-edited (regex-enforced, `protected_sections.py`); auto-promoted rules carry a 30-day TTL and expire to `memory/archive/` unless re-earned by log evidence (`ttl_sweep.py`); max 1 promotion per agent per 7 days, ≤15 changed lines (`promotion_gate.py`); everything appears in the weekly digest with per-rule kill switch.
+- **Tier 2 — human gate survives** for anything touching money, external actions, another agent's domain, or policy. No such rule becomes active without Colton's approval.
 - The 3-instance threshold applies universally; critical bypass categories are defined per-agent in their SOUL.md.
+- `hr.curator` may prune auto-promoted/expired/duplicate LEARNINGS entries only — never protected sections, never human-approved rules; every prune is archived and reversible.
+
+## 8. Whale Desk Charter (v0.2.0)
+
+- The Polymarket whale desk (`workspace/whale_desk/`, division quant) operates on **paper capital only**.
+- A paper position requires unanimous yes from all five stakeholders; any missing verdict (including inference failure) means no trade.
+- Promotion to a live-capital *discussion* requires all of: ≥25 resolved paper trades, positive ROI after simulated slippage, a Legal (Alberta) compliance note, and explicit written Board approval. Nothing in this charter itself authorizes live capital.
+
+## 9. Unchanged in v0.2.0
+
+Section 1's publishing gate (beyond the two named Telegram exceptions), Section 2's paper-only trading rule, Section 3 data integrity, Section 6 observability, and Hermes/Ren routing are unchanged from v0.1.0.

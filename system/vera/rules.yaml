@@ -183,3 +183,15 @@ rules:
     reason: "Unresolved CRITICAL audit findings — queuing human follow-up"
     throttle_minutes: 1440
     max_daily_triggers: 1
+
+  - id: bus_routing
+    priority: 7
+    trigger:
+      type: state_age
+      state_key: bus_last_route
+      max_age_hours: 0.15        # ~9 min: fires roughly every pass
+    action:
+      type: hermes_workflow
+      workflow: bus_routing
+    reason: "Bus pass — route messages, circulate RFCs, run board gateway"
+    throttle_minutes: 5

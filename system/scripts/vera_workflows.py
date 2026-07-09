@@ -592,10 +592,135 @@ def learnings_implementation(state, vera_state: dict, os_root: str, params: dict
     return summary
 
 
+BUS_ROOT = os.path.join(OS_ROOT, "system", "bus")
+SCRIPTS_DIR = os.path.join(OS_ROOT, "system", "scripts")
+MAX_BUS_MESSAGES_PER_PASS = 5
+RFC_WINDOW_SECONDS = 2 * 10 * 60  # two Vera passes: silence = no objection
+
+
+def _bus_move_processed(msg_path: Path) -> None:
+    processed = msg_path.parent.parent / "processed"
+    processed.mkdir(parents=True, exist_ok=True)
+    msg_path.rename(processed / msg_path.name)
+
+
+def _bus_send(payload: dict) -> bool:
+    """Deliver a message via bus.py (the single validation source). True on success."""
+    tmp = Path(BUS_ROOT) / f".vera-{payload['id']}.json"
+    tmp.write_text(json.dumps(payload))
+    try:
+        res = subprocess.run(
+            [os.path.join(SCRIPTS_DIR, "bus.py"), "send", str(tmp)],
+            capture_output=True, text=True, timeout=30)
+        return res.returncode == 0
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _invoke_agent(agent_id: str, entry: dict, msg: dict) -> bool:
+    """Trigger the recipient's invoke entry for one message. True if handled."""
+    invoke = entry.get("invoke") or {}
+    if invoke.get("script"):
+        res = subprocess.run([invoke["script"]], capture_output=True, text=True,
+                             timeout=600, env={**os.environ, "BUS_MESSAGE": json.dumps(msg)})
+        return res.returncode == 0
+    if invoke.get("prompt"):
+        soul_path = entry.get("soul") or ""
+        soul = Path(soul_path).read_text() if soul_path and Path(soul_path).exists() else ""
+        try:
+            reply = call_hermes(
+                f"You are {entry.get('persona') or entry.get('name') or agent_id}. "
+                f"Your SOUL:\n{soul[:6000]}\n\nA bus message arrived:\n{json.dumps(msg, indent=1)}\n\n"
+                "Respond with your memo body only (plain text). Advisory only — no external actions.")
+        except Exception as exc:  # judgment-node fallback: skip, log, never act
+            log.warning(f"{LOG_TAG} bus: hermes unavailable for {agent_id} ({exc}) — message left for retry")
+            return False
+        if not reply:
+            return False
+        return _bus_send({
+            "id": f"re-{msg['id']}-{int(time.time())}", "from": agent_id, "to": msg["from"],
+            "subject": f"Re: {msg['subject']}", "body": reply.strip()[:4000],
+            "thread": msg.get("thread") or msg["id"], "type": "memo",
+            "ts": datetime.now(EDMONTON).isoformat()})
+    log.warning(f"{LOG_TAG} bus: {agent_id} has no invoke entry — message left in inbox")
+    return False
+
+
+def bus_routing(state: Any, vera_state: dict, os_root: str, params: dict) -> str:
+    """Deterministic bus pass: route _open RFCs, run the board gateway, trigger
+    recipients' invoke entries. The LLM appears only inside _invoke_agent for
+    prompt-invoked recipients; every failure path leaves the message in place
+    for the next pass (skip, log, never act)."""
+    agents = _load_manifest().get("agents", {})
+    routed = rfcs = 0
+    bus = Path(BUS_ROOT)
+
+    # 1) Open-channel RFCs: fresh → consult_router delivers copies;
+    #    past-window with no threaded reply → no-objection verdict to originator.
+    open_dir = bus / "_open"
+    for rfc_path in sorted(open_dir.glob("*.json")) if open_dir.exists() else []:
+        try:
+            rfc = json.loads(rfc_path.read_text())
+        except Exception:
+            log.warning(f"{LOG_TAG} bus: unreadable RFC {rfc_path.name} — skipped")
+            continue
+        if time.time() - rfc_path.stat().st_mtime < RFC_WINDOW_SECONDS:
+            subprocess.run([os.path.join(SCRIPTS_DIR, "consult_router.py"), str(rfc_path)],
+                           capture_output=True, text=True, timeout=120)
+            rfcs += 1
+            continue
+        originator = rfc.get("from", "")
+        origin_inbox = bus / originator / "inbox"
+        replies = [p for p in origin_inbox.glob("*.json")
+                   if rfc["id"] in p.read_text()] if origin_inbox.exists() else []
+        if not replies and originator in agents:
+            _bus_send({"id": f"noobj-{rfc['id']}", "from": "system.vera", "to": originator,
+                       "subject": f"No objection: {rfc.get('subject', '')}",
+                       "body": "RFC window closed with no memos — stamped no-objection.",
+                       "thread": rfc["id"], "type": "verdict",
+                       "ts": datetime.now(EDMONTON).isoformat()})
+        processed = open_dir / "processed"
+        processed.mkdir(exist_ok=True)
+        rfc_path.rename(processed / rfc_path.name)
+
+    # 2) Board gateway: mirror unhandled requests to Telegram, apply safe-default timeouts.
+    board_inbox = bus / "board" / "inbox"
+    if board_inbox.exists() and any(board_inbox.glob("*.json")):
+        gw = os.path.join(SCRIPTS_DIR, "board_gateway.sh")
+        subprocess.run([gw], capture_output=True, text=True, timeout=120)
+        subprocess.run([gw, "--timeout-check"], capture_output=True, text=True, timeout=120)
+
+    # 3) Ordinary inboxes: bounded per pass so a flood can't exhaust free-tier inference.
+    for inbox in sorted(bus.glob("*/inbox")):
+        agent_id = inbox.parent.name
+        if agent_id in ("_open", "board"):
+            continue
+        entry = agents.get(agent_id)
+        if not entry:
+            continue
+        for msg_path in sorted(inbox.glob("*.json")):
+            if routed >= MAX_BUS_MESSAGES_PER_PASS:
+                break
+            try:
+                msg = json.loads(msg_path.read_text())
+            except Exception:
+                log.warning(f"{LOG_TAG} bus: unreadable message {msg_path.name} — skipped")
+                continue
+            if _invoke_agent(agent_id, entry, msg):
+                _bus_move_processed(msg_path)
+                routed += 1
+
+    vera_state["bus_last_route"] = time.time()
+    summary = f"bus_routing: {routed} message(s) routed, {rfcs} RFC(s) circulated"
+    log.info(f"{LOG_TAG} {summary}")
+    return summary
+
+
 WORKFLOW_HANDLERS: dict = {
     "learnings_routing": learnings_routing,
     "failure_diagnosis": failure_diagnosis,
     "cross_agent_synthesis": cross_agent_synthesis,
     "learnings_implementation": learnings_implementation,
     "agent_health_report": agent_health_report,
+    "bus_routing": bus_routing,
 }
