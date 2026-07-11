@@ -861,7 +861,7 @@
       "division": "engineering",
       "persona": "Ren",
       "invoke": {
-        "prompt": "SOUL.md"
+        "script": "workspace/network_coordinator/watchdog.sh"
       }
     },
     "system.sync": {
