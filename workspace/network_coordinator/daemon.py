@@ -279,19 +279,25 @@ def daemon_loop():
 
             # Find and process messages
             messages = find_inbox_messages()
+            any_deferred = False
             if messages:
                 log.info(f"Found {len(messages)} pending message(s)")
                 for msg_path in messages[:5]:  # Process up to 5 per loop
                     if shutdown_event.is_set():
                         break
-                    process_message(msg_path, rate_limiter)
-            else:
-                # Sleep briefly if no messages
-                time.sleep(5)
+                    if not process_message(msg_path, rate_limiter):
+                        any_deferred = True
+
+            # ALWAYS sleep — deferred messages stay in the inbox, and
+            # re-scanning them without pause spins the loop (570MB-log incident).
+            if not shutdown_event.is_set():
+                shutdown_event.wait(
+                    ERROR_BACKOFF_SECS if any_deferred else POLL_INTERVAL_SECS
+                )
 
         except Exception as e:
             log.error(f"Daemon loop error: {e}", exc_info=True)
-            time.sleep(5)  # Back off on error
+            shutdown_event.wait(ERROR_BACKOFF_SECS)  # Back off on error
 
     log.info("Ren daemon shutdown complete")
 

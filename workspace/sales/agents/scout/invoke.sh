@@ -71,14 +71,18 @@ fi
 
 _log "INFO" "Ren request sent, polling inbox for reply"
 
-# Poll for Ren reply (up to 60 seconds)
+# Poll for the reply to THIS request (up to 180s — Ren rate-limits upstream calls).
+# Reply filenames embed the request id (re-<request-id>-<ts>); matching on it
+# prevents consuming stale replies left over from earlier runs.
 REN_REPLY=""
-for i in {1..12}; do
+for i in {1..36}; do
   sleep 5
-  if ls "$REN_INBOX"/*.json 2>/dev/null | grep -q re-; then
-    # Found a reply — take the newest one
-    NEWEST_REPLY=$(ls -1t "$REN_INBOX"/re-*.json | head -1)
-    REN_REPLY=$(python3 -c "import sys, json; print(json.load(open(sys.argv[1])).get('body', ''))" "$NEWEST_REPLY")
+  REPLY_FILE=$(ls -1t "$REN_INBOX"/re-"${SCOUT_ID}"-*.json 2>/dev/null | head -1 || true)
+  if [[ -n "$REPLY_FILE" ]]; then
+    REN_REPLY=$(python3 -c "import sys, json; print(json.load(open(sys.argv[1])).get('body', ''))" "$REPLY_FILE")
+    # Archive the consumed reply so it can't be re-read by a later run
+    mkdir -p "${REN_INBOX}/../processed"
+    mv "$REPLY_FILE" "${REN_INBOX}/../processed/"
     break
   fi
 done
