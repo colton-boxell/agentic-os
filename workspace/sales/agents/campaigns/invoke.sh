@@ -41,9 +41,10 @@ fi
 _log "INFO" "Reading leads: $LATEST_LEADS"
 
 # Filter to high-fit, group by segment
+export LATEST_LEADS
 GROUPED=$(python3 << 'PYTHON_GROUP'
-import json
-leads = json.load(open("$LATEST_LEADS"))
+import json, os
+leads = json.load(open(os.environ["LATEST_LEADS"]))
 high_fit = [l for l in leads if l.get("icp_fit") == "high"]
 by_segment = {}
 for lead in high_fit:
@@ -70,7 +71,7 @@ export CAMPAIGNS_DIR="$CAMPAIGNS_DIR"
 export SCRIPTS_DIR="$SCRIPTS_DIR"
 
 python3 << 'EOF'
-import json, subprocess, os
+import json, subprocess, os, sys
 from datetime import datetime
 
 grouped = json.loads(os.environ["GROUPED"])
@@ -103,6 +104,13 @@ Ensure all fields match the campaign_brief schema."""
     continue
 
   brief_json = result.stdout.strip()
+
+  # Validate before writing — never persist unparseable output
+  try:
+    json.loads(brief_json)
+  except json.JSONDecodeError as e:
+    print(f"ERROR: Hermes returned invalid JSON for segment {segment}: {e}", file=sys.stderr)
+    continue
 
   # Write brief
   safe_segment = segment.replace(" ", "_").replace("/", "_")[:20]

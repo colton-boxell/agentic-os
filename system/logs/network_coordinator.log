@@ -16776,3 +16776,11 @@
 2026-07-10 20:40:34 [INFO] [network_coordinator] network_coordinator MCP server ready
 2026-07-10 20:40:34 [INFO] [network_coordinator] Processing request of type ListToolsRequest
 2026-07-10 20:40:50 [INFO] [network_coordinator] network_coordinator MCP server shut down
+[2026-07-10T21:07:13] [WARNING] [network_coordinator] OPENROUTER_API_KEY not set; Ren will reject all API requests
+[2026-07-10T21:07:13] [INFO] [network_coordinator] Ren daemon started
+[2026-07-10T21:07:13] [INFO] [network_coordinator] Configuration: API_KEY=MISSING, MODEL=nvidia/nemotron-3.5-content-safety:free
+[2026-07-10T21:07:18] [INFO] [network_coordinator] SIGTERM received; shutting down gracefully
+[2026-07-10T21:07:18] [INFO] [network_coordinator] Ren daemon shutdown complete
+[2026-07-10T21:07:26] [WARNING] [network_coordinator] OPENROUTER_API_KEY not set; Ren will reject all API requests
+[2026-07-10T21:07:26] [INFO] [network_coordinator] Ren daemon started
+[2026-07-10T21:07:26] [INFO] [network_coordinator] Configuration: API_KEY=MISSING, MODEL=nvidia/nemotron-3.5-content-safety:free

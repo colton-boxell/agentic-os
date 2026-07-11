@@ -1,5 +1,5 @@
 {
-  "last_pass": 1783737632.2994993,
+  "last_pass": 1783738802.6783898,
   "audit_last_processed": 1783562468.6162455,
   "last_synthesis": 1783562875.8144057,
   "last_health_report": 1782287173.317624,
@@ -28,7 +28,7 @@
     },
     "bus_routing": {
       "date": "2026-07-11",
-      "count": 4
+      "count": 5
     },
     "iris_replan": {
       "date": "2026-07-11",
@@ -40,11 +40,6 @@
     }
   },
   "triggers_issued": [
-    {
-      "id": "bus_routing",
-      "at": 1783692601.6812403,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
     {
       "id": "bus_routing",
       "at": 1783693202.3163996,
@@ -289,8 +284,13 @@
       "id": "sales_lead_gen",
       "at": 1783737632.2994895,
       "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1783738802.6783848,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     }
   ],
   "iris_last_plan": 1783737650.7522936,
-  "bus_last_route": 1783737632.2979727
+  "bus_last_route": 1783738802.6781516
 }

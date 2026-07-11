@@ -38,14 +38,22 @@ fi
 
 _log "INFO" "Product streams: $STREAMS"
 
+# Read deployable capability names from the capability inventory (## headings)
+CAPABILITIES=""
+CAPABILITIES_FILE="${OS_ROOT}/workspace/sales/capabilities.md"
+if [[ -f "$CAPABILITIES_FILE" ]]; then
+  CAPABILITIES=$(grep '^## ' "$CAPABILITIES_FILE" | sed 's/^## //' | paste -sd ',' -)
+  _log "INFO" "Capabilities: $CAPABILITIES"
+fi
+
 # Send Ren bus request for market research
 SCOUT_ID="scout-$(date +%s)"
 REN_MSG="{
   \"id\": \"$SCOUT_ID\",
   \"from\": \"sales.scout\",
   \"to\": \"network_coordinator\",
-  \"subject\": \"Market research: ICPs, gaps, underserved segments\",
-  \"body\": \"Research the following product streams and return: top 5 ICPs for each, 3 competitor gaps, 5 underserved market segments. Streams: $STREAMS\",
+  \"subject\": \"Market research: ICPs, gaps, underserved segments, new channels\",
+  \"body\": \"Research demand for these product streams AND deployable capabilities. Return: top 5 ICPs per stream, 3 competitor gaps, 5 underserved market segments, plus demand signals for new channels (content-audience traffic plays, freelance/automation marketplaces) matched to a capability. Streams: $STREAMS. Capabilities: $CAPABILITIES\",
   \"thread\": null,
   \"type\": \"request\",
   \"ts\": \"$(date -Iseconds)\"
@@ -56,7 +64,10 @@ mkdir -p "$REN_INBOX"
 
 # Save and send the message
 echo "$REN_MSG" > /tmp/scout_ren_req.json
-python3 "${SCRIPTS_DIR}/bus.py" send /tmp/scout_ren_req.json 2>/dev/null || _log "WARN" "Failed to send Ren request"
+if ! python3 "${SCRIPTS_DIR}/bus.py" send /tmp/scout_ren_req.json 2>/dev/null; then
+  _log "WARN" "Failed to send Ren request; exiting"
+  exit 0
+fi
 
 _log "INFO" "Ren request sent, polling inbox for reply"
 
@@ -65,8 +76,9 @@ REN_REPLY=""
 for i in {1..12}; do
   sleep 5
   if ls "$REN_INBOX"/*.json 2>/dev/null | grep -q re-; then
-    # Found a reply
-    REN_REPLY=$(cat "$REN_INBOX"/re-*.json | python3 -c "import sys, json; print(json.load(sys.stdin).get('body', ''))")
+    # Found a reply — take the newest one
+    NEWEST_REPLY=$(ls -1t "$REN_INBOX"/re-*.json | head -1)
+    REN_REPLY=$(python3 -c "import sys, json; print(json.load(open(sys.argv[1])).get('body', ''))" "$NEWEST_REPLY")
     break
   fi
 done
@@ -90,18 +102,18 @@ STRUCTURED=$(python3 "${SCRIPTS_DIR}/hermes_lite.py" -q "$FULL_PROMPT")
 
 _log "INFO" "Hermes structured output: ${#STRUCTURED} chars"
 
-# Validate JSON
-python3 << EOF || { _log "ERROR" "Invalid JSON output"; exit 1; }
+# Validate JSON (via stdin — heredoc interpolation breaks on quotes/backslashes)
+printf '%s' "$STRUCTURED" | python3 -c '
 import json, sys
 try:
-  data = json.loads("""$STRUCTURED""")
-  if not isinstance(data, list):
-    raise ValueError("Output must be array")
-  print(f"Valid JSON array with {len(data)} objects")
-except json.JSONDecodeError as e:
-  print(f"JSON error: {e}")
-  sys.exit(1)
-EOF
+    data = json.load(sys.stdin)
+    if not isinstance(data, list):
+        raise ValueError("Output must be array")
+    print(f"Valid JSON array with {len(data)} objects")
+except (json.JSONDecodeError, ValueError) as e:
+    print(f"JSON error: {e}", file=sys.stderr)
+    sys.exit(1)
+' || { _log "ERROR" "Invalid JSON output"; exit 1; }
 
 # Write market brief
 BRIEF_FILE="${MARKETS_DIR}/market_brief_$(date +%Y-%m-%d).json"

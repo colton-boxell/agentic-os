@@ -13003,3 +13003,18 @@ json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
 [2026-07-10 20:00:02] [INFO] [vera] bus_routing: 0 message(s) routed, 0 RFC(s) circulated
 [2026-07-10 20:00:02] [INFO] [vera] Workflow bus_routing complete: bus_routing: 0 message(s) routed, 0 RFC(s) circulated
 [2026-07-10 20:00:02] [INFO] [vera] === vera end ===
+[preflight:vera] Running pre-flight checks for vera at Fri Jul 10 21:00:01 MDT 2026
+[preflight:vera] OK: Vector index is 0 days old
+[preflight:vera] OK: No specific preconditions for vera
+[preflight:vera] OK: Disk space OK (162053MB free)
+[preflight:vera] Pre-flight complete — proceeding
+[2026-07-10 21:00:02] [INFO] [vera] === vera start ===
+[2026-07-10 21:00:02] [INFO] [vera] OS_ROOT=/opt/data/agentic-os-root
+[2026-07-10 21:00:02] [INFO] [vera] Sensed 50 agents, audit_last_run=1783482087.8939872, audit_critical=False, pending=False
+[2026-07-10 21:00:02] [INFO] [vera] Loaded 20 rule(s)
+[2026-07-10 21:00:02] [INFO] [vera] [sales_lead_gen] throttled — skipping sales.prospector
+[2026-07-10 21:00:02] [INFO] [vera] 1 action(s) queued: ['bus_routing']
+[2026-07-10 21:00:02] [INFO] [vera] [bus_routing] hermes_workflow — Bus pass — route messages, circulate RFCs, run board gateway
+[2026-07-10 21:00:02] [INFO] [vera] bus_routing: 0 message(s) routed, 0 RFC(s) circulated
+[2026-07-10 21:00:02] [INFO] [vera] Workflow bus_routing complete: bus_routing: 0 message(s) routed, 0 RFC(s) circulated
+[2026-07-10 21:00:02] [INFO] [vera] === vera end ===

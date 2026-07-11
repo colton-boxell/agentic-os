@@ -86,9 +86,17 @@ $KEYWORDS")
 
 _log "INFO" "Hermes clustering complete"
 
+# Validate before writing — never persist unparseable output
+printf '%s' "$CLUSTERED" | python3 -c '
+import json, sys
+data = json.load(sys.stdin)
+if not isinstance(data, list):
+    raise ValueError("Output must be array")
+' || { _log "ERROR" "Hermes returned invalid cluster JSON; exiting"; exit 1; }
+
 # Write JSON brief
 BRIEF_FILE="${SEO_DIR}/seo_brief_$(date +%Y-%m-%d).json"
-echo "$CLUSTERED" > "$BRIEF_FILE"
+printf '%s\n' "$CLUSTERED" > "$BRIEF_FILE"
 
 # Write human-readable summary (top 10 keywords)
 SUMMARY_FILE="${SEO_DIR}/seo_summary_$(date +%Y-%m-%d).md"

@@ -83,9 +83,16 @@ $(cat "$LATEST_BRIEF")")
 
 _log "INFO" "Hermes scoring complete"
 
-# Validate and write
+# Validate before writing — never persist unparseable output
+printf '%s' "$LEADS" | python3 -c '
+import json, sys
+data = json.load(sys.stdin)
+if not isinstance(data, list):
+    raise ValueError("Output must be array")
+' || { _log "ERROR" "Hermes returned invalid leads JSON; exiting"; exit 1; }
+
 LEADS_FILE="${LEADS_DIR}/leads_$(date +%Y-%m-%d).json"
-echo "$LEADS" > "$LEADS_FILE"
+printf '%s\n' "$LEADS" > "$LEADS_FILE"
 
 # Count high-fit leads
 HIGH_FIT=$(python3 -c "import json; data = json.loads(open('$LEADS_FILE').read()); print(sum(1 for l in data if l.get('icp_fit') == 'high'))" 2>/dev/null || echo "0")

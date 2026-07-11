@@ -31,6 +31,9 @@ _log() {
 
 _log "INFO" "Lead handoff pass started"
 
+# Python blocks below read these from the environment
+export LEADS_DIR MARKETS_DIR HANDOFF_DIR SCRIPTS_DIR LOG_FILE
+
 # Collect all qualified leads
 QUALIFIED_LEADS=$(python3 << 'PYTHON_QUALIFY'
 import json
@@ -54,7 +57,7 @@ print(json.dumps(qualified))
 PYTHON_QUALIFY
 )
 
-QUALIFIED_COUNT=$(python3 -c "import json; print(len(json.loads('$QUALIFIED_LEADS')))" 2>/dev/null || echo "0")
+QUALIFIED_COUNT=$(printf '%s' "$QUALIFIED_LEADS" | python3 -c "import json, sys; print(len(json.load(sys.stdin)))" 2>/dev/null || echo "0")
 
 _log "INFO" "Found $QUALIFIED_COUNT qualified leads"
 
@@ -64,6 +67,7 @@ if [[ "$QUALIFIED_COUNT" == "0" ]]; then
 fi
 
 # Process each qualified lead
+export QUALIFIED_LEADS
 python3 << 'PYTHON_HANDOFF'
 import json
 import os
@@ -156,5 +160,9 @@ for lead in leads:
 
 print(f"Handoff complete: {passed_count} leads passed")
 PYTHON_HANDOFF
+
+# Refresh the ranked-opportunities rollup for human review
+python3 "${OS_ROOT}/workspace/sales/scripts/rank_opportunities.py" \
+  || _log "WARN" "rank_opportunities.py failed; rollup stale"
 
 _log "INFO" "Handoff pass complete: $QUALIFIED_COUNT leads processed"

@@ -28,5 +28,16 @@ category: business
 division: engineering
 reports_to: eng.lead
 persona: Ren
-invoke:
-  prompt: SOUL.md
+
+# Daemon mode (systemd)
+automation:
+  type: daemon
+  command: systemctl
+  startup: start network-coordinator
+  shutdown: stop network-coordinator
+  restart: on-failure
+  log: system/logs/network_coordinator.log
+
+# No invoke — daemon runs continuously via systemd
+# To test: sudo systemctl restart network-coordinator
+# To monitor: tail -f system/logs/network_coordinator.log

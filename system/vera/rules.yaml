@@ -255,3 +255,18 @@ rules:
       agent: sales.seo
     reason: "Monthly SEO brief refresh — SEO produces keyword clusters and content briefs"
     throttle_minutes: 10080
+
+  # ── Network Coordinator (Ren) ─────────────────────────────────────────────
+  - id: ren_daemon_health
+    priority: 8
+    trigger:
+      type: log_stale
+      path: system/logs/network_coordinator.log
+      max_age_minutes: 5
+      pattern: "Heartbeat:|daemon started"
+    action:
+      type: telegram_alert
+      message: "🚨 Vera: Ren (network_coordinator) daemon is stale — last log > 5 min ago. Check: systemctl status network-coordinator"
+    reason: "Network coordinator daemon health check"
+    throttle_minutes: 60
+    max_daily_triggers: 3
