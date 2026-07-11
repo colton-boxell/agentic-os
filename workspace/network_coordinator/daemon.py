@@ -18,6 +18,7 @@ Environment variables (required):
 import asyncio
 import json
 import logging
+import logging.handlers
 import os
 import signal
 import sys
@@ -39,12 +40,20 @@ STATE_PATH = OS_ROOT / "workspace" / "network_coordinator" / "state.json"
 
 API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
 API_URL = "https://openrouter.ai/api/v1/chat/completions"
-MODEL = os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3.5-content-safety:free")
+# NOTE: default must be a general-purpose model — content-safety classifiers
+# return verdicts like "User Safety: safe" instead of research output.
+MODEL = os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free")
 
 # Rate limiting
 DAILY_LIMIT = 1000
 RATE_LIMIT_PER_MIN = 20
 MIN_INTERVAL_SECS = 60.0 / RATE_LIMIT_PER_MIN
+
+# Loop pacing — sleep EVERY iteration; back off when messages fail/defer,
+# otherwise a single stuck inbox message spins the loop at full CPU and
+# floods the log (observed: ~570MB in 6 minutes on 2026-07-10).
+POLL_INTERVAL_SECS = 5
+ERROR_BACKOFF_SECS = 60
 
 # MTU chunking
 AGENTIC_MTU = 500
@@ -58,7 +67,10 @@ logging.basicConfig(
     format="[%(asctime)s] [%(levelname)s] [network_coordinator] %(message)s",
     datefmt="%Y-%m-%dT%H:%M:%S",
     handlers=[
-        logging.FileHandler(LOGS_DIR / "network_coordinator.log"),
+        logging.handlers.RotatingFileHandler(
+            LOGS_DIR / "network_coordinator.log",
+            maxBytes=10 * 1024 * 1024, backupCount=3,
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -210,12 +222,13 @@ def call_external_api(prompt: str) -> str:
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-def process_message(msg_path: Path, rate_limiter: RateLimiter):
-    """Process a single bus message."""
+def process_message(msg_path: Path, rate_limiter: RateLimiter) -> bool:
+    """Process a single bus message. Returns True if fully handled,
+    False if the message was deferred/left in the inbox for retry."""
     msg = read_message(msg_path)
     if not msg:
         move_to_processed(msg_path)
-        return
+        return True
 
     from_agent = msg.get("from")
     request_body = msg.get("body", "")
@@ -224,8 +237,8 @@ def process_message(msg_path: Path, rate_limiter: RateLimiter):
 
     # Check quota
     if not rate_limiter.check_quota():
-        log.warn("Daily quota exceeded; deferring request")
-        return  # Leave in inbox; will retry later
+        log.warning("Daily quota exceeded; deferring request")
+        return False  # Leave in inbox; will retry later
 
     # Rate limit
     rate_limiter.wait_rate_limit()
@@ -238,10 +251,11 @@ def process_message(msg_path: Path, rate_limiter: RateLimiter):
         send_reply(from_agent, msg, result)
     else:
         log.error(f"API call failed for {msg['id']}; leaving in inbox for retry")
-        return
+        return False
 
     # Move to processed
     move_to_processed(msg_path)
+    return True
 
 
 def daemon_loop():
