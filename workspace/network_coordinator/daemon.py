@@ -40,6 +40,16 @@ STATE_PATH = OS_ROOT / "workspace" / "network_coordinator" / "state.json"
 
 API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
 API_URL = "https://openrouter.ai/api/v1/chat/completions"
+
+# Firecrawl — real web access. When set, research requests are answered from
+# fetched pages (search -> scrape -> synthesize with citations) instead of
+# model memory alone.
+FIRECRAWL_API_KEY = os.environ.get("FIRECRAWL_API_KEY", "")
+FIRECRAWL_SEARCH_URL = "https://api.firecrawl.dev/v1/search"
+MAX_SEARCH_QUERIES = 3
+RESULTS_PER_QUERY = 3
+MAX_SOURCES = 8
+CHARS_PER_SOURCE = 4000
 # NOTE: default must be a general-purpose model — content-safety classifiers
 # return verdicts like "User Safety: safe" instead of research output.
 MODEL = os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free")
@@ -217,6 +227,109 @@ def call_external_api(prompt: str) -> str:
     return None
 
 
+def llm(prompt: str, rate_limiter: RateLimiter) -> str:
+    """Rate-limited model call. Returns None on failure."""
+    rate_limiter.wait_rate_limit()
+    result = call_external_api(prompt)
+    if result:
+        rate_limiter.record_request()
+    return result
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Web Research (Firecrawl)
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+def firecrawl_search(query: str, limit: int = RESULTS_PER_QUERY) -> list:
+    """Search the web and return [{url, title, markdown}] with page content."""
+    payload = {
+        "query": query,
+        "limit": limit,
+        "scrapeOptions": {"formats": ["markdown"]},
+    }
+    req = urllib.request.Request(
+        FIRECRAWL_SEARCH_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {FIRECRAWL_API_KEY}",
+            "Content-Type": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=90) as resp:
+            result = json.loads(resp.read())
+        if not result.get("success"):
+            log.warning(f"Firecrawl search unsuccessful for '{query[:60]}'")
+            return []
+        return [
+            {
+                "url": d.get("url", ""),
+                "title": d.get("title", ""),
+                "markdown": (d.get("markdown") or d.get("description") or ""),
+            }
+            for d in result.get("data", [])
+            if d.get("url")
+        ]
+    except Exception as e:
+        log.warning(f"Firecrawl search failed for '{query[:60]}': {e}")
+        return []
+
+
+def web_research(request_body: str, rate_limiter: RateLimiter) -> str:
+    """Answer a research request from fetched web pages with real citations.
+
+    Returns None if no sources could be gathered (caller falls back to
+    model-only with a disclosure header)."""
+    # Step 1: derive search queries from the request
+    query_prompt = (
+        "Turn this research request into web search queries. "
+        f"Return ONLY the queries, one per line, at most {MAX_SEARCH_QUERIES}, "
+        "no numbering.\n\nRequest:\n" + request_body[:CHUNK_CHARS]
+    )
+    raw_queries = llm(query_prompt, rate_limiter)
+    if not raw_queries:
+        return None
+    queries = [q.strip() for q in raw_queries.splitlines() if q.strip()][:MAX_SEARCH_QUERIES]
+
+    # Step 2: search + fetch, dedupe by URL
+    sources = []
+    seen = set()
+    for query in queries:
+        for src in firecrawl_search(query):
+            if src["url"] not in seen and src["markdown"]:
+                seen.add(src["url"])
+                sources.append(src)
+            if len(sources) >= MAX_SOURCES:
+                break
+        if len(sources) >= MAX_SOURCES:
+            break
+
+    if not sources:
+        return None
+    log.info(f"Web research: {len(queries)} queries -> {len(sources)} sources")
+
+    # Step 3: synthesize from fetched content with real citations
+    source_block = "\n\n".join(
+        f"[{i}] {s['url']}\nTitle: {s['title']}\n{s['markdown'][:CHARS_PER_SOURCE]}"
+        for i, s in enumerate(sources, 1)
+    )
+    synthesis_prompt = (
+        "Answer the research request below using ONLY the fetched web sources. "
+        "Cite sources inline by URL. If the sources do not cover part of the "
+        "request, say so explicitly rather than inventing an answer.\n\n"
+        f"Request:\n{request_body[:CHUNK_CHARS]}\n\nSources:\n{source_block}"
+    )
+    synthesis = llm(synthesis_prompt, rate_limiter)
+    if not synthesis:
+        return None
+
+    # Append the source list deterministically — models cite "[1]" labels;
+    # downstream agents need the actual URLs for evidence grounding.
+    source_list = "\n".join(f"[{i}] {s['url']}" for i, s in enumerate(sources, 1))
+    return f"{synthesis}\n\nSources:\n{source_list}"
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Main Loop
 # ─────────────────────────────────────────────────────────────────────────────
@@ -240,14 +353,23 @@ def process_message(msg_path: Path, rate_limiter: RateLimiter) -> bool:
         log.warning("Daily quota exceeded; deferring request")
         return False  # Leave in inbox; will retry later
 
-    # Rate limit
-    rate_limiter.wait_rate_limit()
-
-    # Call external API
-    result = call_external_api(request_body)
+    # Web-grounded research when Firecrawl is available; otherwise (or when
+    # no sources can be fetched) fall back to model-only with a disclosure
+    # so downstream agents never mistake recall for evidence.
+    result = None
+    if FIRECRAWL_API_KEY:
+        result = web_research(request_body, rate_limiter)
+    if result is None:
+        if FIRECRAWL_API_KEY:
+            log.warning(f"Web research yielded no sources for {msg['id']}; falling back to model-only")
+        fallback = llm(request_body, rate_limiter)
+        if fallback:
+            result = (
+                "NOTE: no live web sources available for this reply; "
+                "content is model knowledge only, citations unverified.\n\n" + fallback
+            )
 
     if result:
-        rate_limiter.record_request()
         send_reply(from_agent, msg, result)
     else:
         log.error(f"API call failed for {msg['id']}; leaving in inbox for retry")
@@ -264,7 +386,10 @@ def daemon_loop():
     last_heartbeat = time.time()
 
     log.info("Ren daemon started")
-    log.info(f"Configuration: API_KEY={'set' if API_KEY else 'MISSING'}, MODEL={MODEL}")
+    log.info(
+        f"Configuration: API_KEY={'set' if API_KEY else 'MISSING'}, MODEL={MODEL}, "
+        f"FIRECRAWL={'set' if FIRECRAWL_API_KEY else 'MISSING (model-only replies)'}"
+    )
 
     while not shutdown_event.is_set():
         try:

@@ -31,11 +31,17 @@ if [[ -f "$PIDFILE" ]]; then
   rm -f "$PIDFILE"
 fi
 
-# Extract the API key without executing the env file (sourcing it under
+# Extract API keys without executing the env file (sourcing it under
 # set -u dies on raw $ characters in other values)
-if [[ -z "${OPENROUTER_API_KEY:-}" && -f /opt/data/.env ]]; then
-  OPENROUTER_API_KEY=$(grep -E '^OPENROUTER_API_KEY=' /opt/data/.env | head -1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//")
-  export OPENROUTER_API_KEY
+_env_key() {
+  grep -E "^$1=" /opt/data/.env 2>/dev/null | head -1 | cut -d= -f2- \
+    | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//" || true
+}
+if [[ -z "${OPENROUTER_API_KEY:-}" ]]; then
+  OPENROUTER_API_KEY=$(_env_key OPENROUTER_API_KEY); export OPENROUTER_API_KEY
+fi
+if [[ -z "${FIRECRAWL_API_KEY:-}" ]]; then
+  FIRECRAWL_API_KEY=$(_env_key FIRECRAWL_API_KEY); export FIRECRAWL_API_KEY
 fi
 
 if [[ -z "${OPENROUTER_API_KEY:-}" ]]; then
