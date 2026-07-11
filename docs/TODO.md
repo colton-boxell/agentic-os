@@ -50,15 +50,22 @@ ranking is archaeology instead of a report.
 - [ ] Add a Vera rule idea (do NOT apply without Colton's approval — staging
       only): flag any stream with 90+ days of $0 revenue.
 
-### 3. cto.new — create or verify seller account
-Required before Elias can complete the Agentic OS Starter Kit listing. Spec at
-`/opt/claude/claude-workspace/docs/streams/cto-new-product-line.md`.
+### 3. Agentic OS Starter Kit — choose listing platform and publish
+Kit is packaged, smoke-tested, and board-approved (copy in `workspace/cto_new/copy/`).
+Blocked on one human decision: where to sell it.
 
-- [ ] Log into or create a seller account at cto.new.
-- [ ] Confirm listing format (file download, pricing options, payout method).
-- [ ] Note account handle in `workspace/cto_new/SOUL.md` once the workspace exists.
-- Constraint: agents have the kit and copy ready before this gate; this is the
-  only human-only blocker between the spec and a live listing.
+- **Finding (2026-07-10):** cto.new is an AI dev tool (Engine Labs), not a digital
+  product marketplace. Their "marketplace" lists AI agent team configurations, not
+  software downloads. Can't list a $79 CAD file download there as-is.
+- **Option A — Payhip** (recommended): zero monthly fee, 5% per sale, used for
+  Chinook Brief already. Fastest path to live. Add listing at payhip.com/seller.
+- **Option B — LemonSqueezy / Gumroad**: similar economics, wider discovery surface.
+- **Option C — cto.new team marketplace reframe**: list kit as a purchasable "agent
+  team" configuration. Different product shape; price point TBD; no file download UX.
+- [ ] Decide platform. Update `workspace/cto_new/SOUL.md` with choice.
+- [ ] Paste `workspace/cto_new/copy/listing_draft.md` into the chosen platform and publish.
+- [ ] Replace `[Link to kit on cto.new]` in `copy/linkedin_post.md` with real URL, then post.
+- Constraint: LinkedIn post is board-approved; only the URL placeholder remains.
 
 ### 4. Amazon storefront — ship one listing or park it
 Bootstrapped 2026-06-23, one research run since. Give it a deadline.

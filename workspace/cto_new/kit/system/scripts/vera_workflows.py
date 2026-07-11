@@ -1,6 +1,6 @@
 """Vera — Hermes workflow handlers."""
 from __future__ import annotations
-import fcntl, json, os, subprocess, sys, time, logging
+import fcntl, json, os, re, subprocess, sys, time, logging
 from typing import Any
 from datetime import datetime
 from pathlib import Path
@@ -113,26 +113,47 @@ def learnings_routing(state: Any, vera_state: dict, os_root: str, params: dict) 
     soul = _load_soul()
     today = _today()
 
-    prompt = (
-        f"{soul}\n\n---\n\n"
-        "TASK: You are reviewing a code audit report (SUGGESTIONS.md). "
-        "Identify which agents or projects each finding implicates. "
-        "Return a JSON object mapping agent_id to a list of distilled findings "
-        "(max 3 bullets per agent, one sentence each, no verbatim quotes).\n\n"
-        "Registered agent IDs: " + ", ".join(MANIFEST_AGENT_LEARNINGS.keys()) + "\n\n"
-        f"SUGGESTIONS.md:\n{suggestions}\n\n"
-        "Return ONLY valid JSON. Example: "
-        '{"example.agent": ["Float arithmetic lacks Decimal in strategy.py"]}'
-    )
+    # ── Keyword pre-filter: assign lines that name a known agent_id directly ──
+    known_ids = list(MANIFEST_AGENT_LEARNINGS.keys())
+    keyword_routing: dict[str, list[str]] = {}
+    unmatched_lines: list[str] = []
+    for line in suggestions.splitlines():
+        matched_ids = [aid for aid in known_ids if aid in line]
+        if matched_ids:
+            for aid in matched_ids:
+                keyword_routing.setdefault(aid, []).append(line.strip())
+        else:
+            unmatched_lines.append(line)
 
-    try:
-        raw = call_hermes(prompt)
-        raw = _strip_json_fences(raw)
-        routing: dict[str, list[str]] = json.loads(raw)
-    except (json.JSONDecodeError, RuntimeError) as e:
-        log.exception(f"{LOG_TAG} learnings_routing: hermes/parse failed — {e}")
-        vera_state["audit_last_processed"] = time.time()
-        raise
+    routing: dict[str, list[str]] = {}
+    if unmatched_lines:
+        unmatched_text = "\n".join(unmatched_lines)
+        prompt = (
+            f"{soul}\n\n---\n\n"
+            "TASK: You are reviewing a code audit report (SUGGESTIONS.md). "
+            "Identify which agents or projects each finding implicates. "
+            "Return a JSON object mapping agent_id to a list of distilled findings "
+            "(max 3 bullets per agent, one sentence each, no verbatim quotes).\n\n"
+            "Registered agent IDs: " + ", ".join(known_ids) + "\n\n"
+            f"SUGGESTIONS.md:\n{unmatched_text}\n\n"
+            "Return ONLY valid JSON. Example: "
+            '{"example.agent": ["Float arithmetic lacks Decimal in strategy.py"]}'
+        )
+        try:
+            raw = call_hermes(prompt)
+            raw = _strip_json_fences(raw)
+            routing = json.loads(raw)
+        except (json.JSONDecodeError, RuntimeError) as e:
+            log.exception(f"{LOG_TAG} learnings_routing: hermes/parse failed — {e}")
+            vera_state["audit_last_processed"] = time.time()
+            raise
+
+    # Merge: keyword results base, Hermes results extend (Hermes wins by appending last)
+    for aid, findings in keyword_routing.items():
+        if aid in routing:
+            routing[aid] = findings + routing[aid]
+        else:
+            routing[aid] = findings
 
     written = []
     for agent_id, findings in routing.items():
@@ -151,6 +172,28 @@ def learnings_routing(state: Any, vera_state: dict, os_root: str, params: dict) 
 
 # ── Workflow 2: failure_diagnosis ──────────────────────────────────────────────
 
+_KNOWN_PATTERNS = [
+    (r"ImportError|ModuleNotFoundError",
+     "import_error", "Missing Python dependency", "pip install the missing module; check requirements"),
+    (r"FileNotFoundError|No such file or directory",
+     "missing_file", "Expected file or directory not found", "Verify path config and that upstream steps have run"),
+    (r"ConnectionRefusedError|Connection refused",
+     "connection_refused", "Network target unreachable", "Check the service is running and port is open"),
+    (r"HTTP 4[0-9][0-9]|status.code.*4[0-9][0-9]",
+     "http_client_error", "HTTP client error from external API", "Check API credentials and request format"),
+    (r"HTTP 5[0-9][0-9]|status.code.*5[0-9][0-9]",
+     "http_server_error", "External API returned server error", "Check service status; retry later"),
+    (r"TimeoutError|timed out|timeout",
+     "timeout", "Operation exceeded time limit", "Increase timeout or reduce payload size"),
+    (r"PermissionError|Permission denied",
+     "permission_error", "Filesystem permission denied", "Check file ownership and chmod on the target path"),
+    (r"JSONDecodeError|json.decoder|invalid json",
+     "json_parse_error", "Received malformed JSON", "Log and inspect raw response; check upstream output format"),
+    (r"OPENROUTER_API_KEY|api_key.*not set|no API key",
+     "missing_api_key", "OPENROUTER_API_KEY not set", "Export OPENROUTER_API_KEY in the environment or .env file"),
+]
+
+
 def failure_diagnosis(state: Any, vera_state: dict, os_root: str, params: dict) -> str:
     """Diagnose a failing agent using hermes_lite. Write to MEMORY.md."""
     agent_id = params.get("agent_id", "unknown")
@@ -165,22 +208,35 @@ def failure_diagnosis(state: Any, vera_state: dict, os_root: str, params: dict) 
     log_tail = "\n".join(log_path.read_text().splitlines()[-50:]) if log_path.exists() else ""
     agent_soul = soul_path.read_text()[:2000] if soul_path and soul_path.exists() else ""
 
-    prompt = (
-        f"{soul}\n\n---\n\n"
-        f"TASK: Agent `{agent_id}` has failed 3 consecutive times. "
-        "Diagnose from the log. Return JSON with keys: agent_id, failure_mode, "
-        "likely_cause, recommended_action. One sentence per value.\n\n"
-        f"AGENT SOUL:\n{agent_soul}\n\nLOG (last 50 lines):\n{log_tail}\n\n"
-        "Return ONLY valid JSON."
-    )
+    # Pre-scan log_tail for known error patterns before calling Hermes.
+    diagnosis: dict | None = None
+    for pattern, failure_mode, likely_cause, recommended_action in _KNOWN_PATTERNS:
+        if re.search(pattern, log_tail, re.IGNORECASE):
+            diagnosis = {
+                "agent_id": agent_id,
+                "failure_mode": failure_mode,
+                "likely_cause": likely_cause,
+                "recommended_action": recommended_action,
+            }
+            break
 
-    try:
-        raw = call_hermes(prompt)
-        diagnosis: dict = json.loads(_strip_json_fences(raw))
-    except Exception as e:
-        log.error(f"{LOG_TAG} failure_diagnosis: hermes/parse failed — {e}")
-        vera_state.setdefault("throttle", {})[agent_id] = time.time()
-        return f"failed: {e}"
+    if diagnosis is None:
+        prompt = (
+            f"{soul}\n\n---\n\n"
+            f"TASK: Agent `{agent_id}` has failed 3 consecutive times. "
+            "Diagnose from the log. Return JSON with keys: agent_id, failure_mode, "
+            "likely_cause, recommended_action. One sentence per value.\n\n"
+            f"AGENT SOUL:\n{agent_soul}\n\nLOG (last 50 lines):\n{log_tail}\n\n"
+            "Return ONLY valid JSON."
+        )
+
+        try:
+            raw = call_hermes(prompt)
+            diagnosis = json.loads(_strip_json_fences(raw))
+        except Exception as e:
+            log.error(f"{LOG_TAG} failure_diagnosis: hermes/parse failed — {e}")
+            vera_state.setdefault("throttle", {})[agent_id] = time.time()
+            return f"failed: {e}"
 
     entry = (
         f"- Failure mode: {diagnosis.get('failure_mode', 'unknown')}\n"
@@ -319,7 +375,6 @@ def learnings_implementation(state: Any, vera_state: dict, os_root: str, params:
     """Scan LEARNINGS.md files for promotable entries and propose SOUL.md changes.
     CONSTRAINT: Proposals only. No direct file modifications."""
     today = _today()
-    soul = _load_soul()
     promotable: dict[str, list[str]] = {}
 
     for agent_id, learnings_path in MANIFEST_AGENT_LEARNINGS.items():
@@ -369,39 +424,19 @@ def learnings_implementation(state: Any, vera_state: dict, os_root: str, params:
         vera_state["last_learnings_review"] = time.time()
         return "no promotable entries found"
 
-    entries_block = ""
-    for agent_id, entries in promotable.items():
-        entries_block += f"\n### {agent_id}\n" + "\n".join(f"- {e}" for e in entries) + "\n"
-
-    prompt = (
-        f"{soul}\n\n---\n\n"
-        "TASK: Review promotable LEARNINGS entries. For each agent, propose a "
-        "concrete change to its SOUL.md. Return JSON array with keys: agent_id, "
-        "learnings_entries, proposed_change. Proposals only — no file changes.\n\n"
-        f"PROMOTABLE ENTRIES:\n{entries_block}\n\nReturn ONLY a valid JSON array."
-    )
-
-    try:
-        raw = call_hermes(prompt)
-        proposals: list[dict] = json.loads(_strip_json_fences(raw))
-    except Exception as e:
-        log.error(f"{LOG_TAG} learnings_implementation: hermes/parse failed — {e}")
-        vera_state["last_learnings_review"] = time.time()
-        return f"failed: {e}"
-
     report_path = Path(os_root) / "data" / "vera" / f"proposed_changes_{today}.md"
     report_path.parent.mkdir(parents=True, exist_ok=True)
     lines = [f"# Learnings Implementation — Proposed Changes\n**Generated:** {today}\n"]
-    for proposal in proposals:
-        lines.append(f"\n## {proposal.get('agent_id', 'unknown')}")
-        for e in proposal.get("learnings_entries", []):
+    for agent_id, entries in promotable.items():
+        lines.append(f"\n## {agent_id}")
+        for e in entries:
             lines.append(f"- {e}")
-        lines.append(f"**Proposed change:**\n{proposal.get('proposed_change', '')}")
         lines.append("> Human approval required before implementation.")
     report_path.write_text("\n".join(lines))
 
     vera_state["last_learnings_review"] = time.time()
-    summary = f"LEARNINGS review: {len(proposals)} agent(s) — proposals written (human approval required)"
+    n = len(promotable)
+    summary = f"LEARNINGS review: {n} agent(s) have promotable entries → proposed_changes_{today}.md — human approval required before any change."
     _append_to_md(ORCHESTRATOR_MEMORY, f"## [{today}] learnings_implementation", f"- {summary}")
     return summary
 
