@@ -54,22 +54,9 @@ REN_MSG="{
 REN_INBOX="${BUS_DIR}/sales.scout/inbox"
 mkdir -p "$REN_INBOX"
 
-# Save and send the message (using python to format the JSON properly)
-python3 - << 'PYTHON_SEND'
-import json, sys, os, subprocess
-from pathlib import Path
-
-msg_text = sys.stdin.read()
-msg = json.loads(msg_text)
-tmp_file = Path("/tmp/scout_ren_req.json")
-tmp_file.write_text(json.dumps(msg))
-
-result = subprocess.run(
-    ["python3", os.path.join(os.environ["OS_ROOT"], "system/scripts/bus.py"), "send", str(tmp_file)],
-    capture_output=True, text=True
-)
-sys.exit(result.returncode)
-PYTHON_SEND <<< "$REN_MSG"
+# Save and send the message
+echo "$REN_MSG" > /tmp/scout_ren_req.json
+python3 "${SCRIPTS_DIR}/bus.py" send /tmp/scout_ren_req.json 2>/dev/null || _log "WARN" "Failed to send Ren request"
 
 _log "INFO" "Ren request sent, polling inbox for reply"
 
@@ -94,15 +81,17 @@ _log "INFO" "Ren reply received, ${#REN_REPLY} chars"
 # Pipe Ren output through Hermes for structuring
 HERMES_PROMPT="Extract structured market segments and ICP profiles from this research. Return JSON array of objects with fields: segment, icp_description, pain_points (array), estimated_audience_size, evidence_url. Return ONLY valid JSON."
 
-STRUCTURED=$(python3 "${SCRIPTS_DIR}/hermes_lite.py" -q "$HERMES_PROMPT
+FULL_PROMPT="$HERMES_PROMPT
 
 Research data:
-$REN_REPLY")
+$REN_REPLY"
+
+STRUCTURED=$(python3 "${SCRIPTS_DIR}/hermes_lite.py" -q "$FULL_PROMPT")
 
 _log "INFO" "Hermes structured output: ${#STRUCTURED} chars"
 
 # Validate JSON
-python3 << 'VALIDATE_JSON' || { _log "ERROR" "Invalid JSON output"; exit 1; }
+python3 << EOF || { _log "ERROR" "Invalid JSON output"; exit 1; }
 import json, sys
 try:
   data = json.loads("""$STRUCTURED""")
@@ -112,7 +101,7 @@ try:
 except json.JSONDecodeError as e:
   print(f"JSON error: {e}")
   sys.exit(1)
-VALIDATE_JSON
+EOF
 
 # Write market brief
 BRIEF_FILE="${MARKETS_DIR}/market_brief_$(date +%Y-%m-%d).json"

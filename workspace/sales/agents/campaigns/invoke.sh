@@ -65,14 +65,17 @@ PYTHON_GROUP
 _log "INFO" "Grouped leads; processing segments"
 
 # For each segment, generate campaign brief
-python3 << 'PYTHON_CAMPAIGNS'
-import json, sys, subprocess, os
+export GROUPED="$GROUPED"
+export CAMPAIGNS_DIR="$CAMPAIGNS_DIR"
+export SCRIPTS_DIR="$SCRIPTS_DIR"
+
+python3 << 'EOF'
+import json, subprocess, os
 from datetime import datetime
 
-grouped = json.loads(sys.argv[1])
-campaigns_dir = sys.argv[2]
-scripts_dir = sys.argv[3]
-log_file = sys.argv[4]
+grouped = json.loads(os.environ["GROUPED"])
+campaigns_dir = os.environ["CAMPAIGNS_DIR"]
+scripts_dir = os.environ["SCRIPTS_DIR"]
 
 brief_count = 0
 
@@ -112,7 +115,8 @@ Ensure all fields match the campaign_brief schema."""
   print(f"[OK] Campaign brief written: {brief_file}")
 
 print(f"Total briefs: {brief_count}")
-PYTHON_CAMPAIGNS "$GROUPED" "$CAMPAIGNS_DIR" "$SCRIPTS_DIR" "$LOG_FILE"
+EOF
+
 
 BRIEF_COUNT=$(ls -1 "$CAMPAIGNS_DIR"/campaign_brief_*.json 2>/dev/null | wc -l)
 
