@@ -28,6 +28,9 @@ import urllib.error
 from datetime import datetime
 from pathlib import Path
 from threading import Event
+from zoneinfo import ZoneInfo
+
+EDMONTON = ZoneInfo("America/Edmonton")
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Constants & Setup
@@ -109,15 +112,63 @@ class RateLimiter:
         self.last_request_time = 0
         self.daily_quota = DAILY_LIMIT
         self.requests_today = 0
-        self.last_reset_date = datetime.now().date()
+        self.last_reset_date = datetime.now(EDMONTON).date()
+        self._restore_quota()
+
+    def _today(self):
+        """Return current date in Edmonton timezone."""
+        return datetime.now(EDMONTON).date()
+
+    def _restore_quota(self):
+        """Restore daily count from state.json if the date matches today."""
+        try:
+            if STATE_PATH.exists():
+                data = json.loads(STATE_PATH.read_text())
+                quota = data.get("_quota", {})
+                stored_date = quota.get("daily_date", "")
+                stored_count = quota.get("daily_count", 0)
+                today_str = self._today().isoformat()
+                if stored_date == today_str:
+                    self.requests_today = stored_count
+                    self.last_reset_date = self._today()
+                    log.info(
+                        f"Restoring quota from state.json: {self.requests_today}/{DAILY_LIMIT} "
+                        f"requests used today ({today_str})"
+                    )
+                else:
+                    log.info(
+                        f"state.json quota date {stored_date!r} != today {today_str!r}; "
+                        "starting fresh count"
+                    )
+        except Exception as e:
+            log.warning(f"Could not restore quota from state.json: {e}")
+
+    def _persist_quota(self):
+        """Atomically write the _quota key back to state.json, preserving other keys."""
+        try:
+            data = {}
+            if STATE_PATH.exists():
+                try:
+                    data = json.loads(STATE_PATH.read_text())
+                except Exception:
+                    pass  # Corrupt file — overwrite below
+            data["_quota"] = {
+                "daily_count": self.requests_today,
+                "daily_date": self._today().isoformat(),
+            }
+            tmp = STATE_PATH.with_suffix(".json.tmp")
+            tmp.write_text(json.dumps(data, indent=2))
+            os.replace(tmp, STATE_PATH)
+        except Exception as e:
+            log.warning(f"Could not persist quota to state.json: {e}")
 
     def check_quota(self):
         """Check if we have quota remaining today."""
-        today = datetime.now().date()
+        today = self._today()
         if today != self.last_reset_date:
             self.requests_today = 0
             self.last_reset_date = today
-            log.info(f"Daily quota reset: {self.requests_today}/{DAILY_LIMIT}")
+            log.info(f"Daily quota reset for {today}: {self.requests_today}/{DAILY_LIMIT}")
 
         return self.requests_today < self.daily_quota
 
@@ -130,9 +181,10 @@ class RateLimiter:
             time.sleep(wait_time)
 
     def record_request(self):
-        """Record a successful API request."""
+        """Record a successful API request and persist the count."""
         self.last_request_time = time.time()
         self.requests_today += 1
+        self._persist_quota()
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -343,41 +395,61 @@ def process_message(msg_path: Path, rate_limiter: RateLimiter) -> bool:
         move_to_processed(msg_path)
         return True
 
-    from_agent = msg.get("from")
+    # Validate required fields — a missing id or from would cause a KeyError
+    # deeper in processing and leave the file in the inbox forever (poison loop).
+    msg_id = msg.get("id") or ""
+    from_agent = msg.get("from") or ""
+    if not msg_id or not from_agent:
+        log.error(
+            f"Malformed message {msg_path.name}: missing required field(s) "
+            f"id={msg_id!r} from={from_agent!r}; quarantining"
+        )
+        move_to_processed(msg_path)
+        return True
+
     request_body = msg.get("body", "")
 
-    log.info(f"Processing request from {from_agent} ({msg['id']}): {request_body[:80]}")
+    log.info(f"Processing request from {from_agent} ({msg_id}): {request_body[:80]}")
 
-    # Check quota
-    if not rate_limiter.check_quota():
-        log.warning("Daily quota exceeded; deferring request")
-        return False  # Leave in inbox; will retry later
+    try:
+        # Check quota
+        if not rate_limiter.check_quota():
+            log.warning("Daily quota exceeded; deferring request")
+            return False  # Leave in inbox; will retry later
 
-    # Web-grounded research when Firecrawl is available; otherwise (or when
-    # no sources can be fetched) fall back to model-only with a disclosure
-    # so downstream agents never mistake recall for evidence.
-    result = None
-    if FIRECRAWL_API_KEY:
-        result = web_research(request_body, rate_limiter)
-    if result is None:
+        # Web-grounded research when Firecrawl is available; otherwise (or when
+        # no sources can be fetched) fall back to model-only with a disclosure
+        # so downstream agents never mistake recall for evidence.
+        result = None
         if FIRECRAWL_API_KEY:
-            log.warning(f"Web research yielded no sources for {msg['id']}; falling back to model-only")
-        fallback = llm(request_body, rate_limiter)
-        if fallback:
-            result = (
-                "NOTE: no live web sources available for this reply; "
-                "content is model knowledge only, citations unverified.\n\n" + fallback
-            )
+            result = web_research(request_body, rate_limiter)
+        if result is None:
+            if FIRECRAWL_API_KEY:
+                log.warning(f"Web research yielded no sources for {msg_id}; falling back to model-only")
+            fallback = llm(request_body, rate_limiter)
+            if fallback:
+                result = (
+                    "NOTE: no live web sources available for this reply; "
+                    "content is model knowledge only, citations unverified.\n\n" + fallback
+                )
 
-    if result:
-        send_reply(from_agent, msg, result)
-    else:
-        log.error(f"API call failed for {msg['id']}; leaving in inbox for retry")
-        return False
+        if result:
+            send_reply(from_agent, msg, result)
+        else:
+            log.error(f"API call failed for {msg_id}; leaving in inbox for retry")
+            return False
 
-    # Move to processed
-    move_to_processed(msg_path)
-    return True
+        # Move to processed
+        move_to_processed(msg_path)
+        return True
+
+    except Exception as e:
+        log.error(
+            f"Unexpected error processing message {msg_id} ({msg_path.name}): {e}; quarantining",
+            exc_info=True,
+        )
+        move_to_processed(msg_path)
+        return True
 
 
 def daemon_loop():

@@ -47,9 +47,9 @@ class SystemState:
     vector_index_age_hours: Optional[float]
     pending_registration_nonempty: bool
     audit_last_run: Optional[float]
-    audit_critical_pending: bool
     current_time: float
     vera_state: dict
+    audit_critical_pending: bool = False
 
 
 def load_vera_state(os_root: str) -> dict:
@@ -76,16 +76,33 @@ def save_vera_state(os_root: str, state: dict) -> None:
     os.replace(tmp, path)
 
 
+_RECENCY_WINDOW = 100   # lines to inspect when no run markers are found
+_SUCCESS_PATTERNS = ("pass complete", "complete", "done", "[INFO]")
+_ERROR_PATTERNS   = ("[ERROR]", "ERROR:")
+
+
 def _parse_consecutive_failures(log_path: Path) -> tuple[str, int]:
-    """Return (last_outcome, consecutive_failure_count) from a log file."""
+    """Return (last_outcome, consecutive_failure_count) from a log file.
+
+    Strategy:
+    1. Try splitting on "start ===" / "Starting " markers (for scripts that emit them).
+    2. If no markers found, fall back to recency windowing: examine only the last
+       _RECENCY_WINDOW lines so a stale historical ERROR cannot poison current health.
+    """
     if not log_path.exists():
         return "unknown", 0
     lines = [l.strip() for l in log_path.read_text().splitlines() if l.strip()]
     if not lines:
         return "unknown", 0
 
-    # split into runs by "start" markers
-    runs = []
+    def line_has_error(line: str) -> bool:
+        return any(p in line for p in _ERROR_PATTERNS)
+
+    def run_failed(run_lines: list[str]) -> bool:
+        return any(line_has_error(l) for l in run_lines)
+
+    # ── Strategy 1: marker-based run segmentation ─────────────────────────────
+    runs: list[list[str]] = []
     current: list[str] = []
     for line in lines:
         if "start ===" in line or "Starting " in line.lower():
@@ -97,20 +114,53 @@ def _parse_consecutive_failures(log_path: Path) -> tuple[str, int]:
     if current:
         runs.append(current)
 
-    if not runs:
-        return "unknown", 0
+    # Only use marker-based result when at least two runs exist (i.e. markers were
+    # actually found and split the log) OR the single run does not contain the
+    # entire file collapsed by absence of markers.  We detect the collapse case by
+    # checking whether any line in the single "run" is itself a marker line.
+    has_markers = len(runs) > 1 or (
+        len(runs) == 1 and any(
+            "start ===" in l or "Starting " in l.lower()
+            for l in runs[0]
+        )
+    )
 
-    def run_failed(run_lines: list[str]) -> bool:
-        return any("[ERROR]" in l or "ERROR:" in l for l in run_lines)
+    if has_markers:
+        last_outcome = "failure" if run_failed(runs[-1]) else "success"
+        failures = 0
+        for run in reversed(runs):
+            if run_failed(run):
+                failures += 1
+            else:
+                break
+        return last_outcome, failures
 
-    last_outcome = "failure" if run_failed(runs[-1]) else "success"
-    failures = 0
-    for run in reversed(runs):
-        if run_failed(run):
-            failures += 1
-        else:
-            break
-    return last_outcome, failures
+    # ── Strategy 2: recency-based window (no run markers present) ─────────────
+    # Examine the last _RECENCY_WINDOW lines.  Within that window, find the index
+    # of the LAST error line and the LAST success-indicator line.  If a success
+    # indicator appears after the last error (or there are no errors), the agent
+    # is healthy.  This prevents a stale historical ERROR from poisoning current
+    # health when recent lines show successful completion.
+    window = lines[-_RECENCY_WINDOW:]
+
+    last_error_idx = -1
+    last_success_idx = -1
+    for i, line in enumerate(window):
+        if line_has_error(line):
+            last_error_idx = i
+        elif any(p.lower() in line.lower() for p in _SUCCESS_PATTERNS):
+            last_success_idx = i
+
+    if last_error_idx == -1:
+        # No errors in recent window at all.
+        return "success", 0
+
+    if last_success_idx > last_error_idx:
+        # A success indicator appeared after the most recent error — healthy.
+        return "success", 0
+
+    # Most recent status is an error with no subsequent success indicator.
+    return "failure", 1
 
 
 def _agent_output_age(os_root: str, agent_id: str, manifest_agent: dict) -> Optional[float]:

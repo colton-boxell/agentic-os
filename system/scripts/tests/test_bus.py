@@ -171,6 +171,25 @@ class TestBusValidate(unittest.TestCase):
         errors = self._validate(_valid_msg(thread="parent-id-001"))
         self.assertEqual(errors, [])
 
+    # --- M6: bool must not pass as thread (["string","null"] typed field) ---
+    def test_thread_boolean_rejected(self):
+        """thread=True is a bool, not a string or null — must be REJECTED (M6 fix)."""
+        errors = self._validate(_valid_msg(thread=True))
+        self.assertTrue(
+            any("thread" in e for e in errors),
+            f"Expected thread bool to be rejected, got errors: {errors}"
+        )
+
+    def test_thread_null_accepted(self):
+        """thread=null is valid per schema — must be ACCEPTED."""
+        errors = self._validate(_valid_msg(thread=None))
+        self.assertEqual(errors, [], f"Unexpected errors: {errors}")
+
+    def test_thread_string_accepted(self):
+        """thread='abc' is a valid string — must be ACCEPTED."""
+        errors = self._validate(_valid_msg(thread="abc"))
+        self.assertEqual(errors, [], f"Unexpected errors: {errors}")
+
     # --- Missing required fields ---
     def test_missing_id(self):
         msg = _valid_msg()

@@ -69,17 +69,24 @@ def get_token():
 
 
 def allowed_user_ids():
-    raw = ""
-    for k in CHAT_ID_KEYS:
-        raw = os.environ.get(k, "")
-        if raw:
-            break
+    """Return (ids: set[int], configured: bool).
+
+    configured=True means at least one CHAT_ID_KEYS env var was non-empty,
+    even if none of the values parsed to a valid integer.
+    configured=False means every env var was absent or blank — allowlist not
+    set up at all, and we must fail closed.
+    """
+    configured = False
     ids = set()
-    for part in re.split(r"[,\s]+", raw):
-        part = part.strip()
-        if part.lstrip("-").isdigit():
-            ids.add(int(part))
-    return ids
+    for k in CHAT_ID_KEYS:
+        raw = os.environ.get(k, "").strip()
+        if raw:
+            configured = True
+            for part in re.split(r"[,\s]+", raw):
+                part = part.strip()
+                if part.lstrip("-").isdigit():
+                    ids.add(int(part))
+    return ids, configured
 
 
 def api_get(token, method, params=None):
@@ -116,14 +123,29 @@ def write_offset(offset):
 REPLY_RE = re.compile(r"\b(approve|no)\s+([\w-]+)\b", re.IGNORECASE)
 
 
-def process_updates(token, updates, allowed):
+def process_updates(token, updates, allowed, configured):
+    """Process a batch of Telegram updates, applying the allowlist gate.
+
+    Fail-closed semantics:
+    - configured=False → no allowlist env var was set at all; log ERROR and
+      process zero messages (still advances the offset via caller).
+    - configured=True  → only messages from senders in `allowed` are processed;
+      everything else is silently skipped.
+    """
+    if not configured:
+        log(
+            "no TELEGRAM allowlist configured — refusing all board replies",
+            "ERROR",
+        )
+        return 0
+
     processed = 0
     for upd in updates:
         msg = upd.get("message") or upd.get("edited_message")
         if not msg:
             continue
         sender = msg.get("from", {}).get("id")
-        if allowed and sender not in allowed:
+        if sender not in allowed:
             log(f"ignoring message from unknown user {sender}")
             continue
         text = msg.get("text", "").strip()
@@ -171,7 +193,11 @@ def main():
 
     load_env()
     token = get_token()
-    allowed = allowed_user_ids()
+    allowed, configured = allowed_user_ids()
+    if configured:
+        log(f"allowlist: {len(allowed)} user id(s)")
+    else:
+        log("allowlist: NOT CONFIGURED — all board replies will be refused", "WARN")
     offset = read_offset()
 
     params = {"limit": "50", "timeout": "0"}
@@ -188,7 +214,7 @@ def main():
         log("no new updates")
         return 0
 
-    processed = process_updates(token, updates, allowed)
+    processed = process_updates(token, updates, allowed, configured)
 
     new_offset = max(u["update_id"] for u in updates) + 1
     write_offset(new_offset)

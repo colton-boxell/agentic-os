@@ -50,7 +50,9 @@ for leads_file in sorted(Path(leads_dir).glob("leads_*.json")):
       if lead.get("status") == "qualified":
         lead["_source_file"] = str(leads_file)
         qualified.append(lead)
-  except json.JSONDecodeError:
+  except (json.JSONDecodeError, OSError) as e:
+    import sys
+    print(f"[handoff] WARN: skipping {leads_file}: {e}", file=sys.stderr)
     continue
 
 print(json.dumps(qualified))
@@ -74,6 +76,9 @@ import os
 import uuid
 from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+EDMONTON = ZoneInfo("America/Edmonton")
 
 leads = json.loads(os.environ.get("QUALIFIED_LEADS", "[]"))
 markets_dir = os.environ.get("MARKETS_DIR", ".")
@@ -87,8 +92,9 @@ if latest_brief:
   try:
     briefs = json.load(open(latest_brief))
     market_context = {b.get("segment"): b for b in briefs}
-  except:
-    pass
+  except (json.JSONDecodeError, OSError) as e:
+    import sys
+    print(f"[handoff] WARN: could not load market brief {latest_brief}: {e}", file=sys.stderr)
 
 passed_count = 0
 
@@ -102,16 +108,39 @@ for lead in leads:
   if "content" in segment.lower() or "research" in segment.lower():
     assignee = "growth.cmo"
 
+  # Derive product_type from segment keyword
+  segment_lower = segment.lower()
+  if any(k in segment_lower for k in ["content", "research", "writing", "media"]):
+    product_type = "content"
+  elif any(k in segment_lower for k in ["automation", "engineering", "tech", "software"]):
+    product_type = "automation"
+  elif any(k in segment_lower for k in ["starter", "kit", "bundle"]):
+    product_type = "kit"
+  else:
+    product_type = "unknown"
+
+  # Derive estimated_value from icp_fit
+  icp_fit = lead.get("icp_fit", "low")
+  if icp_fit == "high":
+    estimated_value = "$10k-25k ARR"
+  elif icp_fit == "medium":
+    estimated_value = "$3k-10k ARR"
+  else:
+    estimated_value = None  # unknown, sort last
+
+  # Edmonton-offset timestamp
+  ts = datetime.now(EDMONTON).isoformat()
+
   # Build opportunity object
   opportunity = {
     "id": str(uuid.uuid4()),
     "lead_id": lead_id,
-    "product_type": "kit",  # Default; would infer from segment in real impl
-    "estimated_value": "$5k-15k ARR",
+    "product_type": product_type,
+    "estimated_value": estimated_value,
     "evidence": lead.get("contact_signals", []),
     "recommended_action": f"Schedule discovery call to discuss {segment} use cases",
     "assignee": assignee,
-    "created_at": datetime.utcnow().isoformat() + "Z"
+    "created_at": ts
   }
 
   # Write opportunity file
@@ -128,7 +157,7 @@ for lead in leads:
     "body": f"Qualified lead from {segment} segment. Opportunity details at {opp_file}. Key signals: {', '.join(lead.get('contact_signals', [])[:2])}. ICP fit: {lead.get('icp_fit')}. Recommended next: {opportunity['recommended_action']}",
     "thread": None,
     "type": "request",
-    "ts": datetime.utcnow().isoformat() + "Z"
+    "ts": ts
   }
 
   # Write bus message
@@ -153,8 +182,9 @@ for lead in leads:
           sl["status"] = "passed"
       with open(source_file, "w") as f:
         json.dump(source_leads, f, indent=2)
-    except:
-      pass
+    except (json.JSONDecodeError, OSError) as e:
+      import sys
+      print(f"[handoff] WARN: could not update status in {source_file}: {e}", file=sys.stderr)
 
   passed_count += 1
 

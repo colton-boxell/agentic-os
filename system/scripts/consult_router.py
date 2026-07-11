@@ -128,7 +128,8 @@ def _build_fts_query(text: str) -> str:
             unique.append(tl)
         if len(unique) >= 20:
             break
-    return " OR ".join(unique) if unique else "reliability"
+    # FTS5 double-quoting forces phrase matching and neutralises hyphens/underscores as operators
+    return " OR ".join(f'"{t}"' for t in unique) if unique else '"reliability"'
 
 
 def _query_fts5(query_text: str, exclude_agent: str | None = None, top_n: int = 3) -> list[str]:
@@ -155,7 +156,7 @@ def _query_fts5(query_text: str, exclude_agent: str | None = None, top_n: int = 
         ).fetchall()
         conn.close()
     except Exception as e:
-        _log("fts_query", "error", f"sqlite_error={e}")
+        _log("fts_query", "warn", f"sqlite_fts_failed query='{fts_q[:80]}' error={e}")
         return []
 
     seen: set[str] = set()

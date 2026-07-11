@@ -249,8 +249,11 @@ class StateStore:
 
     def _flush(self):
         tmp = self._path.with_suffix('.json.tmp')
-        tmp.write_text(json.dumps(self._state, indent=2))
-        tmp.replace(self._path)
+        try:
+            tmp.write_text(json.dumps(self._state, indent=2))
+            tmp.replace(self._path)
+        except OSError as e:
+            log.error('state flush failed (path=%s): %s', self._path, e)
 
     # ── chunk tracking ──
 
@@ -263,6 +266,7 @@ class StateStore:
             'priority':        chunk.priority,
             'status':          status,
             'payload_excerpt': chunk.content[:LOG_PAYLOAD_CHARS],
+            'payload':         chunk.content,
             'saved_at':        time.time(),
         }
         self._flush()
@@ -343,12 +347,21 @@ class NetworkCoordinator:
             return
         log.info('recovering %d in-flight chunks from state.json', len(pending))
         for record in pending:
+            if 'payload' in record:
+                content = record['payload']
+            else:
+                log.warning(
+                    '[%s] chunk %s recovering from truncated excerpt only — '
+                    'full payload not in state (record pre-dates fix)',
+                    record['task_id'], record['chunk_id'],
+                )
+                content = record['payload_excerpt']
             chunk = PayloadChunk(
                 task_id=record['task_id'],
                 chunk_id=record['chunk_id'],
                 total_chunks=record['total_chunks'],
                 priority=record['priority'],
-                content=record['payload_excerpt'],
+                content=content,
                 created_at=record['saved_at'],
             )
             await self.queue.put(chunk)
@@ -381,11 +394,16 @@ class NetworkCoordinator:
                 self.backoff_status['retries'] = 0
                 return
             except Exception as exc:
+                err_str = str(exc).lower()
+                if 'daily quota exhausted' in err_str:
+                    self._flag_budget_error(exc)
+                    log.error('[%s] daily quota exhausted — aborting retries immediately',
+                              chunk.task_id)
+                    raise
                 if attempt == MAX_RETRIES:
                     log.error('[%s] max retries (%d) exhausted: %s',
                               chunk.task_id, MAX_RETRIES, exc)
                     raise
-                err_str = str(exc).lower()
                 if '403' in err_str or 'budget' in err_str or 'limit exceeded' in err_str:
                     self._flag_budget_error(exc)
                 jitter    = delay * 0.1 * (2 * random.random() - 1)

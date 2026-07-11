@@ -105,17 +105,24 @@ def _validate_message(msg: dict) -> list[str]:
             errors.append(f"unexpected field: {key!r}")
 
     # Type checks
+    _TYPE_MAP = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list, "object": dict}
     for field, spec in props.items():
         if field not in msg:
             continue
         val = msg[field]
         allowed_types = spec.get("type")
         if isinstance(allowed_types, list):
-            # e.g. ["string", "null"]
-            ok = any(
-                (t == "null" and val is None) or (t != "null" and isinstance(val, str if t == "string" else int))
-                for t in allowed_types
-            )
+            # e.g. ["string", "null"] — explicit dispatch to avoid bool-as-int false positive
+            ok = False
+            for t in allowed_types:
+                if t == "null":
+                    ok = ok or (val is None)
+                elif t in _TYPE_MAP:
+                    py_type = _TYPE_MAP[t]
+                    if t in ("integer", "number") and isinstance(val, bool):
+                        pass  # bool must not pass as int/number
+                    elif isinstance(val, py_type):
+                        ok = True
             if not ok:
                 errors.append(f"field {field!r}: expected one of {allowed_types}, got {type(val).__name__}")
         elif allowed_types == "string":

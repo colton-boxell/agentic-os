@@ -33,10 +33,13 @@ VERDICTS_DIR="$BUS_DIR/board/verdicts"
 LOG_FILE="$OS_ROOT/system/logs/bus.log"
 SCRIPTS_DIR="$OS_ROOT/system/scripts"
 SEND_TELEGRAM="$SCRIPTS_DIR/send_telegram.sh"
-PYTHON="${PYTHON:-/opt/hermes/venv/bin/python3}"
+PYTHON="${PYTHON:-python3}"
 
 # Timeout in seconds (48 hours default safe timeout)
 TIMEOUT_SECS="${BOARD_TIMEOUT_SECS:-172800}"
+
+# Verify Python interpreter is available
+command -v "$PYTHON" >/dev/null 2>&1 || { echo "ERROR: python interpreter not found: $PYTHON" >&2; exit 1; }
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -62,14 +65,27 @@ _now_epoch() {
 }
 
 _ts_to_epoch() {
-  # Parse ISO-8601 timestamp to epoch seconds
-  date -d "$1" +%s 2>/dev/null || echo 0
+  # Parse ISO-8601 timestamp to epoch seconds.
+  # Returns -1 (sentinel) on parse failure so callers can distinguish
+  # a bad timestamp from a real aged-out request.
+  local result
+  result=$(date -d "$1" +%s 2>/dev/null) && echo "$result" || echo "-1"
 }
 
 _msg_field() {
-  # Extract a field from a JSON message file using Python (no jq dependency)
+  # Extract a field from a JSON message file using Python (no jq dependency).
+  # Passes file and field via environment variables — never interpolated into
+  # Python source — so filenames or values with quotes cannot break the syntax.
   local file="$1" field="$2"
-  "$PYTHON" -c "import json,sys; d=json.load(open('$file')); print(d.get('$field',''))" 2>/dev/null || echo ""
+  MSG_FILE="$file" MSG_FIELD="$field" "$PYTHON" -c '
+import json, os, sys
+try:
+    d = json.load(open(os.environ["MSG_FILE"]))
+    print(d.get(os.environ["MSG_FIELD"], ""))
+except Exception as e:
+    print(f"[board_gateway] _msg_field failed: {e}", file=sys.stderr)
+    sys.exit(1)
+' 2>/dev/null || { echo "[board_gateway] WARN: _msg_field extraction failed for field=$field file=$file" >&2; echo ""; }
 }
 
 # ---------------------------------------------------------------------------
@@ -101,19 +117,34 @@ _write_verdict() {
     done
   fi
 
+  # Build verdict JSON via Python json.dumps so that any special characters
+  # (quotes, newlines, backslashes) in requester, note, or req_id cannot produce
+  # invalid JSON. All variable data is passed as env vars — never interpolated
+  # into Python source.
   local verdict_json
-  verdict_json=$(cat <<JSONEOF
-{
-  "id": "${verdict_id}",
-  "from": "board",
-  "to": "${requester}",
-  "subject": "Board verdict: ${decision} — ${req_id}",
-  "body": "Decision: ${decision}\nRequest ID: ${req_id}${note:+\nNote: $note}",
-  "thread": "${req_id}",
-  "type": "verdict",
-  "ts": "${ts}"
-}
-JSONEOF
+  verdict_json=$(
+    REQ_ID="$req_id" DECISION="$decision" REQUESTER="$requester" NOTE="$note" \
+    TS="$ts" VERDICT_ID="$verdict_id" \
+    "$PYTHON" -c '
+import json, os
+e = os.environ
+note = e["NOTE"]
+decision = e["DECISION"]
+req_id = e["REQ_ID"]
+body = "Decision: " + decision + "\nRequest ID: " + req_id
+if note:
+    body += "\nNote: " + note
+print(json.dumps({
+    "id": e["VERDICT_ID"],
+    "from": "board",
+    "to": e["REQUESTER"],
+    "subject": "Board verdict: " + decision + " " + chr(8212) + " " + req_id,
+    "body": body,
+    "thread": req_id,
+    "type": "verdict",
+    "ts": e["TS"]
+}, indent=2))
+'
   )
 
   # Deliver to requester's inbox
@@ -236,6 +267,21 @@ _timeout_check() {
     req_id=$(_msg_field "$req_file" "id")
     local req_epoch
     req_epoch=$(_ts_to_epoch "$ts")
+
+    # -1 sentinel means _ts_to_epoch could not parse the timestamp.
+    # Treat as a distinct failure — log bad_timestamp, not aged_out, so
+    # operators can distinguish clock-skew/timeout from malformed data.
+    if [[ $req_epoch -eq -1 ]]; then
+      _log "timeout_sweep" "bad_timestamp" "req_id=${req_id} ts=${ts} safe_default=deny"
+      echo "BAD TIMESTAMP: request ${req_id} has unparseable ts='${ts}' — applying safe default: DENY"
+      _write_verdict "$req_id" "denied" "board" "Unparseable timestamp '${ts}' — safe default applied"
+      mkdir -p "$BOARD_PROCESSED"
+      mv "$req_file" "$BOARD_PROCESSED/"
+      _log "request_processed" "ok" "req_id=${req_id} reason=bad_timestamp"
+      count=$(( count + 1 ))
+      continue
+    fi
+
     local age=$(( now_epoch - req_epoch ))
 
     if [[ $age -gt $TIMEOUT_SECS ]]; then

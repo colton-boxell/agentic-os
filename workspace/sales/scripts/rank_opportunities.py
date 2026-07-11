@@ -35,7 +35,7 @@ def main() -> int:
         except (json.JSONDecodeError, OSError):
             continue
         opp["_file"] = path.name
-        opp["_value"] = value_midpoint(opp.get("estimated_value", ""))
+        opp["_value"] = value_midpoint(opp.get("estimated_value") or "")
         opportunities.append(opp)
 
     opportunities.sort(key=lambda o: o["_value"], reverse=True)

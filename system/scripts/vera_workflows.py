@@ -630,14 +630,40 @@ def _bus_send(payload: dict) -> bool:
         tmp.unlink(missing_ok=True)
 
 
-def _invoke_agent(agent_id: str, entry: dict, msg: dict) -> bool:
-    """Trigger the recipient's invoke entry for one message. True if handled."""
+_BUS_MAX_RETRIES = 5   # max failed Hermes attempts per message before quarantine
+
+
+def _invoke_agent(agent_id: str, entry: dict, msg: dict,
+                  vera_state: dict | None = None) -> bool:
+    """Trigger the recipient's invoke entry for one message. True if handled.
+
+    For prompt-invoked agents, tracks failed Hermes attempts in
+    vera_state["bus_retry_counts"][msg_id].  After _BUS_MAX_RETRIES failures
+    the message is quarantined (returns True so the caller moves it out of the
+    inbox) and an ERROR is logged.  Counters are cleared on success.
+    """
     invoke = entry.get("invoke") or {}
     if invoke.get("script"):
         res = subprocess.run([invoke["script"]], capture_output=True, text=True,
                              timeout=600, env={**os.environ, "BUS_MESSAGE": json.dumps(msg)})
         return res.returncode == 0
     if invoke.get("prompt"):
+        msg_id = msg.get("id", "unknown")
+
+        # Initialise retry-count store if absent (additive, backward-compatible).
+        if vera_state is None:
+            vera_state = {}
+        retry_counts: dict = vera_state.setdefault("bus_retry_counts", {})
+
+        # Check quarantine threshold before attempting.
+        if retry_counts.get(msg_id, 0) >= _BUS_MAX_RETRIES:
+            log.error(
+                f"{LOG_TAG} bus: message {msg_id} for {agent_id} exceeded "
+                f"{_BUS_MAX_RETRIES} failed Hermes attempts — quarantining"
+            )
+            retry_counts.pop(msg_id, None)   # clean up counter
+            return True   # caller moves message to processed / dead-letter
+
         soul_path = entry.get("soul") or ""
         soul = Path(soul_path).read_text() if soul_path and Path(soul_path).exists() else ""
         try:
@@ -646,10 +672,24 @@ def _invoke_agent(agent_id: str, entry: dict, msg: dict) -> bool:
                 f"Your SOUL:\n{soul[:6000]}\n\nA bus message arrived:\n{json.dumps(msg, indent=1)}\n\n"
                 "Respond with your memo body only (plain text). Advisory only — no external actions.")
         except Exception as exc:  # judgment-node fallback: skip, log, never act
-            log.warning(f"{LOG_TAG} bus: hermes unavailable for {agent_id} ({exc}) — message left for retry")
+            retry_counts[msg_id] = retry_counts.get(msg_id, 0) + 1
+            remaining = _BUS_MAX_RETRIES - retry_counts[msg_id]
+            log.warning(
+                f"{LOG_TAG} bus: hermes unavailable for {agent_id} ({exc}) "
+                f"— attempt {retry_counts[msg_id]}/{_BUS_MAX_RETRIES} "
+                f"({remaining} left before quarantine)"
+            )
             return False
         if not reply:
+            retry_counts[msg_id] = retry_counts.get(msg_id, 0) + 1
+            log.warning(
+                f"{LOG_TAG} bus: hermes returned empty reply for {agent_id} "
+                f"— attempt {retry_counts[msg_id]}/{_BUS_MAX_RETRIES}"
+            )
             return False
+
+        # Success — clean up retry counter.
+        retry_counts.pop(msg_id, None)
         return _bus_send({
             "id": f"re-{msg['id']}-{int(time.time())}", "from": agent_id, "to": msg["from"],
             "subject": f"Re: {msg['subject']}", "body": reply.strip()[:4000],
@@ -722,7 +762,7 @@ def bus_routing(state: Any, vera_state: dict, os_root: str, params: dict) -> str
             except Exception:
                 log.warning(f"{LOG_TAG} bus: unreadable message {msg_path.name} — skipped")
                 continue
-            if _invoke_agent(agent_id, entry, msg):
+            if _invoke_agent(agent_id, entry, msg, vera_state=vera_state):
                 _bus_move_processed(msg_path)
                 routed += 1
 

@@ -41,7 +41,7 @@ _log "INFO" "Researching keywords for: $STREAMS"
 REN_MSG="{
   \"id\": \"seo-keywords-$(date +%s)\",
   \"from\": \"sales.seo\",
-  \"to\": \"network_coordinator\",
+  \"to\": \"system.network_coordinator\",
   \"subject\": \"Keyword research: top 20 long-tail, high-intent, low-competition\",
   \"body\": \"Research the top 20 long-tail keywords with high search intent and low competition for these products: $STREAMS. Include search volume estimates and SERP competitor analysis. Focus on keywords indicating: evaluation phase (vs. top-of-funnel awareness), specific problem-solving, and technical decision-making.\",
   \"thread\": null,
@@ -49,15 +49,14 @@ REN_MSG="{
   \"ts\": \"$(date -Iseconds)\"
 }"
 
-# Send via bus (simplified)
-echo "$REN_MSG" > /tmp/seo_ren_req.json
-
-_log "INFO" "Ren keyword research request sent"
+# Note: Ren-grounded keyword research is not wired in this pass.
+# Clustering runs against a static seed keyword list; output is labeled accordingly.
+_log "INFO" "Clustering static seed keyword list via model inference (no web grounding)"
 
 # Construct clustering prompt for Hermes
 CLUSTER_PROMPT="Organize these keywords into 5-8 topic clusters. For each cluster produce: cluster_name, primary_keyword, supporting_keywords (array), content_brief (2-sentence description of ideal article), estimated_difficulty (low/medium/high). Return JSON array. Prioritize commercial-intent keywords (\"buy\", \"pricing\", \"vs.\", \"demo\") over general awareness."
 
-# Simplified: use hardcoded keyword list if Ren unavailable
+# Static seed keyword list (replace with Ren-sourced list when bus polling is wired)
 KEYWORDS="agentic os framework
 agentic ai starter kit
 multi-agent orchestration
@@ -123,7 +122,10 @@ cat > "$SUMMARY_FILE" << 'SUMMARY_EOF'
 - Prioritize top 3 keywords for immediate content development
 SUMMARY_EOF
 
-CLUSTER_COUNT=$(python3 -c "import json; print(len(json.loads(open('$BRIEF_FILE').read())))" 2>/dev/null || echo "0")
+CLUSTER_COUNT=$(python3 -c "import json; print(len(json.loads(open('$BRIEF_FILE').read())))") || {
+  _log "WARN" "Failed to count keyword clusters from $BRIEF_FILE"
+  CLUSTER_COUNT=0
+}
 
 _log "INFO" "$CLUSTER_COUNT keyword clusters written to $BRIEF_FILE"
 _log "INFO" "SEO keyword research pass complete"
