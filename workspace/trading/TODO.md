@@ -1,102 +1,59 @@
-Build a Polymarket/Kalshi discrepancy arbitrage strategy inside /opt/data/agentic-os-root/workspace/trading/.
+# GOAL
+Operate a disciplined, data-driven statistical-arbitrage system on Alpaca paper capital: compound through mean-reversion trades on cointegrated equity pairs where every signal is quantitatively justified and every position is risk-bounded — building the operational knowledge to deploy real capital safely. Alpha from statistical edge, not prediction.
 
-Directory Structure to Create:
-/opt/data/agentic-os-root/workspace/trading/
-├── strategies/
-│   └── prediction_market/
-│       ├── __init__.py
-│       ├── scanner.py           # Polymarket + Kalshi price fetchers
-│       ├── discrepancy.py       # Core arb detection & sizing logic
-│       ├── execution.py         # Order routing (paper mode first)
-│       ├── risk.py              # Position limits, exposure caps, kill switches
-│       ├── models.py            # Pydantic models for markets, orders, positions
-│       └── config.yaml          # Venue APIs, thresholds, limits
-├── data/
-│   └── prediction_market/       # Created at runtime
-└── tests/
-    └── test_prediction_market.py
+The automation loop is "done" when the scanner keeps a fresh (<7 day) cointegrated pair universe, signals fire only past cointegration/half-life/regime screens with risk limits and sentiment veto enforced, and paper trades execute and log performance end-to-end — and the edge is validated on the performance log before any real capital is considered.
 
-Scanner (scanner.py):
-- Polymarket: Use CLOB REST API (https://clob.polymarket.com) — public endpoints, no auth for reading
-- Kalshi: Use HTTP API (https://api.elections.kalshi.com/trade-api/v2) — requires API key from .env
-- Fetch: all open markets, bid/ask, volume, open interest, expiration
-- Normalize to common schema: MarketSnapshot(venue, market_id, question, yes_bid, yes_ask, no_bid, no_ask, volume, oi, expiry_ts)
-- Rate limit: respect each venue's limits (Polymarket ~10 req/s, Kalshi ~5 req/s)
-- Cache responses for cycle duration (5 min)
+# AUTONOMY CHECKLIST
+- ✓ Project YAML exists
+- ✓ GOALS.md present
+- ✓ TODO.md present
+- ✗ trading.counsel: script executable (fact: script_path=null, script_executable=false)
+- ✗ trading.counsel: scheduled (fact: scheduled=false)
+- ✗ trading.counsel: output directory configured (fact: output_dir=null)
+- ✗ trading.counsel: output fresh on cadence (fact: output_fresh=false)
+- ✗ trading.counsel: recent log success (fact: log_recent_success=false)
+- ✗ trading.quant: script executable (fact: script_path=null, script_executable=false)
+- ✗ trading.quant: scheduled (fact: scheduled=false)
+- ✗ trading.quant: output directory configured (fact: output_dir=null)
+- ✗ trading.quant: output fresh on cadence (fact: output_fresh=false)
+- ✗ trading.quant: recent log success (fact: log_recent_success=false)
+- ✗ trading.risk: script executable (fact: script_path=null, script_executable=false)
+- ✗ trading.risk: scheduled (fact: scheduled=false)
+- ✗ trading.risk: output directory configured (fact: output_dir=null)
+- ✗ trading.risk: output fresh on cadence (fact: output_fresh=false)
+- ✗ trading.risk: recent log success (fact: log_recent_success=false)
+- ✗ trading.intel: script executable (fact: script_path=null, script_executable=false)
+- ✗ trading.intel: scheduled (fact: scheduled=false)
+- ✗ trading.intel: output directory configured (fact: output_dir=null)
+- ✗ trading.intel: output fresh on cadence (fact: output_fresh=false)
+- ✗ trading.intel: recent log success (fact: log_recent_success=false)
+- ✗ trading.scanner: script executable (fact: script_path=null, script_executable=false)
+- ✗ trading.scanner: scheduled (fact: scheduled=false)
+- ✗ trading.scanner: output directory configured (fact: output_dir=null)
+- ✗ trading.scanner: output fresh on cadence (fact: output_fresh=false)
+- ✗ trading.scanner: recent log success (fact: log_recent_success=false)
+- ✗ trading.strategies: script executable (fact: script_path=null, script_executable=false)
+- ✗ trading.strategies: scheduled (fact: scheduled=false)
+- ✗ trading.strategies: output directory configured (fact: output_dir=null)
+- ✗ trading.strategies: output fresh on cadence (fact: output_fresh=false)
+- ✗ trading.strategies: recent log success (fact: log_recent_success=false)
 
-Discrepancy Logic (discrepancy.py):
-- Match markets by semantic equivalence (same event, same outcome) — use fuzzy string matching on question text + date parsing
-- Compute: spread = abs(poly_yes_bid - kalshi_yes_ask) and vice versa
-- Filter: min spread threshold (config), min liquidity (volume + OI), max time to expiry
-- Output: ArbOpportunity(market_pair, spread_bps, max_size, expected_edge, confidence)
-- Kelly sizing with fractional Kelly (configurable, default 0.25)
+# NEXT ACTIONS
+1. Create executable entry scripts for all six agents (trading.counsel, trading.quant, trading.risk, trading.intel, trading.scanner, trading.strategies) with proper shebang, argument parsing, and structured JSON logging.
+2. Implement core scanner logic: cointegrated pair universe refresh (<7 days), half-life estimation, regime detection, sentiment veto integration.
+3. Implement quant signal generation: mean-reversion entry/exit rules, position sizing with Kelly fraction, cointegration/half-life/regime screens.
+4. Implement risk engine: position limits, exposure caps, daily loss limit, kill switches, paper trade simulation with slippage model.
+5. Implement intel layer: news/sentiment fetch, veto logic, correlation regime monitoring.
+6. Implement strategies registry: pair selection, parameter versioning, backtest harness.
+7. Wire agents into Agentic OS: register scripts in project.yaml, configure output directories under agentic-os-root/data/trading/, ensure logs write to agentic-os-root/system/logs/trading.log.
+8. Add cron schedule: */5 07–13 Mon–Fri via run_cycle.sh (or equivalent) for end-to-end cycle execution.
+9. Verify fresh output on cadence: cointegrated universe CSV, signals JSONL, fills JSONL, risk metrics JSON, performance log.
+10. Validate edge on paper performance log before any real-capital consideration.
 
-Execution (execution.py):
-- Paper mode only (live trading gated by human + Vera approval)
-- Simulate fills at bid/ask with slippage model
-- Track: PaperPosition(market_id, venue, side, size, entry_price, timestamp)
-- PnL marking: mid-price mark-to-market each cycle
-- Output fills to data/trading/prediction_market/fills_YYYYMMDD.jsonl
-
-Risk (risk.py):
-- Max gross exposure per venue (config)
-- Max net exposure per event (config)
-- Max single-market position (config)
-- Kill switch: daily loss limit, venue API failure count
-- Output risk metrics to data/trading/prediction_market/risk_YYYYMMDD.json
-
-Config (config.yaml):
-venues:
-  polymarket:
-    base_url: "https://clob.polymarket.com"
-    rate_limit_rps: 10
-  kalshi:
-    base_url: "https://api.elections.kalshi.com/trade-api/v2"
-    rate_limit_rps: 5
-    api_key_env: "KALSHI_API_KEY"
-    api_secret_env: "KALSHI_API_SECRET"
-
-thresholds:
-  min_spread_bps: 50
-  min_volume_24h: 1000
-  min_open_interest: 500
-  max_hours_to_expiry: 168
-
-risk:
-  max_gross_exposure_usd: 5000
-  max_net_exposure_per_event_usd: 2000
-  max_single_market_usd: 500
-  daily_loss_limit_usd: 1000
-  fractional_kelly: 0.25
-
-execution:
-  mode: "paper"
-  slippage_bps: 10
-
-Environment Variables (add to /opt/data/.env):
-KALSHI_API_KEY=...
-KALSHI_API_SECRET=...
-
-Tests:
-- Unit tests for: market matching, spread calc, Kelly sizing, risk limits
-- Integration test: full cycle with mocked API responses
-- Use pytest, fixtures in tests/conftest.py
-
-Code Style:
-- Type hints everywhere (Python 3.11+)
-- Pydantic v2 for all data models
-- Structured logging (json format)
-- No global state — pass config explicitly
-- Async for API calls (httpx.AsyncClient)
-
-Integration:
-- Agent: trading.counsel (registered in agentic-os-root)
-- Schedule: */5 07–13 Mon–Fri via run_cycle.sh
-- Data writes: agentic-os-root/data/trading/prediction_market/
-- Logs: agentic-os-root/system/logs/trading.log
-- Vera monitors via logs & data freshness
-
-Notes:
-- API keys: Add KALSHI_API_KEY / KALSHI_API_SECRET to /opt/data/.env
-- Market matching is the hardest part — consider manual mapping table for known equivalent markets
-- Paper mode only — live execution requires explicit human + Vera approval
+# BLOCKERS
+- No executable scripts exist for any trading agent (all script_path=null, script_executable=false).
+- No agents are scheduled (all scheduled=false).
+- No output directories configured (all output_dir=null).
+- No recent log success recorded (all log_recent_success=false).
+- Memory absent for trading.counsel (memory_present=false) — may need soul hydration.
+- Prediction-market arbitrage spec in current TODO describes a separate strategy directory structure not yet created; requires decision on whether to pursue stat-arb (GOAL) or prediction-market arb (current TODO) first.

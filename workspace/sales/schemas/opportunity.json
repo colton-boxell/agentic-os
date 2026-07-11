@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Opportunity Schema",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique opportunity identifier (UUID)"
+    },
+    "lead_id": {
+      "type": "string",
+      "description": "Reference to source lead"
+    },
+    "product_type": {
+      "type": "string",
+      "enum": ["kit", "content", "service"],
+      "description": "Recommended product fit"
+    },
+    "estimated_value": {
+      "type": "string",
+      "description": "Rough revenue estimate if closed (e.g., '$5k-10k ARR')"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Key evidence supporting the opportunity"
+    },
+    "recommended_action": {
+      "type": "string",
+      "description": "Suggested next step (e.g., 'send Kit demo email', 'schedule call')"
+    },
+    "assignee": {
+      "type": "string",
+      "description": "Agent ID or team to handle this opportunity (e.g., 'eng.lead', 'growth.cmo')"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of opportunity creation"
+    }
+  },
+  "required": ["id", "lead_id", "product_type", "recommended_action", "assignee", "created_at"]
+}

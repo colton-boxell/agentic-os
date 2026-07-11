@@ -1,11 +1,13 @@
 {
-  "last_pass": 1783426801.6066732,
-  "audit_last_processed": 1782878494.3801544,
-  "last_synthesis": 1782892360.691206,
+  "last_pass": 1783737632.2994993,
+  "audit_last_processed": 1783562468.6162455,
+  "last_synthesis": 1783562875.8144057,
   "last_health_report": 1782287173.317624,
   "last_learnings_review": 1783224017.7489736,
   "throttle": {
-    "career.priya": 1782968401.7567492
+    "career.priya": 1782968401.7567492,
+    "system.iris": 1783737632.298877,
+    "sales.prospector": 1783737632.2994807
   },
   "daily_triggers": {
     "career_priya_stale": {
@@ -13,269 +15,282 @@
       "count": 6
     },
     "audit_learnings": {
-      "date": "2026-07-01",
+      "date": "2026-07-09",
       "count": 1
     },
     "cross_agent_synthesis": {
-      "date": "2026-07-01",
+      "date": "2026-07-09",
       "count": 1
     },
     "learnings_implementation": {
       "date": "2026-07-05",
       "count": 1
+    },
+    "bus_routing": {
+      "date": "2026-07-11",
+      "count": 4
+    },
+    "iris_replan": {
+      "date": "2026-07-11",
+      "count": 1
+    },
+    "sales_lead_gen": {
+      "date": "2026-07-11",
+      "count": 1
     }
   },
   "triggers_issued": [
     {
-      "id": "pending_registration",
-      "at": 1782662401.101218,
-      "reason": "Pending registrations need human attention"
+      "id": "bus_routing",
+      "at": 1783692601.6812403,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782666001.2760422,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783693202.3163996,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "pending_registration",
-      "at": 1782666001.2763317,
-      "reason": "Pending registrations need human attention"
+      "id": "bus_routing",
+      "at": 1783693801.9481766,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782669601.4611564,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783694402.5442119,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "pending_registration",
-      "at": 1782669601.4614325,
-      "reason": "Pending registrations need human attention"
+      "id": "bus_routing",
+      "at": 1783695002.1608992,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782673201.6532373,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783695601.7848709,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "pending_registration",
-      "at": 1782673201.653611,
-      "reason": "Pending registrations need human attention"
+      "id": "bus_routing",
+      "at": 1783696202.368677,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782676801.8642306,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783696801.975495,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "pending_registration",
-      "at": 1782676801.86456,
-      "reason": "Pending registrations need human attention"
+      "id": "bus_routing",
+      "at": 1783697402.5870779,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782680402.0894682,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783698002.242666,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "pending_registration",
-      "at": 1782680402.0901113,
-      "reason": "Pending registrations need human attention"
+      "id": "bus_routing",
+      "at": 1783698601.8056777,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782684001.6355033,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783699202.451192,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "pending_registration",
-      "at": 1782684001.6359,
-      "reason": "Pending registrations need human attention"
+      "id": "bus_routing",
+      "at": 1783699802.1065989,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782687602.062542,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783700401.6987216,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "pending_registration",
-      "at": 1782687602.063018,
-      "reason": "Pending registrations need human attention"
+      "id": "bus_routing",
+      "at": 1783701002.3370802,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782691201.2601135,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783701601.5839527,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "pending_registration",
-      "at": 1782691201.2604902,
-      "reason": "Pending registrations need human attention"
+      "id": "bus_routing",
+      "at": 1783702202.1871097,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782694801.4592822,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783702801.8031821,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "pending_registration",
-      "at": 1782694801.459974,
-      "reason": "Pending registrations need human attention"
+      "id": "bus_routing",
+      "at": 1783703402.3598142,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782698401.6788812,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783704001.9744055,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "pending_registration",
-      "at": 1782698401.6792936,
-      "reason": "Pending registrations need human attention"
+      "id": "bus_routing",
+      "at": 1783704602.5587535,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782702001.8877087,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783705202.2069607,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "pending_registration",
-      "at": 1782702001.8880932,
-      "reason": "Pending registrations need human attention"
+      "id": "bus_routing",
+      "at": 1783705801.830067,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782795601.1328185,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783706402.548245,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782835201.730677,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783707002.1738486,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782838801.8882828,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783707601.742468,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782842402.039167,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783708202.3956454,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782846001.1639996,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783708801.997145,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782849601.2794335,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783709401.5965836,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782853201.4146616,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783710002.280533,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782856802.0142481,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783710601.8992252,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782860401.3331308,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783711202.5267284,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782864001.543967,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783711802.2025843,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782867601.6883433,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783712401.8453057,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782871201.8157525,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783713002.4446902,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782874801.9686856,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783713602.1398375,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "audit_learnings",
-      "at": 1782878494.3811471,
-      "reason": "Audit findings unprocessed \u2014 routing to agent LEARNINGS"
+      "id": "bus_routing",
+      "at": 1783714201.7278492,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782878494.3818355,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783714802.3580568,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782882001.3810291,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783715401.9894123,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "cross_agent_synthesis",
-      "at": 1782892360.6918118,
-      "reason": "Weekly cross-agent synthesis due"
+      "id": "bus_routing",
+      "at": 1783716001.6206086,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782921601.2379315,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783716602.2393095,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782925201.359128,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783717201.8437214,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782928801.5040534,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783720802.585884,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782950402.0855894,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783724402.381252,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782954001.21642,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783728002.1194909,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782957601.3437805,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783731601.7323496,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782961201.4738073,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783735202.1362538,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782964801.6141903,
-      "reason": "Priya output stale past search window"
+      "id": "bus_routing",
+      "at": 1783737632.2981672,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "career_priya_stale",
-      "at": 1782968401.7567623,
-      "reason": "Priya output stale past search window"
+      "id": "iris_replan",
+      "at": 1783737632.298907,
+      "reason": "Daily TODO reconcile \u2014 Iris re-audits goals vs filesystem; no-ops on fresh layers"
     },
     {
-      "id": "learnings_implementation",
-      "at": 1783224017.7497106,
-      "reason": "Weekly LEARNINGS review due \u2014 scanning for promotable entries"
+      "id": "sales_lead_gen",
+      "at": 1783737632.2994895,
+      "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
     }
   ],
-  "iris_last_plan": 1783387181.61206
+  "iris_last_plan": 1783650937.8346848,
+  "bus_last_route": 1783737632.2979727
 }

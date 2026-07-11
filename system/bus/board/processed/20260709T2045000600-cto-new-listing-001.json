@@ -1,0 +1,10 @@
+{
+  "id": "cto-new-listing-001",
+  "from": "growth.cmo",
+  "to": "board",
+  "subject": "APPROVE: cto.new listing copy for Agentic OS Starter Kit",
+  "body": "Requesting board approval to publish the following listing on cto.new at $79 CAD.\n\n--- TITLE ---\nAgentic OS Starter Kit \u2013 Own Your AI Agent Stack\n\n--- SHORT DESCRIPTION ---\nA self-hosted, MIT-licensed AI agent system that runs on cron + filesystem with zero hosted components, giving you full control and $0 inference to start.\n\n--- FEATURE BULLETS ---\n- Run AI agents entirely on your own infrastructure \u2014 no vendor lock-in or per-seat fees\n- Zero-cost entry with free-tier OpenRouter models; scale to your own LLMs when ready\n- MIT license \u2014 you own the code, can modify, redistribute, and commercialize freely\n- Built-in board gateway: transparent oversight and approval workflows for every agent action\n- Guardrail stack enforces safety, budget limits, and policy compliance automatically\n- Example agent demonstrates end-to-end task execution out of the box\n- Cron-based scheduler \u2014 reliable automated workflows without complex orchestration\n\nFull copy in workspace/cto_new/copy/listing_draft.md.\nReply: approve cto-new-listing-001 | no cto-new-listing-001",
+  "thread": "cto-new-copy-001",
+  "type": "request",
+  "ts": "2026-07-09T20:45:00-06:00"
+}

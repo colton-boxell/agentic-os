@@ -317,3 +317,43 @@
 [2026-07-06 21:30:02] [INFO] === sync_workspace start ===
 [2026-07-06 21:30:02] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
 [2026-07-06 21:30:02] [INFO] === sync_workspace end ===
+[2026-07-08 07:03:59] [INFO] === sync_workspace start ===
+[2026-07-08 07:03:59] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-08 07:03:59] [INFO] === sync_workspace end ===
+[2026-07-08 21:30:01] [INFO] === sync_workspace start ===
+[2026-07-08 21:30:01] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-08 21:30:01] [INFO] === sync_workspace end ===
+[2026-07-08 21:30:01] [INFO] === sync_workspace start ===
+[2026-07-08 21:30:01] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-08 21:30:01] [INFO] === sync_workspace end ===
+[2026-07-08 22:55:13] [INFO] === sync_workspace start ===
+[2026-07-08 22:55:13] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/cto_new.yaml
+[2026-07-08 22:55:13] [INFO] manifest: added agent cto_new
+[2026-07-08 22:55:13] [INFO] manifest written: /opt/data/agentic-os-root/system/manifest.json
+[2026-07-08 22:55:13] [INFO] memory stub written: /opt/data/agentic-os-root/memory/agents/cto_new.md
+[2026-07-08 22:55:13] [INFO] SUMMARY: 0 data dirs created, 1 agents registered, 1 manifest entries added, 1 memory stubs, 0 pending, 0 errors
+[2026-07-08 22:55:13] [INFO] === sync_workspace end ===
+[2026-07-09 21:30:01] [INFO] === sync_workspace start ===
+[2026-07-09 21:30:01] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-09 21:30:01] [INFO] === sync_workspace end ===
+[2026-07-09 21:30:01] [INFO] === sync_workspace start ===
+[2026-07-09 21:30:01] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-09 21:30:01] [INFO] === sync_workspace end ===
+[2026-07-10 20:40:30] [INFO] === sync_workspace start ===
+[2026-07-10 20:40:30] [INFO] data dir created: /opt/data/agentic-os-root/data/data/sales/
+[2026-07-10 20:40:30] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/sales_scout.yaml
+[2026-07-10 20:40:30] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/sales_prospector.yaml
+[2026-07-10 20:40:30] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/sales_campaigns.yaml
+[2026-07-10 20:40:30] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/sales_seo.yaml
+[2026-07-10 20:40:30] [INFO] manifest: added agent sales.scout
+[2026-07-10 20:40:30] [INFO] manifest: added agent sales.prospector
+[2026-07-10 20:40:30] [INFO] manifest: added agent sales.campaigns
+[2026-07-10 20:40:30] [INFO] manifest: added agent sales.seo
+[2026-07-10 20:40:30] [INFO] manifest: added data_domain data/sales/campaigns/
+[2026-07-10 20:40:30] [INFO] manifest: added data_domain data/sales/leads/
+[2026-07-10 20:40:30] [INFO] manifest: added data_domain data/sales/markets/
+[2026-07-10 20:40:30] [INFO] manifest: added data_domain data/sales/seo/
+[2026-07-10 20:40:30] [INFO] manifest written: /opt/data/agentic-os-root/system/manifest.json
+[2026-07-10 20:40:30] [INFO] memory stub written: /opt/data/agentic-os-root/memory/agents/sales.md
+[2026-07-10 20:40:30] [INFO] SUMMARY: 1 data dirs created, 4 agents registered, 8 manifest entries added, 1 memory stubs, 0 pending, 0 errors
+[2026-07-10 20:40:30] [INFO] === sync_workspace end ===

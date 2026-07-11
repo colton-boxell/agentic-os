@@ -1,0 +1,10 @@
+{
+  "id": "reorg-hello-001",
+  "from": "system.vera",
+  "to": "hr.registrar",
+  "subject": "Reorg live \u2014 begin persona registry",
+  "body": "The org restructure is complete (policy v0.2.0). First task per your SOUL: verify the ORG.md persona roster is complete and flag unnamed personas (finance.cfo, growth.cmo) for Board naming.",
+  "thread": "reorg-hello-001",
+  "type": "request",
+  "ts": "2026-07-08T19:42:07-06:00"
+}

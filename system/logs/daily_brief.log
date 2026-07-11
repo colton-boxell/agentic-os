@@ -257,4 +257,54 @@
 [daily_brief] Model google/gemini-2.5-flash succeeded
 [daily_brief] Message generated (7776 chars)
 [daily_brief] ERROR: Telegram API returned HTTP 400
-{"ok":false,"error_code":400,"description":"Bad Request: message is too long"}
+{"ok":false,"error_code":400,"description":"Bad Request: message is too long"}[preflight:daily_brief] Running pre-flight checks for daily_brief at Wed Jul  8 19:34:08 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] WARN: No dated career file for 2026-07-07 — will use top_roles_today.md fallback
+[preflight:daily_brief] OK: Meal plan for W28 found
+[preflight:daily_brief] OK: Disk space OK (162152MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-07-08 (Wednesday), career data from 2026-07-07
+[daily_brief] Training resolved: Phase: GPP (Week 2 — Wednesday Jul 08)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief (today fallback, 14 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Storefront opportunity loaded (age: 300793s)
+[daily_brief] No social post scheduled for 2026-07-08
+[daily_brief] Calling hermes with google/gemini-2.5-flash...
+[daily_brief] Model google/gemini-2.5-flash succeeded
+[daily_brief] Message generated (1180 chars)
+[daily_brief] Sent to Telegram OK
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Thu Jul  9 06:00:01 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] OK: Career data for 2026-07-08 found
+[preflight:daily_brief] OK: Meal plan for W28 found
+[preflight:daily_brief] OK: Disk space OK (162124MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-07-09 (Thursday), career data from 2026-07-08
+[daily_brief] Training resolved: Phase: GPP (Week 2 — Thursday Jul 09)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief (today fallback, 14 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Storefront opportunity loaded (age: 338346s)
+[daily_brief] No social post scheduled for 2026-07-09
+[daily_brief] Calling hermes with google/gemini-2.5-flash...
+[daily_brief] Model google/gemini-2.5-flash succeeded
+[daily_brief] Message generated (1003 chars)
+[daily_brief] Sent to Telegram OK
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Fri Jul 10 06:00:02 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] OK: Career data for 2026-07-09 found
+[preflight:daily_brief] OK: Meal plan for W28 found
+[preflight:daily_brief] OK: Disk space OK (162106MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-07-10 (Friday), career data from 2026-07-09
+[daily_brief] Training resolved: Phase: GPP (Week 2 — Friday Jul 10)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief for 2026-07-09 (21 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Storefront opportunity loaded (age: 424746s)
+[daily_brief] No social post scheduled for 2026-07-10
+[daily_brief] Calling hermes with google/gemini-2.5-flash...
+[daily_brief] Model google/gemini-2.5-flash succeeded
+[daily_brief] Message generated (1227 chars)
+[daily_brief] Sent to Telegram OK

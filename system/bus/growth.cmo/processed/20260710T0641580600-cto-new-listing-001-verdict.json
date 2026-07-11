@@ -1,0 +1,10 @@
+{
+  "id": "cto-new-listing-001-verdict",
+  "from": "board",
+  "to": "growth.cmo",
+  "subject": "Board verdict: approved — cto-new-listing-001",
+  "body": "Decision: approved\nRequest ID: cto-new-listing-001",
+  "thread": "cto-new-listing-001",
+  "type": "verdict",
+  "ts": "2026-07-10T06:41:58-06:00"
+}

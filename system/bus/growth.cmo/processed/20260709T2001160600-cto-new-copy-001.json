@@ -1,0 +1,10 @@
+{
+  "id": "cto-new-copy-001",
+  "from": "system.vera",
+  "to": "growth.cmo",
+  "subject": "cto-new: draft listing copy and LinkedIn launch post",
+  "body": "The Agentic OS Starter Kit packaging is complete and smoke-tested. Please draft two deliverables and write them to workspace/cto_new/copy/:\n\n1. copy/listing_draft.md \u2014 cto.new product listing copy:\n   - Product title (concise, benefit-led)\n   - Short description (2-3 sentences, above the fold)\n   - Full description (buyer journey: problem \u2192 solution \u2192 proof)\n   - Feature bullet list (5-7 bullets, outcome-focused not spec-focused)\n   - Price anchor rationale (why $79 CAD is the right entry point)\n   - Target buyer: CTO or senior engineer at a 5-50 person technical company who wants an AI agent system they own, not rent\n\n2. copy/linkedin_post.md \u2014 LinkedIn launch post:\n   - ~300 words, first-person from Colton Boxell\n   - Hook: the problem (vendor lock-in, per-seat pricing, hosted black boxes)\n   - Reveal: what the kit is and why we built it\n   - Social proof element: describe the smoke test result (Vera boots, routes a message, handles missing API key gracefully \u2014 zero dependencies)\n   - CTA: link to cto.new listing\n   - Tone: technical credibility, not hype\n\nConstraints:\n   - MIT license \u2014 call it out, buyers own it completely\n   - Free-tier OpenRouter models included \u2014 $0 inference to start\n   - No hosted components \u2014 runs on cron + filesystem\n   - Kit ships with a working example agent, board gateway, and guardrail stack\n\nBoth files are drafts for board review before any external publishing.",
+  "thread": null,
+  "type": "request",
+  "ts": "2026-07-09T20:01:16-06:00"
+}

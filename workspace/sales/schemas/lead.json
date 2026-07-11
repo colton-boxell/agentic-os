@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Lead Schema",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique lead identifier (UUID)"
+    },
+    "source": {
+      "type": "string",
+      "description": "Where the lead was discovered (e.g., LinkedIn, market research, Ren query)"
+    },
+    "icp_fit": {
+      "type": "string",
+      "enum": ["high", "medium", "low"],
+      "description": "ICP match score"
+    },
+    "market_segment": {
+      "type": "string",
+      "description": "Target market segment"
+    },
+    "contact_signals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Observable signals of buying intent or need (public, no PII)"
+    },
+    "discovered_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of discovery"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["new", "qualified", "passed", "archived"],
+      "description": "Lead lifecycle status"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Free-form notes on fit, objections, or next steps"
+    }
+  },
+  "required": ["id", "source", "icp_fit", "market_segment", "discovered_at", "status"]
+}

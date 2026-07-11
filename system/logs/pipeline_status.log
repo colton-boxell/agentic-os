@@ -105,3 +105,27 @@ Passed:
 ✓ ingest_vectors
 ✓ mercurial_bridge (:8787)
 [pipeline_status] Telegram OK (1 failures, 5 successes)
+[pipeline_status] Health check for 2026-07-08 (DOW=3)
+[pipeline_status] Message: ⚠️ Pipeline issues — 2026-07-08
+
+❌ career_market_search — last run 2026-07-06, not today
+❌ jordan_market_review — last run 2026-07-06, not today
+❌ trading_close — last run 2026-07-03, not today
+❌ mercurial_bridge — :8787 not responding (watchdog should restart within 10 min)
+
+Passed:
+✓ daily_brief
+✓ ingest_vectors
+[pipeline_status] Telegram OK (4 failures, 2 successes)
+[pipeline_status] Health check for 2026-07-09 (DOW=4)
+[pipeline_status] Message: ⚠️ Pipeline issues — 2026-07-09
+
+❌ trading_close — last run 2026-07-03, not today
+❌ mercurial_bridge — :8787 not responding (watchdog should restart within 10 min)
+
+Passed:
+✓ daily_brief
+✓ career_market_search
+✓ jordan_market_review
+✓ ingest_vectors
+[pipeline_status] Telegram OK (2 failures, 4 successes)

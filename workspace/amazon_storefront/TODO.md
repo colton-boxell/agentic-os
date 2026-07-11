@@ -11,13 +11,13 @@ HUMAN NOTE 4711: park-by date is 2026-07-18. DO NOT REGENERATE THIS LINE.
 - ✓ Project YAML exists (project_yaml: true)
 - ✓ GOALS.md present (goals_present: true)
 - ✓ TODO.md present (todo_present: true)
-- ✓ Agent storefront.scout registered (soul_present: true, memory_ memory_present: true)
+- ✓ Agent storefront.scout registered (soul_present: true, memory_present: true)
 - ✓ Script exists at /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh (script_path present)
 - ✓ Script executable (script_executable: true)
 - ✓ Scheduled on cron (scheduled: true)
 - ✗ No output directory configured (output_dir: null)
 - ✗ No fresh output on cadence (output_fresh: false)
-- ✓ Logs show recent success (log_recent_success: true)
+- ✗ Logs show recent success (log_recent_success: false)
 
 ## Next actions
 
@@ -32,3 +32,6 @@ HUMAN NOTE 4711: park-by date is 2026-07-18. DO NOT REGENERATE THIS LINE.
 - output_dir not configured — agent has no output captured
 - No verified margin math in output yet — cannot confirm profitability
 - Decision gate criteria not formalized (when to park vs. continue)
+- log_recent_success false — need clean log history
+
+'Done' for this project = pipeline runs end-to-end on its own: script executable, agent registered, schedule present (or intentionally null), output produced on a fresh cadence, logs clean.

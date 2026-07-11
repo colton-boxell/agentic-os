@@ -1,5 +1,5 @@
 # Financial Statement
-*Generated: 2026-07-05 19:13:48*
+*Generated: 2026-07-08 20:11:11*
 
 ## Income Statement (Year-to-Date)
 
@@ -34,7 +34,7 @@
 
 **Net Worth: $-14,396.61**
 
-*Balance sheet sourced from balance.yaml (actual account balances as of 2026-07-05). Condo value uses the 2026 Edmonton city assessment.*
+*Balance sheet sourced from balance.yaml (actual account balances as of 2026-07-08). Condo value uses the 2026 Edmonton city assessment.*
 
 ## Interest Burden
 

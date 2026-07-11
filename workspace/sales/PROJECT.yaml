@@ -1,0 +1,67 @@
+variant: multi-agent
+project_name: sales
+description: "Autonomous sales funnel: market search, lead gen, campaign drafting, handoff to production"
+category: business
+division: sales
+reports_to: growth.cmo
+data_domain: data/sales/
+
+agents:
+  - agent_id: sales.scout
+    name: Scout
+    persona: "Scout"
+    capabilities:
+      - market_research
+      - eda
+    boundaries:
+      - No outbound contact
+      - Reads product streams, writes market briefs only
+    invoke:
+      script: workspace/sales/agents/scout/invoke.sh
+    schedule: "0 8 * * 0"
+    data_domain: data/sales/markets/
+
+  - agent_id: sales.prospector
+    name: Prospector
+    persona: "Prospector"
+    capabilities:
+      - lead_qualification
+      - icp_matching
+      - scoring
+    boundaries:
+      - No outbound contact, no PII storage beyond public signals
+      - Reads market briefs, writes leads only
+    invoke:
+      script: workspace/sales/agents/prospector/invoke.sh
+    schedule: "0 9 * * 0"
+    data_domain: data/sales/leads/
+
+  - agent_id: sales.campaigns
+    name: Campaigns
+    persona: "Campaigns"
+    capabilities:
+      - campaign_brief
+      - content_planning
+      - channel_strategy
+    boundaries:
+      - No external publishing without board approval
+      - Reads leads, writes campaign briefs only
+    invoke:
+      script: workspace/sales/agents/campaigns/invoke.sh
+    schedule: "0 10 * * 0,3"
+    data_domain: data/sales/campaigns/
+
+  - agent_id: sales.seo
+    name: SEO
+    persona: "SEO"
+    capabilities:
+      - keyword_research
+      - content_brief
+      - gap_analysis
+    boundaries:
+      - No publishing, no ad spend, no backlink purchasing
+      - Writes keyword clusters and briefs only
+    invoke:
+      script: workspace/sales/agents/seo/invoke.sh
+    schedule: "0 11 * * 0"
+    data_domain: data/sales/seo/

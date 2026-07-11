@@ -103,3 +103,7 @@
 [social_post_pipeline] Moved to used/: payhip_listing_copy_post_03.md
 [social_post_pipeline] Done — CONSENSUS_SUMMARY: ?/5 — pool remaining: 7
 [social_post_pipeline] WARN: Telegram notification failed
+[social_post_pipeline] Starting for 2026-07-09
+[social_post_pipeline] Pool: 7 draft(s) available
+[social_post_pipeline] Calling Alex (draft selection)...
+[social_post_pipeline] ERROR: Alex selection failed

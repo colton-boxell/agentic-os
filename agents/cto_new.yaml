@@ -1,0 +1,23 @@
+id: cto_new
+name: cto_new
+version: '1.0'
+project: cto_new
+soul: null
+memory: /opt/data/agentic-os-root/memory/agents/cto_new.md
+learnings: /opt/data/agentic-os-root/memory/agents/cto_new.learnings.md
+schedule: null
+script: null
+output_dir: null
+log: /opt/data/agentic-os-root/system/logs/cto_new.log
+capabilities:
+- kit_packaging
+- product_documentation
+- listing_copy_production
+boundaries:
+- No personal data, credentials, or live Vera rule files in kit output
+- No external listing or publish without board_gateway approval
+- Kit output path: workspace/cto_new/kit/
+- Copy output path: workspace/cto_new/copy/
+tools:
+- filesystem_read
+- filesystem_write

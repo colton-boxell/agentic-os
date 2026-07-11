@@ -195,3 +195,63 @@ rules:
       workflow: bus_routing
     reason: "Bus pass — route messages, circulate RFCs, run board gateway"
     throttle_minutes: 5
+
+  # ── Sales division ────────────────────────────────────────────────────────────
+  - id: sales_market_scan
+    priority: 20
+    trigger:
+      type: data_stale
+      path: data/sales/markets/
+      max_age_hours: 168
+      time_window: "08:00-10:00"
+      timezone: "America/Edmonton"
+    action:
+      type: trigger_script
+      script: workspace/sales/agents/scout/invoke.sh
+      agent: sales.scout
+    reason: "Weekly market scan — Scout researches ICPs and segments"
+    throttle_minutes: 1440
+    max_daily_triggers: 1
+
+  - id: sales_lead_gen
+    priority: 21
+    trigger:
+      type: state_age
+      state_key: sales_market_scan_last
+      max_age_hours: 1
+    action:
+      type: trigger_script
+      script: workspace/sales/agents/prospector/invoke.sh
+      agent: sales.prospector
+    reason: "Lead gen after market scan — Prospector scores prospects"
+    throttle_minutes: 60
+
+  - id: sales_campaigns
+    priority: 22
+    trigger:
+      type: data_stale
+      path: data/sales/campaigns/
+      max_age_hours: 336
+      time_window: "10:00-14:00"
+      timezone: "America/Edmonton"
+    action:
+      type: trigger_script
+      script: workspace/sales/agents/campaigns/invoke.sh
+      agent: sales.campaigns
+    reason: "Bi-weekly campaign brief generation — Campaigns drafts for high-fit segments"
+    throttle_minutes: 2880
+
+  - id: sales_seo
+    priority: 23
+    trigger:
+      type: data_stale
+      path: data/sales/seo/
+      max_age_hours: 720
+      time_window: "08:00-12:00"
+      timezone: "America/Edmonton"
+    action:
+      type: trigger_script
+      script: workspace/sales/agents/seo/invoke.sh
+      agent: sales.seo
+    reason: "Monthly SEO brief refresh — SEO produces keyword clusters and content briefs"
+    throttle_minutes: 10080

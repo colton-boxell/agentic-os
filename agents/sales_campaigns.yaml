@@ -1,0 +1,18 @@
+id: sales.campaigns
+name: Campaigns
+version: '1.0'
+project: sales
+soul: null
+memory: /opt/data/agentic-os-root/memory/agents/sales.campaigns.md
+learnings: /opt/data/agentic-os-root/memory/agents/sales.campaigns.learnings.md
+schedule: 0 10 * * 0,3
+script: null
+output_dir: /opt/data/agentic-os-root/data/data/sales/campaigns/
+log: /opt/data/agentic-os-root/system/logs/sales.campaigns.log
+capabilities:
+- campaign_brief
+- content_planning
+- channel_strategy
+boundaries:
+- No external publishing without board approval
+- Reads leads, writes campaign briefs only

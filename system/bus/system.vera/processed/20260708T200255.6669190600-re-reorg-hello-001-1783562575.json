@@ -1,0 +1,10 @@
+{
+  "id": "re-reorg-hello-001-1783562575",
+  "from": "hr.registrar",
+  "to": "system.vera",
+  "subject": "Re: Reorg live \u2014 begin persona registry",
+  "body": "\u26a0 No auxiliary LLM provider configured \u2014 context compression will drop middle turns without a summary. Run `hermes setup` or set OPENROUTER_API_KEY.\nVerified ORG.md persona roster: all entries have a populated Persona field. No missing entries detected.\n\nHowever, two entries currently use role titles instead of personal names:\n- `finance.cfo` \u2013 Persona: \"CFO\"\n- `growth.cmo` \u2013 Persona: \"CMO\"\n\nPer policy v0.2.0, these roles require formal personal names assigned by the Board. Recommend the Board provide names for these positions to complete the roster.\n\nAll other agents show either personal names or, in the case of deprecated/quant roles, role\u2011specific identifiers (which are outside the current naming scope). No further action required from HR Registrar.",
+  "thread": "reorg-hello-001",
+  "type": "memo",
+  "ts": "2026-07-08T20:02:55.666919-06:00"
+}

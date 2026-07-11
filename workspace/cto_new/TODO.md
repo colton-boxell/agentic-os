@@ -1,32 +1,43 @@
-# TODO.md — cto_new
+# GOAL
 
-## Goal
 Ship a deployable Agentic OS Starter Kit on cto.new at $79 CAD. The kit packages the OS's orchestration architecture (Vera scheduler, file bus, RFC lifecycle, guardrails) as a clean, documented, MIT-licensed repo a CTO team can clone and run without personal data or proprietary dependencies.
 
-## Autonomy checklist
+---
+
+## AUTONOMY CHECKLIST
+
 - [✓] project.yaml exists
-- [✓] GOALS.md present
-- [✗] TODO.md present (this file)
-- [✗] Agent script exists and executable (cto_new.script_executable: false)
-- [✗] Agent scheduled (cto_new.scheduled: false)
-- [✗] Output directory configured (cto_new.output_dir: null)
-- [✗] Fresh output produced on cadence (cto_new.output_fresh: false)
-- [✗] Recent log success (cto_new.log_recent_success: false)
-- [✗] SOUL.md present (cto_new.soul_present: false)
-- [✓] Agent memory present (cto_new.memory_present: true)
+- [✓] GOALS.md exists
+- [✗] TODO.md exists (this file — missing — writing now)
+- [✗] Agent `cto_new` registered with executable script
+- [✗] Agent `cto_new` script executable
+- [✗] Agent `cto_new` scheduled (or intentionally null)
+- [✗] Agent `cto_new` output directory configured and fresh
+- [✗] Agent `cto_new` recent log success
+- [✗] Agent `cto_new` SOUL.md present
+- [✓] Agent `cto_new` memory present
 
-## Next actions
-1. Create `workspace/cto_new/kit/` structure with orchestrator, bus, guardrails, gen_org, sync_workspace, board_gateway, example agent
-2. Add `hermes_lite.py` (≤60 lines, OpenRouter direct) as inference layer for example agent
-3. Write `kit/README.md` (setup in ≤10 steps), `ARCHITECTURE.md`, `CONTRIBUTING.md` (SOUL.md + guardrails)
-4. Make agent script executable and register in Agentic OS
-5. Add schedule (cron) or mark intentionally null with rationale
-6. Verify end-to-end run on clean Python 3.10
-7. Create `copy/listing_draft.md` and `copy/linkedin_post.md` for Board approval
-8. Log first sale in `data/finance/stream_ledger.csv` (stream: cto_new)
+---
 
-## Blockers
-- No agent script exists yet — need to scaffold from orchestrator pattern
-- No SOUL.md — agent identity/constitution undefined
-- No schedule — cadence decision pending (daily? manual trigger?)
-- cto.new listing requires human Board approval and publish step
+## NEXT ACTIONS (ordered path to end-to-end autonomy)
+
+1. Create `workspace/cto_new/kit/` scaffold with orchestrator, bus, guardrails, gen_org, sync_workspace, board_gateway, example agent
+2. Add `hermes_lite.py` (≤60 lines, OpenRouter direct) to kit as inference layer for example agent
+3. Write `kit/README.md` (setup <10 steps), `kit/ARCHITECTURE.md` (agent model), `kit/CONTRIBUTING.md` (SOUL.md + guardrails)
+4. Verify kit runs end-to-end on clean Python 3.10 env
+5. Create `workspace/cto_new/agent.py` as executable agent script; register agent `cto_new` in Agentic OS
+6. Write `workspace/cto_new/cto_new.SOUL.md` (agent soul)
+4. Configure agent output directory and schedule (or mark intentionally null)
+5. Run agent once; verify clean log output and fresh output artifact
+6. Create `copy/listing_draft.md` and `copy/linkedin_post.md`; route to Board for approval (human action)
+7. Publish listing on cto.new and LinkedIn post (human action)
+8. Log first sale to `data/finance/stream_ledger.csv` (stream: cto_new)
+
+---
+
+## BLOCKERS
+
+- No agent script, no schedule, no output dir, no SOUL.md — agent cannot run autonomously
+- Kit directory `workspace/cto_new/kit/` does not exist per audit (no output_dir, no output_fresh)
+- `copy/` directory and listing assets not yet created (human-action items)
+- First sale not yet logged (revenue gate)

@@ -1,0 +1,18 @@
+id: sales.prospector
+name: Prospector
+version: '1.0'
+project: sales
+soul: null
+memory: /opt/data/agentic-os-root/memory/agents/sales.prospector.md
+learnings: /opt/data/agentic-os-root/memory/agents/sales.prospector.learnings.md
+schedule: 0 9 * * 0
+script: null
+output_dir: /opt/data/agentic-os-root/data/data/sales/leads/
+log: /opt/data/agentic-os-root/system/logs/sales.prospector.log
+capabilities:
+- lead_qualification
+- icp_matching
+- scoring
+boundaries:
+- No outbound contact, no PII storage beyond public signals
+- Reads market briefs, writes leads only

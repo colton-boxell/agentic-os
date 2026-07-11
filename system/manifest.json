@@ -1275,6 +1275,116 @@
       "invoke": {
         "prompt": "SOUL.md"
       }
+    },
+    "cto_new": {
+      "name": "cto_new",
+      "project": "cto_new",
+      "soul": null,
+      "memory": "/opt/data/agentic-os-root/memory/agents/cto_new.md",
+      "capabilities": [
+        "kit_packaging",
+        "product_documentation",
+        "listing_copy_production"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "engineering",
+      "reports_to": "eng.lead",
+      "persona": "Elias Kovac (packaging lead), growth.cmo (copy), finance.cfo (ledger)",
+      "invoke": {
+        "prompt": "You are coordinating the Agentic OS Starter Kit project. Route packaging requests\nto engineering.elias and copy requests to growth.cmo. All outputs are advisory;\nno external action without board_gateway approval.\n"
+      }
+    },
+    "sales.scout": {
+      "name": "Scout",
+      "project": "sales",
+      "soul": null,
+      "memory": "/opt/data/agentic-os-root/memory/agents/sales.scout.md",
+      "capabilities": [
+        "market_research",
+        "eda"
+      ],
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Scout",
+      "invoke": {
+        "script": "workspace/sales/agents/scout/invoke.sh"
+      },
+      "automation": {
+        "script": null,
+        "schedule": "0 8 * * 0",
+        "log": "system/logs/sales.scout.log"
+      }
+    },
+    "sales.prospector": {
+      "name": "Prospector",
+      "project": "sales",
+      "soul": null,
+      "memory": "/opt/data/agentic-os-root/memory/agents/sales.prospector.md",
+      "capabilities": [
+        "lead_qualification",
+        "icp_matching",
+        "scoring"
+      ],
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Prospector",
+      "invoke": {
+        "script": "workspace/sales/agents/prospector/invoke.sh"
+      },
+      "automation": {
+        "script": null,
+        "schedule": "0 9 * * 0",
+        "log": "system/logs/sales.prospector.log"
+      }
+    },
+    "sales.campaigns": {
+      "name": "Campaigns",
+      "project": "sales",
+      "soul": null,
+      "memory": "/opt/data/agentic-os-root/memory/agents/sales.campaigns.md",
+      "capabilities": [
+        "campaign_brief",
+        "content_planning",
+        "channel_strategy"
+      ],
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Campaigns",
+      "invoke": {
+        "script": "workspace/sales/agents/campaigns/invoke.sh"
+      },
+      "automation": {
+        "script": null,
+        "schedule": "0 10 * * 0,3",
+        "log": "system/logs/sales.campaigns.log"
+      }
+    },
+    "sales.seo": {
+      "name": "SEO",
+      "project": "sales",
+      "soul": null,
+      "memory": "/opt/data/agentic-os-root/memory/agents/sales.seo.md",
+      "capabilities": [
+        "keyword_research",
+        "content_brief",
+        "gap_analysis"
+      ],
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "SEO",
+      "invoke": {
+        "script": "workspace/sales/agents/seo/invoke.sh"
+      },
+      "automation": {
+        "script": null,
+        "schedule": "0 11 * * 0",
+        "log": "system/logs/sales.seo.log"
+      }
     }
   },
   "data_domains": {
@@ -1292,7 +1402,11 @@
     "hr": "/opt/data/agentic-os-root/data/hr/",
     "legal": "/opt/data/agentic-os-root/data/legal/",
     "cashclaw": "/opt/data/agentic-os-root/data/cashclaw/",
-    "whale_desk": "/opt/data/agentic-os-root/data/whale_desk/"
+    "whale_desk": "/opt/data/agentic-os-root/data/whale_desk/",
+    "data/sales/campaigns/": "/opt/data/agentic-os-root/data/data/sales/campaigns//",
+    "data/sales/leads/": "/opt/data/agentic-os-root/data/data/sales/leads//",
+    "data/sales/markets/": "/opt/data/agentic-os-root/data/data/sales/markets//",
+    "data/sales/seo/": "/opt/data/agentic-os-root/data/data/sales/seo//"
   },
   "memory": {
     "vectors": "/opt/data/agentic-os-root/memory/vectors/",
