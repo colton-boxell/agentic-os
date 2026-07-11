@@ -51,7 +51,7 @@ SCOUT_ID="scout-$(date +%s)"
 REN_MSG="{
   \"id\": \"$SCOUT_ID\",
   \"from\": \"sales.scout\",
-  \"to\": \"network_coordinator\",
+  \"to\": \"system.network_coordinator\",
   \"subject\": \"Market research: ICPs, gaps, underserved segments, new channels\",
   \"body\": \"Research demand for these product streams AND deployable capabilities. Return: top 5 ICPs per stream, 3 competitor gaps, 5 underserved market segments, plus demand signals for new channels (content-audience traffic plays, freelance/automation marketplaces) matched to a capability. Streams: $STREAMS. Capabilities: $CAPABILITIES\",
   \"thread\": null,
