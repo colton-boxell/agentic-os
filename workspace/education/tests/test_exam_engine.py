@@ -1,8 +1,11 @@
 import json, sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
 import generate_exam as ge
+import score_exam as se
 
 EDU = Path(__file__).parent.parent
 
@@ -61,3 +64,33 @@ def test_write_manifest(tmp_path):
     assert m["bank"] == "red_seal"
     assert m["questions"][0] == {"n": 1, "id": "a_001", "section": "topic a", "answer": "b"}
     assert m["questions"][1]["n"] == 2
+
+
+def _manifest():
+    return {"bank": "red_seal", "exam": "Drill 1", "date": "2026-07-11",
+            "questions": [
+                {"n": 1, "id": "a_001", "section": "topic a", "answer": "b"},
+                {"n": 2, "id": "b_001", "section": "topic b", "answer": "d"},
+            ]}
+
+
+def test_score_marks_correct_and_wrong():
+    rows = se.score(_manifest(), ["b", "a"])
+    assert rows[0]["result"] == 1 and rows[0]["section"] == "topic a"
+    assert rows[1]["result"] == 0 and rows[1]["given"] == "a"
+
+
+def test_score_rejects_wrong_count():
+    with pytest.raises(SystemExit):
+        se.score(_manifest(), ["b"])
+
+
+def test_append_rows_creates_csv_with_header(tmp_path):
+    csv_path = tmp_path / "results" / "scores.csv"
+    rows = se.score(_manifest(), ["b", "-"])
+    se.append_rows(rows, str(csv_path))
+    se.append_rows(rows, str(csv_path))  # append, not rewrite
+    lines = csv_path.read_text().strip().split("\n")
+    assert lines[0] == "date,bank,exam,qid,section,given,correct,result"
+    assert len(lines) == 5
+    assert "2026-07-11,red_seal,Drill 1,a_001,topic a,b,b,1" in lines[1]
