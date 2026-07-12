@@ -138,3 +138,14 @@ def test_red_seal_bank_structure():
             assert q["explanation"], f"{q['id']} missing explanation"
             periods.add(q["period"])
     assert periods == {1, 2, 3, 4}
+
+
+def test_network_plus_bank_structure():
+    bank = ge.load_bank(str(EDU / "network_plus"))
+    secs = bank["sections"]
+    assert len(secs) == 5
+    for name, sec in secs.items():
+        assert len(sec["questions"]) >= 5
+        for q in sec["questions"]:
+            assert q["answer"] in q["options"]
+            assert q["explanation"]
