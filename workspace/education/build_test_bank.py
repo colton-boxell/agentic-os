@@ -7,7 +7,8 @@ Run: python3 build_test_bank.py
 
 import json, re, os, datetime
 
-NAIT_DIR = os.path.dirname(os.path.abspath(__file__))
+# Bank lives in the Period 3 subdirectory since the 2026-07-05 workspace migration
+NAIT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "3rd_period_electrical")
 
 # ── Weights from weights.yaml ────────────────────────────────────────────────
 WEIGHTS = {

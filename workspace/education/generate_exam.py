@@ -30,8 +30,8 @@ from reportlab.platypus import (
 )
 from reportlab.lib import colors
 
-NAIT_DIR = os.path.dirname(os.path.abspath(__file__))
-BANK_PATH = os.path.join(NAIT_DIR, "test_bank.json")
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_BANK_DIR = os.path.join(SCRIPT_DIR, "3rd_period_electrical")
 
 # Cache rendered figure images so the same page isn't rendered twice
 _figure_cache: dict[str, bytes] = {}
@@ -39,13 +39,13 @@ _figure_cache: dict[str, bytes] = {}
 
 # ── PDF / figure helpers ──────────────────────────────────────────────────────
 
-def render_figure(pdf_filename: str, page_idx: int, dpi: int = 120) -> bytes | None:
+def render_figure(bank_dir: str, pdf_filename: str, page_idx: int, dpi: int = 120) -> bytes | None:
     """Render one page of a PDF to PNG bytes. Returns None on failure."""
     cache_key = f"{pdf_filename}:{page_idx}"
     if cache_key in _figure_cache:
         return _figure_cache[cache_key]
 
-    pdf_path = os.path.join(NAIT_DIR, pdf_filename)
+    pdf_path = os.path.join(bank_dir, pdf_filename)
     if not os.path.exists(pdf_path):
         return None
 
@@ -193,31 +193,34 @@ def _apply_randomization(questions: list, bank: dict, rng: random.Random) -> lis
 
 # ── Test bank loading ─────────────────────────────────────────────────────────
 
-def load_bank():
-    if not os.path.exists(BANK_PATH):
-        _rebuild()
-        return load_bank()
+def load_bank(bank_dir):
+    bank_path = os.path.join(bank_dir, "test_bank.json")
+    if not os.path.exists(bank_path):
+        _rebuild(bank_dir)
 
-    bank = json.loads(open(BANK_PATH).read())
-    current_pdfs = {f for f in os.listdir(NAIT_DIR) if f.endswith(".pdf")}
+    bank = json.loads(open(bank_path).read())
+    current_pdfs = {f for f in os.listdir(bank_dir) if f.endswith(".pdf")}
     banked_pdfs = set(bank.get("pdf_to_section", {}).keys())
     new_pdfs = current_pdfs - banked_pdfs
 
     if new_pdfs:
         print(f"[adaptive] New PDFs detected: {new_pdfs}. Rebuilding test bank...")
-        _rebuild()
-        bank = json.loads(open(BANK_PATH).read())
+        _rebuild(bank_dir)
+        bank = json.loads(open(bank_path).read())
 
     return bank
 
 
-def _rebuild():
-    build_script = os.path.join(NAIT_DIR, "build_test_bank.py")
-    if os.path.exists(build_script):
+def _rebuild(bank_dir):
+    # Only the Period 3 bank has a PDF-extraction build script; other banks
+    # are authored directly in test_bank.json.
+    build_script = os.path.join(SCRIPT_DIR, "build_test_bank.py")
+    bank_path = os.path.join(bank_dir, "test_bank.json")
+    if os.path.normpath(bank_dir) == os.path.normpath(DEFAULT_BANK_DIR) and os.path.exists(build_script):
         import subprocess
         subprocess.run([sys.executable, build_script], check=True)
-    else:
-        raise FileNotFoundError(f"Cannot find {build_script} to rebuild bank.")
+    elif not os.path.exists(bank_path):
+        raise FileNotFoundError(f"No test_bank.json in {bank_dir} and no builder available.")
 
 
 # ── Distribution & picking ────────────────────────────────────────────────────
@@ -288,7 +291,7 @@ def _styles():
                 opt=opt, answer=answer, expl=expl, small=small)
 
 
-def _question_flowables(i, q, styles, show_answers, max_img_width):
+def _question_flowables(i, q, styles, show_answers, max_img_width, bank_dir):
     """Return list of flowables for one question."""
     elems = []
     pts = q.get("points", 1)
@@ -302,7 +305,7 @@ def _question_flowables(i, q, styles, show_answers, max_img_width):
     # Figure image (if applicable)
     fig = q.get("figure_page")
     if fig:
-        img_data = render_figure(fig["pdf"], fig["page"])
+        img_data = render_figure(bank_dir, fig["pdf"], fig["page"])
         if img_data:
             pil = Image.open(BytesIO(img_data))
             w, h = pil.size
@@ -338,7 +341,7 @@ def _question_flowables(i, q, styles, show_answers, max_img_width):
     return [KeepTogether(elems)]
 
 
-def build_exam_pdf(questions, exam_name, out_path, show_answers=False, rng=None):
+def build_exam_pdf(questions, exam_name, out_path, bank_dir, course="", show_answers=False, rng=None):
     doc = SimpleDocTemplate(
         out_path,
         pagesize=letter,
@@ -351,7 +354,7 @@ def build_exam_pdf(questions, exam_name, out_path, show_answers=False, rng=None)
 
     # Header
     story.append(Paragraph(exam_name, styles["title"]))
-    story.append(Paragraph("AIT A03C0304 — Third Period Electrician Practice Exam", styles["header"]))
+    story.append(Paragraph(course or "Practice Exam", styles["header"]))
     story.append(Paragraph(f"Generated: {datetime.date.today().isoformat()}", styles["header"]))
     total_pts = sum(q.get("points", 1) for q in questions)
     story.append(Paragraph(f"Questions: {len(questions)}&nbsp;&nbsp;&nbsp;Total Points: {total_pts}", styles["header"]))
@@ -370,13 +373,13 @@ def build_exam_pdf(questions, exam_name, out_path, show_answers=False, rng=None)
     for i, q in enumerate(questions, 1):
         if rng:
             q = randomize_question(q, rng)
-        story.extend(_question_flowables(i, q, styles, show_answers, max_img_width))
+        story.extend(_question_flowables(i, q, styles, show_answers, max_img_width, bank_dir))
         story.append(HRFlowable(width="100%", thickness=0.3, color=colors.lightgrey))
 
     doc.build(story)
 
 
-def build_key_pdf(questions, exam_name, out_path):
+def build_key_pdf(questions, exam_name, out_path, course=""):
     doc = SimpleDocTemplate(
         out_path,
         pagesize=letter,
@@ -387,7 +390,7 @@ def build_key_pdf(questions, exam_name, out_path):
     story = []
 
     story.append(Paragraph(f"ANSWER KEY — {exam_name}", styles["title"]))
-    story.append(Paragraph("AIT A03C0304 — Third Period Electrician", styles["header"]))
+    story.append(Paragraph(course or "Practice Exam", styles["header"]))
     story.append(Paragraph(f"Generated: {datetime.date.today().isoformat()}", styles["header"]))
     story.append(Spacer(1, 10))
     story.append(HRFlowable(width="100%", thickness=1))
@@ -451,12 +454,16 @@ def main():
     parser = argparse.ArgumentParser(description="Generate a weighted NAIT practice exam (PDF).")
     parser.add_argument("--questions", "-n", type=int, default=50)
     parser.add_argument("--name", default="Practice Exam")
-    parser.add_argument("--output", "-o", default=os.path.join(NAIT_DIR, "exams"))
+    parser.add_argument("--bank", default=DEFAULT_BANK_DIR)
+    parser.add_argument("--output", "-o", default=None)
     parser.add_argument("--seed", type=int, default=None)
     args = parser.parse_args()
+    if args.output is None:
+        args.output = os.path.join(args.bank, "exams")
 
     rng = random.Random(args.seed)
-    bank = load_bank()
+    bank = load_bank(args.bank)
+    course = bank.get("metadata", {}).get("course", "")
 
     dist = compute_distribution(bank["sections"], args.questions)
     questions = pick_questions(bank, dist, rng)
@@ -470,8 +477,8 @@ def main():
     var_rng = random.Random(args.seed if args.seed is None else args.seed + 1)
     questions = _apply_randomization(questions, bank, var_rng)
 
-    build_exam_pdf(questions, args.name, exam_path, show_answers=False)
-    build_key_pdf(questions, args.name, key_path)
+    build_exam_pdf(questions, args.name, exam_path, args.bank, course=course, show_answers=False)
+    build_key_pdf(questions, args.name, key_path, course=course)
 
     print(f"Exam: {exam_path}")
     print(f"Key:  {key_path}")
