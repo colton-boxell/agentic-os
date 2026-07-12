@@ -123,3 +123,18 @@ def test_compute_distribution_accepts_float_weights():
     sections = {"a": {"weight": 4.0}, "b": {"weight": 8.0}}
     dist = ge.compute_distribution(sections, 9)
     assert sum(dist.values()) == 9 and dist["b"] > dist["a"]
+
+
+def test_red_seal_bank_structure():
+    bank = ge.load_bank(str(EDU / "red_seal"))
+    secs = bank["sections"]
+    assert len(secs) == 16
+    periods = set()
+    for name, sec in secs.items():
+        assert sec["weight"] >= 1
+        assert len(sec["questions"]) >= 5, f"{name} under-seeded"
+        for q in sec["questions"]:
+            assert q["answer"] in q["options"], f"{q['id']} answer not an option"
+            assert q["explanation"], f"{q['id']} missing explanation"
+            periods.add(q["period"])
+    assert periods == {1, 2, 3, 4}
