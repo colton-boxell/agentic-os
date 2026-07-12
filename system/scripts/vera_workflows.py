@@ -644,8 +644,17 @@ def _invoke_agent(agent_id: str, entry: dict, msg: dict,
     """
     invoke = entry.get("invoke") or {}
     if invoke.get("script"):
-        res = subprocess.run([invoke["script"]], capture_output=True, text=True,
-                             timeout=600, env={**os.environ, "BUS_MESSAGE": json.dumps(msg)})
+        # PROJECT.yaml invoke paths may be OS_ROOT-relative (e.g. sales agents)
+        script = invoke["script"]
+        if not os.path.isabs(script):
+            script = os.path.join(OS_ROOT, script)
+        try:
+            res = subprocess.run([script], capture_output=True, text=True,
+                                 timeout=600, env={**os.environ, "BUS_MESSAGE": json.dumps(msg)})
+        except (OSError, subprocess.SubprocessError) as exc:
+            log.warning(f"{LOG_TAG} bus: invoke script failed for {agent_id} ({exc}) "
+                        "— message left in inbox")
+            return False
         return res.returncode == 0
     if invoke.get("prompt"):
         msg_id = msg.get("id", "unknown")

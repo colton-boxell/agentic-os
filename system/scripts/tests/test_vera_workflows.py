@@ -269,3 +269,21 @@ def test_agent_health_report_writes_report(tmp_path):
     assert "Health Report" in content
     assert "System Status" in content
     assert vera_state["last_health_report"] is not None
+
+
+def test_invoke_agent_resolves_relative_script_against_os_root(tmp_path, monkeypatch):
+    script = tmp_path / "workspace" / "sales" / "agents" / "scout" / "invoke.sh"
+    script.parent.mkdir(parents=True)
+    script.write_text("#!/bin/sh\nexit 0\n")
+    script.chmod(0o755)
+    monkeypatch.setattr(wf, "OS_ROOT", str(tmp_path))
+    entry = {"invoke": {"script": "workspace/sales/agents/scout/invoke.sh"}}
+    msg = {"id": "m1", "from": "sales.lead", "subject": "test"}
+    assert wf._invoke_agent("sales.scout", entry, msg) is True
+
+
+def test_invoke_agent_missing_script_skips_without_raising(tmp_path, monkeypatch):
+    monkeypatch.setattr(wf, "OS_ROOT", str(tmp_path))
+    entry = {"invoke": {"script": "workspace/nope/invoke.sh"}}
+    msg = {"id": "m2", "from": "sales.lead", "subject": "test"}
+    assert wf._invoke_agent("sales.ghost", entry, msg) is False

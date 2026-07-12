@@ -311,18 +311,46 @@ def test_act_executes_brief_flag(tmp_path):
 def test_act_executes_trigger_script(tmp_path):
     root = make_os_root(tmp_path)
     action = orch.Action(
-        id="sync_stale",
+        id="secops_timeout_sweep",
         action_type="trigger_script",
-        params={"script": "/bin/echo", "agent": "system.sync"},
+        params={"script": "/bin/echo --timeout-check", "agent": "secops.lead"},
         reason="test trigger",
     )
     state = make_state(tmp_path)
     with patch("orchestrator.subprocess") as mock_sub:
-        mock_sub.run.return_value = type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+        mock_sub.Popen.return_value = type("P", (), {"pid": 123})()
         orch.act([action], state, root)
-        mock_sub.run.assert_called_once()
-        call_args = mock_sub.run.call_args[0][0]
-        assert "/bin/echo" in call_args
-        kwargs = mock_sub.run.call_args[1]
-        assert kwargs.get("capture_output") is True
-        assert kwargs.get("text") is True
+        mock_sub.Popen.assert_called_once()
+        assert mock_sub.Popen.call_args[0][0] == ["/bin/echo", "--timeout-check"]
+
+
+def test_act_trigger_script_resolves_relative_path(tmp_path):
+    root = make_os_root(tmp_path)
+    action = orch.Action(
+        id="sales_lead_gen",
+        action_type="trigger_script",
+        params={"script": "workspace/sales/agents/prospector/invoke.sh", "agent": "sales.prospector"},
+        reason="test relative",
+    )
+    state = make_state(tmp_path)
+    with patch("orchestrator.subprocess") as mock_sub:
+        mock_sub.Popen.return_value = type("P", (), {"pid": 123})()
+        orch.act([action], state, root)
+        argv = mock_sub.Popen.call_args[0][0]
+        assert argv == [str(Path(root) / "workspace/sales/agents/prospector/invoke.sh")]
+
+
+def test_act_continues_after_action_failure(tmp_path):
+    root = make_os_root(tmp_path)
+    bad = orch.Action(
+        id="bad", action_type="trigger_script",
+        params={"script": "/nonexistent/nope.sh", "agent": "x"}, reason="fails",
+    )
+    good = orch.Action(
+        id="pending_registration", action_type="brief_flag",
+        params={"message": "still ran"}, reason="test",
+    )
+    state = make_state(tmp_path)
+    orch.act([bad, good], state, root)  # must not raise
+    flags = json.loads((Path(root) / "system" / "vera" / "brief_flags.json").read_text())
+    assert any("still ran" in f for f in flags["flags"])
