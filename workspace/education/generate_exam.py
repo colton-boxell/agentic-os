@@ -14,7 +14,8 @@ Files produced:
 Adaptive: new PDFs in the NAIT directory trigger auto-rebuild of test_bank.json.
 """
 
-import json, os, sys, random, argparse, datetime, re, tempfile
+import csv, json, os, sys, random, argparse, datetime, re, tempfile
+from collections import defaultdict
 from io import BytesIO
 
 import pypdfium2 as pdfium
@@ -224,6 +225,28 @@ def _rebuild(bank_dir):
 
 
 # ── Distribution & picking ────────────────────────────────────────────────────
+
+def adaptive_weights(sections, csv_path, bank_name):
+    """Reweight sections by drill history: unseen x1.5, seen x(2 - accuracy)."""
+    base = {name: float(sec["weight"]) for name, sec in sections.items()}
+    if not os.path.exists(csv_path):
+        return base
+    hits = defaultdict(lambda: [0, 0])
+    with open(csv_path, newline="") as fh:
+        for row in csv.DictReader(fh):
+            if row["bank"] != bank_name or row["section"] not in base:
+                continue
+            hits[row["section"]][0] += int(row["result"])
+            hits[row["section"]][1] += 1
+    out = {}
+    for name, w in base.items():
+        if name in hits:
+            ok, n = hits[name]
+            out[name] = w * (2.0 - ok / n)
+        else:
+            out[name] = w * 1.5
+    return out
+
 
 def compute_distribution(sections, total_questions):
     weight_sum = sum(s["weight"] for s in sections.values())
@@ -473,6 +496,8 @@ def main():
     parser.add_argument("--bank", default=DEFAULT_BANK_DIR)
     parser.add_argument("--output", "-o", default=None)
     parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--adaptive", action="store_true",
+                        help="boost weights for weak/undrilled sections from results/scores.csv")
     args = parser.parse_args()
     if args.output is None:
         args.output = os.path.join(args.bank, "exams")
@@ -481,7 +506,15 @@ def main():
     bank = load_bank(args.bank)
     course = bank.get("metadata", {}).get("course", "")
 
-    dist = compute_distribution(bank["sections"], args.questions)
+    if args.adaptive:
+        scores_csv = os.path.join(SCRIPT_DIR, "results", "scores.csv")
+        weights = adaptive_weights(bank["sections"], scores_csv,
+                                   os.path.basename(os.path.normpath(args.bank)))
+        sections_for_dist = {n: {**s, "weight": weights[n]}
+                             for n, s in bank["sections"].items()}
+    else:
+        sections_for_dist = bank["sections"]
+    dist = compute_distribution(sections_for_dist, args.questions)
     questions = pick_questions(bank, dist, rng)
 
     os.makedirs(args.output, exist_ok=True)

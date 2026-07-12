@@ -94,3 +94,32 @@ def test_append_rows_creates_csv_with_header(tmp_path):
     assert lines[0] == "date,bank,exam,qid,section,given,correct,result"
     assert len(lines) == 5
     assert "2026-07-11,red_seal,Drill 1,a_001,topic a,b,b,1" in lines[1]
+
+
+def test_adaptive_weights_boosts_weak_and_unseen(tmp_path):
+    csv_path = tmp_path / "scores.csv"
+    csv_path.write_text(
+        "date,bank,exam,qid,section,given,correct,result\n"
+        "2026-07-11,tb,E1,a_001,topic a,a,a,1\n"
+        "2026-07-11,tb,E1,a_002,topic a,a,a,1\n"
+        "2026-07-11,tb,E1,b_001,topic b,a,b,0\n"
+        "2026-07-11,other,E9,c_001,topic a,a,b,0\n"
+    )
+    sections = {"topic a": {"weight": 4}, "topic b": {"weight": 4},
+                "topic c": {"weight": 4}}
+    w = ge.adaptive_weights(sections, str(csv_path), "tb")
+    assert w["topic a"] == 4.0          # 100% accuracy -> x1.0
+    assert w["topic b"] == 8.0          # 0% accuracy -> x2.0
+    assert w["topic c"] == 6.0          # unseen -> x1.5
+
+
+def test_adaptive_weights_missing_csv_returns_base(tmp_path):
+    sections = {"topic a": {"weight": 4}}
+    w = ge.adaptive_weights(sections, str(tmp_path / "nope.csv"), "tb")
+    assert w == {"topic a": 4.0}
+
+
+def test_compute_distribution_accepts_float_weights():
+    sections = {"a": {"weight": 4.0}, "b": {"weight": 8.0}}
+    dist = ge.compute_distribution(sections, 9)
+    assert sum(dist.values()) == 9 and dist["b"] > dist["a"]
