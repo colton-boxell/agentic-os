@@ -49,6 +49,8 @@ TZ=America/Edmonton
 30 8 * * 0 python3 /opt/data/agentic-os-root/workspace/research_synthesis/tools/payhip_ga4.py >> /opt/data/agentic-os-root/system/logs/payhip_ga4.log 2>&1
 
 # ── Mercurial frontend: start on boot, watchdog every 10 min ──────────────────
+@reboot sleep 25 && /opt/data/agentic-os-root/workspace/scripts/frontend_watchdog.sh >> /opt/data/agentic-os-root/system/logs/mercurial_frontend.log 2>&1
+*/10 * * * * /opt/data/agentic-os-root/workspace/scripts/frontend_watchdog.sh >> /opt/data/agentic-os-root/system/logs/mercurial_frontend.log 2>&1
 # ── Guardrails: TTL sweep daily + weekly digest Sunday pre-brief ──────────────
 47 20 * * * /usr/bin/python3 /opt/data/agentic-os-root/system/scripts/guardrails/ttl_sweep.py >> /opt/data/agentic-os-root/system/logs/guardrails.log 2>&1
 57 5 * * 0 /opt/data/agentic-os-root/system/scripts/guardrails/weekly_digest.sh >> /opt/data/agentic-os-root/system/logs/guardrails.log 2>&1
