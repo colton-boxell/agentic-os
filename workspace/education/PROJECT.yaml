@@ -1,4 +1,27 @@
-agent_id: null
 name: education
 data_domain: null
-status: workspace_only
+
+agent_id: education.drill
+name: Exam Drill Generator
+
+capabilities:
+  - weighted_exam_generation
+  - adaptive_weakness_weighting
+  - answer_key_and_manifest_output
+
+boundaries:
+  - writes_only_under_workspace_education_exams_and_system_logs
+  - no_network_access
+  - no_inference
+  - advisory_only
+
+schedule: "0 8 * * 6"
+script: /opt/data/agentic-os-root/workspace/scripts/exam_drill.sh
+
+status: active
+
+category: home
+reports_to: board
+persona: Exam Drill Generator
+invoke:
+  script: /opt/data/agentic-os-root/workspace/scripts/exam_drill.sh
