@@ -1,0 +1,18 @@
+id: secops.exfil
+name: Exfil Analyst
+version: '1.0'
+project: secops
+soul: /opt/data/agentic-os-root/workspace/secops/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/secops.exfil.md
+learnings: /opt/data/agentic-os-root/memory/agents/secops.exfil.learnings.md
+schedule: null
+script: null
+output_dir: /opt/data/agentic-os-root/data/data/secops/
+log: /opt/data/agentic-os-root/system/logs/secops.exfil.log
+capabilities:
+- credential_leak_detection
+- pii_scan
+- secret_pattern_matching
+boundaries:
+- no_network_access
+- read_only_payload

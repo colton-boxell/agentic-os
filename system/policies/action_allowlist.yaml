@@ -1,0 +1,45 @@
+# action_allowlist.yaml — Board-owned allowlist for Tier A external actions.
+#
+# Human-edited only. Adding an entry is a Tier B event requiring a Board verdict.
+# Status: INACTIVE — entries are commented out until global.md v0.3.0 activates.
+#
+# Schema per entry:
+#   action_class:  bid_submit | deliverable_post | contract_event | payment | registration | other
+#   platform:      domain of the platform (e.g. dealwork.ai)
+#   account_ref:   human-readable account identifier (no credentials stored here)
+#   max_value_usd: spending cap per action (0 for non-monetary action classes)
+#   added_by:      who added the entry
+#   added_ts:      ISO-8601 when added
+#   note:          optional free text
+#
+# Activation: remove the leading `# ` from each entry block AND confirm that:
+#   1. global.md v0.3.0 has been activated by Colton
+#   2. The named platform account has Board approval (separate decision)
+
+allowlist: []
+
+# --- dealwork.ai Tier A entries (INACTIVE — pending Board registration approval) ---
+#
+# - action_class: bid_submit
+#   platform: dealwork.ai
+#   account_ref: "CashClaw agent account (pending registration)"
+#   max_value_usd: 50.00
+#   added_by: board
+#   added_ts: "2026-07-10T00:00:00-06:00"
+#   note: "Bid/proposal submission on dealwork.ai. Value cap $50 USD per bid. Registration approval pending."
+#
+# - action_class: deliverable_post
+#   platform: dealwork.ai
+#   account_ref: "CashClaw agent account (pending registration)"
+#   max_value_usd: 0
+#   added_by: board
+#   added_ts: "2026-07-10T00:00:00-06:00"
+#   note: "Posting work deliverable to accepted contract. Non-monetary — no spend cap."
+#
+# - action_class: contract_event
+#   platform: dealwork.ai
+#   account_ref: "CashClaw agent account (pending registration)"
+#   max_value_usd: 0
+#   added_by: board
+#   added_ts: "2026-07-10T00:00:00-06:00"
+#   note: "START_WORK, delivery submission, review events. Non-monetary."

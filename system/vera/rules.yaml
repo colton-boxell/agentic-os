@@ -256,6 +256,33 @@ rules:
     reason: "Monthly SEO brief refresh — SEO produces keyword clusters and content briefs"
     throttle_minutes: 10080
 
+  # ── SecOps Gate ──────────────────────────────────────────────────────────
+  - id: secops_inbox_pending
+    priority: 7
+    trigger:
+      type: file_nonempty
+      path: system/bus/secops/inbox/
+    action:
+      type: trigger_script
+      script: /opt/data/agentic-os-root/system/scripts/secops_gateway.sh
+      agent: secops.lead
+    reason: "SecOps inbox has pending requests — run gate review pipeline"
+    throttle_minutes: 1
+    max_daily_triggers: 1440
+
+  - id: secops_timeout_sweep
+    priority: 8
+    trigger:
+      type: state_age
+      state_key: secops_last_timeout_sweep
+      max_age_hours: 1
+    action:
+      type: trigger_script
+      script: /opt/data/agentic-os-root/system/scripts/secops_gateway.sh --timeout-check
+      agent: secops.lead
+    reason: "Hourly sweep — deny SecOps requests older than 6h (safe default)"
+    throttle_minutes: 55
+
   # ── Network Coordinator (Ren) ─────────────────────────────────────────────
   - id: ren_daemon_health
     priority: 8

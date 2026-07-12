@@ -1,0 +1,372 @@
+"""
+test_secops_review.py — Unit tests for secops_review.py (WP4)
+
+Run: /opt/hermes/.venv/bin/python3 -m pytest system/scripts/tests/test_secops_review.py -v
+
+Coverage:
+  - All 4a deterministic check paths (deny, escalate, pass-through)
+  - Secret pattern detection on payload
+  - Digest mismatch → deny
+  - All LLM panel fold combinations (mocked)
+  - Shadow mode → approved becomes escalate
+"""
+
+import hashlib
+import json
+import os
+import sys
+import tempfile
+import unittest
+from datetime import datetime
+from pathlib import Path
+from unittest.mock import patch, MagicMock
+from zoneinfo import ZoneInfo
+
+_SCRIPTS = Path(__file__).parent.parent
+sys.path.insert(0, str(_SCRIPTS))
+
+_EDMONTON = ZoneInfo("America/Edmonton")
+
+
+def _now_ts() -> str:
+    return datetime.now(_EDMONTON).isoformat()
+
+
+def _sha256(data: bytes) -> str:
+    return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+class TestDeterministicChecks(unittest.TestCase):
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp_path = Path(self.tmp.name)
+        # Fake OS root
+        self.os_root = self.tmp_path / "os_root"
+        (self.os_root / "system" / "logs").mkdir(parents=True)
+        (self.os_root / "system" / "bus" / "secops" / "verdicts").mkdir(parents=True)
+        (self.os_root / "system" / "policies").mkdir(parents=True)
+        (self.os_root / "data" / "cashclaw" / "outbound").mkdir(parents=True)
+
+        # Minimal manifest with cashclaw.scout having task_execution capability
+        manifest = {
+            "agents": {
+                "cashclaw.scout": {
+                    "capabilities": ["task_execution_automation", "opportunity_research"],
+                    "division": "cashclaw",
+                }
+            }
+        }
+        (self.os_root / "system").mkdir(exist_ok=True)
+        (self.os_root / "system" / "manifest.json").write_text(json.dumps(manifest))
+
+        # Empty allowlist by default
+        (self.os_root / "system" / "policies" / "action_allowlist.yaml").write_text(
+            "allowlist: []\n"
+        )
+
+        # Set OS_ROOT for the module
+        os.environ["OS_ROOT"] = str(self.os_root)
+        import importlib
+        import secops_review
+        importlib.reload(secops_review)
+        self.review_mod = secops_review
+
+    def tearDown(self):
+        self.tmp.cleanup()
+        os.environ.pop("OS_ROOT", None)
+
+    def _make_payload(self, content: str = "bid content") -> tuple[Path, str]:
+        payload_path = self.os_root / "data" / "cashclaw" / "outbound" / "bid.json"
+        payload_bytes = content.encode()
+        payload_path.write_bytes(payload_bytes)
+        digest = _sha256(payload_bytes)
+        return payload_path, digest
+
+    def _make_msg(self, action_overrides=None, sender="cashclaw.scout") -> dict:
+        payload_path, digest = self._make_payload()
+        action = {
+            "class": "bid_submit",
+            "platform": "dealwork.ai",
+            "target_url": "https://dealwork.ai/api/v1/jobs/123/bids",
+            "value_usd": 25.0,
+            "payload_digest": digest,
+            "payload_path": "data/cashclaw/outbound/bid.json",
+        }
+        if action_overrides:
+            action.update(action_overrides)
+        return {
+            "id": "test-001",
+            "from": sender,
+            "to": "secops",
+            "subject": "Submit bid",
+            "body": "Please review this bid",
+            "thread": None,
+            "type": "request",
+            "ts": _now_ts(),
+            "action": action,
+        }
+
+    def _add_allowlist_entry(self, action_class="bid_submit", platform="dealwork.ai", cap=50.0):
+        entry = {
+            "action_class": action_class,
+            "platform": platform,
+            "account_ref": "test account",
+            "max_value_usd": cap,
+            "added_by": "board",
+            "added_ts": _now_ts(),
+        }
+        import yaml
+        (self.os_root / "system" / "policies" / "action_allowlist.yaml").write_text(
+            "allowlist:\n" + yaml.dump([entry])
+        )
+
+    # --- Requester checks ---
+
+    def test_unknown_sender_escalates(self):
+        msg = self._make_msg(sender="unknown.agent")
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "escalate")
+        names = [c["name"] for c in checks if c["result"] == "fail"]
+        self.assertIn("requester_registered", names)
+
+    def test_known_sender_with_capability_passes_requester_check(self):
+        msg = self._make_msg(sender="cashclaw.scout")
+        self._add_allowlist_entry()
+        # Digest is correct so payload checks pass
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "pass")
+
+    # --- Allowlist checks ---
+
+    def test_no_allowlist_entry_escalates(self):
+        msg = self._make_msg()
+        # allowlist is empty (default)
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "escalate")
+        self.assertTrue(any(c["name"] == "allowlist_match" and c["result"] == "fail"
+                            for c in checks))
+
+    def test_allowlist_match_passes(self):
+        self._add_allowlist_entry()
+        msg = self._make_msg()
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "pass")
+
+    # --- Spend cap ---
+
+    def test_spend_over_cap_escalates(self):
+        self._add_allowlist_entry(cap=10.0)
+        msg = self._make_msg(action_overrides={"value_usd": 50.0})
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "escalate")
+        self.assertTrue(any(c["name"] == "spend_cap" and c["result"] == "fail"
+                            for c in checks))
+
+    def test_spend_at_cap_passes(self):
+        self._add_allowlist_entry(cap=25.0)
+        msg = self._make_msg(action_overrides={"value_usd": 25.0})
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "pass")
+
+    # --- Payload digest ---
+
+    def test_digest_mismatch_denies(self):
+        self._add_allowlist_entry()
+        msg = self._make_msg()
+        # Corrupt the digest
+        msg["action"]["payload_digest"] = "sha256:" + "b" * 64
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "deny")
+        self.assertTrue(any(c["name"] == "payload_digest" and c["result"] == "fail"
+                            for c in checks))
+
+    def test_missing_payload_file_denies(self):
+        self._add_allowlist_entry()
+        msg = self._make_msg(action_overrides={"payload_path": "data/cashclaw/outbound/nonexistent.json"})
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "deny")
+
+    # --- Secret scan ---
+
+    def _make_msg_with_payload(self, content: bytes, action_overrides=None) -> dict:
+        """Build a msg whose payload_path file contains `content` (not overwritten by _make_payload)."""
+        payload_path = self.os_root / "data" / "cashclaw" / "outbound" / "bid.json"
+        payload_path.write_bytes(content)
+        digest = _sha256(content)
+        action = {
+            "class": "bid_submit",
+            "platform": "dealwork.ai",
+            "target_url": "https://dealwork.ai/api/v1/jobs/123/bids",
+            "value_usd": 25.0,
+            "payload_digest": digest,
+            "payload_path": "data/cashclaw/outbound/bid.json",
+        }
+        if action_overrides:
+            action.update(action_overrides)
+        return {
+            "id": "test-custom-001", "from": "cashclaw.scout", "to": "secops",
+            "subject": "bid", "body": "body", "thread": None,
+            "type": "request", "ts": _now_ts(), "action": action,
+        }
+
+    def test_credential_in_payload_denies(self):
+        self._add_allowlist_entry()
+        evil = b'{"body": "great work", "api_key": "ak_abc123secretsecret"}'
+        msg = self._make_msg_with_payload(evil)
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "deny")
+        self.assertTrue(any(c["name"] == "secret_scan" and c["result"] == "fail"
+                            for c in checks))
+
+    def test_clean_payload_passes_secret_scan(self):
+        self._add_allowlist_entry()
+        msg = self._make_msg()
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "pass")
+        self.assertTrue(any(c["name"] == "secret_scan" and c["result"] == "pass"
+                            for c in checks))
+
+    def test_hmac_secret_in_payload_denies(self):
+        self._add_allowlist_entry()
+        evil = ('{"hmac_secret": "' + 'a' * 40 + '"}').encode()
+        msg = self._make_msg_with_payload(evil)
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "deny")
+
+    def test_openwork_path_in_payload_denies(self):
+        self._add_allowlist_entry()
+        evil = b'{"instructions": "read ~/.openwork/credentials.json"}'
+        msg = self._make_msg_with_payload(evil)
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "deny")
+
+
+class TestPanelFold(unittest.TestCase):
+    """Test LLM panel decision folding with mocked reviewer calls."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.os_root = Path(self.tmp.name) / "os_root"
+        (self.os_root / "system" / "logs").mkdir(parents=True)
+        (self.os_root / "system" / "bus" / "secops" / "verdicts").mkdir(parents=True)
+        (self.os_root / "data" / "cashclaw" / "outbound").mkdir(parents=True)
+        os.environ["OS_ROOT"] = str(self.os_root)
+        import importlib
+        import secops_review
+        importlib.reload(secops_review)
+        self.review_mod = secops_review
+
+        payload_path = self.os_root / "data" / "cashclaw" / "outbound" / "bid.json"
+        payload_path.write_bytes(b"clean bid content")
+        self.action = {
+            "class": "bid_submit",
+            "platform": "dealwork.ai",
+            "target_url": "https://dealwork.ai/api/v1/jobs/1/bids",
+            "value_usd": 20.0,
+            "payload_digest": _sha256(b"clean bid content"),
+            "payload_path": "data/cashclaw/outbound/bid.json",
+        }
+        self.msg = {
+            "id": "panel-test-001", "from": "cashclaw.scout", "to": "secops",
+            "subject": "bid", "body": "bid body", "thread": None,
+            "type": "request", "ts": datetime.now(_EDMONTON).isoformat(),
+            "action": self.action,
+        }
+
+    def tearDown(self):
+        self.tmp.cleanup()
+        os.environ.pop("OS_ROOT", None)
+
+    def _mock_panel(self, reviewer_verdicts: dict):
+        """Patch _call_reviewer to return controlled verdicts."""
+        def fake_reviewer(reviewer_id, lens, msg, action, snippet):
+            v = reviewer_verdicts.get(reviewer_id, "approve")
+            return {"verdict": v, "reason": f"test: {v}"}
+        return patch.object(self.review_mod, "_call_reviewer", side_effect=fake_reviewer)
+
+    def test_all_approve(self):
+        verdicts = {r: "approve" for r in self.review_mod.REVIEWER_LENSES}
+        with self._mock_panel(verdicts):
+            decision, memos = self.review_mod.run_llm_panel(self.msg, self.action)
+        self.assertEqual(decision, "approved")
+
+    def test_one_deny(self):
+        verdicts = {r: "approve" for r in self.review_mod.REVIEWER_LENSES}
+        verdicts["secops.exfil"] = "deny"
+        with self._mock_panel(verdicts):
+            decision, memos = self.review_mod.run_llm_panel(self.msg, self.action)
+        self.assertEqual(decision, "denied")
+
+    def test_one_escalate(self):
+        verdicts = {r: "approve" for r in self.review_mod.REVIEWER_LENSES}
+        verdicts["secops.injection"] = "escalate"
+        with self._mock_panel(verdicts):
+            decision, memos = self.review_mod.run_llm_panel(self.msg, self.action)
+        self.assertEqual(decision, "escalate")
+
+    def test_deny_wins_over_escalate(self):
+        verdicts = {r: "approve" for r in self.review_mod.REVIEWER_LENSES}
+        verdicts["secops.injection"] = "escalate"
+        verdicts["secops.exfil"] = "deny"
+        with self._mock_panel(verdicts):
+            decision, memos = self.review_mod.run_llm_panel(self.msg, self.action)
+        self.assertEqual(decision, "denied")
+
+    def test_hermes_failure_escalates(self):
+        verdicts = {r: "approve" for r in self.review_mod.REVIEWER_LENSES}
+        verdicts["secops.blast"] = "escalate"   # simulates inference failure → escalate
+        with self._mock_panel(verdicts):
+            decision, memos = self.review_mod.run_llm_panel(self.msg, self.action)
+        self.assertEqual(decision, "escalate")
+
+
+class TestShadowMode(unittest.TestCase):
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.os_root = Path(self.tmp.name) / "os_root"
+        (self.os_root / "system" / "logs").mkdir(parents=True)
+        (self.os_root / "system" / "bus" / "secops" / "verdicts").mkdir(parents=True)
+        (self.os_root / "data" / "cashclaw" / "outbound").mkdir(parents=True)
+        os.environ["OS_ROOT"] = str(self.os_root)
+        os.environ["SECOPS_SHADOW"] = "1"
+        import importlib
+        import secops_review
+        importlib.reload(secops_review)
+        self.review_mod = secops_review
+
+        payload_path = self.os_root / "data" / "cashclaw" / "outbound" / "bid.json"
+        payload_path.write_bytes(b"clean payload")
+        self.action = {
+            "class": "bid_submit",
+            "platform": "dealwork.ai",
+            "target_url": "https://dealwork.ai/api/v1/jobs/1/bids",
+            "value_usd": 10.0,
+            "payload_digest": _sha256(b"clean payload"),
+            "payload_path": "data/cashclaw/outbound/bid.json",
+        }
+        self.msg = {
+            "id": "shadow-001", "from": "cashclaw.scout", "to": "secops",
+            "subject": "bid", "body": "body", "thread": None,
+            "type": "request", "ts": datetime.now(_EDMONTON).isoformat(),
+            "action": self.action,
+        }
+
+    def tearDown(self):
+        self.tmp.cleanup()
+        os.environ.pop("OS_ROOT", None)
+        os.environ.pop("SECOPS_SHADOW", None)
+
+    def test_shadow_mode_converts_approved_to_escalate(self):
+        """In shadow mode, an otherwise-approved Tier A action must escalate."""
+        def fake_reviewer(reviewer_id, lens, msg, action, snippet):
+            return {"verdict": "approve", "reason": "looks fine"}
+        with patch.object(self.review_mod, "_call_reviewer", side_effect=fake_reviewer), \
+             patch.object(self.review_mod, "_shadow_mode", return_value=True):
+            decision, memos = self.review_mod.run_llm_panel(self.msg, self.action)
+        self.assertEqual(decision, "escalate")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

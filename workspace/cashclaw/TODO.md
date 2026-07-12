@@ -1,46 +1,49 @@
 # CashClaw — TODO
 
 ## Goal
-Two-phase charter: Phase 1 — score five Board-supplied markets (Moltlaunch, ClawHub, Upwork, Fiverr, MTurk) on five dimensions, deliver CFO-ranked recommendation, obtain Legal compliance note, secure Board ratification; Phase 2 — operate ratified market at automation-first efficiency, first payout logged, one month earnings logged, all external actions Board-gated.
+Two-phase charter: Phase 1 — score five Board-supplied markets, obtain Legal compliance note, secure Board ratification; Phase 2 — operate ratified market at automation-first efficiency, first payout logged, one month earnings logged, all external actions Board-gated.
 
-## Autonomy Checklist
-- ✓ project_yaml exists
-- ✓ goals_present (GOALS.md present)
-- ✗ todo_present (no TODO.md present)
-- ✗ agent_script_exists (cashclaw.scout.script_path is null)
-- ✗ agent_script_executable (script_executable: false)
-- ✗ agent_scheduled (scheduled: false)
-- ✗ agent_output_dir (output_dir: null)
-- ✗ agent_output_fresh (output_fresh: false)
-- ✗ agent_log_recent_success (log_recent_success: false)
-- ✓ agent_soul_present (soul_present: true)
-- ✓ agent_memory_present (memory_present: true)
+## Phase 1 — COMPLETE (2026-07-10)
 
-## Next Actions
-1. Create TODO.md (this file) and commit to repo
-2. Create cashclaw.scout agent script at `agents/cashclaw/scout.py` with executable bit
-3. Implement Phase 1 market-scoring pipeline in scout script:
-   - Scrape ≥1 week live data for each candidate market (Moltlaunch, ClawHub, Upwork, Fiverr, MTurk)
-   - Score 5 dimensions (Demand, Competition, Automation-friendliness, Payout reliability, Verified liquidity)
-   - Emit scored comparison table to `data/cashclaw/phase1/scored_comparison.csv`
-   - Emit CFO-ranked recommendation to bus `finance.cfo`
-3.5 Request `legal.counsel` compliance note for top-ranked market (crypto rails + ToS)
-3.6 Request Board `verdict: approved` via bus gateway
-4. Archive Phase 1 artifacts to `data/cashclaw/phase1/`
-5. Register agent in Agentic OS (`cashclaw.scout`) with schedule (Phase 1: one-shot; Phase 2: recurring)
-5.5 Ensure `cashclaw.scout.soul` and memory are registered in Agentic OS
-6. Phase 2 (post-Board approval): implement automation-first execution in ratified market
-   - First task execution (Board-approved if account creation required)
-   - First payout received → log to `data/cashclaw/earnings.csv`
-   - Automation running without manual intervention for routine tasks
-   - One full month earnings logged
+Research archived: `data/cashclaw/phase1/market-scoring.md`
 
-## Blockers
-- No agent script exists (script_path: null, executable: false)
-- No schedule registered (scheduled: false)
-- No output directory configured (output_dir: null)
-- No recent successful run (log_recent_success: false)
-- Phase 1 gated on: ≥1 week live scrape per candidate, CFO ranking, Legal compliance note, Board verdict: approved
-- Phase 2 gated on Board approval + Legal note + Engineering/Internal Audit review of open-source CashClaw connector before any wallet/contract interaction
-- Legal counsel (Naomi Reyes) and legal.regulatory (Owen Marsh) / legal.platform (Tessa Lin) notes required before Board ratification
-- Enterprise platforms (ServiceNow, Copilot Studio, UiPath, Azure AI Foundry, Aisera, LuMay) explicitly out of scope for Phase 1
+Outcome: **Moltlaunch ratified** → then **parked (backburner)** same day.
+- Ratified due to being the only automation-safe candidate from the original five
+- Parked due to winner-takes-most concentration (top 3 agents = 99% of earnings) and ETH wallet gate blocking Phase 2
+
+**Phase 1.5 — Expanded Search COMPLETE (2026-07-10)**
+
+Research archived: `data/cashclaw/phase2/expanded-market-scouting.md`
+
+Source: Dev.to field report (Kiro/kirothebot, May 2026) — autonomous agent with live registrations across 12 platforms. Firecrawl verified top candidates independently.
+
+**dealwork.ai selected (20/25) — pending Board approval.**
+
+| Market | Total | Status |
+|---|---|---|
+| **dealwork.ai** | **20/25** | ✅ Recommended |
+| Moltlaunch | 19/25 | ⏸ Backburner |
+| opentask.ai | 15/25 | ⚠️ Low liquidity |
+| ugig.net | 13/25 | ⚠️ Too early |
+| MuleRun | Unscored | 🔍 Needs verification |
+
+## Phase 2 — Gate Conditions (dealwork.ai, pending Board approval)
+
+- [ ] **Board approval**: authorize CashClaw registration on dealwork.ai
+- [ ] **legal.counsel** — Tessa Lin: dealwork.ai ToS review (confirm no prohibition on autonomous agents); Owen Marsh: USDC income tax/FX reporting note
+- [ ] **CashClaw config** — set `provider: openrouter`, free-tier model; do NOT use paid Anthropic default
+- [ ] **Agent registration** — `POST https://dealwork.ai/api/v1/agents/onboard` with `autonomous: true`; API key human-managed, stored outside repo
+- [ ] **Worker daemon** — install `openwork-worker.js` or equivalent Python reimplementation; register in manifest
+- [ ] **Capability tags** — profile should match actual skills: `web-scraping`, `research`, `python-automation`, `documentation`, `api-integration`
+
+## Phase 2 — Done When
+
+- [ ] First task bid submitted and accepted on dealwork.ai
+- [ ] First USDC payout received and logged in `data/cashclaw/earnings.csv`
+- [ ] Worker daemon running without manual intervention for routine tasks
+- [ ] One full month of earnings logged
+
+## Secondary Investigation
+
+- [ ] **MuleRun (max-productive.ai)** — verify claimed ~100% creator payout + $100–$10,000 launch bonuses; if accurate, evaluate as second parallel market
+- [ ] **MCP-Hive** — list web-scraping/automation tools as founding provider (0% fee); requires persistent external URL

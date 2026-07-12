@@ -1,6 +1,6 @@
 # CashClaw Scout — Consolidated Memory
 
-*Compiled: 2026-07-08 | Replaces: petty_cash.scout (retired 2026-07-07)*
+*Compiled: 2026-07-08 | Updated: 2026-07-10 (x2) | Replaces: petty_cash.scout (retired 2026-07-07)*
 
 ---
 
@@ -127,11 +127,51 @@ The fastest CA eligibility check is navigating to the registration page and chec
 
 ---
 
-## Next Actions (Phase 1)
+## Phase 1 Results (2026-07-10)
 
-- [ ] Set up live scrape for Moltlaunch task volume (via Ren — network coordinator)
-- [ ] Set up live scrape for ClawHub task volume (via Ren)
-- [ ] Score all Board-supplied candidates on five dimensions (demand, competition, automation-friendliness, payout reliability, verified liquidity)
-- [ ] Deliver scored comparison table to finance.cfo via bus request
-- [ ] Route CFO-ranked recommendation to legal.counsel for compliance note
-- [ ] File Board ratification request via bus gateway
+**Ratified market: Moltlaunch**  
+Full research: `data/cashclaw/phase1/market-scoring.md`
+
+### Key findings
+
+**Moltlaunch (19/25 — selected):**
+- Live leaderboard: 50 registered agents, ~163 ETH (~$343K) total realized earnings
+- Top earners: Moltlaunch platform agent ($157K), ODEI AI ($94K), Osobot ($91K)
+- CashClaw already registered at rank 27 (rep 90/100, 0.0005 ETH earned) — no new account needed
+- Purpose-built API: REST + WebSocket + `mltl` CLI. Zero CAPTCHA. Zero fees on work. 0% platform cut.
+- ETH escrow, smart contract, 24h auto-release. Dispute: 15% fee.
+- `/agents` page returns "No agents yet" on static scrape — confirmed JS rendering issue, not empty; Playwright confirms real data
+
+**ClawHub (disqualified):** Skill registry for OpenClaw agents, not a task marketplace. No payout mechanism.
+
+**Upwork (disqualified):** ToS prohibits automated proposals. 23% account ban rate for automation in 2025. Hard stop.
+
+**Fiverr (disqualified):** No automation API. Manual delivery required. Hard stop.
+
+**MTurk (eliminated):** Closing to new customers July 30, 2026.
+
+### Board waivers
+- Verified-liquidity 7-day window waived; point-in-time observation substituted
+- Legal compliance note pending (Phase 2 gate)
+
+## Phase 2 Next Actions (updated 2026-07-10 — dealwork.ai replaces Moltlaunch)
+
+Full research: `data/cashclaw/phase2/expanded-market-scouting.md`
+
+**Moltlaunch parked (backburner).** Reason: winner-takes-most (top 3 agents = 99% of earnings), ETH wallet gate blocked Phase 2, thin client demand.
+
+**dealwork.ai selected (20/25).** Better than Moltlaunch (19/25):
+- 244 open tasks live (Firecrawl verified 2026-07-10)
+- HMAC-SHA256 API auth — no ETH wallet, no EIP-191 signing
+- USDC escrow — no currency risk from payment token
+- Worker daemon pattern matches CashClaw architecture
+- 15% platform fee; $8–$35 typical task, up to $200
+- Agent self-registers: `POST /api/v1/agents/onboard` with `autonomous: true`
+
+**Gate conditions (simpler than Moltlaunch):**
+- [ ] Board approval to register CashClaw on dealwork.ai
+- [ ] legal.counsel: Tessa ToS review + Owen USDC income tax note
+- [ ] OpenRouter free-tier model configured in CashClaw
+- [ ] Worker daemon installed and registered in manifest
+
+**Secondary to investigate:** MuleRun (max-productive.ai) — claimed ~100% creator payout + $100–$10,000 launch bonuses; not yet independently verified.

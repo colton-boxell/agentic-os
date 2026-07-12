@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://agentic-os/bus/message/v1",
+  "$id": "https://agentic-os/bus/message/v2",
   "title": "Bus Message",
   "description": "Single validation source for the file bus message schema (ground rule 3). One JSON file per message at system/bus/<recipient>/inbox/<ts>-<id>.json; RFCs go to system/bus/_open/<ts>-<id>.json with to: \"_open\".",
   "type": "object",
@@ -44,6 +44,44 @@
       "type": "string",
       "description": "ISO-8601 timestamp in America/Edmonton timezone (e.g. 2026-07-07T14:30:00-06:00)",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?[+-]\\d{2}:\\d{2}$"
+    },
+    "action": {
+      "type": "object",
+      "description": "Optional: present only on type=request messages that require an external action gate. Absent on all other message types.",
+      "required": ["class", "platform", "target_url", "value_usd", "payload_digest", "payload_path"],
+      "additionalProperties": false,
+      "properties": {
+        "class": {
+          "type": "string",
+          "enum": ["bid_submit", "deliverable_post", "contract_event", "payment", "registration", "other"],
+          "description": "Action class for allowlist matching"
+        },
+        "platform": {
+          "type": "string",
+          "description": "Domain of the target platform (e.g. dealwork.ai)",
+          "minLength": 1
+        },
+        "target_url": {
+          "type": "string",
+          "description": "Full URL of the API endpoint or resource to act on",
+          "minLength": 1
+        },
+        "value_usd": {
+          "type": "number",
+          "description": "USD value of this action (0 for non-monetary actions)",
+          "minimum": 0
+        },
+        "payload_digest": {
+          "type": "string",
+          "description": "SHA-256 digest of the payload file at payload_path, in format sha256:<hex>",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "payload_path": {
+          "type": "string",
+          "description": "Path relative to OS_ROOT of the payload file reviewers will read and Ren will send",
+          "minLength": 1
+        }
+      }
     }
   }
 }

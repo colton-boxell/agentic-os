@@ -130,6 +130,45 @@ def _validate_message(msg: dict) -> list[str]:
                 errors.append(f"field {field!r}: expected string, got {type(val).__name__}")
             elif spec.get("minLength", 0) > 0 and len(val) < spec["minLength"]:
                 errors.append(f"field {field!r}: must not be empty")
+
+    # Validate optional `action` object (present only on type=request messages)
+    if "action" in msg:
+        action = msg["action"]
+        if not isinstance(action, dict):
+            errors.append("field 'action': must be an object")
+        else:
+            action_spec = props.get("action", {})
+            action_req = action_spec.get("required", [])
+            action_props = action_spec.get("properties", {})
+            for req_field in action_req:
+                if req_field not in action:
+                    errors.append(f"action.{req_field!r}: missing required field")
+            for key in action:
+                if key not in action_props:
+                    errors.append(f"action.{key!r}: unexpected field")
+            # class enum
+            if "class" in action:
+                allowed = action_props.get("class", {}).get("enum", [])
+                if action["class"] not in allowed:
+                    errors.append(f"action.class {action['class']!r} not in {allowed}")
+            # value_usd non-negative number
+            if "value_usd" in action:
+                v = action["value_usd"]
+                if isinstance(v, bool) or not isinstance(v, (int, float)):
+                    errors.append("action.value_usd: must be a number")
+                elif v < 0:
+                    errors.append("action.value_usd: must be >= 0")
+            # payload_digest pattern sha256:<64 hex chars>
+            if "payload_digest" in action:
+                import re as _re
+                if not _re.match(r"^sha256:[0-9a-f]{64}$", action["payload_digest"]):
+                    errors.append("action.payload_digest: must match sha256:<64-hex-chars>")
+            # string minLength fields
+            for str_field in ("platform", "target_url", "payload_path"):
+                if str_field in action and not isinstance(action[str_field], str):
+                    errors.append(f"action.{str_field}: must be a string")
+                elif str_field in action and len(action[str_field]) == 0:
+                    errors.append(f"action.{str_field}: must not be empty")
         # enum check
         if "enum" in spec and val not in spec["enum"]:
             errors.append(f"field {field!r}: {val!r} not in {spec['enum']}")

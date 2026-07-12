@@ -1385,6 +1385,96 @@
         "schedule": "0 11 * * 0",
         "log": "system/logs/sales.seo.log"
       }
+    },
+    "secops.lead": {
+      "name": "SecOps Lead",
+      "project": "secops",
+      "soul": "/opt/data/agentic-os-root/workspace/secops/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/secops.lead.md",
+      "capabilities": [
+        "verdict_synthesis",
+        "panel_coordination",
+        "board_escalation",
+        "tier_a_approval"
+      ],
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Lead",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "secops.injection": {
+      "name": "Injection Analyst",
+      "project": "secops",
+      "soul": "/opt/data/agentic-os-root/workspace/secops/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/secops.injection.md",
+      "capabilities": [
+        "prompt_injection_detection",
+        "instruction_manipulation_analysis"
+      ],
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Injection",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "secops.exfil": {
+      "name": "Exfil Analyst",
+      "project": "secops",
+      "soul": "/opt/data/agentic-os-root/workspace/secops/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/secops.exfil.md",
+      "capabilities": [
+        "credential_leak_detection",
+        "pii_scan",
+        "secret_pattern_matching"
+      ],
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Exfil",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "secops.blast": {
+      "name": "Blast Analyst",
+      "project": "secops",
+      "soul": "/opt/data/agentic-os-root/workspace/secops/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/secops.blast.md",
+      "capabilities": [
+        "spend_cap_enforcement",
+        "blast_radius_assessment",
+        "irreversibility_scoring"
+      ],
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Blast",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "secops.anomaly": {
+      "name": "Anomaly Analyst",
+      "project": "secops",
+      "soul": "/opt/data/agentic-os-root/workspace/secops/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/secops.anomaly.md",
+      "capabilities": [
+        "behavioral_anomaly_detection",
+        "rate_analysis",
+        "requester_history_review"
+      ],
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Anomaly",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
     }
   },
   "data_domains": {
@@ -1406,7 +1496,8 @@
     "data/sales/campaigns/": "/opt/data/agentic-os-root/data/data/sales/campaigns//",
     "data/sales/leads/": "/opt/data/agentic-os-root/data/data/sales/leads//",
     "data/sales/markets/": "/opt/data/agentic-os-root/data/data/sales/markets//",
-    "data/sales/seo/": "/opt/data/agentic-os-root/data/data/sales/seo//"
+    "data/sales/seo/": "/opt/data/agentic-os-root/data/data/sales/seo//",
+    "data/secops/": "/opt/data/agentic-os-root/data/data/secops//"
   },
   "memory": {
     "vectors": "/opt/data/agentic-os-root/memory/vectors/",
@@ -1525,6 +1616,13 @@
         "schedule": "*/10 * * * *",
         "script": "/opt/data/agentic-os-root/workspace/scripts/bridge_watchdog.sh",
         "description": "Ensures agentic-bridge (127.0.0.1:8787) is running; restarts it on crash. Paired with @reboot cron for initial start."
+      },
+      {
+        "id": "secops_timeout_check",
+        "agent": "secops.lead",
+        "schedule": "0 * * * *",
+        "script": "/opt/data/agentic-os-root/system/scripts/secops_gateway.sh",
+        "description": "Hourly sweep — deny SecOps inbox requests older than 6h. Cron invokes with --timeout-check flag. Vera also triggers inline via secops_inbox_pending rule."
       }
     ]
   }

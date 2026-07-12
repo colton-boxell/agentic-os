@@ -893,6 +893,108 @@ class TestBusCLI(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
+# WP3 — action field tests (schema v2, secops gate)
+# ---------------------------------------------------------------------------
+
+def _valid_action_msg(**overrides) -> dict:
+    """A valid request message with a well-formed action block."""
+    action = {
+        "class": "bid_submit",
+        "platform": "dealwork.ai",
+        "target_url": "https://dealwork.ai/api/v1/jobs/123/bids",
+        "value_usd": 25.0,
+        "payload_digest": "sha256:" + "a" * 64,
+        "payload_path": "data/cashclaw/outbound/bid-123.json",
+    }
+    action.update(overrides.pop("action_overrides", {}))
+    base = _valid_msg(type="request")
+    base["action"] = action
+    base.update(overrides)
+    return base
+
+
+class TestActionField(unittest.TestCase):
+    def _validate(self, msg):
+        import importlib.util, sys as _sys
+        spec = importlib.util.spec_from_file_location(
+            "bus_wp3",
+            str(_SCRIPTS / "bus.py"),
+        )
+        mod = importlib.util.module_from_spec(spec)
+        old_root = os.environ.get("OS_ROOT")
+        os.environ["OS_ROOT"] = str(_OS_ROOT_REAL)
+        spec.loader.exec_module(mod)
+        mod._reload_paths()
+        errors = mod._validate_message(msg)
+        if old_root is None:
+            os.environ.pop("OS_ROOT", None)
+        else:
+            os.environ["OS_ROOT"] = old_root
+        return errors
+
+    def test_valid_action_no_errors(self):
+        errors = self._validate(_valid_action_msg())
+        self.assertEqual(errors, [], errors)
+
+    def test_legacy_msg_no_action_still_valid(self):
+        """Messages without an action block must still validate (backward compat)."""
+        errors = self._validate(_valid_msg())
+        self.assertEqual(errors, [], errors)
+
+    def test_action_missing_class(self):
+        msg = _valid_action_msg(action_overrides={"class": None})
+        msg["action"].pop("class")
+        errors = self._validate(msg)
+        self.assertTrue(any("action." in e and "class" in e for e in errors), errors)
+
+    def test_action_bad_class_enum(self):
+        errors = self._validate(_valid_action_msg(action_overrides={"class": "wire_transfer"}))
+        self.assertTrue(any("action.class" in e for e in errors), errors)
+
+    def test_action_missing_platform(self):
+        msg = _valid_action_msg()
+        msg["action"].pop("platform")
+        errors = self._validate(msg)
+        self.assertTrue(any("platform" in e for e in errors), errors)
+
+    def test_action_negative_value_usd(self):
+        errors = self._validate(_valid_action_msg(action_overrides={"value_usd": -1.0}))
+        self.assertTrue(any("value_usd" in e for e in errors), errors)
+
+    def test_action_bad_digest_format(self):
+        errors = self._validate(_valid_action_msg(action_overrides={"payload_digest": "md5:abc"}))
+        self.assertTrue(any("payload_digest" in e for e in errors), errors)
+
+    def test_action_digest_correct_length(self):
+        """64 hex chars after sha256: must pass."""
+        errors = self._validate(_valid_action_msg(
+            action_overrides={"payload_digest": "sha256:" + "f" * 64}
+        ))
+        self.assertEqual(errors, [], errors)
+
+    def test_action_digest_short_hex_rejected(self):
+        errors = self._validate(_valid_action_msg(
+            action_overrides={"payload_digest": "sha256:" + "a" * 63}
+        ))
+        self.assertTrue(any("payload_digest" in e for e in errors), errors)
+
+    def test_action_extra_field_rejected(self):
+        msg = _valid_action_msg()
+        msg["action"]["sneaky"] = "extra"
+        errors = self._validate(msg)
+        self.assertTrue(any("sneaky" in e for e in errors), errors)
+
+    def test_action_zero_value_usd_ok(self):
+        """Non-monetary actions (e.g. deliverable_post) use 0."""
+        errors = self._validate(_valid_action_msg(action_overrides={"value_usd": 0}))
+        self.assertEqual(errors, [], errors)
+
+    def test_action_empty_payload_path_rejected(self):
+        errors = self._validate(_valid_action_msg(action_overrides={"payload_path": ""}))
+        self.assertTrue(any("payload_path" in e for e in errors), errors)
+
+
+# ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
 

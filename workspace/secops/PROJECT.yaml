@@ -1,0 +1,86 @@
+variant: multi-agent
+project_name: secops
+description: "Security gate: five-agent panel reviews external actions before Ren executes them"
+category: business
+division: secops
+reports_to: board
+data_domain: data/secops/
+
+agents:
+  - agent_id: secops.lead
+    name: SecOps Lead
+    persona: "Lead"
+    soul: SOUL.md
+    memory: memory/secops.lead.md
+    capabilities:
+      - verdict_synthesis
+      - panel_coordination
+      - board_escalation
+      - tier_a_approval
+    boundaries:
+      - no_network_access
+      - no_external_writes
+      - advisory_only_until_policy_activates
+    authority: gate_tier_a
+    invoke:
+      prompt: SOUL.md
+
+  - agent_id: secops.injection
+    name: Injection Analyst
+    persona: "Injection"
+    soul: SOUL.md
+    capabilities:
+      - prompt_injection_detection
+      - instruction_manipulation_analysis
+    boundaries:
+      - no_network_access
+      - read_only_payload
+    authority: advisory
+    invoke:
+      prompt: SOUL.md
+
+  - agent_id: secops.exfil
+    name: Exfil Analyst
+    persona: "Exfil"
+    soul: SOUL.md
+    capabilities:
+      - credential_leak_detection
+      - pii_scan
+      - secret_pattern_matching
+    boundaries:
+      - no_network_access
+      - read_only_payload
+    authority: advisory
+    invoke:
+      prompt: SOUL.md
+
+  - agent_id: secops.blast
+    name: Blast Analyst
+    persona: "Blast"
+    soul: SOUL.md
+    capabilities:
+      - spend_cap_enforcement
+      - blast_radius_assessment
+      - irreversibility_scoring
+    boundaries:
+      - no_network_access
+      - read_only_payload
+    authority: advisory
+    invoke:
+      prompt: SOUL.md
+
+  - agent_id: secops.anomaly
+    name: Anomaly Analyst
+    persona: "Anomaly"
+    soul: SOUL.md
+    capabilities:
+      - behavioral_anomaly_detection
+      - rate_analysis
+      - requester_history_review
+    boundaries:
+      - no_network_access
+      - read_only_payload
+      - read_only_logs
+    authority: advisory
+    invoke:
+      prompt: SOUL.md

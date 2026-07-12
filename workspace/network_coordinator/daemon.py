@@ -383,6 +383,185 @@ def web_research(request_body: str, rate_limiter: RateLimiter) -> str:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# SecOps External-Action Enforcement (WP6)
+# ─────────────────────────────────────────────────────────────────────────────
+
+_VERDICTS_DIR = OS_ROOT / "system" / "bus" / "secops" / "verdicts"
+
+
+def _secops_log(action: str, outcome: str, detail: str = "") -> None:
+    """Structured log line to secops.log, same format as bus.log."""
+    secops_log = OS_ROOT / "system" / "logs" / "secops.log"
+    secops_log.parent.mkdir(parents=True, exist_ok=True)
+    ts = datetime.now(EDMONTON).isoformat()
+    line = f"{ts}\tagent=ren\taction={action}\toutcome={outcome}"
+    if detail:
+        line += f"\tdetail={detail}"
+    with secops_log.open("a") as f:
+        f.write(line + "\n")
+
+
+def _consume_token(req_id: str, payload_digest: str) -> tuple[bool, str]:
+    """
+    Atomically verify and consume a SecOps verdict token.
+    Returns (ok, reason). 'ok' is True only if all checks pass and the token
+    is now marked consumed. Double-spend is prevented by atomic rename.
+
+    Checks (in order):
+      1. Token file exists
+      2. decision == 'approved'
+      3. consumed == False
+      4. expires_ts has not passed
+      5. payload_digest matches token's payload_digest
+    """
+    import hashlib as _hashlib
+    token_path = _VERDICTS_DIR / f"{req_id}.token.json"
+
+    if not token_path.exists():
+        return False, f"no verdict token for req_id={req_id!r}"
+
+    try:
+        token = json.loads(token_path.read_text())
+    except Exception as e:
+        return False, f"token parse error: {e}"
+
+    if token.get("decision") != "approved":
+        return False, f"token decision is {token.get('decision')!r}, not 'approved'"
+
+    if token.get("consumed"):
+        return False, "token already consumed (replay attempt)"
+
+    expires_str = token.get("expires_ts", "")
+    try:
+        from datetime import datetime as _dt
+        from zoneinfo import ZoneInfo as _ZI
+        expires = _dt.fromisoformat(expires_str)
+        if _dt.now(_ZI("America/Edmonton")) > expires:
+            return False, f"token expired at {expires_str}"
+    except Exception as e:
+        return False, f"could not parse expires_ts {expires_str!r}: {e}"
+
+    if token.get("payload_digest") != payload_digest:
+        return False, (
+            f"payload_digest mismatch: token has {token.get('payload_digest','?')[:20]}... "
+            f"action has {payload_digest[:20]}..."
+        )
+
+    # Mark consumed atomically: write new version to .consuming temp, then rename over token
+    consumed_token = {**token, "consumed": True, "consumed_ts": datetime.now(EDMONTON).isoformat()}
+    tmp_path = token_path.with_suffix(".consuming")
+    try:
+        tmp_path.write_text(json.dumps(consumed_token, indent=2))
+        os.replace(tmp_path, token_path)
+    except Exception as e:
+        tmp_path.unlink(missing_ok=True)
+        return False, f"failed to mark token consumed: {e}"
+
+    return True, "token verified and consumed"
+
+
+def _sha256_file_ren(path: Path) -> str:
+    import hashlib as _hashlib
+    h = _hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return "sha256:" + h.hexdigest()
+
+
+def _execute_external_action(msg: dict, action: dict, from_agent: str, msg_id: str) -> bool:
+    """
+    Execute an approved external action via HTTP.
+    Returns True if the action was dispatched (or refused with a reply sent).
+    Token is consumed before execution; any check failure sends a denial memo.
+
+    The calling agent must supply 'verdict_token: <req_id>' in the message body
+    (as plain text or JSON key). Falls back to the thread field, then msg_id.
+    """
+    # Extract verdict_token from body (JSON or plain "verdict_token: <id>")
+    body_raw = msg.get("body", "")
+    req_id = None
+    try:
+        body_obj = json.loads(body_raw)
+        req_id = body_obj.get("verdict_token")
+    except (json.JSONDecodeError, AttributeError):
+        # Plain text: "verdict_token: req-001" on any line
+        for line in body_raw.splitlines():
+            if line.startswith("verdict_token:"):
+                req_id = line.split(":", 1)[1].strip()
+                break
+    if not req_id:
+        req_id = msg.get("thread") or msg_id
+    payload_digest = action.get("payload_digest", "")
+    payload_path_rel = action.get("payload_path", "")
+    target_url = action.get("target_url", "")
+    action_class = action.get("class", "other")
+    platform = action.get("platform", "")
+
+    def _deny(reason: str) -> bool:
+        _secops_log("secops_enforcement", "denied",
+                    f"req_id={req_id} reason={reason[:200]}")
+        log.warning(f"SecOps enforcement denied {req_id}: {reason}")
+        send_reply(from_agent, {"id": msg_id, "subject": f"External action denied"}, (
+            f"SecOps enforcement denied external action for {req_id}:\n{reason}"
+        ))
+        return True  # handled (denied), not deferred
+
+    # Recompute payload digest before consuming token
+    payload_path = OS_ROOT / payload_path_rel if payload_path_rel else None
+    if not payload_path or not payload_path.exists():
+        return _deny(f"payload file not found: {payload_path_rel!r}")
+
+    actual_digest = _sha256_file_ren(payload_path)
+    if actual_digest != payload_digest:
+        return _deny(f"payload digest mismatch at execution time — tampering suspected")
+
+    # Consume the token (atomic, prevents replay)
+    ok, reason = _consume_token(req_id, payload_digest)
+    if not ok:
+        return _deny(f"token check failed: {reason}")
+
+    # Execute the HTTP call
+    payload_bytes = payload_path.read_bytes()
+    _secops_log("secops_enforcement", "executing",
+                f"req_id={req_id} class={action_class} platform={platform} url={target_url[:80]}")
+    try:
+        req = urllib.request.Request(
+            target_url,
+            data=payload_bytes,
+            method="POST",
+        )
+        req.add_header("Content-Type", "application/json")
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            status = resp.status
+            body = resp.read(4096).decode("utf-8", errors="replace")
+        _secops_log("secops_enforcement", "ok",
+                    f"req_id={req_id} http_status={status}")
+        log.info(f"External action {req_id} executed: HTTP {status}")
+        send_reply(from_agent, {"id": msg_id, "subject": f"External action result"}, (
+            f"External action executed for {req_id}.\n"
+            f"Platform: {platform}\nClass: {action_class}\nHTTP status: {status}\n\n"
+            f"Response (truncated):\n{body[:2000]}"
+        ))
+    except urllib.error.HTTPError as e:
+        body = e.read(2048).decode("utf-8", errors="replace") if e.fp else ""
+        _secops_log("secops_enforcement", "http_error",
+                    f"req_id={req_id} status={e.code}")
+        log.error(f"External action {req_id} HTTP error {e.code}: {body[:200]}")
+        send_reply(from_agent, {"id": msg_id, "subject": "External action failed"}, (
+            f"External action {req_id} failed: HTTP {e.code}\n\n{body[:1500]}"
+        ))
+    except Exception as e:
+        _secops_log("secops_enforcement", "error", f"req_id={req_id} err={e}")
+        log.error(f"External action {req_id} error: {e}")
+        send_reply(from_agent, {"id": msg_id, "subject": "External action error"}, (
+            f"External action {req_id} encountered an error: {e}"
+        ))
+
+    return True
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Main Loop
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -410,6 +589,13 @@ def process_message(msg_path: Path, rate_limiter: RateLimiter) -> bool:
     request_body = msg.get("body", "")
 
     log.info(f"Processing request from {from_agent} ({msg_id}): {request_body[:80]}")
+
+    # External action lane — requires a SecOps verdict token (WP6)
+    action = msg.get("action")
+    if action:
+        result = _execute_external_action(msg, action, from_agent, msg_id)
+        move_to_processed(msg_path)
+        return result
 
     try:
         # Check quota
