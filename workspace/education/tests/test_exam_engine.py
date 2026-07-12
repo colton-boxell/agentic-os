@@ -48,3 +48,16 @@ def test_load_bank_takes_directory(tmp_path):
 def test_load_bank_real_period3_bank():
     bank = ge.load_bank(str(EDU / "3rd_period_electrical"))
     assert len(bank["sections"]) == 23
+
+
+def test_write_manifest(tmp_path):
+    qs = [
+        {"id": "a_001", "_section": "topic a", "answer": "b"},
+        {"id": "b_001", "_section": "topic b", "answer": "d"},
+    ]
+    out = tmp_path / "Exam_manifest.json"
+    ge.write_manifest(qs, "red_seal", "Exam", str(out))
+    m = json.loads(out.read_text())
+    assert m["bank"] == "red_seal"
+    assert m["questions"][0] == {"n": 1, "id": "a_001", "section": "topic a", "answer": "b"}
+    assert m["questions"][1]["n"] == 2

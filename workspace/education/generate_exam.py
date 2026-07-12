@@ -379,6 +379,22 @@ def build_exam_pdf(questions, exam_name, out_path, bank_dir, course="", show_ans
     doc.build(story)
 
 
+def write_manifest(questions, bank_name, exam_name, out_path):
+    """Sidecar answer manifest — lets score_exam.py grade without the key PDF."""
+    manifest = {
+        "bank": bank_name,
+        "exam": exam_name,
+        "date": datetime.date.today().isoformat(),
+        "questions": [
+            {"n": i, "id": q.get("id", ""), "section": q.get("_section", ""),
+             "answer": str(q.get("answer", ""))}
+            for i, q in enumerate(questions, 1)
+        ],
+    }
+    with open(out_path, "w") as fh:
+        json.dump(manifest, fh, indent=1)
+
+
 def build_key_pdf(questions, exam_name, out_path, course=""):
     doc = SimpleDocTemplate(
         out_path,
@@ -479,6 +495,10 @@ def main():
 
     build_exam_pdf(questions, args.name, exam_path, args.bank, course=course, show_answers=False)
     build_key_pdf(questions, args.name, key_path, course=course)
+
+    manifest_path = os.path.join(args.output, f"{safe_name}_manifest.json")
+    write_manifest(questions, os.path.basename(os.path.normpath(args.bank)), args.name, manifest_path)
+    print(f"Manifest: {manifest_path}")
 
     print(f"Exam: {exam_path}")
     print(f"Key:  {key_path}")
