@@ -13,6 +13,7 @@ import { ReactiveField } from './components/ambient/ReactiveField';
 import { StatusDot } from './components/primitives';
 import { springs, palette } from './theme/tokens';
 import { useWindowSize } from './hooks/useWindowSize';
+import { KanbanBoard } from './components/kanban/KanbanBoard';
 
 // ---------------------------------------------------------------------------
 // Connection-lost banner
@@ -160,25 +161,29 @@ export default function App() {
           <div className="flex items-center gap-4">
             <VeraCountdown />
             <nav className="flex gap-1">
-              {(['hub', 'canvas'] as const).map((t) => (
-                <button
-                  key={t}
-                  onClick={() => {
-                    if (isNarrow && t === 'canvas') return;
-                    setCenterTab(t);
-                  }}
-                  disabled={isNarrow && t === 'canvas'}
-                  className={`rounded-lg px-3 py-1 text-[11px] font-light tracking-mercurial transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arc-500/60 ${
-                    centerTab === t
-                      ? 'bg-white/[0.06] text-mercury-100'
-                      : isNarrow && t === 'canvas'
-                        ? 'cursor-not-allowed text-mercury-600'
-                        : 'text-mercury-500 hover:text-mercury-300'
-                  }`}
-                >
-                  {t === 'hub' ? 'neural hub' : 'automation'}
-                </button>
-              ))}
+              {(['hub', 'canvas', 'kanban'] as const).map((t) => {
+                const isDisabled = isNarrow && (t === 'canvas' || t === 'kanban');
+                const label = t === 'hub' ? 'neural hub' : t === 'canvas' ? 'automation' : 'kanban';
+                return (
+                  <button
+                    key={t}
+                    onClick={() => {
+                      if (isDisabled) return;
+                      setCenterTab(t);
+                    }}
+                    disabled={isDisabled}
+                    className={`rounded-lg px-3 py-1 text-[11px] font-light tracking-mercurial transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arc-500/60 ${
+                      centerTab === t
+                        ? 'bg-white/[0.06] text-mercury-100'
+                        : isDisabled
+                          ? 'cursor-not-allowed text-mercury-600'
+                          : 'text-mercury-500 hover:text-mercury-300'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
             </nav>
             <QuotaGauge />
             <span className="label-mercurial">⌘K</span>
@@ -213,8 +218,10 @@ export default function App() {
                 </div>
                 <TaskRibbons />
               </>
-            ) : (
+            ) : centerTab === 'canvas' ? (
               <AutomationCanvas />
+            ) : (
+              <KanbanBoard />
             )}
           </main>
 

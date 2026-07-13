@@ -67,9 +67,9 @@ interface SystemSlice {
 
 interface UISlice {
   commandVeilOpen: boolean;
-  centerTab: 'hub' | 'canvas';
+  centerTab: 'hub' | 'canvas' | 'kanban';
   setVeil: (open: boolean) => void;
-  setCenterTab: (t: 'hub' | 'canvas') => void;
+  setCenterTab: (t: 'hub' | 'canvas' | 'kanban') => void;
 }
 
 /** Streaming token accumulator for prompt exchanges (per request_id). */
