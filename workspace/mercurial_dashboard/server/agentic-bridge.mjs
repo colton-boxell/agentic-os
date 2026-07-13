@@ -26,6 +26,11 @@ import { exec, execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import YAML from 'yaml';
+import {
+  buildBoards,
+  loadOverlay,
+  saveOverlay,
+} from './kanban.mjs';
 
 const execPromise     = promisify(exec);
 const execFilePromise = promisify(execFile);
@@ -47,6 +52,8 @@ const SCAN_EXCLUDE = new Set([
   'scripts', 'graphify-out', 'curiosity_physics', 'fractal-reflectarray-explorer',
   'accounting_and_forecast_logs', 'accounting_and_forecast_raw', 'node_modules',
 ]);
+
+const OVERLAY_PATH = path.join(OS_ROOT, 'workspace/mercurial_dashboard/kanban_state.json');
 
 const PORT             = 8787;
 const HERMES_MIN_GAP_MS = 3000;
@@ -544,6 +551,39 @@ const server = http.createServer(async (req, res) => {
       } catch {
         return send(res, 500, { error: 'roadmap unavailable' });
       }
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/todos') {
+      try {
+        const boards = await buildBoards(OS_ROOT, OVERLAY_PATH);
+        return send(res, 200, { boards });
+      } catch (err) {
+        return send(res, 500, { error: String(err) });
+      }
+    }
+
+    // /api/todos/state — no auth (bridge is loopback-only; writes only dashboard overlay)
+    if (req.method === 'POST' && url.pathname === '/api/todos/state') {
+      let raw = '';
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 65_536) return send(res, 413, { error: 'payload too large' });
+      }
+      let body;
+      try { body = JSON.parse(raw); } catch { return send(res, 400, { error: 'invalid JSON' }); }
+
+      const { key, column } = body ?? {};
+      if (typeof key !== 'string' || !/^[0-9a-f]{40}$/.test(key)) {
+        return send(res, 400, { error: 'key must be a 40-char hex string' });
+      }
+      if (column !== 'backlog' && column !== 'in_progress') {
+        return send(res, 400, { error: 'column must be backlog or in_progress' });
+      }
+
+      const overlay = await loadOverlay(OVERLAY_PATH);
+      overlay.overlay[key] = { column, movedAt: new Date().toISOString() };
+      await saveOverlay(OVERLAY_PATH, overlay);
+      return send(res, 200, { ok: true });
     }
 
     // ── POST endpoints (all require auth) ────────────────────────────────────
