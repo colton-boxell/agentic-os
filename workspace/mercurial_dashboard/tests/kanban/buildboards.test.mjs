@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import { buildBoards } from '../../server/kanban.mjs';
+import { buildBoards, taskKey } from '../../server/kanban.mjs';
 
 async function makeTmpOsRoot() {
   const root = await fsp.mkdtemp(path.join(os.tmpdir(), 'kanban_os_'));
@@ -115,6 +115,23 @@ test('buildBoards prunes and updates the overlay file', async () => {
 
   const written = JSON.parse(await fsp.readFile(overlayPath, 'utf8'));
   assert.equal(Object.keys(written.overlay).length, 0, 'orphaned key should have been pruned');
+
+  await fsp.rm(root, { recursive: true, force: true });
+});
+
+test('overlay in_progress entry drives card column through buildBoards', async () => {
+  const root = await makeTmpOsRoot();
+  const overlayPath = path.join(root, 'kanban_state.json');
+  const key = taskKey('global', 'Global task one');
+  await fsp.writeFile(overlayPath, JSON.stringify({
+    overlay: { [key]: { column: 'in_progress', movedAt: new Date().toISOString() } },
+    lastPruned: new Date().toISOString(),
+  }));
+
+  const boards = await buildBoards(root, overlayPath);
+  const global = boards.find(b => b.id === 'global');
+  const card = global.cards.find(c => c.text === 'Global task one');
+  assert.equal(card?.column, 'in_progress');
 
   await fsp.rm(root, { recursive: true, force: true });
 });
