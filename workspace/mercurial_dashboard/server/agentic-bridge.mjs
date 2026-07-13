@@ -254,6 +254,13 @@ async function getRules() {
   return { rules };
 }
 
+async function getCareerRoadmap() {
+  const script = path.join(PROJECTS_ROOT, 'career/scripts/roadmap_status.py');
+  const { stdout } = await execFilePromise('python3', [script, '--format', 'json'],
+    { timeout: 10_000 });
+  return JSON.parse(stdout);
+}
+
 // ── stage + apply helpers ─────────────────────────────────────────────────────
 async function stageWorkflow(body) {
   // Validate structure
@@ -531,6 +538,13 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/manifest') return send(res, 200, await getManifest());
     if (req.method === 'GET' && url.pathname === '/api/projects') return send(res, 200, await getProjects());
     if (req.method === 'GET' && url.pathname === '/api/rules')    return send(res, 200, await getRules());
+    if (req.method === 'GET' && url.pathname === '/api/career/roadmap') {
+      try {
+        return send(res, 200, await getCareerRoadmap());
+      } catch {
+        return send(res, 500, { error: 'roadmap unavailable' });
+      }
+    }
 
     // ── POST endpoints (all require auth) ────────────────────────────────────
     if (req.method === 'POST') {
