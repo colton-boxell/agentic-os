@@ -19,6 +19,28 @@ const BRIDGE_HOST = '127.0.0.1';
 const BRIDGE_PORT = 8787;
 const PORT = 5180;
 
+function loadEnv() {
+  try {
+    const raw = fs.readFileSync('/opt/data/.env', 'utf8');
+    const get = (key) => raw.match(new RegExp(`^${key}=(.+)$`, 'm'))?.[1]?.trim() ?? null;
+    return { user: get('DASHBOARD_USER'), pass: get('DASHBOARD_PASS') };
+  } catch { return { user: null, pass: null }; }
+}
+const { user: AUTH_USER, pass: AUTH_PASS } = loadEnv();
+
+function checkAuth(req, res) {
+  if (!AUTH_USER || !AUTH_PASS) return true; // no creds configured — allow
+  const header = req.headers['authorization'] ?? '';
+  const [scheme, encoded] = header.split(' ');
+  if (scheme === 'Basic' && encoded) {
+    const [u, p] = Buffer.from(encoded, 'base64').toString().split(':');
+    if (u === AUTH_USER && p === AUTH_PASS) return true;
+  }
+  res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Mercurial"', 'Content-Type': 'text/plain' });
+  res.end('Unauthorized');
+  return false;
+}
+
 // MIME types for common assets
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -102,6 +124,7 @@ function proxyRequest(req, res, targetPath) {
 }
 
 const server = http.createServer(async (req, res) => {
+  if (!checkAuth(req, res)) return;
   const { pathname } = new URL(req.url, `http://localhost${req.url.includes('?') ? '' : '/'}`);
 
   // Proxy /api and /events to bridge
