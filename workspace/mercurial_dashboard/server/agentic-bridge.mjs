@@ -580,10 +580,14 @@ const server = http.createServer(async (req, res) => {
         return send(res, 400, { error: 'column must be backlog or in_progress' });
       }
 
-      const overlay = await loadOverlay(OVERLAY_PATH);
-      overlay.overlay[key] = { column, movedAt: new Date().toISOString() };
-      await saveOverlay(OVERLAY_PATH, overlay);
-      return send(res, 200, { ok: true });
+      try {
+        const overlay = await loadOverlay(OVERLAY_PATH);
+        overlay.overlay[key] = { column, movedAt: new Date().toISOString() };
+        await saveOverlay(OVERLAY_PATH, overlay);
+        return send(res, 200, { ok: true });
+      } catch (err) {
+        return send(res, 500, { error: String(err) });
+      }
     }
 
     // ── POST endpoints (all require auth) ────────────────────────────────────
