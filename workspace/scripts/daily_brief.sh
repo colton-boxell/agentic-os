@@ -225,6 +225,15 @@ fi
 SYSTEM_FLAGS="${AUDIT_FLAG}${VERA_FLAGS}"
 [[ -z "${SYSTEM_FLAGS// /}" ]] && SYSTEM_FLAGS="All systems nominal."
 
+# ── Credential roadmap (deterministic — no inference) ───────────────────────
+ROADMAP_SCRIPT="${WORKSPACE}/career/scripts/roadmap_status.py"
+if ! CRED_CONTENT=$(python3 "$ROADMAP_SCRIPT" --date "$TARGET_DATE" --format text --mark-nudged 2>&1); then
+  echo "$LOG_TAG roadmap_status failed: ${CRED_CONTENT}"
+  CRED_CONTENT="Credential roadmap unavailable."
+else
+  echo "$LOG_TAG Credential roadmap section generated"
+fi
+
 # ── Build prompt ────────────────────────────────────────────────────────────
 read -r -d '' PROMPT << ENDPROMPT || true
 Today is $TARGET_DATE ($DOW_LONG). Write a short daily brief for Telegram.
@@ -237,6 +246,9 @@ $MA_CONTENT
 
 --- CAREER BRIEF (Jordan Walsh's strategic review of yesterday's market search, $YESTERDAY) ---
 $CAREER_CONTENT
+
+--- CREDENTIALS (roadmap status — deterministic, show as-is) ---
+$CRED_CONTENT
 
 --- STRATEGIC CONTEXT (from agent memory) ---
 $VECTOR_CONTEXT
@@ -258,6 +270,7 @@ Instructions:
 - ALL sections must appear — never omit any section. Use stub text when content is missing.
 - The TRAINING section is already resolved — list each session exactly as given (time · venue · intent). Do not invent or omit sessions.
 - Career: if content starts with "JORDAN'S STRATEGIC BRIEF" or "TOP 3 CAREER OPPORTUNITIES", show top pick + action. Otherwise show the stub.
+- Credentials: reproduce the CREDENTIALS block exactly as given (it is pre-formatted). Do not summarize or reword it.
 - Trading: show equity, day P&L, and open positions exactly as given. If unavailable, say so.
 - Storefront: show the opportunity summary or stub.
 - Social Media: if a post is provided, show full text ready to copy-paste. If stub, say so.
@@ -281,6 +294,9 @@ Top Pick: [Job Title] — [Employer]
 Action: [Today's action item]
 Apply: [URL]
 (or stub text if no career brief)
+
+🎓 Credentials
+[CREDENTIALS block verbatim]
 
 💰 Trading
 [Equity + day P&L + open positions, or "Trading data unavailable."]
