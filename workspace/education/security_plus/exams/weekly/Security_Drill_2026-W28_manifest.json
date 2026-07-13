@@ -1,0 +1,187 @@
+{
+ "bank": "security_plus",
+ "exam": "Security_Drill_2026-W28",
+ "date": "2026-07-12",
+ "questions": [
+  {
+   "n": 1,
+   "id": "spm_005",
+   "section": "security program management and oversight",
+   "answer": "b"
+  },
+  {
+   "n": 2,
+   "id": "so_006",
+   "section": "security operations",
+   "answer": "a"
+  },
+  {
+   "n": 3,
+   "id": "spm_002",
+   "section": "security program management and oversight",
+   "answer": "c"
+  },
+  {
+   "n": 4,
+   "id": "tvm_002",
+   "section": "threats vulnerabilities and mitigations",
+   "answer": "c"
+  },
+  {
+   "n": 5,
+   "id": "so_005",
+   "section": "security operations",
+   "answer": "a"
+  },
+  {
+   "n": 6,
+   "id": "so_002",
+   "section": "security operations",
+   "answer": "d"
+  },
+  {
+   "n": 7,
+   "id": "so_005",
+   "section": "security operations",
+   "answer": "d"
+  },
+  {
+   "n": 8,
+   "id": "so_004",
+   "section": "security operations",
+   "answer": "c"
+  },
+  {
+   "n": 9,
+   "id": "tvm_002",
+   "section": "threats vulnerabilities and mitigations",
+   "answer": "b"
+  },
+  {
+   "n": 10,
+   "id": "spm_002",
+   "section": "security program management and oversight",
+   "answer": "d"
+  },
+  {
+   "n": 11,
+   "id": "tvm_003",
+   "section": "threats vulnerabilities and mitigations",
+   "answer": "d"
+  },
+  {
+   "n": 12,
+   "id": "tvm_001",
+   "section": "threats vulnerabilities and mitigations",
+   "answer": "c"
+  },
+  {
+   "n": 13,
+   "id": "sa_005",
+   "section": "security architecture",
+   "answer": "a"
+  },
+  {
+   "n": 14,
+   "id": "sa_003",
+   "section": "security architecture",
+   "answer": "b"
+  },
+  {
+   "n": 15,
+   "id": "spm_001",
+   "section": "security program management and oversight",
+   "answer": "a"
+  },
+  {
+   "n": 16,
+   "id": "so_003",
+   "section": "security operations",
+   "answer": "a"
+  },
+  {
+   "n": 17,
+   "id": "tvm_004",
+   "section": "threats vulnerabilities and mitigations",
+   "answer": "d"
+  },
+  {
+   "n": 18,
+   "id": "sa_001",
+   "section": "security architecture",
+   "answer": "c"
+  },
+  {
+   "n": 19,
+   "id": "tvm_002",
+   "section": "threats vulnerabilities and mitigations",
+   "answer": "d"
+  },
+  {
+   "n": 20,
+   "id": "gsc_002",
+   "section": "general security concepts",
+   "answer": "d"
+  },
+  {
+   "n": 21,
+   "id": "spm_003",
+   "section": "security program management and oversight",
+   "answer": "b"
+  },
+  {
+   "n": 22,
+   "id": "tvm_005",
+   "section": "threats vulnerabilities and mitigations",
+   "answer": "a"
+  },
+  {
+   "n": 23,
+   "id": "spm_004",
+   "section": "security program management and oversight",
+   "answer": "a"
+  },
+  {
+   "n": 24,
+   "id": "so_001",
+   "section": "security operations",
+   "answer": "c"
+  },
+  {
+   "n": 25,
+   "id": "so_003",
+   "section": "security operations",
+   "answer": "a"
+  },
+  {
+   "n": 26,
+   "id": "sa_002",
+   "section": "security architecture",
+   "answer": "d"
+  },
+  {
+   "n": 27,
+   "id": "sa_004",
+   "section": "security architecture",
+   "answer": "d"
+  },
+  {
+   "n": 28,
+   "id": "gsc_003",
+   "section": "general security concepts",
+   "answer": "c"
+  },
+  {
+   "n": 29,
+   "id": "gsc_005",
+   "section": "general security concepts",
+   "answer": "b"
+  },
+  {
+   "n": 30,
+   "id": "gsc_001",
+   "section": "general security concepts",
+   "answer": "b"
+  }
+ ]
+}

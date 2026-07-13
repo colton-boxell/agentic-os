@@ -149,3 +149,15 @@ def test_network_plus_bank_structure():
         for q in sec["questions"]:
             assert q["answer"] in q["options"]
             assert q["explanation"]
+
+
+def test_security_plus_bank_structure():
+    bank = ge.load_bank(str(EDU / "security_plus"))
+    secs = bank["sections"]
+    assert len(secs) == 5
+    assert sum(s["weight"] for s in secs.values()) == 100
+    for name, sec in secs.items():
+        assert len(sec["questions"]) >= 5
+        for q in sec["questions"]:
+            assert q["answer"] in q["options"]
+            assert q["explanation"]
