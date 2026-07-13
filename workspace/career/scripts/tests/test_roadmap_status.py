@@ -125,3 +125,46 @@ def test_cli_malformed_exits_1(tmp_path):
         capture_output=True, text=True)
     assert out.returncode == 1
     assert out.stderr.strip()
+
+
+def _status(roadmap, d):
+    return rs.compute_status(rs.load_roadmap(roadmap), d)
+
+
+def test_render_text_announces_new_window_once(roadmap):
+    st = _status(roadmap, date(2026, 10, 15))
+    text, newly = rs.render_text(st, announced=set(), today=date(2026, 10, 15))
+    assert "🔔 Window OPEN: CompTIA Security+" in text
+    assert "Book SY0-701 exam" in text
+    assert newly == ["sec_plus"]
+    text2, newly2 = rs.render_text(st, announced={"sec_plus"}, today=date(2026, 10, 15))
+    assert "🔔" not in text2
+    assert "Open: CompTIA Security+" in text2
+    assert newly2 == []
+
+
+def test_render_text_upcoming_only_on_mondays(roadmap):
+    st = _status(roadmap, date(2026, 9, 14))  # a Monday
+    text, _ = rs.render_text(st, announced=set(), today=date(2026, 9, 14))
+    assert "Opens 2026-10-01: CompTIA Security+" in text
+    st2 = _status(roadmap, date(2026, 9, 15))  # Tuesday
+    text2, _ = rs.render_text(st2, announced=set(), today=date(2026, 9, 15))
+    assert "Opens" not in text2
+
+
+def test_render_text_always_has_phase_line(roadmap):
+    st = _status(roadmap, date(2026, 7, 14))
+    text, _ = rs.render_text(st, announced=set(), today=date(2026, 7, 14))
+    assert text.startswith("Phase: Red Seal prep")
+
+
+def test_cli_text_mark_nudged_updates_state(roadmap, tmp_path):
+    state = tmp_path / "state.json"
+    args = [sys.executable, str(Path(rs.__file__)), "--roadmap", str(roadmap),
+            "--date", "2026-10-15", "--format", "text",
+            "--state", str(state), "--mark-nudged"]
+    out1 = subprocess.run(args, capture_output=True, text=True)
+    assert out1.returncode == 0 and "🔔" in out1.stdout
+    assert json.loads(state.read_text())["announced"] == ["sec_plus"]
+    out2 = subprocess.run(args, capture_output=True, text=True)
+    assert "🔔" not in out2.stdout
