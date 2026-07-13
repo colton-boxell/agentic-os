@@ -228,3 +228,61 @@ export function pruneOverlay(overlay, liveKeys, now) {
   }
   return { overlay: next, lastPruned: now.toISOString() };
 }
+
+// ── buildBoards ───────────────────────────────────────────────────────────────
+
+/**
+ * Scan osRoot for todos, merge overlay, prune stale overlay entries,
+ * persist updated overlay, and return boards array.
+ *
+ * @param {string} osRoot      - path to the agentic-os-root (env-overridable)
+ * @param {string} overlayPath - path to kanban_state.json
+ * @returns {Promise<Board[]>}
+ */
+export async function buildBoards(osRoot, overlayPath) {
+  const overlay = await loadOverlay(overlayPath);
+  const boards  = [];
+
+  // Global board: docs/TODO.md
+  const globalPath = path.join(osRoot, 'docs', 'TODO.md');
+  try {
+    const md = await fsp.readFile(globalPath, 'utf8');
+    const cards = parseTodoMarkdown(md, 'global').map(c => ({
+      ...c,
+      column: resolveColumn(c, overlay),
+    }));
+    boards.push({ id: 'global', label: 'Portfolio', cards });
+  } catch { /* docs/TODO.md doesn't exist — skip */ }
+
+  // Project boards: workspace/*/TODO.md
+  const workspaceRoot = path.join(osRoot, 'workspace');
+  let entries = [];
+  try {
+    entries = await fsp.readdir(workspaceRoot, { withFileTypes: true });
+  } catch { /* workspace dir missing in tests */ }
+
+  const projectBoards = [];
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    if (SCAN_EXCLUDE.has(entry.name)) continue;
+    const todoPath = path.join(workspaceRoot, entry.name, 'TODO.md');
+    try {
+      const md = await fsp.readFile(todoPath, 'utf8');
+      const cards = parseTodoMarkdown(md, entry.name).map(c => ({
+        ...c,
+        column: resolveColumn(c, overlay),
+      }));
+      projectBoards.push({ id: entry.name, label: entry.name, cards });
+    } catch { /* no TODO.md — skip */ }
+  }
+  // Sort project boards alphabetically by id
+  projectBoards.sort((a, b) => a.id.localeCompare(b.id));
+  boards.push(...projectBoards);
+
+  // Prune overlay: collect all live keys from all boards
+  const liveKeys = new Set(boards.flatMap(b => b.cards.map(c => c.key)));
+  const pruned = pruneOverlay(overlay, liveKeys, new Date());
+  await saveOverlay(overlayPath, pruned);
+
+  return boards;
+}
