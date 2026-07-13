@@ -65,7 +65,7 @@ function indentDepth(line) {
  *      does NOT contain "AUTONOMY CHECKLIST".
  *   2. Lines in autonomyMode (✓/✗) → skip.
  *   3. Heading "AUTONOMY CHECKLIST" → set autonomyMode = true.
- *   4. Top-level checkbox lines (indentDepth === baseIndent) → new Card.
+ *   4. Top-level checkbox lines (indentDepth <= baseIndent) → new Card.
  *   5. Indented checkbox lines under an open card → subItems.
  *   6. Everything else → ignored.
  */
@@ -156,4 +156,75 @@ export function parseTodoMarkdown(markdown, boardId) {
 
   pushCurrent();
   return cards;
+}
+
+// ── resolveColumn ─────────────────────────────────────────────────────────────
+
+/**
+ * Determine a card's column at read time.
+ * Source truth (checked / doneMarker) always wins; overlay cannot set done.
+ */
+export function resolveColumn(card, overlay) {
+  if (card.checked || card.doneMarker) return 'done';
+  const entry = overlay.overlay?.[card.key];
+  if (entry?.column === 'in_progress') return 'in_progress';
+  return 'backlog';
+}
+
+// ── loadOverlay ───────────────────────────────────────────────────────────────
+
+/**
+ * Load the overlay JSON from disk. Returns an empty overlay if the file
+ * does not exist (normal on first launch).
+ */
+export async function loadOverlay(filePath) {
+  try {
+    const raw = await fsp.readFile(filePath, 'utf8');
+    return JSON.parse(raw);
+  } catch (err) {
+    if (err.code === 'ENOENT') {
+      return { overlay: {}, lastPruned: new Date().toISOString() };
+    }
+    throw err;
+  }
+}
+
+// ── saveOverlay ───────────────────────────────────────────────────────────────
+
+/**
+ * Write overlay JSON atomically: write to a temp file in the same directory,
+ * then fs.rename (same filesystem → atomic on POSIX).
+ */
+export async function saveOverlay(filePath, data) {
+  const dir  = path.dirname(filePath);
+  const tmp  = path.join(dir, `.kanban_tmp_${Date.now()}_${Math.random().toString(36).slice(2)}.json`);
+  try {
+    await fsp.mkdir(dir, { recursive: true });
+    await fsp.writeFile(tmp, JSON.stringify(data, null, 2), 'utf8');
+    await fsp.rename(tmp, filePath);
+  } catch (err) {
+    await fsp.unlink(tmp).catch(() => {});
+    throw err;
+  }
+}
+
+// ── pruneOverlay ──────────────────────────────────────────────────────────────
+
+const PRUNE_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+
+/**
+ * Remove overlay entries whose key is NOT in liveKeys AND whose movedAt is
+ * older than 30 days. Returns a new overlay object with lastPruned updated.
+ */
+export function pruneOverlay(overlay, liveKeys, now) {
+  const cutoff = now.getTime() - PRUNE_MS;
+  const next = {};
+  for (const [key, entry] of Object.entries(overlay.overlay ?? {})) {
+    const age = new Date(entry.movedAt).getTime();
+    // Keep if still live (regardless of age) OR if not yet 30 days old
+    if (liveKeys.has(key) || age > cutoff) {
+      next[key] = entry;
+    }
+  }
+  return { overlay: next, lastPruned: now.toISOString() };
 }
