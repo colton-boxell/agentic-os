@@ -9,3 +9,7 @@ reading logs.
 The dashboard renders current OS/agent state on demand from live data with no
 manual refresh. Status: shipped and complete (8-WP swarm, 2026-07-04); this is
 observability, not income. Maintain-only — no v2 unless something breaks.
+
+> Amendment 2026-07-12 (Colton): Career Credentials panel added (read-only
+> view of career/credentials/ROADMAP.yaml via /api/career/roadmap). The
+> maintain-only stance otherwise stands.

@@ -7,6 +7,7 @@ import { TaskRibbons } from './components/stream/TaskRibbons';
 import { AutomationCanvas } from './components/canvas/AutomationCanvas';
 import { AgentSidebar } from './components/sidebar/AgentSidebar';
 import { ProjectsPanel } from './components/projects/ProjectsPanel';
+import { CareerPanel } from './components/career/CareerPanel';
 import { CommandVeil } from './components/command/CommandVeil';
 import { ReactiveField } from './components/ambient/ReactiveField';
 import { StatusDot } from './components/primitives';
@@ -219,6 +220,7 @@ export default function App() {
 
           {/* Right rail — hidden entirely on narrow screens */}
           {!isNarrow && <ProjectsPanel />}
+          {!isNarrow && <CareerPanel />}
         </div>
       </div>
     </div>
