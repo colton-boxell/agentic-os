@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "bridge": "node server/agentic-bridge.mjs",
-    "frontend": "node server/frontend-server.mjs"
+    "frontend": "node server/frontend-server.mjs",
+    "test": "node --test tests/kanban/"
   },
   "dependencies": {
     "@xyflow/react": "^12.3.0",

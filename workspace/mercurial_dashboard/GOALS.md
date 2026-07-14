@@ -13,3 +13,8 @@ observability, not income. Maintain-only — no v2 unless something breaks.
 > Amendment 2026-07-12 (Colton): Career Credentials panel added (read-only
 > view of career/credentials/ROADMAP.yaml via /api/career/roadmap). The
 > maintain-only stance otherwise stands.
+
+> Amendment 2026-07-12 (Colton): Kanban board added as a third center tab —
+> read-only view of docs/TODO.md + workspace/*/TODO.md with a dashboard-owned
+> column overlay (kanban_state.json); no TODO.md is ever written. The
+> maintain-only stance otherwise stands.
