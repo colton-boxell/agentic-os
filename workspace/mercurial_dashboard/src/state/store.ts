@@ -67,9 +67,9 @@ interface SystemSlice {
 
 interface UISlice {
   commandVeilOpen: boolean;
-  centerTab: 'hub' | 'canvas' | 'kanban';
+  centerTab: 'hub' | 'canvas' | 'kanban' | 'agents' | 'study';
   setVeil: (open: boolean) => void;
-  setCenterTab: (t: 'hub' | 'canvas' | 'kanban') => void;
+  setCenterTab: (t: 'hub' | 'canvas' | 'kanban' | 'agents' | 'study') => void;
 }
 
 /** Streaming token accumulator for prompt exchanges (per request_id). */
@@ -81,13 +81,35 @@ export interface PromptStreamSlice {
   clearPromptStream: (requestId: string) => void;
 }
 
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'agent';
+  agentId: string; // '*' for broadcast user messages
+  text: string;
+  ts: string; // ISO
+  error?: boolean;
+}
+
+export const CHAT_RING_MAX = 200;
+
+interface ChatSlice {
+  chatMode: 'single' | 'broadcast';
+  chatTargetId: string | null;
+  chatMessages: ChatMessage[];
+  setChatMode: (m: 'single' | 'broadcast') => void;
+  setChatTarget: (id: string | null) => void;
+  addChatMessage: (m: ChatMessage) => void;
+  clearChat: () => void;
+}
+
 export type MercurialStore = VeraSlice &
   AgentsSlice &
   TasksSlice &
   ProjectsSlice &
   SystemSlice &
   UISlice &
-  PromptStreamSlice;
+  PromptStreamSlice &
+  ChatSlice;
 
 export const LOG_RING_MAX = 500;
 
@@ -155,4 +177,19 @@ export const useMercurial = create<MercurialStore>((set) => ({
       done.delete(requestId);
       return { promptStreams: streams, doneStreams: done };
     }),
+
+  // chat
+  chatMode: 'single',
+  chatTargetId: null,
+  chatMessages: [],
+  setChatMode: (chatMode) => set({ chatMode }),
+  setChatTarget: (chatTargetId) => set({ chatTargetId }),
+  addChatMessage: (m) =>
+    set((st) => ({
+      chatMessages:
+        st.chatMessages.length >= CHAT_RING_MAX
+          ? [...st.chatMessages.slice(-(CHAT_RING_MAX - 1)), m]
+          : [...st.chatMessages, m],
+    })),
+  clearChat: () => set({ chatMessages: [] }),
 }));

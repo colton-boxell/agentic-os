@@ -1,7 +1,8 @@
-import { memo, useState, useEffect, useRef } from 'react';
+import { memo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useMercurial } from '../../state/store';
 import { springs } from '../../theme/tokens';
+import { useAgentPrompt } from '../../hooks/useAgentPrompt';
 
 /**
  * Direct prompt pane for a single agent.
@@ -25,59 +26,13 @@ export const AgentPromptPane = memo(function AgentPromptPane() {
   const agentId = useMercurial((s) => s.selectedAgentId);
   const agent = useMercurial((s) => s.agents.find((a) => a.id === s.selectedAgentId));
   const quotaRemaining = useMercurial((s) => s.quotaRemaining);
-  const clearPromptStream = useMercurial((s) => s.clearPromptStream);
 
   const [prompt, setPrompt] = useState('');
-  const [status, setStatus] = useState<'idle' | 'sending' | 'error'>('idle');
-  const [currentReqId, setCurrentReqId] = useState<string | null>(null);
   const [history, setHistory] = useState<Exchange[]>([]);
-  // Rate limit countdown — seconds remaining; null when not rate-limited
-  const [rateLimitSecs, setRateLimitSecs] = useState<number | null>(null);
 
-  // Refs to read latest values inside effects without stale closure issues
-  const inFlightPromptRef = useRef('');
-  const streamTextRef = useRef('');
-  const currentReqIdRef = useRef<string | null>(null);
-  currentReqIdRef.current = currentReqId;
-
-  // Selectors that return primitives so Zustand skips re-renders when unchanged
-  const streamText = useMercurial((s) =>
-    currentReqId ? (s.promptStreams.get(currentReqId) ?? '') : ''
-  );
-  const isDone = useMercurial((s) =>
-    currentReqId ? s.doneStreams.has(currentReqId) : false
-  );
-
-  // Keep ref in sync with latest stream text each render
-  streamTextRef.current = streamText;
-
-  // Rate limit countdown ticker
-  useEffect(() => {
-    if (rateLimitSecs === null || rateLimitSecs <= 0) return;
-    const id = setInterval(() => {
-      setRateLimitSecs((s) => {
-        if (s === null || s <= 1) return null;
-        return s - 1;
-      });
-    }, 1000);
-    return () => clearInterval(id);
-  }, [rateLimitSecs]);
-
-  // Finalize exchange when SSE stream signals done
-  useEffect(() => {
-    if (!isDone) return;
-    const reqId = currentReqIdRef.current;
-    if (!reqId) return;
-    const finalText = streamTextRef.current || '(stream ended without content)';
-    setHistory((h) => [
-      ...h.slice(-4),
-      { prompt: inFlightPromptRef.current, reply: finalText, ts: new Date() },
-    ]);
-    clearPromptStream(reqId);
-    setCurrentReqId(null);
-    setStatus('idle');
-    setPrompt('');
-  }, [isDone, clearPromptStream]);
+  const { status, streamText, rateLimitSecs, send: sendPrompt } = useAgentPrompt((c) => {
+    setHistory((h) => [...h.slice(-4), { prompt: c.prompt, reply: c.reply, ts: new Date() }]);
+  });
 
   if (!agent || !agentId) return null;
 
@@ -85,70 +40,9 @@ export const AgentPromptPane = memo(function AgentPromptPane() {
 
   const send = async () => {
     if (!prompt.trim() || status === 'sending' || isRateLimited) return;
-    const sentPrompt = prompt.trim();
-    inFlightPromptRef.current = sentPrompt;
-    const reqId = crypto.randomUUID();
-    setCurrentReqId(reqId);
-    setStatus('sending');
-
-    try {
-      const res = await fetch(`/api/agents/${encodeURIComponent(agentId)}/prompt`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: sentPrompt, request_id: reqId }),
-      });
-
-      // 429 — Ren quota depleted
-      if (res.status === 429) {
-        const retryHeader = res.headers.get('Retry-After');
-        const secs = retryHeader ? parseInt(retryHeader, 10) : 10;
-        setRateLimitSecs(isNaN(secs) ? 10 : secs);
-        clearPromptStream(reqId);
-        setCurrentReqId(null);
-        setStatus('idle');
-        return;
-      }
-
-      // 501 — WP8 bridge not live yet; fall back to error display
-      if (res.status === 501) {
-        const errText = 'bridge not live (501) — WP8 pending';
-        setHistory((h) => [
-          ...h.slice(-4),
-          { prompt: sentPrompt, reply: errText, ts: new Date() },
-        ]);
-        clearPromptStream(reqId);
-        setCurrentReqId(null);
-        setStatus('error');
-        return;
-      }
-
-      if (!res.ok) {
-        const d = await res.json().catch(() => ({ error: res.statusText }));
-        const errText = d.error ?? res.statusText;
-        setHistory((h) => [
-          ...h.slice(-4),
-          { prompt: sentPrompt, reply: errText, ts: new Date() },
-        ]);
-        clearPromptStream(reqId);
-        setCurrentReqId(null);
-        setStatus('error');
-        return;
-      }
-
-      // Success — reply will arrive via SSE prompt_token events;
-      // the isDone effect above will finalize when done:true arrives.
-      // Prompt input stays cleared so user can queue another message.
-      setPrompt('');
-    } catch (e) {
-      const errText = String(e);
-      setHistory((h) => [
-        ...h.slice(-4),
-        { prompt: sentPrompt, reply: errText, ts: new Date() },
-      ]);
-      clearPromptStream(reqId);
-      setCurrentReqId(null);
-      setStatus('error');
-    }
+    const trimmed = prompt.trim();
+    setPrompt('');
+    await sendPrompt(agentId, trimmed);
   };
 
   return (
