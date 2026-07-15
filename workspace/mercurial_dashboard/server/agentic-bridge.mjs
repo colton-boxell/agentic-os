@@ -47,6 +47,9 @@ const STAGED_DIR    = path.join(OS_ROOT, 'data/vera/staged_workflows');
 const DRIFT_CHECKER = path.join(OS_ROOT, 'system/scripts/check_scheduler_consistency.py');
 const HERMES_BIN    = '/opt/data/home/.local/bin/hermes';
 
+const EDU_ROOT   = path.join(OS_ROOT, 'workspace/education');
+const EDU_SR_DIR = path.join(EDU_ROOT, 'results');
+
 // Excluded from PROJECT.yaml scan — mirrors sync_workspace.py's exclusion list.
 const SCAN_EXCLUDE = new Set([
   'scripts', 'graphify-out', 'curiosity_physics', 'fractal-reflectarray-explorer',
@@ -266,6 +269,107 @@ async function getCareerRoadmap() {
   const { stdout } = await execFilePromise('python3', [script, '--format', 'json'],
     { timeout: 10_000 });
   return JSON.parse(stdout);
+}
+
+// ── education helpers ─────────────────────────────────────────────────────────
+
+/** Return list of { id, course, total_questions } for all banks that have a test_bank.json */
+async function getEduBanks() {
+  let entries;
+  try {
+    entries = await fsp.readdir(EDU_ROOT, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const banks = [];
+  for (const e of entries) {
+    if (!e.isDirectory()) continue;
+    const bankPath = path.join(EDU_ROOT, e.name, 'test_bank.json');
+    try {
+      const raw = await fsp.readFile(bankPath, 'utf8');
+      const doc = JSON.parse(raw);
+      const meta = doc.metadata ?? {};
+      banks.push({ id: e.name, course: meta.course ?? e.name, total_questions: meta.total_questions ?? 0 });
+    } catch { /* no test_bank.json — skip */ }
+  }
+  return banks;
+}
+
+/** Flatten all sections' questions into one array (multiple_choice only), merge SR card data. */
+async function getEduDrill(bank) {
+  const bankPath  = path.join(EDU_ROOT, bank, 'test_bank.json');
+  const srPath    = path.join(EDU_SR_DIR, `${bank}_sr_state.json`);
+  const bankDoc   = JSON.parse(await fsp.readFile(bankPath, 'utf8'));
+  let srState     = { version: 1, cards: {} };
+  try { srState = JSON.parse(await fsp.readFile(srPath, 'utf8')); } catch { /* missing is fine */ }
+
+  const sections = bankDoc.sections ?? {};
+  const questions = [];
+  for (const [sectionName, sec] of Object.entries(sections)) {
+    for (const q of (sec.questions ?? [])) {
+      if (q.type !== 'multiple_choice') continue;
+      questions.push({ ...q, section: sectionName, sr: srState.cards[q.id] ?? null });
+    }
+  }
+  return { bank, questions };
+}
+
+/** Get latest weekly exam manifest for a bank. */
+async function getLatestExam(bank) {
+  const weeklyDir = path.join(EDU_ROOT, bank, 'exams/weekly');
+  let files;
+  try {
+    files = (await fsp.readdir(weeklyDir)).filter(f => f.endsWith('_manifest.json'));
+  } catch {
+    return { bank, exam: null };
+  }
+  if (!files.length) return { bank, exam: null };
+  files.sort();
+  const newest  = files[files.length - 1];
+  const manifest = JSON.parse(await fsp.readFile(path.join(weeklyDir, newest), 'utf8'));
+  const pdfName = newest.replace('_manifest.json', '_exam.pdf');
+  // Stat-check the PDF exists — not a hard error, just omit if missing
+  let pdfExists = false;
+  try { await fsp.stat(path.join(weeklyDir, pdfName)); pdfExists = true; } catch {}
+  return {
+    bank,
+    exam:           manifest.exam ?? null,
+    date:           manifest.date ?? null,
+    pdf:            pdfExists ? pdfName : null,
+    path:           `workspace/education/${bank}/exams/weekly/`,
+    question_count: (manifest.questions ?? []).length,
+  };
+}
+
+/** Apply SM-2-lite update and persist SR state. */
+async function postEduReview(bank, questionId, quality) {
+  const srPath = path.join(EDU_SR_DIR, `${bank}_sr_state.json`);
+  let state = { version: 1, cards: {} };
+  try { state = JSON.parse(await fsp.readFile(srPath, 'utf8')); } catch {}
+
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Edmonton' });
+  let card = state.cards[questionId] ?? { easiness: 2.5, interval: 0, reps: 0 };
+  const q = quality;
+  card.easiness = Math.max(1.3, card.easiness + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
+  if (q < 3) {
+    card.reps     = 0;
+    card.interval = 1;
+  } else {
+    card.reps    += 1;
+    card.interval = card.reps === 1 ? 1 : card.reps === 2 ? 6 : Math.round(card.interval * card.easiness);
+  }
+  const next = new Date(today);
+  next.setDate(next.getDate() + card.interval);
+  card.next_review = next.toISOString().slice(0, 10);
+  state.cards[questionId] = card;
+
+  // Atomic write: tmp + rename
+  await fsp.mkdir(EDU_SR_DIR, { recursive: true });
+  const tmp = srPath + '.tmp';
+  await fsp.writeFile(tmp, JSON.stringify(state, null, 2));
+  await fsp.rename(tmp, srPath);
+
+  return { ok: true, card: { ...card } };
 }
 
 // ── stage + apply helpers ─────────────────────────────────────────────────────
@@ -562,6 +666,41 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    if (req.method === 'GET' && url.pathname === '/api/education/banks') {
+      try {
+        const banks = await getEduBanks();
+        return send(res, 200, { banks });
+      } catch (err) {
+        return send(res, 500, { error: String(err) });
+      }
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/education/drill') {
+      try {
+        const bank = url.searchParams.get('bank');
+        const banks = await getEduBanks();
+        if (!bank || !banks.find(b => b.id === bank)) {
+          return send(res, 400, { error: 'invalid or missing bank parameter' });
+        }
+        return send(res, 200, await getEduDrill(bank));
+      } catch (err) {
+        return send(res, 500, { error: String(err) });
+      }
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/education/latest-exam') {
+      try {
+        const bank = url.searchParams.get('bank');
+        const banks = await getEduBanks();
+        if (!bank || !banks.find(b => b.id === bank)) {
+          return send(res, 400, { error: 'invalid or missing bank parameter' });
+        }
+        return send(res, 200, await getLatestExam(bank));
+      } catch (err) {
+        return send(res, 500, { error: String(err) });
+      }
+    }
+
     // /api/todos/state — no auth (bridge is loopback-only; writes only dashboard overlay)
     if (req.method === 'POST' && url.pathname === '/api/todos/state') {
       let raw = '';
@@ -618,6 +757,30 @@ const server = http.createServer(async (req, res) => {
           return send(res, 200, await applyWorkflow());
         } catch (err) {
           return send(res, err.status ?? 500, { error: err.message, detail: err.detail });
+        }
+      }
+
+      // /api/education/review
+      if (url.pathname === '/api/education/review') {
+        const { bank, question_id, quality } = body ?? {};
+        if (typeof bank !== 'string') return send(res, 400, { error: 'bank is required' });
+        if (typeof quality !== 'number' || quality < 0 || quality > 5) {
+          return send(res, 400, { error: 'quality must be a number 0–5' });
+        }
+        const banks = await getEduBanks();
+        if (!banks.find(b => b.id === bank)) return send(res, 400, { error: 'invalid bank' });
+        // Validate question_id exists in test_bank
+        try {
+          const bankDoc = JSON.parse(await fsp.readFile(path.join(EDU_ROOT, bank, 'test_bank.json'), 'utf8'));
+          const allIds = Object.values(bankDoc.sections ?? {}).flatMap(s => (s.questions ?? []).map(q => q.id));
+          if (!allIds.includes(question_id)) return send(res, 400, { error: 'question_id not found in bank' });
+        } catch {
+          return send(res, 500, { error: 'could not read test bank' });
+        }
+        try {
+          return send(res, 200, await postEduReview(bank, question_id, quality));
+        } catch (err) {
+          return send(res, 500, { error: String(err) });
         }
       }
 

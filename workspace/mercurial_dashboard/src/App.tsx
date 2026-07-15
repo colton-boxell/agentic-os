@@ -14,6 +14,8 @@ import { StatusDot } from './components/primitives';
 import { springs, palette } from './theme/tokens';
 import { useWindowSize } from './hooks/useWindowSize';
 import { KanbanBoard } from './components/kanban/KanbanBoard';
+import { AgentChat } from './components/chat/AgentChat';
+import { StudySpace } from './components/study/StudySpace';
 
 // ---------------------------------------------------------------------------
 // Connection-lost banner
@@ -161,9 +163,9 @@ export default function App() {
           <div className="flex items-center gap-4">
             <VeraCountdown />
             <nav className="flex gap-1">
-              {(['hub', 'canvas', 'kanban'] as const).map((t) => {
-                const isDisabled = isNarrow && (t === 'canvas' || t === 'kanban');
-                const label = t === 'hub' ? 'neural hub' : t === 'canvas' ? 'automation' : 'kanban';
+              {(['hub', 'canvas', 'kanban', 'agents', 'study'] as const).map((t) => {
+                const isDisabled = isNarrow && (t === 'canvas' || t === 'kanban' || t === 'agents' || t === 'study');
+                const label = t === 'hub' ? 'neural hub' : t === 'canvas' ? 'automation' : t === 'kanban' ? 'kanban' : t === 'agents' ? 'agents' : 'study';
                 return (
                   <button
                     key={t}
@@ -220,13 +222,22 @@ export default function App() {
               </>
             ) : centerTab === 'canvas' ? (
               <AutomationCanvas />
+            ) : centerTab === 'kanban' ? (
+              <div className="flex min-h-0 flex-1 gap-4">
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <KanbanBoard />
+                </div>
+                <ProjectsPanel />
+              </div>
+            ) : centerTab === 'agents' ? (
+              <AgentChat />
             ) : (
-              <KanbanBoard />
+              <StudySpace />
             )}
           </main>
 
           {/* Right rail — hidden entirely on narrow screens */}
-          {!isNarrow && <ProjectsPanel />}
+          {/* data-rail="projects" only resolves while kanban tab is mounted; querySelector returns null on other tabs (safe) */}
           {!isNarrow && <CareerPanel />}
         </div>
       </div>
