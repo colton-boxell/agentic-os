@@ -7,3 +7,4 @@ node_modules/
 archive/
 *.sqlite*
 *.db
+data/contracting/job_leads/

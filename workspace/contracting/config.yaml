@@ -1,0 +1,11 @@
+# Contracting lead engine — runtime config. Niche ratified by Colton (Task 2 gate).
+niche: ev_chargers
+niche_label: "EV charger installs"
+geography: "Edmonton, AB and surrounding area"
+qualify_threshold: 60        # 0-100 score floor for raw -> qualified
+expiry_hours: 48             # scraped signals expire; stale leads are worse than none
+sources:
+  - name: kijiji
+    query: "Edmonton Kijiji services wanted EV charger installs homeowner requests, last 7 days"
+  - name: reddit
+    query: "site:reddit.com r/Edmonton OR r/EdmontonOilers OR r/alberta EV charger installs electrician recommendation OR quote, last 7 days"
