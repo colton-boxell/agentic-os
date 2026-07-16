@@ -1,0 +1,66 @@
+#!/bin/bash
+set -euo pipefail
+# Nadia — contracting.scanner. Daily demand-signal scrape via Ren, per niche config.
+# DRY_RUN=1 -> use tests fixture instead of Ren (deterministic; no network).
+
+OS_ROOT="${OS_ROOT:-/opt/data/agentic-os-root}"
+SCRIPTS_DIR="${OS_ROOT}/system/scripts"
+CTR="${OS_ROOT}/workspace/contracting"
+LOG_FILE="${OS_ROOT}/system/logs/contracting.log"
+SIGNALS_DIR="${OS_ROOT}/data/contracting/signals"
+BUS_DIR="${OS_ROOT}/system/bus"
+
+source "${SCRIPTS_DIR}/lib/common.sh"
+mkdir -p "$SIGNALS_DIR" "$(dirname "$LOG_FILE")"
+with_lock contracting.scanner
+
+_log() { echo "[$(date -Iseconds)] [${1:-INFO}] [contracting.scanner] $2" | tee -a "$LOG_FILE"; }
+
+NICHE=$(python3 -c "import yaml; print(yaml.safe_load(open('${CTR}/config.yaml'))['niche'])")
+_log INFO "scan started niche=$NICHE dry_run=${DRY_RUN:-0}"
+
+if [[ "${DRY_RUN:-0}" == "1" ]]; then
+  STRUCTURED=$(cat "${CTR}/scripts/tests/fixtures/hermes_signals_good.json")
+else
+  QUERIES=$(python3 -c "
+import yaml
+cfg = yaml.safe_load(open('${CTR}/config.yaml'))
+print('; '.join(s['query'] for s in cfg['sources']))")
+  REQ_ID="ctr-scan-$(date +%s)"
+  INBOX="${BUS_DIR}/contracting.scanner/inbox"
+  mkdir -p "$INBOX"
+  python3 - "$REQ_ID" "$QUERIES" <<'PYEOF' > /tmp/ctr_scan_req.json
+import json, sys, datetime
+print(json.dumps({"id": sys.argv[1], "from": "contracting.scanner",
+  "to": "system.network_coordinator",
+  "subject": "Demand signals: Edmonton residential electrical",
+  "body": "Find individual homeowner requests (public posts, last 7 days) for: " + sys.argv[2] +
+          ". For each: one-line summary, direct URL, neighborhood/area, urgency. Public info only.",
+  "thread": None, "type": "request", "ts": datetime.datetime.now().astimezone().isoformat()}))
+PYEOF
+  python3 "${SCRIPTS_DIR}/bus.py" send /tmp/ctr_scan_req.json || { _log WARN "Ren send failed; exiting"; exit 0; }
+  REN_REPLY=""
+  for i in {1..36}; do
+    sleep 5
+    REPLY_FILE=$(ls -1t "$INBOX"/re-"${REQ_ID}"-*.json 2>/dev/null | head -1 || true)
+    if [[ -n "$REPLY_FILE" ]]; then
+      REN_REPLY=$(python3 -c "import sys, json; print(json.load(open(sys.argv[1])).get('body',''))" "$REPLY_FILE")
+      mkdir -p "${INBOX}/../processed"; mv "$REPLY_FILE" "${INBOX}/../processed/"
+      break
+    fi
+  done
+  [[ -n "$REN_REPLY" ]] || { _log WARN "no Ren reply; exiting"; exit 0; }
+  PROMPT="Extract homeowner service-request signals from this research as a JSON array of objects with fields: summary, url, area, urgency (asap|this_week|this_month|flexible|unknown), posted_at. Return ONLY valid JSON.
+
+$REN_REPLY"
+  STRUCTURED=$(hermes_call_with_retry 3 120 15 -- python3 "${SCRIPTS_DIR}/hermes_lite.py" -q "$PROMPT") \
+    || { _log ERROR "hermes structuring failed"; exit 1; }
+fi
+
+COUNT=$(printf '%s' "$STRUCTURED" | python3 "${CTR}/scripts/signals.py" --niche "$NICHE" --out "$SIGNALS_DIR") \
+  || { _log ERROR "signal normalization failed"; exit 1; }
+_log INFO "$COUNT"
+
+mkdir -p "${OS_ROOT}/system/state"
+date +%s > "${OS_ROOT}/system/state/contracting_scan_last"
+_log INFO "scan complete"
