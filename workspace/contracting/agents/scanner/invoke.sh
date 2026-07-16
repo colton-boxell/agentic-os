@@ -47,6 +47,7 @@ PYEOF
     REPLY_FILE=$(ls -1t "$INBOX"/re-"${REQ_ID}"-*.json 2>/dev/null | head -1 || true)
     if [[ -n "$REPLY_FILE" ]]; then
       REN_REPLY=$(python3 -c "import sys, json; print(json.load(open(sys.argv[1])).get('body',''))" "$REPLY_FILE")
+      mkdir -p "${BUS_DIR}/contracting.scanner/processed"
       mv "$REPLY_FILE" "${BUS_DIR}/contracting.scanner/processed/"
       break
     fi
