@@ -54,3 +54,12 @@ a capability that isn't real yet belongs under "Pipeline", not here.
 - **Channels:** Amazon FBA.
 - **Revenue model:** Product margin.
 - **Demand signals to hunt:** Under-served product niches surfacing in scout runs; seasonal demand shifts.
+
+## Contracting Lead Generation (Edmonton residential electrical)
+
+Deployable now: demand-signal scraping, qualification, and lead packaging for
+Edmonton-area residential electrical contractors. Candidate niches to compare
+for signal volume, competitor coverage (Google LSA, HomeStars, local SEO shops),
+and per-lead economics: EV charger installs, panel upgrades, aluminum-wiring
+remediation, hot tub circuits, secondary-suite conversions. Buyer is the
+contractor (per-lead or retainer), not the homeowner.
