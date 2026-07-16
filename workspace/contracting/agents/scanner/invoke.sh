@@ -29,7 +29,8 @@ print('; '.join(s['query'] for s in cfg['sources']))")
   REQ_ID="ctr-scan-$(date +%s)"
   INBOX="${BUS_DIR}/contracting.scanner/inbox"
   mkdir -p "$INBOX"
-  python3 - "$REQ_ID" "$QUERIES" <<'PYEOF' > /tmp/ctr_scan_req.json
+  REQ_FILE=$(mktemp -t ctr_scan_req.XXXXXX)
+  python3 - "$REQ_ID" "$QUERIES" <<'PYEOF' > "$REQ_FILE"
 import json, sys, datetime
 print(json.dumps({"id": sys.argv[1], "from": "contracting.scanner",
   "to": "system.network_coordinator",
@@ -38,14 +39,15 @@ print(json.dumps({"id": sys.argv[1], "from": "contracting.scanner",
           ". For each: one-line summary, direct URL, neighborhood/area, urgency. Public info only.",
   "thread": None, "type": "request", "ts": datetime.datetime.now().astimezone().isoformat()}))
 PYEOF
-  python3 "${SCRIPTS_DIR}/bus.py" send /tmp/ctr_scan_req.json || { _log WARN "Ren send failed; exiting"; exit 0; }
+  python3 "${SCRIPTS_DIR}/bus.py" send "$REQ_FILE" || { _log WARN "Ren send failed; exiting"; rm -f "$REQ_FILE"; exit 0; }
+  rm -f "$REQ_FILE"
   REN_REPLY=""
   for i in {1..36}; do
     sleep 5
     REPLY_FILE=$(ls -1t "$INBOX"/re-"${REQ_ID}"-*.json 2>/dev/null | head -1 || true)
     if [[ -n "$REPLY_FILE" ]]; then
       REN_REPLY=$(python3 -c "import sys, json; print(json.load(open(sys.argv[1])).get('body',''))" "$REPLY_FILE")
-      mkdir -p "${INBOX}/../processed"; mv "$REPLY_FILE" "${INBOX}/../processed/"
+      mv "$REPLY_FILE" "${BUS_DIR}/contracting.scanner/processed/"
       break
     fi
   done
