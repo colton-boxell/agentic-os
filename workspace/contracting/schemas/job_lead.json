@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Job Lead", "type": "object",
+  "properties": {
+    "id": {"type": "string"},
+    "niche": {"type": "string"},
+    "source": {"type": "string", "description": "signal URL or 'intake'"},
+    "status": {"type": "string", "enum": ["raw", "qualified", "packaged", "delivered", "closed", "expired"]},
+    "job_summary": {"type": "string"},
+    "location_area": {"type": "string", "description": "neighborhood granularity only at scrape time"},
+    "urgency": {"type": "string"},
+    "contact": {"type": "object", "description": "empty for scraped leads; intake-form only"},
+    "delivered_to": {"type": ["string", "null"], "description": "client id"},
+    "discovered_at": {"type": "string", "format": "date-time"},
+    "expiry": {"type": "string", "format": "date-time"},
+    "score": {"type": "integer", "minimum": 0, "maximum": 100}
+  },
+  "required": ["id", "niche", "source", "status", "job_summary", "location_area", "discovered_at", "expiry"]
+}
