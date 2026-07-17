@@ -256,6 +256,66 @@ rules:
     reason: "Monthly SEO brief refresh — SEO produces keyword clusters and content briefs"
     throttle_minutes: 10080
 
+  # ── Contracting division ─────────────────────────────────────────────────
+  - id: contracting_scan
+    priority: 30
+    trigger:
+      type: data_stale
+      path: data/contracting/signals/
+      max_age_hours: 20
+      time_window: "07:00-09:00"
+      timezone: "America/Edmonton"
+    action:
+      type: trigger_script
+      script: workspace/contracting/agents/scanner/invoke.sh
+      agent: contracting.scanner
+    reason: "Daily demand-signal scan for the contracting niche"
+    throttle_minutes: 720
+    max_daily_triggers: 1
+
+  - id: contracting_qualify
+    priority: 31
+    trigger:
+      type: state_age
+      state_key: contracting_scan_last
+      max_age_hours: 1
+    action:
+      type: trigger_script
+      script: workspace/contracting/agents/dispatcher/invoke.sh
+      agent: contracting.dispatcher
+    reason: "Qualify fresh signals and send Colton the approval digest"
+    throttle_minutes: 360
+    max_daily_triggers: 2
+
+  - id: contracting_rainmaker
+    priority: 32
+    trigger:
+      type: data_stale
+      path: data/contracting/clients/
+      max_age_hours: 144
+      time_window: "08:30-11:00"
+      timezone: "America/Edmonton"
+    action:
+      type: trigger_script
+      script: workspace/contracting/agents/rainmaker/invoke.sh
+      agent: contracting.rainmaker
+    reason: "Weekly contractor prospecting and outreach drafts"
+    throttle_minutes: 1440
+    max_daily_triggers: 1
+
+  - id: contracting_silent_failure
+    priority: 33
+    trigger:
+      type: data_stale
+      path: data/contracting/signals/
+      max_age_hours: 48
+    action:
+      type: telegram_alert
+      message: "contracting: signals/ unwritten >48h — scanner silently failing"
+    reason: "Silent failure is a policy violation; surface it"
+    throttle_minutes: 1440
+    max_daily_triggers: 1
+
   # ── SecOps Gate ──────────────────────────────────────────────────────────
   - id: secops_inbox_pending
     priority: 7

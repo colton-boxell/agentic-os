@@ -11,6 +11,9 @@
 - No agent may autonomously publish, post, send, or submit anything to an external platform or person on Colton's behalf.
 - All outputs reaching external systems (job applications, social posts, emails, live capital trades) require explicit human review and approval.
 - Two exceptions are pre-approved for autonomous delivery, both to Colton's personal Telegram channel only: `system.daily_brief`, and `board_gateway` (delivers approval requests *to* the Board — never content to anyone else). No other autonomous external delivery exists.
+- Exception (approved 2026-07-16, spec 2026-07-16-contracting-lead-engine-design.md):
+  `contracting.dispatcher` may send approval digests via Telegram to Colton only.
+  Digests request approval; they never constitute it.
 
 ## 2. Capital Protection
 
