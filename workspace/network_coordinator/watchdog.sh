@@ -24,10 +24,13 @@ _log() {
 PIDFILE="${OS_ROOT}/workspace/network_coordinator/daemon.pid"
 if [[ -f "$PIDFILE" ]]; then
   PID=$(cat "$PIDFILE")
-  if kill -0 "$PID" 2>/dev/null && grep -q "daemon.py" "/proc/$PID/cmdline" 2>/dev/null; then
+  # Full-path fixed-string match: a recycled pid whose cmdline merely mentions
+  # "daemon.py" (any shell, editor, or sibling daemon) must not read as alive.
+  # Post-mortem 2026-07-17: substring match kept a dead Ren "alive" Jul 14-16.
+  if kill -0 "$PID" 2>/dev/null && tr '\0' ' ' < "/proc/$PID/cmdline" 2>/dev/null | grep -qF "$DAEMON"; then
     exit 0
   fi
-  _log "WARN" "Stale pidfile (pid $PID gone); restarting daemon"
+  _log "WARN" "Stale/imposter pidfile (pid $PID not the Ren daemon); restarting daemon"
   rm -f "$PIDFILE"
 fi
 
