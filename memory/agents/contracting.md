@@ -8,3 +8,7 @@
 
 ## Learnings
 (none yet — first entries after the 7-day soak)
+
+## Follow-ups (first week, from final review 2026-07-17)
+- state_age chain key contracting_scan_last never lands in vera_state (orchestrator doesn't read the scanner's state file) — qualify fires throttle-gated, not scan-sequenced. Same latent gap in sales_lead_gen. Fix: write key into state.json or switch rule to data_stale.
+- qualify.py expire_leads never rewrites prior-day leads_*.json — stale leads in old files keep status "qualified". Matters as history accumulates.
