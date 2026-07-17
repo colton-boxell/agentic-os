@@ -27,7 +27,9 @@ if [[ -f "$PIDFILE" ]]; then
   # Full-path fixed-string match: a recycled pid whose cmdline merely mentions
   # "daemon.py" (any shell, editor, or sibling daemon) must not read as alive.
   # Post-mortem 2026-07-17: substring match kept a dead Ren "alive" Jul 14-16.
-  if kill -0 "$PID" 2>/dev/null && tr '\0' ' ' < "/proc/$PID/cmdline" 2>/dev/null | grep -qF "$DAEMON"; then
+  if kill -0 "$PID" 2>/dev/null \
+      && grep -qx "python3" "/proc/$PID/comm" 2>/dev/null \
+      && tr '\0' ' ' < "/proc/$PID/cmdline" 2>/dev/null | grep -qF "$DAEMON"; then
     exit 0
   fi
   _log "WARN" "Stale/imposter pidfile (pid $PID not the Ren daemon); restarting daemon"
