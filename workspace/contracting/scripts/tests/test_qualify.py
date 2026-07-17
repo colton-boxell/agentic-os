@@ -32,6 +32,10 @@ def test_below_threshold_not_promoted():
     weak = _sig(sid="weak00000001", summary="misc question", urgency="unknown")
     assert qualify([weak], [], CFG, NOW) == []
 
+def test_synonym_signal_qualifies():
+    s = _sig(sid="tesla0000001", summary="Looking for electrician quote, Tesla wall connector", urgency="flexible", area="Windermere")
+    assert score_signal(s, CFG["niche_label"]) >= 60
+
 def test_expire_leads():
     stale = {"id": "x", "status": "qualified", "expiry": (NOW - timedelta(hours=1)).isoformat()}
     fresh = {"id": "y", "status": "qualified", "expiry": (NOW + timedelta(hours=1)).isoformat()}

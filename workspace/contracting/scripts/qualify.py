@@ -12,13 +12,19 @@ from pathlib import Path
 
 URGENCY_POINTS = {"asap": 40, "this_week": 35, "this_month": 25, "flexible": 15, "unknown": 0}
 
+NICHE_SYNONYMS = {
+    "ev_chargers": ["ev", "charger", "tesla", "wall connector", "level 2", "nema 14-50", "evse", "charging station"]
+}
+
 
 def score_signal(signal: dict, niche_label: str) -> int:
     score = 20  # has required fields at all
     terms = [t.lower() for t in niche_label.split() if len(t) > 2]
+    synonyms = NICHE_SYNONYMS.get(signal.get("niche", ""), [])
+    all_terms = terms + synonyms
     summary = signal["job_summary"].lower()
-    score += 25 * min(2, sum(1 for t in terms if t in summary)) // 2 + \
-             (25 if any(t in summary for t in terms) else 0)
+    score += 25 * min(2, sum(1 for t in all_terms if t in summary)) // 2 + \
+             (25 if any(t in summary for t in all_terms) else 0)
     score += URGENCY_POINTS.get(signal.get("urgency", "unknown"), 0)
     if signal.get("location_area") and signal["location_area"].lower() != "unknown":
         score += 15
