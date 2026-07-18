@@ -31,6 +31,7 @@ import {
   loadOverlay,
   saveOverlay,
 } from './kanban.mjs';
+import { patchMilestoneStatus } from './career.mjs';
 
 const execPromise     = promisify(exec);
 const execFilePromise = promisify(execFile);
@@ -57,6 +58,10 @@ const SCAN_EXCLUDE = new Set([
 ]);
 
 const OVERLAY_PATH = path.join(OS_ROOT, 'workspace/mercurial_dashboard/kanban_state.json');
+
+const ROADMAP_YAML    = path.join(PROJECTS_ROOT, 'career/credentials/ROADMAP.yaml');
+const COMPLETIONS_LOG = path.join(OS_ROOT, 'data/career/credential_completions.jsonl');
+const MILESTONE_FLAG  = path.join(OS_ROOT, 'data/career/milestone_completed.json');
 
 const PORT             = 8787;
 const HERMES_MIN_GAP_MS = 3000;
@@ -657,6 +662,29 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    if (req.method === 'PATCH' && url.pathname.startsWith('/api/career/roadmap/')) {
+      const id = url.pathname.slice('/api/career/roadmap/'.length);
+      if (!id) return send(res, 400, { error: 'missing milestone id' });
+
+      let raw = '';
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 4_096) return send(res, 413, { error: 'payload too large' });
+      }
+      let body;
+      try { body = JSON.parse(raw); } catch { return send(res, 400, { error: 'invalid JSON' }); }
+
+      const { status } = body ?? {};
+      if (typeof status !== 'string') return send(res, 400, { error: 'status must be a string' });
+
+      try {
+        await patchMilestoneStatus(ROADMAP_YAML, COMPLETIONS_LOG, MILESTONE_FLAG, id, status);
+        return send(res, 200, { ok: true });
+      } catch (err) {
+        return send(res, err.status ?? 500, { error: err.message });
+      }
+    }
+
     if (req.method === 'GET' && url.pathname === '/api/todos') {
       try {
         const boards = await buildBoards(OS_ROOT, OVERLAY_PATH);
@@ -788,6 +816,7 @@ const server = http.createServer(async (req, res) => {
       const agentMatch = url.pathname.match(/^\/api\/agents\/([^/]+)\/prompt$/);
       if (agentMatch) {
         const agentId = decodeURIComponent(agentMatch[1]);
+        console.log(`[prompt] agentId=${agentId} clients=${clients.size} prompt="${String(body.prompt).slice(0,60)}"`);
 
         // Rate limiting
         const now = Date.now();
@@ -819,7 +848,7 @@ const server = http.createServer(async (req, res) => {
         const fullQuery = composed
           ? `${composed}\n\n---\n\nUser: ${body.prompt}`
           : body.prompt;
-        const model = agentEntry.model ?? 'google/gemini-2.0-flash-exp:free';
+        const model = agentEntry.model ?? 'nvidia/nemotron-nano-9b-v2:free';
 
         const child = spawn(HERMES_BIN, [
           'chat', '-Q', '-q', fullQuery, '-m', model,
@@ -827,47 +856,41 @@ const server = http.createServer(async (req, res) => {
 
         lastHermesCallMs = Date.now();
 
-        let responded = false;
-        let stderr    = '';
+        // Respond immediately — tokens arrive via SSE prompt_token events
+        send(res, 200, { queued: true, request_id: requestId });
+
+        let stderr = '';
 
         // 90-second hard timeout — kills child and signals done to SSE clients
         const HERMES_TIMEOUT_MS = 90_000;
         const hermesTimer = setTimeout(() => {
-          if (responded) return;
-          responded = true;
           child.kill();
           broadcast('prompt_token', { request_id: requestId, token: '', done: true, error: 'timeout' });
-          send(res, 504, { error: 'hermes timeout' });
         }, HERMES_TIMEOUT_MS);
 
         child.stdout.on('data', (chunk) => {
-          broadcast('prompt_token', { request_id: requestId, token: chunk.toString('utf8'), done: false });
+          // Strip Hermes internal warning lines (⚠ …) that bleed onto stdout despite -Q
+          const text = chunk.toString('utf8').replace(/^⚠[^\n]*\n?/gm, '');
+          if (text) broadcast('prompt_token', { request_id: requestId, token: text, done: false });
         });
 
         child.stderr.on('data', (d) => { stderr += d.toString(); });
 
         child.on('close', (code) => {
           clearTimeout(hermesTimer);
-          if (responded) return;
-          responded = true;
           if (code === 0) {
             broadcast('prompt_token', { request_id: requestId, token: '', done: true });
-            send(res, 200, { queued: true, request_id: requestId });
           } else {
             broadcast('prompt_token', { request_id: requestId, token: '', done: true, error: `hermes exit ${code}` });
-            send(res, 500, { error: `hermes exited with code ${code}`, stderr: stderr.slice(-500) });
           }
         });
 
         child.on('error', (err) => {
           clearTimeout(hermesTimer);
-          if (responded) return;
-          responded = true;
           broadcast('prompt_token', { request_id: requestId, token: '', done: true, error: err.message });
-          send(res, 500, { error: err.message });
         });
 
-        return; // Response handled in close/error callbacks
+        return;
       }
     }
 
