@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { springs, palette } from '../../theme/tokens';
 import { DrillCard, DrillQuestion } from './DrillCard';
+import { useMercurial } from '../../state/store';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -49,6 +50,8 @@ function shuffle<T>(arr: T[]): T[] {
 
 export function StudySpace() {
   const [bank, setBank]                 = useState<string>('network_plus');
+  const studyBank                       = useMercurial((s) => s.studyBank);
+  const setStudyBank                    = useMercurial((s) => s.setStudyBank);
   const [banks, setBanks]               = useState<Bank[]>([]);
   const [queue, setQueue]               = useState<DrillQuestion[]>([]);
   const [currentIdx, setCurrentIdx]     = useState<number>(0);
@@ -85,6 +88,14 @@ export function StudySpace() {
   }, []);
 
   useEffect(() => { loadBank(bank); }, [bank, loadBank]);
+
+  // A roadmap "drill" link (CareerPanel) requests a specific bank via the store.
+  useEffect(() => {
+    if (studyBank) {
+      setBank(studyBank);
+      setStudyBank(null);
+    }
+  }, [studyBank, setStudyBank]);
 
   // ── Answer handler ────────────────────────────────────────────────────────
   const handleAnswer = useCallback((choice: 'a' | 'b' | 'c' | 'd') => {
