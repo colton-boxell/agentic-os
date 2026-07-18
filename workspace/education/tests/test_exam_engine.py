@@ -164,7 +164,7 @@ def test_security_plus_bank_structure():
 
 
 # All question banks (Period 3 is PDF-extracted; the rest are authored).
-BANKS = ["3rd_period_electrical", "red_seal", "network_plus", "security_plus", "cs50"]
+BANKS = ["3rd_period_electrical", "red_seal", "network_plus", "security_plus", "cs50", "cs50p"]
 
 # Guard against the "longest answer is correct" tell: someone who always picks
 # the wordiest option should not beat chance (~25% on four options). We measure
@@ -205,6 +205,7 @@ def test_correct_answer_not_systematically_wordiest(bank_dir):
 # New authored credential banks: bank id -> expected section count.
 EXPECTED_SECTIONS = {
     "cs50": 7,
+    "cs50p": 6,
 }
 
 
