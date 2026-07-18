@@ -53,6 +53,11 @@ ignores: `period` (1–4) and `cec_refs` (list of CEC section strings).
   one factor — ratios like I = V/R break under scaling; write those as
   `multiple_choice` and spell non-scalable values as words).
 - No "all of the above" as the correct answer.
+- Balance option lengths: the correct answer must not be the obviously wordiest.
+  Trim justification out of correct answers and write distractors that are
+  comparably specific, so length is not a tell. The
+  `test_correct_answer_not_systematically_wordiest` guard enforces this per bank
+  (ceiling 35%, chance ~25%).
 - Every explanation cites the governing rule or shows the arithmetic.
 - CEC questions test the concept, not memorized table values that vary by edition.
 

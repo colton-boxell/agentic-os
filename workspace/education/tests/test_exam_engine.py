@@ -161,3 +161,42 @@ def test_security_plus_bank_structure():
         for q in sec["questions"]:
             assert q["answer"] in q["options"]
             assert q["explanation"]
+
+
+# All question banks (Period 3 is PDF-extracted; the rest are authored).
+BANKS = ["3rd_period_electrical", "red_seal", "network_plus", "security_plus"]
+
+# Guard against the "longest answer is correct" tell: someone who always picks
+# the wordiest option should not beat chance (~25% on four options). We measure
+# by word count (the visible "verbiage" cue) and allow headroom to 35% so a few
+# naturally long correct answers don't fail the suite, while systematic drift
+# (e.g. every correct answer a full sentence among fragments) trips it.
+WORDIEST_TELL_CEILING = 0.35
+
+
+def _wordiest_tell_rate(bank_dir):
+    bank = ge.load_bank(str(EDU / bank_dir))
+    total = flagged = 0
+    for sec in bank["sections"].values():
+        for q in sec["questions"]:
+            opts = q.get("options")
+            if not isinstance(opts, dict) or q.get("answer") not in opts:
+                continue  # e.g. calculation-type questions without fixed options
+            wl = {k: len(str(v).split()) for k, v in opts.items()}
+            mx = max(wl.values())
+            total += 1
+            if wl[q["answer"]] == mx and list(wl.values()).count(mx) == 1:
+                flagged += 1  # correct option is the uniquely wordiest
+    return flagged, total
+
+
+@pytest.mark.parametrize("bank_dir", BANKS)
+def test_correct_answer_not_systematically_wordiest(bank_dir):
+    flagged, total = _wordiest_tell_rate(bank_dir)
+    rate = flagged / total
+    assert rate <= WORDIEST_TELL_CEILING, (
+        f"{bank_dir}: the correct answer is the uniquely wordiest option in "
+        f"{flagged}/{total} = {rate:.0%} of questions (ceiling "
+        f"{WORDIEST_TELL_CEILING:.0%}, chance ~25%). Rebalance option lengths: "
+        f"trim over-explained answers and make distractors comparably specific."
+    )
