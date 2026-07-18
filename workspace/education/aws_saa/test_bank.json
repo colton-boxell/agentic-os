@@ -1,0 +1,376 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "course": "AWS Certified Solutions Architect – Associate (SAA-C03)",
+    "exam_version": "SAA-C03 (domains verified against AWS exam guide 2026-07-18)",
+    "total_questions": 24,
+    "last_updated": "2026-07-18"
+  },
+  "pdf_to_section": {},
+  "sections": {
+    "Design Secure Architectures": {
+      "weight": 30,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "saa_001",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which service is best for a durable, highly available object store accessed over HTTPS?",
+          "options": {
+            "a": "Amazon S3",
+            "b": "Amazon EBS",
+            "c": "an EC2 instance store",
+            "d": "Amazon FSx for Lustre"
+          },
+          "answer": "a",
+          "explanation": "S3 offers 11 nines of durability accessed via HTTPS APIs; EBS and instance store are block volumes on EC2."
+        },
+        {
+          "id": "saa_002",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which control filters inbound and outbound traffic at the instance level?",
+          "options": {
+            "a": "a security group",
+            "b": "a route table",
+            "c": "an internet gateway",
+            "d": "a NAT gateway"
+          },
+          "answer": "a",
+          "explanation": "Security groups are stateful instance-level firewalls; route tables direct traffic, they do not filter it."
+        },
+        {
+          "id": "saa_003",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which stateless firewall operates at the subnet level?",
+          "options": {
+            "a": "a network ACL",
+            "b": "a security group",
+            "c": "an IAM policy",
+            "d": "a WAF web ACL"
+          },
+          "answer": "a",
+          "explanation": "Network ACLs are stateless subnet-level rules; security groups are stateful and attach to instances."
+        },
+        {
+          "id": "saa_004",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "How should one AWS account grant another temporary access to its resources?",
+          "options": {
+            "a": "an IAM role to assume",
+            "b": "a shared root password",
+            "c": "a public access key",
+            "d": "a hardcoded secret"
+          },
+          "answer": "a",
+          "explanation": "Cross-account access uses an IAM role the other account assumes for temporary credentials, not shared keys."
+        },
+        {
+          "id": "saa_005",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which service inspects and filters malicious web requests like SQL injection?",
+          "options": {
+            "a": "AWS WAF",
+            "b": "AWS KMS",
+            "c": "AWS Shield",
+            "d": "Amazon Cognito"
+          },
+          "answer": "a",
+          "explanation": "WAF filters HTTP(S) requests by rules; Shield defends against DDoS and KMS manages keys."
+        },
+        {
+          "id": "saa_006",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "To keep a database unreachable from the internet, place it in:",
+          "options": {
+            "a": "a private subnet",
+            "b": "a public subnet",
+            "c": "an S3 bucket",
+            "d": "an edge location"
+          },
+          "answer": "a",
+          "explanation": "A private subnet has no route to an internet gateway, so the database is not directly reachable."
+        }
+      ]
+    },
+    "Design Resilient Architectures": {
+      "weight": 26,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "saa_007",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "To tolerate a data-center failure within one Region, deploy across multiple:",
+          "options": {
+            "a": "Availability Zones",
+            "b": "edge locations",
+            "c": "IAM roles",
+            "d": "route tables"
+          },
+          "answer": "a",
+          "explanation": "Availability Zones are isolated data centers in a Region; spanning them survives a single-AZ failure."
+        },
+        {
+          "id": "saa_008",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which service spreads incoming traffic across healthy targets?",
+          "options": {
+            "a": "an Elastic Load Balancer",
+            "b": "a NAT gateway",
+            "c": "a security group",
+            "d": "an S3 bucket"
+          },
+          "answer": "a",
+          "explanation": "An ELB distributes requests across registered healthy targets and removes unhealthy ones."
+        },
+        {
+          "id": "saa_009",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "An EC2 Auto Scaling group improves resilience by:",
+          "options": {
+            "a": "replacing failed instances",
+            "b": "encrypting the disks",
+            "c": "lowering the DNS TTL",
+            "d": "compiling the code"
+          },
+          "answer": "a",
+          "explanation": "Auto Scaling detects unhealthy instances and launches replacements to maintain desired capacity."
+        },
+        {
+          "id": "saa_010",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which option gives a managed relational database automatic failover to a standby?",
+          "options": {
+            "a": "RDS Multi-AZ",
+            "b": "a single EC2 database",
+            "c": "DynamoDB streams",
+            "d": "an S3 static site"
+          },
+          "answer": "a",
+          "explanation": "RDS Multi-AZ keeps a synchronous standby in another AZ and fails over automatically."
+        },
+        {
+          "id": "saa_011",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "To keep component failures from cascading, place between them:",
+          "options": {
+            "a": "a queue between them",
+            "b": "one shared disk mount",
+            "c": "a single large server",
+            "d": "a direct TCP socket"
+          },
+          "answer": "a",
+          "explanation": "A message queue (SQS) decouples producers and consumers so a slow or failed consumer does not block producers."
+        },
+        {
+          "id": "saa_012",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which disaster-recovery strategy gives the lowest RTO and RPO?",
+          "options": {
+            "a": "multi-site active-active",
+            "b": "backup and restore",
+            "c": "pilot light standby",
+            "d": "a manual rebuild"
+          },
+          "answer": "a",
+          "explanation": "Active-active runs full capacity in multiple sites for near-instant failover; backup/restore is slowest."
+        }
+      ]
+    },
+    "Design High-Performing Architectures": {
+      "weight": 24,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "saa_013",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which service caches content at global edge locations to cut latency?",
+          "options": {
+            "a": "Amazon CloudFront",
+            "b": "Amazon Route 53",
+            "c": "AWS Direct Connect",
+            "d": "AWS Snowball"
+          },
+          "answer": "a",
+          "explanation": "CloudFront is a CDN caching content near users; Route 53 is DNS and Direct Connect is a private link."
+        },
+        {
+          "id": "saa_014",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which storage provides low-latency block storage attached to one EC2 instance?",
+          "options": {
+            "a": "Amazon EBS",
+            "b": "Amazon S3",
+            "c": "Amazon S3 Glacier",
+            "d": "Amazon CloudFront"
+          },
+          "answer": "a",
+          "explanation": "EBS is a block volume attached to an instance; S3 and Glacier are object storage accessed over the network."
+        },
+        {
+          "id": "saa_015",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "To scale read traffic on a relational database, add:",
+          "options": {
+            "a": "read replicas",
+            "b": "a bigger NAT",
+            "c": "more IAM users",
+            "d": "a public subnet"
+          },
+          "answer": "a",
+          "explanation": "Read replicas offload read queries from the primary; they do not accept writes."
+        },
+        {
+          "id": "saa_016",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which service provides a managed in-memory cache for hot data?",
+          "options": {
+            "a": "Amazon ElastiCache",
+            "b": "Amazon Athena",
+            "c": "Amazon Kinesis",
+            "d": "AWS Glue"
+          },
+          "answer": "a",
+          "explanation": "ElastiCache (Redis/Memcached) caches frequently accessed data in memory to reduce database load."
+        },
+        {
+          "id": "saa_017",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which storage can be mounted by many EC2 instances at once as a shared file system?",
+          "options": {
+            "a": "Amazon EFS",
+            "b": "Amazon EBS",
+            "c": "Amazon S3 Glacier",
+            "d": "an EC2 instance store"
+          },
+          "answer": "a",
+          "explanation": "EFS is a shared NFS file system multiple instances mount concurrently; EBS is normally single-attach."
+        },
+        {
+          "id": "saa_018",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "For unpredictable, spiky traffic with no servers to manage, prefer:",
+          "options": {
+            "a": "serverless functions",
+            "b": "one fixed server",
+            "c": "a manual cron job",
+            "d": "a single desktop PC"
+          },
+          "answer": "a",
+          "explanation": "Serverless (Lambda) scales automatically with demand and bills per request, fitting spiky workloads."
+        }
+      ]
+    },
+    "Design Cost-Optimized Architectures": {
+      "weight": 20,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "saa_019",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "For steady, predictable long-running workloads, the most cost-effective EC2 pricing is:",
+          "options": {
+            "a": "Reserved Instances",
+            "b": "On-Demand only",
+            "c": "Dedicated Hosts",
+            "d": "Spot for databases"
+          },
+          "answer": "a",
+          "explanation": "Reserved Instances or Savings Plans discount steady usage in exchange for a 1- or 3-year commitment."
+        },
+        {
+          "id": "saa_020",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "For fault-tolerant, interruptible batch jobs, the cheapest EC2 option is:",
+          "options": {
+            "a": "Spot Instances",
+            "b": "On-Demand Instances",
+            "c": "Reserved Instances",
+            "d": "Dedicated Hosts"
+          },
+          "answer": "a",
+          "explanation": "Spot uses spare capacity at deep discounts but can be reclaimed, so it suits interruptible work."
+        },
+        {
+          "id": "saa_021",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "To automatically move aging S3 objects to cheaper storage classes, use:",
+          "options": {
+            "a": "S3 Lifecycle policies",
+            "b": "a bigger EC2 instance",
+            "c": "more read replicas",
+            "d": "a second load balancer"
+          },
+          "answer": "a",
+          "explanation": "Lifecycle rules transition or expire objects by age, lowering cost for infrequently accessed data."
+        },
+        {
+          "id": "saa_022",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which S3 storage class is cheapest for rarely accessed long-term archives?",
+          "options": {
+            "a": "S3 Glacier Deep Archive",
+            "b": "S3 Standard",
+            "c": "S3 Express One Zone",
+            "d": "S3 Intelligent-Tiering"
+          },
+          "answer": "a",
+          "explanation": "Deep Archive is the lowest-cost class for data retrieved rarely, with retrieval times of hours."
+        },
+        {
+          "id": "saa_023",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "To avoid paying for idle compute between requests, use:",
+          "options": {
+            "a": "AWS Lambda",
+            "b": "a 24/7 EC2 fleet",
+            "c": "Dedicated Hosts",
+            "d": "a large RDS cluster"
+          },
+          "answer": "a",
+          "explanation": "Lambda bills only per request and run time, so there is no charge while idle."
+        },
+        {
+          "id": "saa_024",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which tool visualizes and forecasts AWS spending over time?",
+          "options": {
+            "a": "AWS Cost Explorer",
+            "b": "Amazon CloudWatch",
+            "c": "AWS X-Ray",
+            "d": "AWS Config"
+          },
+          "answer": "a",
+          "explanation": "Cost Explorer charts and forecasts spend; CloudWatch monitors metrics and Config tracks resource state."
+        }
+      ]
+    }
+  }
+}

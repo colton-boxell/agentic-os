@@ -165,7 +165,7 @@ def test_security_plus_bank_structure():
 
 # All question banks (Period 3 is PDF-extracted; the rest are authored).
 BANKS = ["3rd_period_electrical", "red_seal", "network_plus", "security_plus",
-         "cs50", "cs50p", "aws_developer", "lfcs"]
+         "cs50", "cs50p", "aws_developer", "lfcs", "aws_saa"]
 
 # Guard against the "longest answer is correct" tell: someone who always picks
 # the wordiest option should not beat chance (~25% on four options). We measure
@@ -209,6 +209,7 @@ EXPECTED_SECTIONS = {
     "cs50p": 6,
     "aws_developer": 4,
     "lfcs": 6,
+    "aws_saa": 4,
 }
 
 
