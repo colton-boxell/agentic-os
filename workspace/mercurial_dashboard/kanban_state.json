@@ -1,0 +1,25 @@
+{
+  "overlay": {
+    "c496db9b97857325ba7f60905dc69921d3dfd403": {
+      "column": "backlog",
+      "movedAt": "2026-07-14T11:37:39.839Z"
+    },
+    "c5404b8e5fe9c2616eed9c2b2dd38b98ac21f15e": {
+      "column": "in_progress",
+      "movedAt": "2026-07-18T02:32:33.571Z"
+    },
+    "b574c0a765a6860bc362998933422ddcd64668cd": {
+      "column": "in_progress",
+      "movedAt": "2026-07-18T02:32:46.071Z"
+    },
+    "3fd53d4dbe01e58bd9bcbea86888f521b64ff2af": {
+      "column": "in_progress",
+      "movedAt": "2026-07-18T02:32:48.287Z"
+    },
+    "8dab84ba0ce077d54edfcde99808b1a39cc1bc3d": {
+      "column": "in_progress",
+      "movedAt": "2026-07-18T02:32:52.509Z"
+    }
+  },
+  "lastPruned": "2026-07-18T21:44:46.818Z"
+}

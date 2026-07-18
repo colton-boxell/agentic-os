@@ -1,0 +1,10 @@
+{
+  "id": "ctr-manual-1784343285",
+  "from": "contracting.dispatcher",
+  "to": "system.network_coordinator",
+  "subject": "Research: EV charger installation manual source material (Canada/Alberta)",
+  "body": "Researching for a homeowner-facing EV charger installation manual (Edmonton, Alberta context). Need: 1) Common residential Level 2 EVSE models on the Canadian market (Tesla Wall Connector, ChargePoint Home Flex, FLO Home, Grizzl-E, Emporia or similar) \u2014 amperage ranges, hardwired vs plug-in (NEMA 14-50/6-50), certification marks. 2) Canadian Electrical Code Section 86 requirements for EVSE: dedicated circuit, breaker sizing, GFCI/CDR requirements, disconnect rules, EVEMS load management. 3) CSA/cUL certification requirements \u2014 what marks are acceptable in Canada (CSA, cUL, cETL) and which materials (conductors, breakers, receptacles) must be certified. 4) Alberta/Edmonton permit rules: homeowner electrical permit vs licensed electrician requirement. Public info only, cite sources.",
+  "thread": null,
+  "type": "request",
+  "ts": "2026-07-17T20:54:45.305138-06:00"
+}

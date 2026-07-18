@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 29 of 38):
+- /opt/data/agentic-os-root/workspace/trading/GOALS.md
+- /opt/data/agentic-os-root/workspace/trading/PROJECT.yaml
+- /opt/data/agentic-os-root/workspace/trading/SOUL.md
+- /opt/data/agentic-os-root/workspace/trading/TODO.md
+- /opt/data/agentic-os-root/workspace/trading/intel/SOUL.md
+- /opt/data/agentic-os-root/workspace/trading/performance_report.txt
+- /opt/data/agentic-os-root/workspace/trading/quant/INTEGRATION_NOTES.md
+- /opt/data/agentic-os-root/workspace/trading/quant/SOUL.md
+- /opt/data/agentic-os-root/workspace/trading/quant/financial_tenets.md
+- /opt/data/agentic-os-root/workspace/trading/requirements.txt
+- /opt/data/agentic-os-root/workspace/trading/risk/SOUL.md
+- /opt/data/agentic-os-root/workspace/trading/scanner/SOUL.md
+- /opt/data/agentic-os-root/workspace/trading/strategies/SOUL.md
+- /opt/data/agentic-os-root/workspace/trading/strategies/pipeline/crypto_funding_rate/brief.md
+- /opt/data/agentic-os-root/workspace/trading/strategies/pipeline/futures_roll_yield/brief.md
+- /opt/data/agentic-os-root/workspace/trading/strategies/pipeline/options_vol_arb/brief.md
+- /opt/data/agentic-os-root/workspace/trading/strategies/prediction_market/README.md
+- /opt/data/agentic-os-root/workspace/trading/strategies/prediction_market/TODO.md
+- /opt/data/agentic-os-root/workspace/trading/strategies/prediction_market/config.yaml
+- /opt/data/agentic-os-root/workspace/trading/systemd/README.md
+- /opt/data/agentic-os-root/workspace/whale_desk/GOALS.md
+- /opt/data/agentic-os-root/workspace/whale_desk/PROJECT.yaml
+- /opt/data/agentic-os-root/workspace/whale_desk/SOUL.md
+- /opt/data/agentic-os-root/workspace/whale_desk/TODO.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/raw/TD_Chequing_May_29-Jun_24_2026.pdf
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_29.json

@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 14 of 38):
+- /opt/data/agentic-os-root/memory/agents/career.priya.learnings.md
+- /opt/data/agentic-os-root/memory/agents/career.priya.md
+- /opt/data/agentic-os-root/memory/agents/career.sam.learnings.md
+- /opt/data/agentic-os-root/memory/agents/career.sam.md
+- /opt/data/agentic-os-root/memory/agents/cashclaw.md
+- /opt/data/agentic-os-root/memory/agents/cashclaw.scout.md
+- /opt/data/agentic-os-root/memory/agents/code_audit.cass.md
+- /opt/data/agentic-os-root/memory/agents/code_audit.md
+- /opt/data/agentic-os-root/memory/agents/cto_new.md
+- /opt/data/agentic-os-root/memory/agents/cuisine.md
+- /opt/data/agentic-os-root/memory/agents/education.md
+- /opt/data/agentic-os-root/memory/agents/engineering.md
+- /opt/data/agentic-os-root/memory/agents/executive.md
+- /opt/data/agentic-os-root/memory/agents/grocery_planning.md
+- /opt/data/agentic-os-root/memory/agents/hr.md
+- /opt/data/agentic-os-root/memory/agents/legal.md
+- /opt/data/agentic-os-root/memory/agents/martial_arts.md
+- /opt/data/agentic-os-root/memory/agents/mercurial_dashboard.md
+- /opt/data/agentic-os-root/memory/agents/network_coordinator.md
+- /opt/data/agentic-os-root/memory/agents/orchestrator.md
+- /opt/data/agentic-os-root/memory/agents/petty_cash.md
+- /opt/data/agentic-os-root/memory/agents/petty_cash.scout.lessons.md
+- /opt/data/agentic-os-root/memory/agents/petty_cash.scout.md
+- /opt/data/agentic-os-root/memory/agents/research.alex.learnings.md
+- /opt/data/agentic-os-root/memory/agents/research.alex.md
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_14.json

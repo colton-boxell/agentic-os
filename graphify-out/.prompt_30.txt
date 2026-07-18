@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 30 of 38):
+- /opt/data/agentic-os-root/workspace/career/resume/coverletter_scada_crimsongroup_20260615.pdf
+- /opt/data/agentic-os-root/workspace/career/resume/resume_scada_crimsongroup_20260615.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/exams/DistractorTest_exam.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/exams/DistractorTest_key.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/exams/FigTest_exam.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/exams/FigTest_key.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/exams/Practice_Exam_2_exam.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/exams/Practice_Exam_2_key.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/exams/Test_exam.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/exams/Test_key.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/substation_and_subermersible_pump_installation.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/synchronous_motors.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/three_phase_delta_connections.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/three_phase_delta_wye_connection.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/three_phase_inductions_motors.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/three_phase_motors_and_starters.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/three_phase_power_analysis.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/three_phase_power_factor_correction.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/three_phase_principles.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/three_phase_wye_connections.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/transformer_connections_1_2.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/transformer_connections_3_5.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/transformer_connections_4_6.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/transformer_connections_7.pdf
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/transformer_operation.pdf
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_30.json

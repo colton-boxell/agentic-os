@@ -1,4 +1,4 @@
-## Compiled: 2026-07-10 08:00
+## Compiled: 2026-07-18 08:00
 
 --- JORDAN'S SOUL (operating principles) ---
 # Jordan Walsh — Career Strategist

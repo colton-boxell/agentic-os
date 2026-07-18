@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 21 of 38):
+- /opt/data/agentic-os-root/workspace/career/resume/resume_electrical_tech_20260612.txt
+- /opt/data/agentic-os-root/workspace/career/resume/resume_hospitality.txt
+- /opt/data/agentic-os-root/workspace/career/resume/resume_instrumentation_20260612.txt
+- /opt/data/agentic-os-root/workspace/career/resume/resume_instrumentation_tech_20260627.txt
+- /opt/data/agentic-os-root/workspace/career/resume/resume_primary.txt
+- /opt/data/agentic-os-root/workspace/career/resume/resume_scada_crimsongroup_20260615.md
+- /opt/data/agentic-os-root/workspace/career/resume/resume_scada_crimsongroup_20260615.txt
+- /opt/data/agentic-os-root/workspace/career/resume/tailored_resume.txt
+- /opt/data/agentic-os-root/workspace/career/resume/tailored_resume_v2.txt
+- /opt/data/agentic-os-root/workspace/career/resume_hospitality.txt
+- /opt/data/agentic-os-root/workspace/career/resume_primary.txt
+- /opt/data/agentic-os-root/workspace/career/strategy/SOUL.md
+- /opt/data/agentic-os-root/workspace/career/strategy/jordan_compiled_context.md
+- /opt/data/agentic-os-root/workspace/career/tailored_resume.txt
+- /opt/data/agentic-os-root/workspace/career/tailored_resume_v2.txt
+- /opt/data/agentic-os-root/workspace/cashclaw/GOALS.md
+- /opt/data/agentic-os-root/workspace/cashclaw/PROJECT.yaml
+- /opt/data/agentic-os-root/workspace/cashclaw/SOUL.md
+- /opt/data/agentic-os-root/workspace/cashclaw/TODO.md
+- /opt/data/agentic-os-root/workspace/code_audit/GOALS.md
+- /opt/data/agentic-os-root/workspace/code_audit/PROJECT.yaml
+- /opt/data/agentic-os-root/workspace/code_audit/SOUL.md
+- /opt/data/agentic-os-root/workspace/code_audit/TODO.md
+- /opt/data/agentic-os-root/workspace/cto_new/GOALS.md
+- /opt/data/agentic-os-root/workspace/cto_new/PROJECT.yaml
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_21.json

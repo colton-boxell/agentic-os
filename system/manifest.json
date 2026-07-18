@@ -1475,6 +1475,80 @@
       "invoke": {
         "prompt": "SOUL.md"
       }
+    },
+    "education.drill": {
+      "name": "Exam Drill Generator",
+      "project": "education",
+      "soul": null,
+      "memory": "/opt/data/agentic-os-root/memory/agents/education.drill.md",
+      "capabilities": [
+        "weighted_exam_generation",
+        "adaptive_weakness_weighting",
+        "answer_key_and_manifest_output"
+      ],
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Exam Drill Generator",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/exam_drill.sh"
+      },
+      "automation": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/exam_drill.sh",
+        "schedule": "0 8 * * 6",
+        "log": "system/logs/education.drill.log"
+      }
+    },
+    "contracting.scanner": {
+      "name": "Nadia",
+      "project": "contracting",
+      "soul": null,
+      "memory": "/opt/data/agentic-os-root/memory/agents/contracting.scanner.md",
+      "capabilities": [
+        "demand_signal_scraping"
+      ],
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Nadia",
+      "automation": {
+        "script": "/opt/data/agentic-os-root/workspace/contracting/agents/scanner/invoke.sh",
+        "schedule": "0 7 * * *",
+        "log": "system/logs/contracting.scanner.log"
+      }
+    },
+    "contracting.dispatcher": {
+      "name": "Theo",
+      "project": "contracting",
+      "soul": null,
+      "memory": "/opt/data/agentic-os-root/memory/agents/contracting.dispatcher.md",
+      "capabilities": [
+        "lead_qualification",
+        "digest_delivery"
+      ],
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Theo"
+    },
+    "contracting.rainmaker": {
+      "name": "Grace",
+      "project": "contracting",
+      "soul": null,
+      "memory": "/opt/data/agentic-os-root/memory/agents/contracting.rainmaker.md",
+      "capabilities": [
+        "contractor_prospecting",
+        "outreach_drafting"
+      ],
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Grace",
+      "automation": {
+        "script": "/opt/data/agentic-os-root/workspace/contracting/agents/rainmaker/invoke.sh",
+        "schedule": "30 8 * * 1",
+        "log": "system/logs/contracting.rainmaker.log"
+      }
     }
   },
   "data_domains": {
@@ -1497,7 +1571,8 @@
     "data/sales/leads/": "/opt/data/agentic-os-root/data/data/sales/leads//",
     "data/sales/markets/": "/opt/data/agentic-os-root/data/data/sales/markets//",
     "data/sales/seo/": "/opt/data/agentic-os-root/data/data/sales/seo//",
-    "data/secops/": "/opt/data/agentic-os-root/data/data/secops//"
+    "data/secops/": "/opt/data/agentic-os-root/data/data/secops//",
+    "contracting": "/opt/data/agentic-os-root/data/contracting/"
   },
   "memory": {
     "vectors": "/opt/data/agentic-os-root/memory/vectors/",
@@ -1622,7 +1697,7 @@
         "agent": "secops.lead",
         "schedule": "0 * * * *",
         "script": "/opt/data/agentic-os-root/system/scripts/secops_gateway.sh",
-        "description": "Hourly sweep — deny SecOps inbox requests older than 6h. Cron invokes with --timeout-check flag. Vera also triggers inline via secops_inbox_pending rule."
+        "description": "Hourly sweep \u2014 deny SecOps inbox requests older than 6h. Cron invokes with --timeout-check flag. Vera also triggers inline via secops_inbox_pending rule."
       }
     ]
   }

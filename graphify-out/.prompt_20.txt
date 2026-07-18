@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 20 of 38):
+- /opt/data/agentic-os-root/workspace/career/SOUL.md
+- /opt/data/agentic-os-root/workspace/career/STRATEGY.md
+- /opt/data/agentic-os-root/workspace/career/TODO.md
+- /opt/data/agentic-os-root/workspace/career/brand/MASTER_EXPERIENCE.md
+- /opt/data/agentic-os-root/workspace/career/brand/SOUL.md
+- /opt/data/agentic-os-root/workspace/career/brand/resume_master_2026.txt
+- /opt/data/agentic-os-root/workspace/career/brand/resume_noralta_20260614.txt
+- /opt/data/agentic-os-root/workspace/career/brand/summary_templates_2026.md
+- /opt/data/agentic-os-root/workspace/career/career_goals.md
+- /opt/data/agentic-os-root/workspace/career/career_history.txt
+- /opt/data/agentic-os-root/workspace/career/compensation/SOUL.md
+- /opt/data/agentic-os-root/workspace/career/compensation/brief_noralta_20260614.md
+- /opt/data/agentic-os-root/workspace/career/job_history.md
+- /opt/data/agentic-os-root/workspace/career/job_search_trends.md
+- /opt/data/agentic-os-root/workspace/career/market/SOUL.md
+- /opt/data/agentic-os-root/workspace/career/market/posting_noralta_20260614.md
+- /opt/data/agentic-os-root/workspace/career/market/priya_compiled_context.md
+- /opt/data/agentic-os-root/workspace/career/market/top_roles_2026-06-14.md
+- /opt/data/agentic-os-root/workspace/career/market/top_roles_2026-06-22.md
+- /opt/data/agentic-os-root/workspace/career/market/top_roles_today.md
+- /opt/data/agentic-os-root/workspace/career/resume/README.md
+- /opt/data/agentic-os-root/workspace/career/resume/coverletter_scada_crimsongroup_20260615.md
+- /opt/data/agentic-os-root/workspace/career/resume/coverletter_scada_crimsongroup_20260615.txt
+- /opt/data/agentic-os-root/workspace/career/resume/linkedin_note_crimsongroup_20260615.txt
+- /opt/data/agentic-os-root/workspace/career/resume/resume_bas_smartgrid_20260612.txt
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_20.json

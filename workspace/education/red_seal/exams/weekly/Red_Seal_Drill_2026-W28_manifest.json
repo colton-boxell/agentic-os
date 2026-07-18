@@ -1,0 +1,367 @@
+{
+ "bank": "red_seal",
+ "exam": "Red Seal Drill 2026-W28",
+ "date": "2026-07-12",
+ "questions": [
+  {
+   "n": 1,
+   "id": "mot_005",
+   "section": "motors and motor starters",
+   "answer": "a"
+  },
+  {
+   "n": 2,
+   "id": "mot_001",
+   "section": "motors and motor starters",
+   "answer": "a"
+  },
+  {
+   "n": 3,
+   "id": "gb_005",
+   "section": "grounding and bonding",
+   "answer": "b"
+  },
+  {
+   "n": 4,
+   "id": "fas_004",
+   "section": "fire alarm and signalling systems",
+   "answer": "a"
+  },
+  {
+   "n": 5,
+   "id": "dc_001",
+   "section": "dc circuit fundamentals",
+   "answer": "a"
+  },
+  {
+   "n": 6,
+   "id": "vfd_001",
+   "section": "variable frequency drives and power quality",
+   "answer": "c"
+  },
+  {
+   "n": 7,
+   "id": "cec_001",
+   "section": "cec fundamentals and definitions",
+   "answer": "b"
+  },
+  {
+   "n": 8,
+   "id": "ren_004",
+   "section": "renewable energy and storage systems",
+   "answer": "c"
+  },
+  {
+   "n": 9,
+   "id": "gb_002",
+   "section": "grounding and bonding",
+   "answer": "c"
+  },
+  {
+   "n": 10,
+   "id": "cal_003",
+   "section": "code calculations: conductor sizing and demand",
+   "answer": "c"
+  },
+  {
+   "n": 11,
+   "id": "vfd_004",
+   "section": "variable frequency drives and power quality",
+   "answer": "b"
+  },
+  {
+   "n": 12,
+   "id": "ac_004",
+   "section": "ac circuit analysis",
+   "answer": "c"
+  },
+  {
+   "n": 13,
+   "id": "cal_005",
+   "section": "code calculations: conductor sizing and demand",
+   "answer": "a"
+  },
+  {
+   "n": 14,
+   "id": "dst_004",
+   "section": "distribution equipment and panelboards",
+   "answer": "d"
+  },
+  {
+   "n": 15,
+   "id": "gb_001",
+   "section": "grounding and bonding",
+   "answer": "c"
+  },
+  {
+   "n": 16,
+   "id": "cal_002",
+   "section": "code calculations: conductor sizing and demand",
+   "answer": "a"
+  },
+  {
+   "n": 17,
+   "id": "plc_003",
+   "section": "advanced motor control and plcs",
+   "answer": "a"
+  },
+  {
+   "n": 18,
+   "id": "ltg_005",
+   "section": "lighting and receptacle circuits",
+   "answer": "d"
+  },
+  {
+   "n": 19,
+   "id": "plc_002",
+   "section": "advanced motor control and plcs",
+   "answer": "d"
+  },
+  {
+   "n": 20,
+   "id": "dc_005",
+   "section": "dc circuit fundamentals",
+   "answer": "a"
+  },
+  {
+   "n": 21,
+   "id": "dst_002",
+   "section": "distribution equipment and panelboards",
+   "answer": "a"
+  },
+  {
+   "n": 22,
+   "id": "fas_005",
+   "section": "fire alarm and signalling systems",
+   "answer": "b"
+  },
+  {
+   "n": 23,
+   "id": "plc_004",
+   "section": "advanced motor control and plcs",
+   "answer": "b"
+  },
+  {
+   "n": 24,
+   "id": "ren_005",
+   "section": "renewable energy and storage systems",
+   "answer": "b"
+  },
+  {
+   "n": 25,
+   "id": "ltg_004",
+   "section": "lighting and receptacle circuits",
+   "answer": "a"
+  },
+  {
+   "n": 26,
+   "id": "ren_002",
+   "section": "renewable energy and storage systems",
+   "answer": "d"
+  },
+  {
+   "n": 27,
+   "id": "dst_005",
+   "section": "distribution equipment and panelboards",
+   "answer": "a"
+  },
+  {
+   "n": 28,
+   "id": "tps_005",
+   "section": "three phase systems and transformers",
+   "answer": "a"
+  },
+  {
+   "n": 29,
+   "id": "mot_004",
+   "section": "motors and motor starters",
+   "answer": "c"
+  },
+  {
+   "n": 30,
+   "id": "wir_001",
+   "section": "wiring methods and cable systems",
+   "answer": "b"
+  },
+  {
+   "n": 31,
+   "id": "svc_002",
+   "section": "single phase services and metering",
+   "answer": "c"
+  },
+  {
+   "n": 32,
+   "id": "cec_005",
+   "section": "cec fundamentals and definitions",
+   "answer": "b"
+  },
+  {
+   "n": 33,
+   "id": "wir_004",
+   "section": "wiring methods and cable systems",
+   "answer": "a"
+  },
+  {
+   "n": 34,
+   "id": "gb_003",
+   "section": "grounding and bonding",
+   "answer": "b"
+  },
+  {
+   "n": 35,
+   "id": "wir_005",
+   "section": "wiring methods and cable systems",
+   "answer": "c"
+  },
+  {
+   "n": 36,
+   "id": "ac_002",
+   "section": "ac circuit analysis",
+   "answer": "c"
+  },
+  {
+   "n": 37,
+   "id": "mot_003",
+   "section": "motors and motor starters",
+   "answer": "a"
+  },
+  {
+   "n": 38,
+   "id": "gb_004",
+   "section": "grounding and bonding",
+   "answer": "d"
+  },
+  {
+   "n": 39,
+   "id": "cal_001",
+   "section": "code calculations: conductor sizing and demand",
+   "answer": "c"
+  },
+  {
+   "n": 40,
+   "id": "tps_003",
+   "section": "three phase systems and transformers",
+   "answer": "c"
+  },
+  {
+   "n": 41,
+   "id": "ac_001",
+   "section": "ac circuit analysis",
+   "answer": "b"
+  },
+  {
+   "n": 42,
+   "id": "plc_001",
+   "section": "advanced motor control and plcs",
+   "answer": "c"
+  },
+  {
+   "n": 43,
+   "id": "wir_002",
+   "section": "wiring methods and cable systems",
+   "answer": "b"
+  },
+  {
+   "n": 44,
+   "id": "svc_003",
+   "section": "single phase services and metering",
+   "answer": "c"
+  },
+  {
+   "n": 45,
+   "id": "cal_004",
+   "section": "code calculations: conductor sizing and demand",
+   "answer": "d"
+  },
+  {
+   "n": 46,
+   "id": "wir_003",
+   "section": "wiring methods and cable systems",
+   "answer": "a"
+  },
+  {
+   "n": 47,
+   "id": "tps_002",
+   "section": "three phase systems and transformers",
+   "answer": "d"
+  },
+  {
+   "n": 48,
+   "id": "sft_005",
+   "section": "safety, rigging and tools",
+   "answer": "b"
+  },
+  {
+   "n": 49,
+   "id": "ltg_003",
+   "section": "lighting and receptacle circuits",
+   "answer": "a"
+  },
+  {
+   "n": 50,
+   "id": "tps_004",
+   "section": "three phase systems and transformers",
+   "answer": "d"
+  },
+  {
+   "n": 51,
+   "id": "vfd_002",
+   "section": "variable frequency drives and power quality",
+   "answer": "c"
+  },
+  {
+   "n": 52,
+   "id": "ac_005",
+   "section": "ac circuit analysis",
+   "answer": "b"
+  },
+  {
+   "n": 53,
+   "id": "svc_001",
+   "section": "single phase services and metering",
+   "answer": "c"
+  },
+  {
+   "n": 54,
+   "id": "fas_001",
+   "section": "fire alarm and signalling systems",
+   "answer": "d"
+  },
+  {
+   "n": 55,
+   "id": "cec_002",
+   "section": "cec fundamentals and definitions",
+   "answer": "b"
+  },
+  {
+   "n": 56,
+   "id": "sft_003",
+   "section": "safety, rigging and tools",
+   "answer": "d"
+  },
+  {
+   "n": 57,
+   "id": "tps_001",
+   "section": "three phase systems and transformers",
+   "answer": "b"
+  },
+  {
+   "n": 58,
+   "id": "cec_003",
+   "section": "cec fundamentals and definitions",
+   "answer": "a"
+  },
+  {
+   "n": 59,
+   "id": "dc_002",
+   "section": "dc circuit fundamentals",
+   "answer": "c"
+  },
+  {
+   "n": 60,
+   "id": "mot_002",
+   "section": "motors and motor starters",
+   "answer": "d"
+  }
+ ]
+}

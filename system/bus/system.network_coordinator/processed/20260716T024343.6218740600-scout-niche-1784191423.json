@@ -1,0 +1,10 @@
+{
+  "id": "scout-niche-1784191423",
+  "from": "sales.scout",
+  "to": "system.network_coordinator",
+  "subject": "Niche comparison: Edmonton residential electrical lead generation",
+  "body": "Compare these five Edmonton-area residential electrical niches for a lead-generation business selling homeowner job leads to contractors: (1) EV charger installs, (2) electrical panel upgrades, (3) aluminum wiring remediation, (4) hot tub circuits, (5) secondary suite conversions. For EACH niche: demand-signal volume (where homeowners post requests: Kijiji, Facebook, Reddit, permit data), competitor coverage in lead-gen (Google Local Services Ads presence, HomeStars, local SEO shops), typical job value, typical per-lead price a contractor would pay, seasonality, and any regulatory tailwind (rebates, code changes). End with a ranked recommendation for which single niche a new lead engine should target first and why.",
+  "thread": null,
+  "type": "request",
+  "ts": "2026-07-16T02:43:43.621874-06:00"
+}

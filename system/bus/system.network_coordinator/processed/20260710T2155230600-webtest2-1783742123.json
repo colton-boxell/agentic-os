@@ -1,0 +1,10 @@
+{
+  "id": "webtest2-1783742123",
+  "from": "sales.scout",
+  "to": "system.network_coordinator",
+  "subject": "Web research test 2",
+  "body": "Which freelance marketplaces currently have the highest demand for web scraping and data extraction services, and what do such gigs typically pay? Cite sources.",
+  "thread": null,
+  "type": "request",
+  "ts": "2026-07-10T21:55:23-06:00"
+}

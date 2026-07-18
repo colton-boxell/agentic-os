@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 25 of 38):
+- /opt/data/agentic-os-root/workspace/legal/PROJECT.yaml
+- /opt/data/agentic-os-root/workspace/legal/SOUL.md
+- /opt/data/agentic-os-root/workspace/legal/TODO.md
+- /opt/data/agentic-os-root/workspace/martial_arts/GOALS.md
+- /opt/data/agentic-os-root/workspace/martial_arts/Online Courses/Module_1_Foundations/Lesson_1.1_Key_Differences.md
+- /opt/data/agentic-os-root/workspace/martial_arts/Online Courses/SALES_PAGE_DRAFT.md
+- /opt/data/agentic-os-root/workspace/martial_arts/PROJECT.yaml
+- /opt/data/agentic-os-root/workspace/martial_arts/TODO.md
+- /opt/data/agentic-os-root/workspace/martial_arts/strength_and_conditioning/README.md
+- /opt/data/agentic-os-root/workspace/martial_arts/strength_and_conditioning/athlete_profile.md
+- /opt/data/agentic-os-root/workspace/martial_arts/strength_and_conditioning/calendar_and_scheduling.md
+- /opt/data/agentic-os-root/workspace/martial_arts/strength_and_conditioning/macrocycle_2026.md
+- /opt/data/agentic-os-root/workspace/martial_arts/strength_and_conditioning/metrics_and_testing.md
+- /opt/data/agentic-os-root/workspace/martial_arts/strength_and_conditioning/periodization.md
+- /opt/data/agentic-os-root/workspace/martial_arts/strength_and_conditioning/program_template.md
+- /opt/data/agentic-os-root/workspace/martial_arts/strength_and_conditioning/training_log.md
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/DEPLOYMENT.md
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/GOALS.md
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/PROJECT.yaml
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/SWARM_PLAN.md
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/TODO.md
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/docs/STATE_ARCHITECTURE.md
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/index.html
+- /opt/data/agentic-os-root/workspace/network_coordinator/GOALS.md
+- /opt/data/agentic-os-root/workspace/network_coordinator/PROJECT.yaml
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_25.json

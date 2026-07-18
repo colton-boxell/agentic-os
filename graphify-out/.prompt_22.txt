@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 22 of 38):
+- /opt/data/agentic-os-root/workspace/cto_new/SOUL.md
+- /opt/data/agentic-os-root/workspace/cto_new/TODO.md
+- /opt/data/agentic-os-root/workspace/cto_new/copy/linkedin_post.md
+- /opt/data/agentic-os-root/workspace/cto_new/copy/listing_draft.md
+- /opt/data/agentic-os-root/workspace/cto_new/kit/ARCHITECTURE.md
+- /opt/data/agentic-os-root/workspace/cto_new/kit/CONTRIBUTING.md
+- /opt/data/agentic-os-root/workspace/cto_new/kit/README.md
+- /opt/data/agentic-os-root/workspace/cto_new/kit/docs/PROJECT_TEMPLATE.yaml
+- /opt/data/agentic-os-root/workspace/cto_new/kit/system/bus/reviewer_matrix.yaml
+- /opt/data/agentic-os-root/workspace/cto_new/kit/system/vera/rules.yaml
+- /opt/data/agentic-os-root/workspace/cto_new/kit/workspace/example_agent/GOALS.md
+- /opt/data/agentic-os-root/workspace/cto_new/kit/workspace/example_agent/PROJECT.yaml
+- /opt/data/agentic-os-root/workspace/cto_new/kit/workspace/example_agent/SOUL.md
+- /opt/data/agentic-os-root/workspace/cuisine/GOALS.md
+- /opt/data/agentic-os-root/workspace/cuisine/PROJECT.yaml
+- /opt/data/agentic-os-root/workspace/cuisine/README.md
+- /opt/data/agentic-os-root/workspace/cuisine/TODO.md
+- /opt/data/agentic-os-root/workspace/cuisine/french/boeuf_bourguignon.md
+- /opt/data/agentic-os-root/workspace/cuisine/french/bouillabaisse.md
+- /opt/data/agentic-os-root/workspace/cuisine/french/coq_au_vin.md
+- /opt/data/agentic-os-root/workspace/cuisine/french/ratatouille.md
+- /opt/data/agentic-os-root/workspace/cuisine/french/tarte_flambee.md
+- /opt/data/agentic-os-root/workspace/cuisine/german/kaesespaetzle.md
+- /opt/data/agentic-os-root/workspace/cuisine/german/kartoffelsuppe.md
+- /opt/data/agentic-os-root/workspace/cuisine/german/rinderrouladen.md
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_22.json

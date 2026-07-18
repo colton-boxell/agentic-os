@@ -105,7 +105,7 @@ export const AgentChat = memo(function AgentChat() {
 
   const sendDisabled =
     chatMode === 'single'
-      ? status === 'sending' || !inputText.trim()
+      ? !chatTargetId || status === 'sending' || !inputText.trim()
       : !inputText.trim();
 
   return (

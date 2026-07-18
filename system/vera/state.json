@@ -1,296 +1,321 @@
 {
-  "last_pass": 1783738802.6783898,
+  "last_pass": 1784412002.3036144,
   "audit_last_processed": 1783562468.6162455,
-  "last_synthesis": 1783562875.8144057,
+  "last_synthesis": 1784326370.0310972,
   "last_health_report": 1782287173.317624,
-  "last_learnings_review": 1783224017.7489736,
+  "last_learnings_review": 1783861238.0551908,
   "throttle": {
-    "career.priya": 1782968401.7567492,
-    "system.iris": 1783737632.298877,
-    "sales.prospector": 1783737632.2994807
+    "career.priya": 1784325601.7043545,
+    "system.iris": 1784372401.8681269,
+    "sales.prospector": 1784412002.303595,
+    "secops.lead": 1784412002.3031237,
+    "career.jordan": 1784325601.7049484,
+    "system.sync": 1784326333.2880468,
+    "contracting.dispatcher": 1784376002.2024176
   },
   "daily_triggers": {
     "career_priya_stale": {
-      "date": "2026-07-02",
-      "count": 6
+      "date": "2026-07-17",
+      "count": 1
     },
     "audit_learnings": {
       "date": "2026-07-09",
       "count": 1
     },
     "cross_agent_synthesis": {
-      "date": "2026-07-09",
+      "date": "2026-07-17",
       "count": 1
     },
     "learnings_implementation": {
-      "date": "2026-07-05",
+      "date": "2026-07-12",
       "count": 1
     },
     "bus_routing": {
-      "date": "2026-07-11",
-      "count": 5
+      "date": "2026-07-18",
+      "count": 68
     },
     "iris_replan": {
-      "date": "2026-07-11",
+      "date": "2026-07-18",
       "count": 1
     },
     "sales_lead_gen": {
-      "date": "2026-07-11",
+      "date": "2026-07-18",
+      "count": 15
+    },
+    "secops_inbox_pending": {
+      "date": "2026-07-18",
+      "count": 68
+    },
+    "secops_timeout_sweep": {
+      "date": "2026-07-18",
+      "count": 14
+    },
+    "career_jordan_ready": {
+      "date": "2026-07-17",
       "count": 1
+    },
+    "sync_stale": {
+      "date": "2026-07-17",
+      "count": 1
+    },
+    "contracting_qualify": {
+      "date": "2026-07-18",
+      "count": 2
     }
   },
   "triggers_issued": [
     {
-      "id": "bus_routing",
-      "at": 1783693202.3163996,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+      "id": "secops_inbox_pending",
+      "at": 1784395801.853015,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
     },
     {
       "id": "bus_routing",
-      "at": 1783693801.9481766,
+      "at": 1784396401.7367055,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784396401.7372086,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
     },
     {
       "id": "bus_routing",
-      "at": 1783694402.5442119,
+      "at": 1784397001.5603244,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "bus_routing",
-      "at": 1783695002.1608992,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783695601.7848709,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783696202.368677,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783696801.975495,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783697402.5870779,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783698002.242666,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783698601.8056777,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783699202.451192,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783699802.1065989,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783700401.6987216,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783701002.3370802,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783701601.5839527,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783702202.1871097,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783702801.8031821,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783703402.3598142,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783704001.9744055,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783704602.5587535,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783705202.2069607,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783705801.830067,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783706402.548245,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783707002.1738486,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783707601.742468,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783708202.3956454,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783708801.997145,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783709401.5965836,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783710002.280533,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783710601.8992252,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783711202.5267284,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783711802.2025843,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783712401.8453057,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783713002.4446902,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783713602.1398375,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783714201.7278492,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783714802.3580568,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783715401.9894123,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783716001.6206086,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783716602.2393095,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783717201.8437214,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783720802.585884,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783724402.381252,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783728002.1194909,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783731601.7323496,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783735202.1362538,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1783737632.2981672,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "iris_replan",
-      "at": 1783737632.298907,
-      "reason": "Daily TODO reconcile \u2014 Iris re-audits goals vs filesystem; no-ops on fresh layers"
+      "id": "secops_inbox_pending",
+      "at": 1784397001.5608587,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
     },
     {
       "id": "sales_lead_gen",
-      "at": 1783737632.2994895,
+      "at": 1784397001.561296,
       "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
     },
     {
       "id": "bus_routing",
-      "at": 1783738802.6783848,
+      "at": 1784397602.4551303,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784397602.45577,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784398202.3032115,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784398202.3037062,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784398802.1912427,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784398802.1918018,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784399402.0641992,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784399402.064811,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784400001.9339936,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784400001.9345117,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784400601.8297436,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784400601.8302996,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784401201.6968203,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784401201.6972928,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "sales_lead_gen",
+      "at": 1784401201.6977046,
+      "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784401801.5046792,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784401801.5052893,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784402402.355689,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784402402.3562422,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784403002.1842308,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784403002.184689,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784403602.0734732,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784403602.073975,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784404201.9424634,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784404201.942974,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784404801.8013031,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784404801.8018923,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784405401.6330929,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784405401.6335826,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "sales_lead_gen",
+      "at": 1784405401.6340141,
+      "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784406002.4899616,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784406002.4904387,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784406602.3765004,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784406602.3770368,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784407202.1971583,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784407202.197706,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784407802.0681329,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784407802.0686657,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784408401.9528816,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784408401.9539483,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1784412002.3007343,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1784412002.301468,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "secops_timeout_sweep",
+      "at": 1784412002.3031316,
+      "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
+    },
+    {
+      "id": "sales_lead_gen",
+      "at": 1784412002.303603,
+      "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
     }
   ],
-  "iris_last_plan": 1783737650.7522936,
-  "bus_last_route": 1783738802.6781516
+  "iris_last_plan": 1783828801.6911716,
+  "bus_last_route": 1784412002.3005328,
+  "bus_retry_counts": {}
 }

@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 19 of 38):
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/output/forecast_20260703_211159.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/output/forecast_20260704_201108.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/output/forecast_20260704_201152.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/output/forecast_20260704_214719.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/processed_files.txt
+- /opt/data/agentic-os-root/workspace/amazon_storefront/GOALS.md
+- /opt/data/agentic-os-root/workspace/amazon_storefront/PROJECT.yaml
+- /opt/data/agentic-os-root/workspace/amazon_storefront/SOUL.md
+- /opt/data/agentic-os-root/workspace/amazon_storefront/TODO.md
+- /opt/data/agentic-os-root/workspace/amazon_storefront/brand/brand.md
+- /opt/data/agentic-os-root/workspace/amazon_storefront/brand/strategy.md
+- /opt/data/agentic-os-root/workspace/amazon_storefront/docs/plans/2026-06-23-amazon-storefront.md
+- /opt/data/agentic-os-root/workspace/amazon_storefront/docs/specs/2026-06-23-amazon-storefront-design.md
+- /opt/data/agentic-os-root/workspace/amazon_storefront/products/2026-W26_run-product-research-via-tools-you-have-access-to/listing.md
+- /opt/data/agentic-os-root/workspace/amazon_storefront/products/2026-W26_run-product-research-via-tools-you-have-access-to/research.md
+- /opt/data/agentic-os-root/workspace/amazon_storefront/products/2026-W26_run-product-research-via-tools-you-have-access-to/suppliers.md
+- /opt/data/agentic-os-root/workspace/amazon_storefront/products/2026-W27_household-organizer-set/listing.md
+- /opt/data/agentic-os-root/workspace/amazon_storefront/products/2026-W27_household-organizer-set/research.md
+- /opt/data/agentic-os-root/workspace/amazon_storefront/products/2026-W27_household-organizer-set/suppliers.md
+- /opt/data/agentic-os-root/workspace/amazon_storefront/products/2026-W28_household-organizer-set/listing.md
+- /opt/data/agentic-os-root/workspace/amazon_storefront/products/2026-W28_household-organizer-set/research.md
+- /opt/data/agentic-os-root/workspace/amazon_storefront/products/2026-W28_household-organizer-set/suppliers.md
+- /opt/data/agentic-os-root/workspace/career/GOALS.md
+- /opt/data/agentic-os-root/workspace/career/JOB_MARKET_INSIGHTS_20260612.md
+- /opt/data/agentic-os-root/workspace/career/PROJECT.yaml
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_19.json

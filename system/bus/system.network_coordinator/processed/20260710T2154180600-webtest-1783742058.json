@@ -1,0 +1,10 @@
+{
+  "id": "webtest-1783742058",
+  "from": "sales.scout",
+  "to": "system.network_coordinator",
+  "subject": "Web research test",
+  "body": "What are the current best-selling categories and typical prices for AI research report PDFs sold on Payhip and Gumroad in 2026? Cite sources.",
+  "thread": null,
+  "type": "request",
+  "ts": "2026-07-10T21:54:18-06:00"
+}

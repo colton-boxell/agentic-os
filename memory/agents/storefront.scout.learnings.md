@@ -15,3 +15,4 @@
 **Proposed rule:** Replace `hermes -z` with `hermes chat -Q -q` in both `hermes_query()` branches. Add explicit empty-output check after each call.
 **Status:** Under Human Review
 2026-07-05 — run completed successfully
+2026-07-12 — run completed successfully

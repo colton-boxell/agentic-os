@@ -12,24 +12,58 @@ The OS exists to build the financial foundation that makes all of this possible.
 
 ---
 
+## The Strategy (revised 2026-07-11)
+
+The business is the trade. Everything else serves it.
+
+The 2026-07-10 portfolio review established that the digital streams (research PDFs,
+config kits, retail stat-arb) are commoditizing toward zero while the electrical
+career sits on the receiving end of the AI buildout — data centers, grid work,
+industrial automation. The unfair advantage is the stacked profile: Red Seal +
+Engineering Physics + real OT/SCADA experience + medium voltage. The strategy is
+to convert that advantage into business ownership in three phases, using the OS
+as the demand-generation and automation layer at every step.
+
+**Phase 1 — Ticket (now → Jan 2027).** Pass the Red Seal IP exam on the first
+sitting. Build the contracting lead-generation engine as a business while still
+an apprentice — lead gen requires no license and monetizes immediately by selling
+demand to existing Edmonton-area electrical contractors.
+
+**Phase 2 — Journeyman years (2027 → 2029).** Accumulate the 3 years of certified
+journeyman experience Alberta requires for Master Electrician eligibility. Earn
+$110k–$140k on the tools (instrumentation ticket 2028). Scale the lead engine:
+recurring contractor retainers, a proprietary Edmonton demand dataset, and working
+relationships with the contractors who become future hires, subs, or clients.
+Bank startup capital.
+
+**Phase 3 — Master and shop (2030+).** Sit the Master Electrician exam at
+eligibility (~Jan 2030). Incorporate the contracting company with the lead engine
+as its pre-built order book — demand proven before the first payroll run. Hire
+employees against booked work, not hope. Alternative accelerator, only if Phase 2
+economics scream for it: partner with or employ an existing Master of Record to
+open the shop earlier.
+
+---
+
 ## Financial Milestones
 
 ### Tier 1 — The Unlock *(active target)*
 
-- **Combined income:** $160k–$200k/year (career + all OS income streams)
+- **Combined income:** $160k–$200k/year (wages + lead-gen revenue)
 - **Career path:** Red Seal Jan 2027 → Instrumentation ticket 2028 → $110k–$140k by 2029
-- **OS gap to close:** $20k–$60k/year from trading, research synthesis, Amazon storefront, petty cash, and the strategy pipeline
+- **Business path:** Lead-gen engine live 2026–27 → contractor retainers close the $20k–$60k/yr gap → Master Electrician ~Jan 2030
 - **Asset:** Upgrade current $117k single-bedroom condo → $300k–$500k Edmonton penthouse, using existing equity as down payment
 
 ### Tier 2 — The Athletic Investment *(unlocked by Tier 1)*
 
+- The contracting company operating with employees — owner margin replaces wage ceiling
 - Allocate real budget to MMA training, coaching, nutrition, and competition
 - Fund the trust fund for visually impaired athletes — amount defined when Tier 1 is reached
 - Open a gym — capital requirement and timeline TBD
 
 ### Tier 3 — The Long Horizon *(aspirational)*
 
-- Passive income sufficient to retire to Greece on a sailboat
+- The shop runs without Colton on the tools; passive income sufficient to retire to Greece on a sailboat
 - No fixed number or timeline — the OS compounds toward it without needing a deadline
 
 ---
@@ -48,16 +82,19 @@ The OS exists to build the financial foundation that makes all of this possible.
 
 ## The OS's Role
 
-The OS exists to close the gap between career income and the $160k–$200k threshold — and eventually to generate enough passive income that the threshold becomes a floor, not a ceiling.
+The OS is the leverage layer on the trade: it compresses credential timelines,
+generates and qualifies demand, and automates everything a one-person operation
+can't otherwise afford. Digital products are harvested or parked, not grown.
 
 | Stream | Agent(s) | Status | Role |
 |---|---|---|---|
-| Career | Jordan, Priya, Marcus, Dana, Sam | Active — Red Seal sprint | Primary income; target $110k–$140k by 2029 |
-| Equity stat arb | Quant, Risk, Intel, Scanner | Paper trading, warm-up | Compound paper capital → live deployment after 6-month positive Sharpe |
-| Research synthesis | Victoria, James, Sophia, Alex, Dana | Live on Payhip since 2026-06-14 | Passive PDF income via LinkedIn funnel |
-| Amazon FBA | Storefront Scout | Bootstrap in-flight | Product discovery → first listing |
-| Petty cash | Petty Cash Scout | Initialized, no sessions yet | Verified micro-income stack; floor income while larger streams build |
-| Strategy pipeline | Strategies Engine | 6 candidates queued | Research and evaluate new mechanisms: crypto, forex, options, futures, prediction markets |
+| Career | Jordan, Priya, Marcus, Dana, Sam | Active — Red Seal sprint | Primary income; $110k–$140k by 2029; the wealth engine |
+| Contracting lead engine | TBD — project to be created at `workspace/contracting/` | Phase 1 build | Sell qualified demand to Edmonton electrical contractors now; becomes the shop's order book in 2030 |
+| Exam infrastructure | exam-generator skill | Build 2026 Q3 | Red Seal IP first-sitting pass + Network+ Q3 — highest-ROI use of frontier models |
+| Research synthesis | Victoria, James, Sophia, Alex, Dana | End-of-July funnel gate | Harvest or park; survives only as a person-branded trade/AI niche if at all |
+| Agentic OS Starter Kit | — | Ship on Payhip, then done | Found money, not a business line |
+| Equity stat arb | Quant, Risk, Intel, Scanner | Decision gate 2026-08-01 | Validate an edge in 4 weeks of paper fills or drop to weekly scan |
+| Amazon FBA | Storefront Scout | Gated 2026-07-18 | Backburner unless margin math cleared at the gate |
 
 **Vera's role:** synthesize cross-domain findings weekly, route learnings, diagnose failures, and surface anything that threatens or accelerates the path to Tier 1.
 
@@ -65,18 +102,19 @@ The OS exists to close the gap between career income and the $160k–$200k thres
 
 ## Current Priorities
 
-*Updated: 2026-06-27. This section changes as milestones are hit.*
+*Updated: 2026-07-11. This section changes as milestones are hit.*
 
-**Career — highest leverage**
-- 5 applications before July 6 Crimson Group decision; lead with PTW 23kV solar differentiator
-- Accumulate 4th-year apprentice hours toward Red Seal Jan 2027
+**Career — the critical path**
+- Accumulate 4th-year hours; Red Seal IP exam Jan 2027 — first-sitting pass is non-negotiable
+- Build the Red Seal exam engine (question banks, weakness tracking) while frontier-model access is cheap
 - Network+ exam prep, Q3 2026 target
 
-**OS income streams**
-- Trading: verify hourly cron job runs next tick; re-run scanner at 90-day lookback to improve live pair alignment
-- Research synthesis: next LinkedIn post due; CTA-to-store conversion is the gap (86 store views, 0 sales as of 2026-06-24)
-- Petty Cash Scout: first research session (survey platforms) not yet run
-- Storefront Scout: FBA bootstrap in-flight
+**Contracting lead engine — Phase 1**
+- Feasibility scan: Edmonton electrical contractor market, niche selection, lead economics
+- Create `workspace/contracting/` project (SOUL.md, GOALS.md, PROJECT.yaml) once niche is chosen
+- Validation bar: one paying contractor (per-lead or retainer) before building anything heavier
 
-**Infrastructure**
-- Close the LEARNINGS loop — `learnings_implementation` workflow not yet built (in TODO.md)
+**Digital streams — harvest and gate, no new investment**
+- Chinook: lead-magnet play once, then end-of-July funnel review decides
+- Starter Kit: publish on Payhip, post approved LinkedIn copy, move on
+- Trading: 2026-08-01 gate per docs/TODO.md

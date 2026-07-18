@@ -1,0 +1,25 @@
+/opt/data/agentic-os-root/workspace/legal/PROJECT.yaml
+/opt/data/agentic-os-root/workspace/legal/SOUL.md
+/opt/data/agentic-os-root/workspace/legal/TODO.md
+/opt/data/agentic-os-root/workspace/martial_arts/GOALS.md
+/opt/data/agentic-os-root/workspace/martial_arts/Online Courses/Module_1_Foundations/Lesson_1.1_Key_Differences.md
+/opt/data/agentic-os-root/workspace/martial_arts/Online Courses/SALES_PAGE_DRAFT.md
+/opt/data/agentic-os-root/workspace/martial_arts/PROJECT.yaml
+/opt/data/agentic-os-root/workspace/martial_arts/TODO.md
+/opt/data/agentic-os-root/workspace/martial_arts/strength_and_conditioning/README.md
+/opt/data/agentic-os-root/workspace/martial_arts/strength_and_conditioning/athlete_profile.md
+/opt/data/agentic-os-root/workspace/martial_arts/strength_and_conditioning/calendar_and_scheduling.md
+/opt/data/agentic-os-root/workspace/martial_arts/strength_and_conditioning/macrocycle_2026.md
+/opt/data/agentic-os-root/workspace/martial_arts/strength_and_conditioning/metrics_and_testing.md
+/opt/data/agentic-os-root/workspace/martial_arts/strength_and_conditioning/periodization.md
+/opt/data/agentic-os-root/workspace/martial_arts/strength_and_conditioning/program_template.md
+/opt/data/agentic-os-root/workspace/martial_arts/strength_and_conditioning/training_log.md
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/DEPLOYMENT.md
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/GOALS.md
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/PROJECT.yaml
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/SWARM_PLAN.md
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/TODO.md
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/docs/STATE_ARCHITECTURE.md
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/index.html
+/opt/data/agentic-os-root/workspace/network_coordinator/GOALS.md
+/opt/data/agentic-os-root/workspace/network_coordinator/PROJECT.yaml

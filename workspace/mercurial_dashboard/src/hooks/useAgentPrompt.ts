@@ -68,6 +68,27 @@ export function useAgentPrompt(onComplete: (c: PromptCompletion) => void): UseAg
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDone, clearPromptStream]);
 
+  // Timeout fallback — if SSE done never arrives (connection drop / proxy issue)
+  // surface an error after 120 s so the user isn't stuck staring at a spinner.
+  useEffect(() => {
+    const reqId = currentReqId;
+    if (!reqId) return;
+    const timer = setTimeout(() => {
+      const partialText = streamTextRef.current;
+      onComplete({
+        agentId: inFlightAgentIdRef.current,
+        prompt: inFlightPromptRef.current,
+        reply: partialText || '(no response — SSE stream lost; check connection)',
+        error: !partialText,
+      });
+      clearPromptStream(reqId);
+      setCurrentReqId(null);
+      setStatus('idle');
+    }, 120_000);
+    return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentReqId, clearPromptStream]);
+
   const send = async (agentId: string, prompt: string): Promise<void> => {
     inFlightPromptRef.current = prompt;
     inFlightAgentIdRef.current = agentId;

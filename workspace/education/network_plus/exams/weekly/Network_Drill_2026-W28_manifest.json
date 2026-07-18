@@ -1,0 +1,187 @@
+{
+ "bank": "network_plus",
+ "exam": "Network Drill 2026-W28",
+ "date": "2026-07-12",
+ "questions": [
+  {
+   "n": 1,
+   "id": "nc_001",
+   "section": "networking concepts",
+   "answer": "a"
+  },
+  {
+   "n": 2,
+   "id": "ni_005",
+   "section": "network implementation",
+   "answer": "b"
+  },
+  {
+   "n": 3,
+   "id": "no_002",
+   "section": "network operations",
+   "answer": "c"
+  },
+  {
+   "n": 4,
+   "id": "nt_001",
+   "section": "network troubleshooting",
+   "answer": "a"
+  },
+  {
+   "n": 5,
+   "id": "nc_004",
+   "section": "networking concepts",
+   "answer": "b"
+  },
+  {
+   "n": 6,
+   "id": "ni_001",
+   "section": "network implementation",
+   "answer": "a"
+  },
+  {
+   "n": 7,
+   "id": "nt_005",
+   "section": "network troubleshooting",
+   "answer": "a"
+  },
+  {
+   "n": 8,
+   "id": "ni_001",
+   "section": "network implementation",
+   "answer": "b"
+  },
+  {
+   "n": 9,
+   "id": "ni_003",
+   "section": "network implementation",
+   "answer": "d"
+  },
+  {
+   "n": 10,
+   "id": "no_003",
+   "section": "network operations",
+   "answer": "b"
+  },
+  {
+   "n": 11,
+   "id": "nc_002",
+   "section": "networking concepts",
+   "answer": "c"
+  },
+  {
+   "n": 12,
+   "id": "no_004",
+   "section": "network operations",
+   "answer": "a"
+  },
+  {
+   "n": 13,
+   "id": "no_005",
+   "section": "network operations",
+   "answer": "a"
+  },
+  {
+   "n": 14,
+   "id": "nt_004",
+   "section": "network troubleshooting",
+   "answer": "a"
+  },
+  {
+   "n": 15,
+   "id": "ns_005",
+   "section": "network security",
+   "answer": "b"
+  },
+  {
+   "n": 16,
+   "id": "nc_002",
+   "section": "networking concepts",
+   "answer": "d"
+  },
+  {
+   "n": 17,
+   "id": "no_001",
+   "section": "network operations",
+   "answer": "a"
+  },
+  {
+   "n": 18,
+   "id": "ni_004",
+   "section": "network implementation",
+   "answer": "d"
+  },
+  {
+   "n": 19,
+   "id": "nc_004",
+   "section": "networking concepts",
+   "answer": "a"
+  },
+  {
+   "n": 20,
+   "id": "nt_005",
+   "section": "network troubleshooting",
+   "answer": "a"
+  },
+  {
+   "n": 21,
+   "id": "no_003",
+   "section": "network operations",
+   "answer": "d"
+  },
+  {
+   "n": 22,
+   "id": "nc_003",
+   "section": "networking concepts",
+   "answer": "c"
+  },
+  {
+   "n": 23,
+   "id": "nt_003",
+   "section": "network troubleshooting",
+   "answer": "d"
+  },
+  {
+   "n": 24,
+   "id": "nt_002",
+   "section": "network troubleshooting",
+   "answer": "a"
+  },
+  {
+   "n": 25,
+   "id": "nt_001",
+   "section": "network troubleshooting",
+   "answer": "c"
+  },
+  {
+   "n": 26,
+   "id": "ni_002",
+   "section": "network implementation",
+   "answer": "c"
+  },
+  {
+   "n": 27,
+   "id": "nc_005",
+   "section": "networking concepts",
+   "answer": "b"
+  },
+  {
+   "n": 28,
+   "id": "ns_004",
+   "section": "network security",
+   "answer": "d"
+  },
+  {
+   "n": 29,
+   "id": "ns_003",
+   "section": "network security",
+   "answer": "c"
+  },
+  {
+   "n": 30,
+   "id": "ns_002",
+   "section": "network security",
+   "answer": "c"
+  }
+ ]
+}

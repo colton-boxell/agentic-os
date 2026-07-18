@@ -816,7 +816,6 @@ const server = http.createServer(async (req, res) => {
       const agentMatch = url.pathname.match(/^\/api\/agents\/([^/]+)\/prompt$/);
       if (agentMatch) {
         const agentId = decodeURIComponent(agentMatch[1]);
-        console.log(`[prompt] agentId=${agentId} clients=${clients.size} prompt="${String(body.prompt).slice(0,60)}"`);
 
         // Rate limiting
         const now = Date.now();
@@ -848,7 +847,7 @@ const server = http.createServer(async (req, res) => {
         const fullQuery = composed
           ? `${composed}\n\n---\n\nUser: ${body.prompt}`
           : body.prompt;
-        const model = agentEntry.model ?? 'nvidia/nemotron-nano-9b-v2:free';
+        const model = agentEntry.model ?? 'google/gemini-2.0-flash-exp:free';
 
         const child = spawn(HERMES_BIN, [
           'chat', '-Q', '-q', fullQuery, '-m', model,
@@ -856,41 +855,47 @@ const server = http.createServer(async (req, res) => {
 
         lastHermesCallMs = Date.now();
 
-        // Respond immediately — tokens arrive via SSE prompt_token events
-        send(res, 200, { queued: true, request_id: requestId });
-
-        let stderr = '';
+        let responded = false;
+        let stderr    = '';
 
         // 90-second hard timeout — kills child and signals done to SSE clients
         const HERMES_TIMEOUT_MS = 90_000;
         const hermesTimer = setTimeout(() => {
+          if (responded) return;
+          responded = true;
           child.kill();
           broadcast('prompt_token', { request_id: requestId, token: '', done: true, error: 'timeout' });
+          send(res, 504, { error: 'hermes timeout' });
         }, HERMES_TIMEOUT_MS);
 
         child.stdout.on('data', (chunk) => {
-          // Strip Hermes internal warning lines (⚠ …) that bleed onto stdout despite -Q
-          const text = chunk.toString('utf8').replace(/^⚠[^\n]*\n?/gm, '');
-          if (text) broadcast('prompt_token', { request_id: requestId, token: text, done: false });
+          broadcast('prompt_token', { request_id: requestId, token: chunk.toString('utf8'), done: false });
         });
 
         child.stderr.on('data', (d) => { stderr += d.toString(); });
 
         child.on('close', (code) => {
           clearTimeout(hermesTimer);
+          if (responded) return;
+          responded = true;
           if (code === 0) {
             broadcast('prompt_token', { request_id: requestId, token: '', done: true });
+            send(res, 200, { queued: true, request_id: requestId });
           } else {
             broadcast('prompt_token', { request_id: requestId, token: '', done: true, error: `hermes exit ${code}` });
+            send(res, 500, { error: `hermes exited with code ${code}`, stderr: stderr.slice(-500) });
           }
         });
 
         child.on('error', (err) => {
           clearTimeout(hermesTimer);
+          if (responded) return;
+          responded = true;
           broadcast('prompt_token', { request_id: requestId, token: '', done: true, error: err.message });
+          send(res, 500, { error: err.message });
         });
 
-        return;
+        return; // Response handled in close/error callbacks
       }
     }
 

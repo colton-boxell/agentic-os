@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 7 of 38):
+- /opt/data/agentic-os-root/workspace/research_synthesis/marketing/analytics/sales.json
+- /opt/data/agentic-os-root/workspace/research_synthesis/product/ai_workforce_content.json
+- /opt/data/agentic-os-root/workspace/research_synthesis/product/process_summary_content.json
+- /opt/data/agentic-os-root/workspace/research_synthesis/tests/test_council.py
+- /opt/data/agentic-os-root/workspace/research_synthesis/tools/ai_organizational_readiness_content.json
+- /opt/data/agentic-os-root/workspace/research_synthesis/tools/build_content_json.py
+- /opt/data/agentic-os-root/workspace/research_synthesis/tools/build_process_summary_json.py
+- /opt/data/agentic-os-root/workspace/research_synthesis/tools/council.py
+- /opt/data/agentic-os-root/workspace/research_synthesis/tools/import_cookies.py
+- /opt/data/agentic-os-root/workspace/research_synthesis/tools/jagged_frontier_fig.py
+- /opt/data/agentic-os-root/workspace/research_synthesis/tools/payhip_analytics.py
+- /opt/data/agentic-os-root/workspace/research_synthesis/tools/payhip_ga4.py
+- /opt/data/agentic-os-root/workspace/research_synthesis/tools/payhip_webhook.py
+- /opt/data/agentic-os-root/workspace/research_synthesis/tools/render_pdf.py
+- /opt/data/agentic-os-root/workspace/sales/agents/campaigns/invoke.sh
+- /opt/data/agentic-os-root/workspace/sales/agents/prospector/invoke.sh
+- /opt/data/agentic-os-root/workspace/sales/agents/scout/invoke.sh
+- /opt/data/agentic-os-root/workspace/sales/agents/seo/invoke.sh
+- /opt/data/agentic-os-root/workspace/sales/schemas/campaign_brief.json
+- /opt/data/agentic-os-root/workspace/sales/schemas/lead.json
+- /opt/data/agentic-os-root/workspace/sales/schemas/opportunity.json
+- /opt/data/agentic-os-root/workspace/sales/scripts/handoff.sh
+- /opt/data/agentic-os-root/workspace/sales/scripts/rank_opportunities.py
+- /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh
+- /opt/data/agentic-os-root/workspace/scripts/bridge_watchdog.sh
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_07.json

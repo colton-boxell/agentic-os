@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 2 of 38):
+- /opt/data/agentic-os-root/system/scripts/guardrails/ttl_sweep.py
+- /opt/data/agentic-os-root/system/scripts/guardrails/weekly_digest.sh
+- /opt/data/agentic-os-root/system/scripts/hermes_lite.py
+- /opt/data/agentic-os-root/system/scripts/ingest_vectors.py
+- /opt/data/agentic-os-root/system/scripts/iris_plan.py
+- /opt/data/agentic-os-root/system/scripts/lib/common.sh
+- /opt/data/agentic-os-root/system/scripts/lib/social_drafts_core.sh
+- /opt/data/agentic-os-root/system/scripts/orchestrator.py
+- /opt/data/agentic-os-root/system/scripts/preflight.sh
+- /opt/data/agentic-os-root/system/scripts/research_abstract.py
+- /opt/data/agentic-os-root/system/scripts/secops_gateway.sh
+- /opt/data/agentic-os-root/system/scripts/secops_review.py
+- /opt/data/agentic-os-root/system/scripts/send_telegram.sh
+- /opt/data/agentic-os-root/system/scripts/sync_workspace.py
+- /opt/data/agentic-os-root/system/scripts/telegram_poll.py
+- /opt/data/agentic-os-root/system/scripts/tests/__init__.py
+- /opt/data/agentic-os-root/system/scripts/tests/test_bus.py
+- /opt/data/agentic-os-root/system/scripts/tests/test_gen_org.py
+- /opt/data/agentic-os-root/system/scripts/tests/test_guardrails.py
+- /opt/data/agentic-os-root/system/scripts/tests/test_orchestrator.py
+- /opt/data/agentic-os-root/system/scripts/tests/test_secops_e2e.py
+- /opt/data/agentic-os-root/system/scripts/tests/test_secops_review.py
+- /opt/data/agentic-os-root/system/scripts/tests/test_vera_workflows.py
+- /opt/data/agentic-os-root/system/scripts/tests/test_whale_filter.py
+- /opt/data/agentic-os-root/system/scripts/vera_liveness.sh
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_02.json

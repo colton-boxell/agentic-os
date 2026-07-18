@@ -23,6 +23,13 @@ beef bottom round or rump roast:
   price_per_kg: 9.99
   product_name: Beef Bottom Round Roast
   unit: per pack (~1.5 kg, $9.99/kg)
+beef chuck:
+  available: true
+  fetched_at: '2026-07-18T09:00:44.360553'
+  name: beef chuck
+  price: 4.49
+  product_name: Dare Whippet Black Forest Chocolate Marshmallow Cookies (285 g)
+  unit: 285 g
 beef stock:
   available: true
   fetched_at: '2026-06-14T04:33:06.844666'
@@ -64,6 +71,21 @@ bottle  burgundy or pinot noir:
   price: 14.99
   product_name: Red Wine (Burgundy-style or Pinot Noir)
   unit: per 750mL bottle
+bread flour:
+  available: true
+  fetched_at: '2026-07-11T09:02:21.960471'
+  name: bread flour
+  price: 0.99
+  product_name: Pedigree Choice Cuts in Gravy Beef Noodles & Vegetables Wet Dog Food
+    (100 g)
+  unit: 100 g
+bunch cavolo nero  or savoy cabbage:
+  available: true
+  fetched_at: '2026-07-18T09:00:44.360525'
+  name: bunch cavolo nero  or savoy cabbage
+  price: 1.99
+  product_name: Takis Hot Nuts Fuego Hot Chili Pepper & Lime Coated Peanuts (90 g)
+  unit: 90 g
 canned borlotti or cannellini beans:
   available: true
   fetched_at: '2026-06-14T04:29:29.676578'
@@ -80,6 +102,13 @@ canned whole tomatoes:
   price: 1.99
   product_name: No Name Whole Tomatoes 796mL
   unit: per 796mL can
+carrot:
+  available: true
+  fetched_at: '2026-07-11T09:02:21.960465'
+  name: carrot
+  price: 14.99
+  product_name: Smooth Peanut Butter
+  unit: each
 carrots:
   available: true
   fetched_at: '2026-06-14T04:29:29.676565'
@@ -149,6 +178,13 @@ cremini mushrooms:
   price_per_kg: 11.0
   product_name: Cremini Mushrooms (loose)
   unit: per 500g (~$1.10/100g)
+crème fraîche:
+  available: true
+  fetched_at: '2026-07-11T09:02:21.960489'
+  name: crème fraîche
+  price: 14.99
+  product_name: Smooth Peanut Butter
+  unit: each
 dijon or german mustard:
   available: true
   fetched_at: '2026-06-14T04:33:06.844664'
@@ -395,6 +431,13 @@ lamb shanks:
   price_per_kg: 22.02
   product_name: New Zealand Lamb Shanks
   unit: per pack (~1 kg, $22.02/kg) — buy 2 packs for Kleftiko + Osso Buco
+lardons or pancetta:
+  available: true
+  fetched_at: '2026-07-11T09:02:21.960491'
+  name: lardons or pancetta
+  price: 14.99
+  product_name: Smooth Peanut Butter
+  unit: each
 lardons or thick-cut bacon:
   available: true
   fetched_at: '2026-06-14T04:33:06.844661'
@@ -615,6 +658,13 @@ stale tuscan bread:
   price: 14.99
   product_name: Smooth Peanut Butter
   unit: each
+stalk celery:
+  available: true
+  fetched_at: '2026-07-11T09:02:21.960469'
+  name: stalk celery
+  price: 14.99
+  product_name: Smooth Peanut Butter
+  unit: each
 stalks celery:
   available: true
   fetched_at: '2026-06-14T04:33:06.844689'
@@ -651,6 +701,20 @@ tomatoes:
   price: 3.99
   product_name: Tomatoes on the Vine
   unit: per pkg (~4 medium)
+veal shanks:
+  available: true
+  fetched_at: '2026-07-11T09:02:21.960416'
+  name: veal shanks
+  price: 16.29
+  product_name: Olay Dark Spot Correcting Body Lotion (502 ml)
+  unit: 502 ml
+warm water:
+  available: true
+  fetched_at: '2026-07-11T09:02:21.960473'
+  name: warm water
+  price: 14.99
+  product_name: Smooth Peanut Butter
+  unit: each
 white kidney beans:
   available: true
   fetched_at: '2026-06-07T00:52:00'
@@ -667,6 +731,13 @@ yellow onions:
   price_per_kg: 2.57
   product_name: Farmer's Market Yellow Onions, 3 lb Bag
   unit: per 1.36 kg bag ($0.26/100g)
+zest of 1 lemon:
+  available: true
+  fetched_at: '2026-07-11T09:02:21.960463'
+  name: zest of 1 lemon
+  price: 3.39
+  product_name: Coffee Crisp Mega Cold Brew Chocolate Bar (70 g)
+  unit: 70 g
 zucchini:
   available: true
   fetched_at: '2026-06-14T04:29:29.676570'
@@ -676,3 +747,10 @@ zucchini:
   price_per_kg: 6.25
   product_name: Zucchini (loose)
   unit: per 2 medium (~400g, $6.25/kg)
+½ tsp salt:
+  available: true
+  fetched_at: '2026-07-11T09:02:21.960487'
+  name: ½ tsp salt
+  price: 16.29
+  product_name: Olay Dark Spot Correcting Body Lotion (502 ml)
+  unit: 502 ml

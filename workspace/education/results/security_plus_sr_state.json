@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "cards": {
+    "gsc_004": {
+      "easiness": 1.96,
+      "interval": 1,
+      "reps": 0,
+      "next_review": "2026-07-18"
+    },
+    "so_004": {
+      "easiness": 2.5,
+      "interval": 1,
+      "reps": 1,
+      "next_review": "2026-07-18"
+    },
+    "so_002": {
+      "easiness": 1.96,
+      "interval": 1,
+      "reps": 0,
+      "next_review": "2026-07-18"
+    },
+    "spm_002": {
+      "easiness": 1.96,
+      "interval": 1,
+      "reps": 0,
+      "next_review": "2026-07-18"
+    },
+    "tvm_005": {
+      "easiness": 2.5,
+      "interval": 1,
+      "reps": 1,
+      "next_review": "2026-07-18"
+    },
+    "gsc_002": {
+      "easiness": 2.5,
+      "interval": 1,
+      "reps": 1,
+      "next_review": "2026-07-18"
+    },
+    "gsc_003": {
+      "easiness": 2.5,
+      "interval": 1,
+      "reps": 1,
+      "next_review": "2026-07-18"
+    },
+    "sa_004": {
+      "easiness": 2.5,
+      "interval": 1,
+      "reps": 1,
+      "next_review": "2026-07-18"
+    },
+    "sa_003": {
+      "easiness": 1.96,
+      "interval": 1,
+      "reps": 0,
+      "next_review": "2026-07-18"
+    },
+    "spm_001": {
+      "easiness": 2.5,
+      "interval": 1,
+      "reps": 1,
+      "next_review": "2026-07-18"
+    },
+    "sa_001": {
+      "easiness": 2.5,
+      "interval": 1,
+      "reps": 1,
+      "next_review": "2026-07-18"
+    },
+    "tvm_001": {
+      "easiness": 1.96,
+      "interval": 1,
+      "reps": 0,
+      "next_review": "2026-07-18"
+    },
+    "so_001": {
+      "easiness": 2.5,
+      "interval": 1,
+      "reps": 1,
+      "next_review": "2026-07-18"
+    },
+    "sa_002": {
+      "easiness": 1.96,
+      "interval": 1,
+      "reps": 0,
+      "next_review": "2026-07-18"
+    },
+    "spm_004": {
+      "easiness": 2.5,
+      "interval": 1,
+      "reps": 1,
+      "next_review": "2026-07-18"
+    },
+    "so_005": {
+      "easiness": 2.5,
+      "interval": 1,
+      "reps": 1,
+      "next_review": "2026-07-18"
+    },
+    "so_003": {
+      "easiness": 2.5,
+      "interval": 1,
+      "reps": 1,
+      "next_review": "2026-07-18"
+    },
+    "tvm_004": {
+      "easiness": 2.5,
+      "interval": 1,
+      "reps": 1,
+      "next_review": "2026-07-18"
+    },
+    "gsc_001": {
+      "easiness": 1.96,
+      "interval": 1,
+      "reps": 0,
+      "next_review": "2026-07-18"
+    },
+    "spm_003": {
+      "easiness": 2.5,
+      "interval": 1,
+      "reps": 1,
+      "next_review": "2026-07-18"
+    },
+    "tvm_002": {
+      "easiness": 2.5,
+      "interval": 1,
+      "reps": 1,
+      "next_review": "2026-07-18"
+    },
+    "tvm_003": {
+      "easiness": 2.5,
+      "interval": 1,
+      "reps": 1,
+      "next_review": "2026-07-18"
+    }
+  }
+}

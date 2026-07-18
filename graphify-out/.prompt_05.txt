@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 5 of 38):
+- /opt/data/agentic-os-root/workspace/education/score_exam.py
+- /opt/data/agentic-os-root/workspace/education/security_plus/exams/weekly/Security_Drill_2026-W28_manifest.json
+- /opt/data/agentic-os-root/workspace/education/security_plus/test_bank.json
+- /opt/data/agentic-os-root/workspace/education/tests/__init__.py
+- /opt/data/agentic-os-root/workspace/education/tests/test_exam_engine.py
+- /opt/data/agentic-os-root/workspace/grocery_planning/scripts/generate_plan.py
+- /opt/data/agentic-os-root/workspace/grocery_planning/scripts/pc_express.py
+- /opt/data/agentic-os-root/workspace/martial_arts/Online Courses/course_outline.json
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/kanban_state.json
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/package.json
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/postcss.config.js
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/server/agentic-bridge.mjs
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/server/frontend-server.mjs
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/server/kanban.mjs
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/src/App.tsx
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/ambient/ReactiveField.tsx
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/canvas/AutomationCanvas.tsx
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/canvas/GlassNode.tsx
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/career/CareerPanel.tsx
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/command/CommandVeil.tsx
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/hub/LiquidCore.tsx
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/hub/NeuralHub.tsx
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/kanban/KanbanBoard.tsx
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/primitives/GlassPanel.tsx
+- /opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/primitives/StatusDot.tsx
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_05.json

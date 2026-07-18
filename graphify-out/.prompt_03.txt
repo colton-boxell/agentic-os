@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 3 of 38):
+- /opt/data/agentic-os-root/system/scripts/vera_workflows.py
+- /opt/data/agentic-os-root/system/vera/brief_flags.json
+- /opt/data/agentic-os-root/system/vera/state.json
+- /opt/data/agentic-os-root/tests/iris/test_iris_plan.py
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/action_todos.json
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/forecast_output.json
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/output/pipeline_output.json
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/run_pipeline.sh
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/scripts/budget.py
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/scripts/categorize.py
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/scripts/check_raw_and_run.sh
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/scripts/decide.py
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/scripts/forecast.py
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/scripts/ingest.py
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/scripts/ingest_test.py
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/scripts/pipeline.py
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/scripts/report.py
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/scripts/send_telegram.sh
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/scripts/watch.py
+- /opt/data/agentic-os-root/workspace/career/scripts/compile_context.sh
+- /opt/data/agentic-os-root/workspace/career/scripts/roadmap_status.py
+- /opt/data/agentic-os-root/workspace/career/scripts/tests/__init__.py
+- /opt/data/agentic-os-root/workspace/career/scripts/tests/test_roadmap_status.py
+- /opt/data/agentic-os-root/workspace/cto_new/kit/system/bus/example.agent/inbox/20260708T2317000600-smoke-test-001.json
+- /opt/data/agentic-os-root/workspace/cto_new/kit/system/bus/schema.json
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_03.json

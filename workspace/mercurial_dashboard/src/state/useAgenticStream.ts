@@ -67,6 +67,7 @@ export function useAgenticStream() {
     es.addEventListener('prompt_token', (e) => {
       const d = JSON.parse((e as MessageEvent).data);
       if (d.done) {
+        if (d.error) appendPromptToken(d.request_id, d.error);
         markStreamDone(d.request_id);
         return;
       }

@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 26 of 38):
+- /opt/data/agentic-os-root/workspace/network_coordinator/SOUL.md
+- /opt/data/agentic-os-root/workspace/network_coordinator/TODO.md
+- /opt/data/agentic-os-root/workspace/orchestrator/GOALS.md
+- /opt/data/agentic-os-root/workspace/orchestrator/MEMORY.md
+- /opt/data/agentic-os-root/workspace/orchestrator/PROJECT.yaml
+- /opt/data/agentic-os-root/workspace/orchestrator/SOUL.md
+- /opt/data/agentic-os-root/workspace/orchestrator/TODO.md
+- /opt/data/agentic-os-root/workspace/orchestrator/iris/SOUL.md
+- /opt/data/agentic-os-root/workspace/petty_cash/GOALS.md
+- /opt/data/agentic-os-root/workspace/petty_cash/PROJECT.yaml
+- /opt/data/agentic-os-root/workspace/petty_cash/SOUL.md
+- /opt/data/agentic-os-root/workspace/petty_cash/TODO.md
+- /opt/data/agentic-os-root/workspace/research_synthesis/FUTURE_TOPICS.md
+- /opt/data/agentic-os-root/workspace/research_synthesis/GOALS.md
+- /opt/data/agentic-os-root/workspace/research_synthesis/PROJECT.yaml
+- /opt/data/agentic-os-root/workspace/research_synthesis/SOUL.md
+- /opt/data/agentic-os-root/workspace/research_synthesis/TODO.md
+- /opt/data/agentic-os-root/workspace/research_synthesis/content_strategy.md
+- /opt/data/agentic-os-root/workspace/research_synthesis/docs/superpowers/plans/2026-06-25-research-council.md
+- /opt/data/agentic-os-root/workspace/research_synthesis/docs/superpowers/specs/2026-06-25-research-council-design.md
+- /opt/data/agentic-os-root/workspace/research_synthesis/finance/SOUL.md
+- /opt/data/agentic-os-root/workspace/research_synthesis/marketing/SOUL.md
+- /opt/data/agentic-os-root/workspace/research_synthesis/marketing/analytics/ga4_latest.md
+- /opt/data/agentic-os-root/workspace/research_synthesis/marketing/analytics/latest.md
+- /opt/data/agentic-os-root/workspace/research_synthesis/marketing/social_media/SOUL.md
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_26.json

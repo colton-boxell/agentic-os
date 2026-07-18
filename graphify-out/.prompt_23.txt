@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 23 of 38):
+- /opt/data/agentic-os-root/workspace/cuisine/german/sauerbraten.md
+- /opt/data/agentic-os-root/workspace/cuisine/german/schweinshaxe.md
+- /opt/data/agentic-os-root/workspace/cuisine/greek/avgolemono.md
+- /opt/data/agentic-os-root/workspace/cuisine/greek/gemista.md
+- /opt/data/agentic-os-root/workspace/cuisine/greek/kleftiko.md
+- /opt/data/agentic-os-root/workspace/cuisine/greek/moussaka.md
+- /opt/data/agentic-os-root/workspace/cuisine/greek/spanakopita.md
+- /opt/data/agentic-os-root/workspace/cuisine/index.md
+- /opt/data/agentic-os-root/workspace/cuisine/italian/cacio_e_pepe.md
+- /opt/data/agentic-os-root/workspace/cuisine/italian/osso_buco.md
+- /opt/data/agentic-os-root/workspace/cuisine/italian/pasta_e_fagioli.md
+- /opt/data/agentic-os-root/workspace/cuisine/italian/ribollita.md
+- /opt/data/agentic-os-root/workspace/cuisine/italian/saltimbocca.md
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/exams/AIT_A03C0304_Practice_Final_exam.txt
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/exams/AIT_A03C0304_Practice_Final_key.txt
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/exams/Practice_Exam_1_exam.txt
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/exams/Practice_Exam_1_key.txt
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/rotating-machines-lab.html
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/weights.yaml
+- /opt/data/agentic-os-root/workspace/education/GOALS.md
+- /opt/data/agentic-os-root/workspace/education/PROJECT.yaml
+- /opt/data/agentic-os-root/workspace/education/TODO.md
+- /opt/data/agentic-os-root/workspace/education/red_seal/README.md
+- /opt/data/agentic-os-root/workspace/engineering/GOALS.md
+- /opt/data/agentic-os-root/workspace/engineering/PROJECT.yaml
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_23.json

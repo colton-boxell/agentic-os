@@ -1,4 +1,4 @@
-## Compiled: 2026-07-10 08:00
+## Compiled: 2026-07-18 08:00
 
 --- PRIYA'S SOUL (operating principles) ---
 # Priya Sharma — Market Intelligence

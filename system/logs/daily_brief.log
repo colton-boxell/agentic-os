@@ -308,3 +308,91 @@
 [daily_brief] Model google/gemini-2.5-flash succeeded
 [daily_brief] Message generated (1227 chars)
 [daily_brief] Sent to Telegram OK
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Sat Jul 11 06:00:01 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] OK: Career data for 2026-07-10 found
+[preflight:daily_brief] OK: Meal plan for W28 found
+[preflight:daily_brief] OK: Disk space OK (161743MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-07-11 (Saturday), career data from 2026-07-10
+[daily_brief] Training resolved: Phase: GPP (Week 2 — Saturday Jul 11)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief for 2026-07-10 (18 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Storefront opportunity loaded (age: 511146s)
+[daily_brief] No social post scheduled for 2026-07-11
+[daily_brief] Calling hermes with google/gemini-2.5-flash...
+[daily_brief] Model google/gemini-2.5-flash succeeded
+[daily_brief] Message generated (1320 chars)
+[daily_brief] Sent to Telegram OK
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Sun Jul 12 06:00:01 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] OK: Career data for 2026-07-11 found
+[preflight:daily_brief] OK: Meal plan for W28 found
+[preflight:daily_brief] OK: Disk space OK (161812MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-07-12 (Sunday), career data from 2026-07-11
+[daily_brief] Training resolved: Phase: GPP (Week 2 — Sunday Jul 12)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief for 2026-07-11 (19 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Storefront opportunity loaded (age: 597545s)
+[daily_brief] No social post scheduled for 2026-07-12
+[daily_brief] Calling hermes with google/gemini-2.5-flash...
+[daily_brief] Model google/gemini-2.5-flash succeeded
+[daily_brief] Message generated (1227 chars)
+[daily_brief] Sent to Telegram OK
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Mon Jul 13 06:00:01 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] OK: Career data for 2026-07-12 found
+[preflight:daily_brief] OK: Meal plan for W29 found
+[preflight:daily_brief] OK: Disk space OK (161738MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-07-13 (Monday), career data from 2026-07-12
+[daily_brief] Training resolved: Phase: GPP (Week 3 — Monday Jul 13)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief for 2026-07-12 (19 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Storefront opportunity loaded (age: 79133s)
+[daily_brief] No social post scheduled for 2026-07-13
+[daily_brief] Credential roadmap section generated
+[daily_brief] Calling hermes with google/gemini-2.5-flash...
+[daily_brief] Model google/gemini-2.5-flash succeeded
+[daily_brief] Message generated (1602 chars)
+[daily_brief] Sent to Telegram OK
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Fri Jul 17 15:59:13 MDT 2026
+[preflight:daily_brief] OK: Vector index is 1 days old
+[preflight:daily_brief] WARN: No dated career file for 2026-07-16 — will use top_roles_today.md fallback
+[preflight:daily_brief] OK: Meal plan for W29 found
+[preflight:daily_brief] OK: Disk space OK (161010MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-07-17 (Friday), career data from 2026-07-16
+[daily_brief] Training resolved: Phase: GPP (Week 3 — Friday Jul 17)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief (today fallback, 21 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Storefront opportunity loaded (age: 168719s)
+[daily_brief] No social post scheduled for 2026-07-17
+[daily_brief] Credential roadmap section generated
+[daily_brief] Calling hermes with google/gemini-2.5-flash...
+[daily_brief] Model google/gemini-2.5-flash succeeded
+[daily_brief] Message generated (1601 chars)
+[daily_brief] Sent to Telegram OK
+[preflight:daily_brief] Running pre-flight checks for daily_brief at Sat Jul 18 06:00:01 MDT 2026
+[preflight:daily_brief] OK: Vector index is 0 days old
+[preflight:daily_brief] OK: Career data for 2026-07-17 found
+[preflight:daily_brief] OK: Meal plan for W29 found
+[preflight:daily_brief] OK: Disk space OK (160990MB free)
+[preflight:daily_brief] Pre-flight complete — proceeding
+[daily_brief] Running for 2026-07-18 (Saturday), career data from 2026-07-17
+[daily_brief] Training resolved: Phase: GPP (Week 3 — Saturday Jul 18)
+[daily_brief] Cross-agent context: 12 lines from vector index
+[daily_brief] Career: Jordan brief for 2026-07-17 (20 lines)
+[daily_brief] Trading snapshot fetched
+[daily_brief] Storefront opportunity loaded (age: 219167s)
+[daily_brief] No social post scheduled for 2026-07-18
+[daily_brief] Credential roadmap section generated
+[daily_brief] Calling hermes with google/gemini-2.5-flash...
+[daily_brief] Model google/gemini-2.5-flash succeeded
+[daily_brief] Message generated (1421 chars)
+[daily_brief] Sent to Telegram OK

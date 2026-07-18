@@ -1,0 +1,25 @@
+/opt/data/agentic-os-root/workspace/education/score_exam.py
+/opt/data/agentic-os-root/workspace/education/security_plus/exams/weekly/Security_Drill_2026-W28_manifest.json
+/opt/data/agentic-os-root/workspace/education/security_plus/test_bank.json
+/opt/data/agentic-os-root/workspace/education/tests/__init__.py
+/opt/data/agentic-os-root/workspace/education/tests/test_exam_engine.py
+/opt/data/agentic-os-root/workspace/grocery_planning/scripts/generate_plan.py
+/opt/data/agentic-os-root/workspace/grocery_planning/scripts/pc_express.py
+/opt/data/agentic-os-root/workspace/martial_arts/Online Courses/course_outline.json
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/kanban_state.json
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/package.json
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/postcss.config.js
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/server/agentic-bridge.mjs
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/server/frontend-server.mjs
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/server/kanban.mjs
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/src/App.tsx
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/ambient/ReactiveField.tsx
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/canvas/AutomationCanvas.tsx
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/canvas/GlassNode.tsx
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/career/CareerPanel.tsx
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/command/CommandVeil.tsx
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/hub/LiquidCore.tsx
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/hub/NeuralHub.tsx
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/kanban/KanbanBoard.tsx
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/primitives/GlassPanel.tsx
+/opt/data/agentic-os-root/workspace/mercurial_dashboard/src/components/primitives/StatusDot.tsx

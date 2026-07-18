@@ -357,3 +357,81 @@
 [2026-07-10 20:40:30] [INFO] memory stub written: /opt/data/agentic-os-root/memory/agents/sales.md
 [2026-07-10 20:40:30] [INFO] SUMMARY: 1 data dirs created, 4 agents registered, 8 manifest entries added, 1 memory stubs, 0 pending, 0 errors
 [2026-07-10 20:40:30] [INFO] === sync_workspace end ===
+[2026-07-10 21:30:01] [INFO] === sync_workspace start ===
+[2026-07-10 21:30:01] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-10 21:30:01] [INFO] === sync_workspace end ===
+[2026-07-10 21:30:01] [INFO] === sync_workspace start ===
+[2026-07-10 21:30:01] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-10 21:30:01] [INFO] === sync_workspace end ===
+[2026-07-11 21:30:01] [INFO] === sync_workspace start ===
+[2026-07-11 21:30:01] [INFO] data dir created: /opt/data/agentic-os-root/data/data/secops/
+[2026-07-11 21:30:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/secops_lead.yaml
+[2026-07-11 21:30:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/secops_injection.yaml
+[2026-07-11 21:30:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/secops_exfil.yaml
+[2026-07-11 21:30:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/secops_blast.yaml
+[2026-07-11 21:30:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/secops_anomaly.yaml
+[2026-07-11 21:30:01] [INFO] manifest: added agent secops.lead
+[2026-07-11 21:30:01] [INFO] manifest: added agent secops.injection
+[2026-07-11 21:30:01] [INFO] manifest: added agent secops.exfil
+[2026-07-11 21:30:01] [INFO] manifest: added agent secops.blast
+[2026-07-11 21:30:01] [INFO] manifest: added agent secops.anomaly
+[2026-07-11 21:30:01] [INFO] manifest: added data_domain data/secops/
+[2026-07-11 21:30:01] [INFO] manifest written: /opt/data/agentic-os-root/system/manifest.json
+[2026-07-11 21:30:01] [INFO] memory stub written: /opt/data/agentic-os-root/memory/agents/secops.md
+[2026-07-11 21:30:01] [INFO] SUMMARY: 1 data dirs created, 5 agents registered, 6 manifest entries added, 1 memory stubs, 0 pending, 0 errors
+[2026-07-11 21:30:01] [INFO] === sync_workspace end ===
+[2026-07-11 21:30:01] [INFO] === sync_workspace start ===
+[2026-07-11 21:30:01] [INFO] data dir created: /opt/data/agentic-os-root/data/data/secops/
+[2026-07-11 21:30:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/secops_lead.yaml
+[2026-07-11 21:30:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/secops_injection.yaml
+[2026-07-11 21:30:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/secops_exfil.yaml
+[2026-07-11 21:30:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/secops_blast.yaml
+[2026-07-11 21:30:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/secops_anomaly.yaml
+[2026-07-11 21:30:01] [INFO] manifest: added agent secops.lead
+[2026-07-11 21:30:01] [INFO] manifest: added agent secops.injection
+[2026-07-11 21:30:01] [INFO] manifest: added agent secops.exfil
+[2026-07-11 21:30:01] [INFO] manifest: added agent secops.blast
+[2026-07-11 21:30:01] [INFO] manifest: added agent secops.anomaly
+[2026-07-11 21:30:01] [INFO] manifest: added data_domain data/secops/
+[2026-07-11 21:30:01] [INFO] manifest written: /opt/data/agentic-os-root/system/manifest.json
+[2026-07-11 21:30:01] [INFO] memory stub written: /opt/data/agentic-os-root/memory/agents/secops.md
+[2026-07-11 21:30:01] [INFO] SUMMARY: 1 data dirs created, 5 agents registered, 6 manifest entries added, 1 memory stubs, 0 pending, 0 errors
+[2026-07-11 21:30:01] [INFO] === sync_workspace end ===
+[2026-07-11 21:51:15] [INFO] === sync_workspace start ===
+[2026-07-11 21:51:15] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-11 21:51:15] [INFO] === sync_workspace end ===
+[2026-07-12 21:30:01] [INFO] === sync_workspace start ===
+[2026-07-12 21:30:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/education_drill.yaml
+[2026-07-12 21:30:01] [INFO] manifest: added agent education.drill
+[2026-07-12 21:30:01] [INFO] manifest written: /opt/data/agentic-os-root/system/manifest.json
+[2026-07-12 21:30:01] [INFO] SUMMARY: 0 data dirs created, 1 agents registered, 1 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-12 21:30:01] [INFO] === sync_workspace end ===
+[2026-07-12 21:30:01] [INFO] === sync_workspace start ===
+[2026-07-12 21:30:01] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/education_drill.yaml
+[2026-07-12 21:30:01] [INFO] manifest: added agent education.drill
+[2026-07-12 21:30:01] [INFO] manifest written: /opt/data/agentic-os-root/system/manifest.json
+[2026-07-12 21:30:01] [INFO] SUMMARY: 0 data dirs created, 1 agents registered, 1 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-12 21:30:01] [INFO] === sync_workspace end ===
+[2026-07-13 21:30:01] [INFO] === sync_workspace start ===
+[2026-07-13 21:30:02] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-13 21:30:02] [INFO] === sync_workspace end ===
+[2026-07-13 21:30:01] [INFO] === sync_workspace start ===
+[2026-07-13 21:30:02] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-13 21:30:02] [INFO] === sync_workspace end ===
+[2026-07-17 16:12:13] [INFO] === sync_workspace start ===
+[2026-07-17 16:12:13] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/contracting_scanner.yaml
+[2026-07-17 16:12:13] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/contracting_dispatcher.yaml
+[2026-07-17 16:12:13] [INFO] agent yaml written: /opt/data/agentic-os-root/agents/contracting_rainmaker.yaml
+[2026-07-17 16:12:13] [INFO] manifest: added agent contracting.scanner
+[2026-07-17 16:12:13] [INFO] manifest: added agent contracting.dispatcher
+[2026-07-17 16:12:13] [INFO] manifest: added agent contracting.rainmaker
+[2026-07-17 16:12:13] [INFO] manifest: added data_domain contracting
+[2026-07-17 16:12:13] [INFO] manifest written: /opt/data/agentic-os-root/system/manifest.json
+[2026-07-17 16:12:13] [INFO] SUMMARY: 0 data dirs created, 3 agents registered, 4 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-17 16:12:13] [INFO] === sync_workspace end ===
+[2026-07-17 21:30:01] [INFO] === sync_workspace start ===
+[2026-07-17 21:30:01] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-17 21:30:01] [INFO] === sync_workspace end ===
+[2026-07-17 21:30:01] [INFO] === sync_workspace start ===
+[2026-07-17 21:30:01] [INFO] SUMMARY: 0 data dirs created, 0 agents registered, 0 manifest entries added, 0 memory stubs, 0 pending, 0 errors
+[2026-07-17 21:30:01] [INFO] === sync_workspace end ===

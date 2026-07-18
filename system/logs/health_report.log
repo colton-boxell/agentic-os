@@ -94,3 +94,43 @@
 [health_report] Running health check for 2026-07-09
 [health_report] Health report sent to Telegram OK
 [health_report] Nightly health report complete for 2026-07-09
+[preflight:system_health_report] Running pre-flight checks for system_health_report at Fri Jul 10 22:30:02 MDT 2026
+[preflight:system_health_report] OK: Vector index is 0 days old
+[preflight:system_health_report] OK: No specific preconditions for system_health_report
+[preflight:system_health_report] OK: Disk space OK (161744MB free)
+[preflight:system_health_report] Pre-flight complete — proceeding
+[health_report] Running health check for 2026-07-10
+[health_report] Health report sent to Telegram OK
+[health_report] Nightly health report complete for 2026-07-10
+[preflight:system_health_report] Running pre-flight checks for system_health_report at Sat Jul 11 22:30:01 MDT 2026
+[preflight:system_health_report] OK: Vector index is 0 days old
+[preflight:system_health_report] OK: No specific preconditions for system_health_report
+[preflight:system_health_report] OK: Disk space OK (161814MB free)
+[preflight:system_health_report] Pre-flight complete — proceeding
+[health_report] Running health check for 2026-07-11
+[health_report] Health report sent to Telegram OK
+[health_report] Nightly health report complete for 2026-07-11
+[preflight:system_health_report] Running pre-flight checks for system_health_report at Sun Jul 12 22:30:01 MDT 2026
+[preflight:system_health_report] OK: Vector index is 0 days old
+[preflight:system_health_report] OK: No specific preconditions for system_health_report
+[preflight:system_health_report] OK: Disk space OK (161740MB free)
+[preflight:system_health_report] Pre-flight complete — proceeding
+[health_report] Running health check for 2026-07-12
+[health_report] Health report sent to Telegram OK
+[health_report] Nightly health report complete for 2026-07-12
+[preflight:system_health_report] Running pre-flight checks for system_health_report at Mon Jul 13 22:30:01 MDT 2026
+[preflight:system_health_report] OK: Vector index is 0 days old
+[preflight:system_health_report] OK: No specific preconditions for system_health_report
+[preflight:system_health_report] OK: Disk space OK (161576MB free)
+[preflight:system_health_report] Pre-flight complete — proceeding
+[health_report] Running health check for 2026-07-13
+[health_report] Health report sent to Telegram OK
+[health_report] Nightly health report complete for 2026-07-13
+[preflight:system_health_report] Running pre-flight checks for system_health_report at Fri Jul 17 22:30:01 MDT 2026
+[preflight:system_health_report] OK: Vector index is 0 days old
+[preflight:system_health_report] OK: No specific preconditions for system_health_report
+[preflight:system_health_report] OK: Disk space OK (160991MB free)
+[preflight:system_health_report] Pre-flight complete — proceeding
+[health_report] Running health check for 2026-07-17
+[health_report] Health report sent to Telegram OK
+[health_report] Nightly health report complete for 2026-07-17

@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 10 of 38):
+- /opt/data/agentic-os-root/.superpowers/sdd/task-10-report.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-11-brief.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-11-report.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-2-brief.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-2-report.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-3-brief.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-3-report.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-4-brief.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-4-report.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-5-brief.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-5-report.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-6-brief.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-6-report.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-7-brief.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-7-report.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-8-brief.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-8-report.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-9-brief.md
+- /opt/data/agentic-os-root/.superpowers/sdd/task-9-report.md
+- /opt/data/agentic-os-root/GOAL.md
+- /opt/data/agentic-os-root/GOALS.md
+- /opt/data/agentic-os-root/ORG.md
+- /opt/data/agentic-os-root/agents/career_dana.yaml
+- /opt/data/agentic-os-root/agents/career_jordan.yaml
+- /opt/data/agentic-os-root/agents/career_marcus.yaml
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_10.json

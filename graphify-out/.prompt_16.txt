@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 16 of 38):
+- /opt/data/agentic-os-root/memory/agents/trading.md
+- /opt/data/agentic-os-root/memory/agents/trading.quant.learnings.md
+- /opt/data/agentic-os-root/memory/agents/trading.quant.md
+- /opt/data/agentic-os-root/memory/agents/trading.risk.learnings.md
+- /opt/data/agentic-os-root/memory/agents/trading.risk.md
+- /opt/data/agentic-os-root/memory/agents/trading.scanner.learnings.md
+- /opt/data/agentic-os-root/memory/agents/trading.scanner.md
+- /opt/data/agentic-os-root/memory/agents/trading.strategies.lessons.md
+- /opt/data/agentic-os-root/memory/agents/trading.strategies.md
+- /opt/data/agentic-os-root/memory/agents/whale_desk.md
+- /opt/data/agentic-os-root/memory/long-term/accounting_and_forecast.md
+- /opt/data/agentic-os-root/memory/long-term/accounting_and_forecast_active.md
+- /opt/data/agentic-os-root/memory/long-term/accounting_and_forecast_new.md
+- /opt/data/agentic-os-root/memory/long-term/amazon_storefront.md
+- /opt/data/agentic-os-root/memory/long-term/career.md
+- /opt/data/agentic-os-root/memory/long-term/code_audit.md
+- /opt/data/agentic-os-root/memory/long-term/cuisine.md
+- /opt/data/agentic-os-root/memory/long-term/education.md
+- /opt/data/agentic-os-root/memory/long-term/grocery_planning.md
+- /opt/data/agentic-os-root/memory/long-term/home_improvement.md
+- /opt/data/agentic-os-root/memory/long-term/martial_arts.md
+- /opt/data/agentic-os-root/memory/long-term/mercurial_dashboard.md
+- /opt/data/agentic-os-root/memory/long-term/network_coordinator.md
+- /opt/data/agentic-os-root/memory/long-term/orchestrator.md
+- /opt/data/agentic-os-root/memory/long-term/petty_cash.md
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_16.json

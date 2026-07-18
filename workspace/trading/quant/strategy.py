@@ -334,11 +334,38 @@ class StatArbEngine:
 
     # ── Execution ────────────────────────────────────────────────────────────
 
+    def _cancel_open_orders(self, sym):
+        """Cancel all pending open orders for sym before submitting a new one.
+
+        Prevents Alpaca's wash-trade rejection when a stale opposite-side order
+        from a prior cycle is still open (e.g. a pending BUY while we're short).
+        """
+        try:
+            r = requests.get(f"{BASE_URL}/v2/orders",
+                             headers=HEADERS,
+                             params={'symbols': sym, 'status': 'open'},
+                             timeout=10)
+            if r.status_code != 200:
+                return
+            for order in r.json():
+                oid = order.get('id')
+                if not oid:
+                    continue
+                dr = requests.delete(f"{BASE_URL}/v2/orders/{oid}",
+                                     headers=HEADERS, timeout=10)
+                if dr.status_code in (200, 204):
+                    print(f"[CANCEL] {sym} pending order {oid} cancelled")
+                else:
+                    print(f"[WARN]   {sym} cancel {oid} failed: {dr.status_code}")
+        except Exception as e:
+            print(f"[WARN]   _cancel_open_orders({sym}): {e}")
+
     def execute_signals(self, signals):
         submitted = 0
         for sym, (action, qty, reason) in signals.items():
             if action == 'hold' or qty == 0:
                 continue
+            self._cancel_open_orders(sym)
             payload = {'symbol': sym, 'qty': str(qty), 'side': action,
                        'type': 'market', 'time_in_force': 'day'}
             try:

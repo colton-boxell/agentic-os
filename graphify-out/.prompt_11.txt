@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 11 of 38):
+- /opt/data/agentic-os-root/agents/career_priya.yaml
+- /opt/data/agentic-os-root/agents/career_sam.yaml
+- /opt/data/agentic-os-root/agents/cashclaw_scout.yaml
+- /opt/data/agentic-os-root/agents/code_audit_cass.yaml
+- /opt/data/agentic-os-root/agents/cto_new.yaml
+- /opt/data/agentic-os-root/agents/education_drill.yaml
+- /opt/data/agentic-os-root/agents/eng_automation.yaml
+- /opt/data/agentic-os-root/agents/eng_lead.yaml
+- /opt/data/agentic-os-root/agents/eng_platform.yaml
+- /opt/data/agentic-os-root/agents/finance_cfo.yaml
+- /opt/data/agentic-os-root/agents/finance_pipeline.yaml
+- /opt/data/agentic-os-root/agents/growth_cmo.yaml
+- /opt/data/agentic-os-root/agents/hr_curator.yaml
+- /opt/data/agentic-os-root/agents/hr_registrar.yaml
+- /opt/data/agentic-os-root/agents/legal_counsel.yaml
+- /opt/data/agentic-os-root/agents/legal_platform.yaml
+- /opt/data/agentic-os-root/agents/legal_regulatory.yaml
+- /opt/data/agentic-os-root/agents/petty_cash_scout.yaml
+- /opt/data/agentic-os-root/agents/research_alex.yaml
+- /opt/data/agentic-os-root/agents/research_dana.yaml
+- /opt/data/agentic-os-root/agents/research_james.yaml
+- /opt/data/agentic-os-root/agents/research_marcus.yaml
+- /opt/data/agentic-os-root/agents/research_sophia.yaml
+- /opt/data/agentic-os-root/agents/research_synthesis.yaml
+- /opt/data/agentic-os-root/agents/research_victoria.yaml
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_11.json

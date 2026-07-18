@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 8 of 38):
+- /opt/data/agentic-os-root/workspace/scripts/career_market_search.sh
+- /opt/data/agentic-os-root/workspace/scripts/code_audit.sh
+- /opt/data/agentic-os-root/workspace/scripts/daily_brief.sh
+- /opt/data/agentic-os-root/workspace/scripts/exam_drill.sh
+- /opt/data/agentic-os-root/workspace/scripts/finance_weekly_snapshot.sh
+- /opt/data/agentic-os-root/workspace/scripts/frontend_watchdog.sh
+- /opt/data/agentic-os-root/workspace/scripts/generate_meal_plan.sh
+- /opt/data/agentic-os-root/workspace/scripts/generate_social_drafts.sh
+- /opt/data/agentic-os-root/workspace/scripts/iris_plan.sh
+- /opt/data/agentic-os-root/workspace/scripts/jordan_market_review.sh
+- /opt/data/agentic-os-root/workspace/scripts/ngrok_watchdog.sh
+- /opt/data/agentic-os-root/workspace/scripts/orchestrator.sh
+- /opt/data/agentic-os-root/workspace/scripts/pipeline_status.sh
+- /opt/data/agentic-os-root/workspace/scripts/product_watchdog.sh
+- /opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh
+- /opt/data/agentic-os-root/workspace/scripts/system_health_report.sh
+- /opt/data/agentic-os-root/workspace/scripts/trading_close.sh
+- /opt/data/agentic-os-root/workspace/scripts/trading_weekly_report.py
+- /opt/data/agentic-os-root/workspace/scripts/trading_weekly_report.sh
+- /opt/data/agentic-os-root/workspace/scripts/training_today.py
+- /opt/data/agentic-os-root/workspace/scripts/ui_watcher.sh
+- /opt/data/agentic-os-root/workspace/trading/discovered_pairs.json
+- /opt/data/agentic-os-root/workspace/trading/intel/news_sentiment.py
+- /opt/data/agentic-os-root/workspace/trading/intel/sentiment.py
+- /opt/data/agentic-os-root/workspace/trading/pairs_state.json
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_08.json

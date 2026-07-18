@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 35 of 38):
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_principles_p02.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_principles_p03.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_principles_p04.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_principles_p05.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_wye_connections_p00.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_wye_connections_p01.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_wye_connections_p02.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_wye_connections_p03.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_wye_connections_p04.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_wye_connections_p05.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_wye_connections_p06.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_wye_connections_p07.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_wye_connections_p08.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_wye_connections_p09.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_wye_connections_p10.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_wye_connections_p11.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_wye_connections_p12.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_wye_connections_p13.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_wye_connections_p14.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_wye_connections_p15.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/three_phase_wye_connections_p16.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/transformer_connections_1_2_p00.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/transformer_connections_1_2_p01.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/transformer_connections_1_2_p02.png
+- /opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/transformer_connections_1_2_p03.png
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_35.json

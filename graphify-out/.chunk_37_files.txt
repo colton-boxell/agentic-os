@@ -1,0 +1,16 @@
+/opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/transformer_operation_p02.png
+/opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/transformer_operation_p03.png
+/opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/transformer_operation_p04.png
+/opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/transformer_operation_p05.png
+/opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/transformer_operation_p06.png
+/opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/variable_frequency_drive_p00.png
+/opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/variable_frequency_drive_p01.png
+/opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/variable_frequency_drive_p02.png
+/opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/variable_frequency_drive_p03.png
+/opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/variable_frequency_drive_p04.png
+/opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/variable_frequency_drive_p05.png
+/opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/variable_frequency_drive_p06.png
+/opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/variable_frequency_drive_p07.png
+/opt/data/agentic-os-root/workspace/education/3rd_period_electrical/images/variable_frequency_drive_p08.png
+/opt/data/agentic-os-root/workspace/research_synthesis/figures/fig1_jagged_frontier.png
+/opt/data/agentic-os-root/workspace/research_synthesis/marketing/analytics/overview_2026-07-05.png

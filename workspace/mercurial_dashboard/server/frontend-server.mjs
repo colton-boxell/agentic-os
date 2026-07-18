@@ -23,10 +23,10 @@ function loadEnv() {
   try {
     const raw = fs.readFileSync('/opt/data/.env', 'utf8');
     const get = (key) => raw.match(new RegExp(`^${key}=(.+)$`, 'm'))?.[1]?.trim() ?? null;
-    return { user: get('DASHBOARD_USER'), pass: get('DASHBOARD_PASS') };
-  } catch { return { user: null, pass: null }; }
+    return { user: get('DASHBOARD_USER'), pass: get('DASHBOARD_PASS'), token: get('MERCURIAL_TOKEN') };
+  } catch { return { user: null, pass: null, token: null }; }
 }
-const { user: AUTH_USER, pass: AUTH_PASS } = loadEnv();
+const { user: AUTH_USER, pass: AUTH_PASS, token: MERCURIAL_TOKEN } = loadEnv();
 
 function checkAuth(req, res) {
   if (!AUTH_USER || !AUTH_PASS) return true; // no creds configured — allow
@@ -101,6 +101,7 @@ function proxyRequest(req, res, targetPath) {
         ...req.headers,
         'X-Forwarded-For': req.socket.remoteAddress || 'unknown',
         'X-Forwarded-Proto': 'http',
+        ...(MERCURIAL_TOKEN ? { 'X-Mercurial-Token': MERCURIAL_TOKEN } : {}),
       },
     },
     (proxyRes) => {

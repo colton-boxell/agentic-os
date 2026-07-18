@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 18 of 38):
+- /opt/data/agentic-os-root/system/policies/drafts/global-v0.3.0-external-actions.md
+- /opt/data/agentic-os-root/system/policies/global.md
+- /opt/data/agentic-os-root/system/transition_strategy.md
+- /opt/data/agentic-os-root/system/vera/rules.yaml
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/GOALS.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/MEMORIES.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/PROJECT.yaml
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/SOUL.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/TODO.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/balance.yaml
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/budget.yaml
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/condo_value.yaml
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/financial_statement.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/output/LATEST_FINANCIAL_STATEMENT.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/output/LATEST_FORECAST.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/output/financial_statement_20260625_050505.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/output/financial_statement_20260625_050632.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/output/financial_statement_20260702_213216.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/output/financial_statement_20260703_211158.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/output/financial_statement_20260704_201107.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/output/financial_statement_20260704_201151.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/output/financial_statement_20260704_214718.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/output/forecast_20260625_050505.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/output/forecast_20260625_050650.md
+- /opt/data/agentic-os-root/workspace/accounting_and_forecast_new/output/forecast_20260702_213217.md
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_18.json

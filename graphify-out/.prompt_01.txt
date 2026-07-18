@@ -1,0 +1,48 @@
+You are a graphify extraction subagent. Read these 25 files and extract a knowledge graph fragment.
+Output ONLY valid JSON — no explanation, no markdown, no preamble.
+
+Files (chunk 1 of 38):
+- /opt/data/agentic-os-root/system/bus/secops/verdicts/x-secops.injection.memo.json
+- /opt/data/agentic-os-root/system/bus/system.network_coordinator/processed/20260710T2113540600-scout-1783739634.json
+- /opt/data/agentic-os-root/system/bus/system.network_coordinator/processed/20260710T2128530600-scout-1783740533.json
+- /opt/data/agentic-os-root/system/bus/system.network_coordinator/processed/20260710T2134130600-scout-1783740853.json
+- /opt/data/agentic-os-root/system/bus/system.network_coordinator/processed/20260710T2134420600-scout-1783740882.json
+- /opt/data/agentic-os-root/system/bus/system.network_coordinator/processed/20260710T2154180600-webtest-1783742058.json
+- /opt/data/agentic-os-root/system/bus/system.network_coordinator/processed/20260710T2155230600-webtest2-1783742123.json
+- /opt/data/agentic-os-root/system/bus/system.network_coordinator/processed/20260711T2300010600-scout-1783832401.json
+- /opt/data/agentic-os-root/system/bus/system.network_coordinator/processed/20260712T0000020600-scout-1783836002.json
+- /opt/data/agentic-os-root/system/bus/system.network_coordinator/processed/20260712T0100020600-scout-1783839602.json
+- /opt/data/agentic-os-root/system/bus/system.vera/processed/20260708T200255.6669190600-re-reorg-hello-001-1783562575.json
+- /opt/data/agentic-os-root/system/bus/system.vera/processed/20260708T200329.8990010600-re-reorg-hello-001-1783562609.json
+- /opt/data/agentic-os-root/system/bus/system.vera/processed/20260708T230146.5931610600-re-20260708T220000-cto-new-kit-001-1783573306.json
+- /opt/data/agentic-os-root/system/bus/system.vera/processed/20260709T203522.8288200600-re-cto-new-copy-001-1783650922.json
+- /opt/data/agentic-os-root/system/manifest.json
+- /opt/data/agentic-os-root/system/mcp_server.py
+- /opt/data/agentic-os-root/system/pending_registration.json
+- /opt/data/agentic-os-root/system/scripts/board_gateway.sh
+- /opt/data/agentic-os-root/system/scripts/bus.py
+- /opt/data/agentic-os-root/system/scripts/check_scheduler_consistency.py
+- /opt/data/agentic-os-root/system/scripts/consult_router.py
+- /opt/data/agentic-os-root/system/scripts/gen_org.py
+- /opt/data/agentic-os-root/system/scripts/guardrails/killswitch.sh
+- /opt/data/agentic-os-root/system/scripts/guardrails/promotion_gate.py
+- /opt/data/agentic-os-root/system/scripts/guardrails/protected_sections.py
+
+RULES:
+- EXTRACTED: relationship explicit in source
+- INFERRED: reasonable inference
+- AMBIGUOUS: uncertain, flag for review
+
+For confidence_score on every edge:
+- EXTRACTED edges: 1.0 always
+- INFERRED: use ONLY these values: 0.95, 0.85, 0.75, 0.65, 0.55 (never 0.5)
+- AMBIGUOUS: 0.1-0.3
+
+Node ID format: parent_dir_filename_entity (lowercase, a-z0-9_ only). No chunk numbers appended.
+
+Code: extract semantic edges. Skip imports — AST handles those.
+Calls edges: source=caller, target=callee. Same language only.
+Docs/Papers: extract concepts, entities, citations. Use file_type in [code, document, paper, image, rationale, concept].
+Images: understand what the image IS.
+
+Write the JSON result to: /opt/data/agentic-os-root/graphify-out/.graphify_chunk_01.json

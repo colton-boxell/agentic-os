@@ -66,3 +66,7 @@ TZ=America/Edmonton
 @reboot sleep 30 && /opt/data/agentic-os-root/workspace/network_coordinator/watchdog.sh
 */10 * * * * /opt/data/agentic-os-root/workspace/network_coordinator/watchdog.sh
 0 * * * * TZ=America/Edmonton /opt/data/agentic-os-root/system/scripts/secops_gateway.sh --timeout-check >> /opt/data/agentic-os-root/system/logs/secops.log 2>&1
+
+# ── ngrok tunnel: start on boot, watchdog every 10 min ───────────────────────
+@reboot sleep 35 && /opt/data/agentic-os-root/workspace/scripts/ngrok_watchdog.sh >> /opt/data/agentic-os-root/system/logs/ngrok_watchdog.log 2>&1
+*/10 * * * * /opt/data/agentic-os-root/workspace/scripts/ngrok_watchdog.sh >> /opt/data/agentic-os-root/system/logs/ngrok_watchdog.log 2>&1

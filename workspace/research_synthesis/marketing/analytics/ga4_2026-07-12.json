@@ -1,0 +1,23 @@
+{
+  "fetched_at": "2026-07-12 08:30 MDT",
+  "period_days": 30,
+  "sessions": "5",
+  "pageviews": "6",
+  "users": "5",
+  "referrers": [
+    {
+      "source": "(direct)",
+      "sessions": "5"
+    }
+  ],
+  "countries": [
+    {
+      "country": "(not set)",
+      "sessions": "4"
+    },
+    {
+      "country": "Canada",
+      "sessions": "1"
+    }
+  ]
+}

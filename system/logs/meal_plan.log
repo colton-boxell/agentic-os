@@ -56,3 +56,55 @@ Checking price cache for 21 ingredients...
 [generate_plan] Auto-fetching 7 missing prices from PC Express...
 Shopping list written to: /opt/data/projects/grocery_planning/weekly/week_2026_W28.md
 [generate_meal_plan] Done — week_2026_W28.md written to weekly/
+[generate_meal_plan] Running at Sat Jul 11 09:00:01 MDT 2026 — generating plan for 2026-W29
+[pc_express] 9 items need live fetch → /opt/data/agentic-os-root/workspace/grocery_planning/fetch_needed.json
+  - veal shanks
+  - zest of 1 lemon
+  - carrot
+  - stalk celery
+  - bread flour
+  - warm water
+  - ½ tsp salt
+  - crème fraîche
+  - lardons or pancetta
+[pc_express] 21 cached / 9 need fetch.
+  [pc_express] Fetching: veal shanks
+  [pc_express] Fetching: zest of 1 lemon
+  [pc_express] Fetching: carrot
+  [pc_express] Fetching: stalk celery
+  [pc_express] Fetching: bread flour
+  [pc_express] Fetching: warm water
+  [pc_express] Fetching: ½ tsp salt
+  [pc_express] Fetching: crème fraîche
+  [pc_express] Fetching: lardons or pancetta
+[pc_express] Cache updated: 9 items — /opt/data/agentic-os-root/workspace/grocery_planning/price_cache.yaml
+[pc_express] Auto-fetch: cached 9/9 prices
+[pc_express] --auto-fetch complete: 9 prices written to cache.
+Generating plan for 2026-W29  (budget: $115/week)
+Loaded 20 recipes from /opt/data/agentic-os-root/workspace/cuisine
+[warn] Selected meals provide ~552g protein/week; target is 1120g. Add eggs/yogurt/protein staples.
+Selected 5 meals — estimated cost: $92.00
+Checking price cache for 30 ingredients...
+
+[generate_plan] Auto-fetching 9 missing prices from PC Express...
+Shopping list written to: /opt/data/agentic-os-root/workspace/grocery_planning/weekly/week_2026_W29.md
+[generate_meal_plan] Done — week_2026_W29.md written to weekly/
+[generate_meal_plan] Running at Sat Jul 18 09:00:01 MDT 2026 — generating plan for 2026-W30
+[pc_express] 2 items need live fetch → /opt/data/agentic-os-root/workspace/grocery_planning/fetch_needed.json
+  - bunch cavolo nero  or savoy cabbage
+  - beef chuck
+[pc_express] 22 cached / 2 need fetch.
+  [pc_express] Fetching: bunch cavolo nero  or savoy cabbage
+  [pc_express] Fetching: beef chuck
+[pc_express] Cache updated: 2 items — /opt/data/agentic-os-root/workspace/grocery_planning/price_cache.yaml
+[pc_express] Auto-fetch: cached 2/2 prices
+[pc_express] --auto-fetch complete: 2 prices written to cache.
+Generating plan for 2026-W30  (budget: $115/week)
+Loaded 20 recipes from /opt/data/agentic-os-root/workspace/cuisine
+[warn] Selected meals provide ~524g protein/week; target is 1120g. Add eggs/yogurt/protein staples.
+Selected 4 meals — estimated cost: $87.33
+Checking price cache for 24 ingredients...
+
+[generate_plan] Auto-fetching 2 missing prices from PC Express...
+Shopping list written to: /opt/data/agentic-os-root/workspace/grocery_planning/weekly/week_2026_W30.md
+[generate_meal_plan] Done — week_2026_W30.md written to weekly/

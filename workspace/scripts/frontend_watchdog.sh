@@ -10,7 +10,7 @@ FRONTEND_LOG="/opt/data/agentic-os-root/system/logs/mercurial_frontend.log"
 LOG_TAG="[frontend_watchdog]"
 
 # Check if frontend is already responding
-if curl -sf --max-time 2 http://127.0.0.1:5180/ > /dev/null 2>&1; then
+if curl -s --max-time 2 http://127.0.0.1:5180/ > /dev/null 2>&1; then
     echo "$LOG_TAG frontend healthy on :5180"
     exit 0
 fi
@@ -22,7 +22,7 @@ HOME=/opt/data/home nohup /usr/bin/node "$FRONTEND_MJS" \
 # Wait up to 10s for it to come up
 for i in $(seq 1 10); do
     sleep 1
-    if curl -sf --max-time 2 http://127.0.0.1:5180/ > /dev/null 2>&1; then
+    if curl -s --max-time 2 http://127.0.0.1:5180/ > /dev/null 2>&1; then
         echo "$LOG_TAG frontend started (${i}s)"
         exit 0
     fi

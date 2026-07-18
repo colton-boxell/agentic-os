@@ -129,3 +129,56 @@ Passed:
 ✓ jordan_market_review
 ✓ ingest_vectors
 [pipeline_status] Telegram OK (2 failures, 4 successes)
+[pipeline_status] Health check for 2026-07-10 (DOW=5)
+[pipeline_status] Message: ⚠️ Pipeline issues — 2026-07-10
+
+❌ trading_close — last run 2026-07-03, not today
+❌ mercurial_bridge — :8787 not responding (watchdog should restart within 10 min)
+
+Passed:
+✓ daily_brief
+✓ career_market_search
+✓ jordan_market_review
+✓ ingest_vectors
+[pipeline_status] Telegram OK (2 failures, 4 successes)
+[pipeline_status] Health check for 2026-07-11 (DOW=6)
+[pipeline_status] Message: ⚠️ Pipeline issues — 2026-07-11
+
+❌ mercurial_bridge — :8787 not responding (watchdog should restart within 10 min)
+
+Passed:
+✓ daily_brief
+✓ career_market_search
+✓ jordan_market_review
+✓ ingest_vectors
+✓ meal_plan
+[pipeline_status] Telegram OK (1 failures, 5 successes)
+[pipeline_status] Health check for 2026-07-12 (DOW=7)
+[pipeline_status] Message: ✅ Pipeline OK — 2026-07-12
+
+All 6 scheduled jobs completed successfully.
+[pipeline_status] Telegram OK (0 failures, 6 successes)
+[pipeline_status] Health check for 2026-07-13 (DOW=1)
+[pipeline_status] Message: ⚠️ Pipeline issues — 2026-07-13
+
+❌ trading_close — last run 2026-07-03, not today
+
+Passed:
+✓ daily_brief
+✓ career_market_search
+✓ jordan_market_review
+✓ ingest_vectors
+✓ mercurial_bridge (:8787)
+[pipeline_status] Telegram OK (1 failures, 5 successes)
+[pipeline_status] Health check for 2026-07-17 (DOW=5)
+[pipeline_status] Message: ⚠️ Pipeline issues — 2026-07-17
+
+❌ career_market_search — last run 2026-07-15, not today
+❌ jordan_market_review — last run 2026-07-15, not today
+❌ trading_close — last run 2026-07-03, not today
+
+Passed:
+✓ daily_brief
+✓ ingest_vectors
+✓ mercurial_bridge (:8787)
+[pipeline_status] Telegram OK (3 failures, 3 successes)

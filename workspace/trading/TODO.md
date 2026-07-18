@@ -1,3 +1,30 @@
+# REACTIVATION FIXES
+<!-- human-authored 2026-07-10 — do not overwrite with Iris pass -->
+
+Three items required to reactivate the operational stack (quant/scanner/risk/intel).
+Agents were deprecated during the July 2026 OS migration, not on merit. Code is intact.
+
+- [ ] **1. Wash trade bug** *(DONE 2026-07-10)* — `quant/strategy.py`: added
+  `_cancel_open_orders(sym)` called before every `execute_signals` submission. Cancels
+  any pending open order for the symbol before placing a new one. Fixes the KO stuck-short
+  loop (84 consecutive `potential wash trade detected` rejections, order
+  `d31bf0fd-aab3-4d3c-99b4-69b61d914410`).
+
+- [ ] **2. Scanner lookback mismatch** — Re-run `scanner/scanner.py` with `--lookback 90`
+  (change `LOOKBACK_DAYS = 500` → `90` in scanner.py). Current `discovered_pairs.json` is
+  from 2026-06-14 (500-day scan); most pairs show p>0.4 in the live 60-day validation
+  window, so no signals fire. A 90-day scan will yield pairs that stay cointegrated in the
+  live window. File is stale anyway (>7 days old) — rescan required before restart.
+
+- [ ] **3. Manifest paths + cron reinstall** — All six trading agents have `script_path=null`
+  and `scheduled=false` in the manifest after the July migration. Update each agent's
+  `invoke.script` to `workspace/trading/run_cycle.sh` and restore the cron entry:
+  `*/5 7-13 * * 1-5 /opt/data/agentic-os-root/workspace/trading/run_cycle.sh`
+  (Mon–Fri 07:00–13:55 MDT). Also flip agent `status` from `deprecated` → `active` in
+  `system/manifest.json`.
+
+---
+
 # GOAL
 Operate a disciplined, data-driven statistical-arbitrage system on Alpaca paper capital: compound through mean-reversion trades on cointegrated equity pairs where every signal is quantitatively justified and every position is risk-bounded — building the operational knowledge to deploy real capital safely. Alpha from statistical edge, not prediction.
 
