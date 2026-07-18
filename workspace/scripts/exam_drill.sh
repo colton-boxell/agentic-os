@@ -37,6 +37,9 @@ generate() {
 
 generate red_seal 60 "Red Seal Drill ${WEEK}"
 generate network_plus 30 "Network Drill ${WEEK}"
+generate aws_developer 25 "AWS Developer Drill ${WEEK}"
+generate lfcs 25 "LFCS Drill ${WEEK}"
+generate aws_saa 25 "AWS SAA Drill ${WEEK}"
 
 echo "$LOG_TAG Finished at $(date '+%F %T')"
 exit "$FAILED"
