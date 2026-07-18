@@ -68,8 +68,10 @@ interface SystemSlice {
 interface UISlice {
   commandVeilOpen: boolean;
   centerTab: 'hub' | 'canvas' | 'kanban' | 'agents' | 'study';
+  studyBank: string | null;
   setVeil: (open: boolean) => void;
   setCenterTab: (t: 'hub' | 'canvas' | 'kanban' | 'agents' | 'study') => void;
+  setStudyBank: (b: string | null) => void;
 }
 
 /** Streaming token accumulator for prompt exchanges (per request_id). */
@@ -151,8 +153,10 @@ export const useMercurial = create<MercurialStore>((set) => ({
   // ui
   commandVeilOpen: false,
   centerTab: 'hub',
+  studyBank: null,
   setVeil: (commandVeilOpen) => set({ commandVeilOpen }),
   setCenterTab: (centerTab) => set({ centerTab }),
+  setStudyBank: (studyBank) => set({ studyBank }),
 
   // prompt streams (WP6)
   promptStreams: new Map(),

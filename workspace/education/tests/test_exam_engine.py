@@ -164,7 +164,8 @@ def test_security_plus_bank_structure():
 
 
 # All question banks (Period 3 is PDF-extracted; the rest are authored).
-BANKS = ["3rd_period_electrical", "red_seal", "network_plus", "security_plus"]
+BANKS = ["3rd_period_electrical", "red_seal", "network_plus", "security_plus",
+         "cs50", "cs50p", "aws_developer", "lfcs", "aws_saa"]
 
 # Guard against the "longest answer is correct" tell: someone who always picks
 # the wordiest option should not beat chance (~25% on four options). We measure
@@ -200,3 +201,26 @@ def test_correct_answer_not_systematically_wordiest(bank_dir):
         f"{WORDIEST_TELL_CEILING:.0%}, chance ~25%). Rebalance option lengths: "
         f"trim over-explained answers and make distractors comparably specific."
     )
+
+
+# New authored credential banks: bank id -> expected section count.
+EXPECTED_SECTIONS = {
+    "cs50": 7,
+    "cs50p": 6,
+    "aws_developer": 4,
+    "lfcs": 6,
+    "aws_saa": 4,
+}
+
+
+@pytest.mark.parametrize("bank_dir", list(EXPECTED_SECTIONS))
+def test_new_credential_bank_structure(bank_dir):
+    bank = ge.load_bank(str(EDU / bank_dir))
+    secs = bank["sections"]
+    assert len(secs) == EXPECTED_SECTIONS[bank_dir], f"{bank_dir} section count"
+    for name, sec in secs.items():
+        assert len(sec["questions"]) >= 5, f"{bank_dir}/{name} under-seeded"
+        for q in sec["questions"]:
+            assert q["type"] == "multiple_choice", f"{q['id']} not MC"
+            assert q["answer"] in q["options"], f"{q['id']} answer not an option"
+            assert q["explanation"], f"{q['id']} missing explanation"

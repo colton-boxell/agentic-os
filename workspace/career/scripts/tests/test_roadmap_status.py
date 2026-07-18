@@ -168,3 +168,14 @@ def test_cli_text_mark_nudged_updates_state(roadmap, tmp_path):
     assert json.loads(state.read_text())["announced"] == ["sec_plus"]
     out2 = subprocess.run(args, capture_output=True, text=True)
     assert "🔔" not in out2.stdout
+
+
+def test_brief_includes_bank_field():
+    m = {"id": "lfcs", "name": "LFCS", "phase": "post_red_seal",
+         "status": "pending", "bank": "lfcs"}
+    assert rs._brief(m)["bank"] == "lfcs"
+
+
+def test_brief_bank_defaults_none():
+    m = {"id": "gold_seal", "name": "Gold Seal", "phase": "x", "status": "pending"}
+    assert rs._brief(m)["bank"] is None

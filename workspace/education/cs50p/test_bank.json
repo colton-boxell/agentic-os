@@ -1,0 +1,474 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "course": "Harvard CS50P — Introduction to Programming with Python",
+    "exam_version": "CS50P 2025 curriculum (no formal exam; topical sections, verified 2026-07-18)",
+    "total_questions": 30,
+    "last_updated": "2026-07-18"
+  },
+  "pdf_to_section": {},
+  "sections": {
+    "python_basics": {
+      "weight": 1,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "pyb_001",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "What does the Python expression len(\"CS50\") evaluate to?",
+          "options": {
+            "a": "3",
+            "b": "4",
+            "c": "5",
+            "d": "an error"
+          },
+          "answer": "b",
+          "explanation": "len() returns the number of characters in the string; \"CS50\" has four."
+        },
+        {
+          "id": "pyb_002",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which built-in Python type is immutable?",
+          "options": {
+            "a": "list",
+            "b": "tuple",
+            "c": "dict",
+            "d": "set"
+          },
+          "answer": "b",
+          "explanation": "Tuples cannot be changed after creation; lists, dicts, and sets are mutable."
+        },
+        {
+          "id": "pyb_003",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "In Python 3, what type does input() return?",
+          "options": {
+            "a": "a string",
+            "b": "an integer",
+            "c": "a float",
+            "d": "a boolean"
+          },
+          "answer": "a",
+          "explanation": "input() always returns a str; convert with int() or float() if you need a number."
+        },
+        {
+          "id": "pyb_004",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "What is the value of 3 ** 2 in Python?",
+          "options": {
+            "a": "6",
+            "b": "9",
+            "c": "8",
+            "d": "5"
+          },
+          "answer": "b",
+          "explanation": "** is exponentiation, so 3 ** 2 is 3 squared, which is 9."
+        },
+        {
+          "id": "pyb_005",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "In a boolean context, an empty list evaluates to:",
+          "options": {
+            "a": "True",
+            "b": "False",
+            "c": "None",
+            "d": "an error"
+          },
+          "answer": "b",
+          "explanation": "Empty sequences are falsy in Python, so an empty list is treated as False."
+        }
+      ]
+    },
+    "loops_iteration": {
+      "weight": 1,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "pyb_006",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "What sequence does range(5) produce?",
+          "options": {
+            "a": "0 through 4",
+            "b": "1 through 5",
+            "c": "0 through 5",
+            "d": "1 through 4"
+          },
+          "answer": "a",
+          "explanation": "range(5) yields 0, 1, 2, 3, 4 — it starts at 0 and stops before the argument."
+        },
+        {
+          "id": "pyb_007",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which keyword exits a loop immediately?",
+          "options": {
+            "a": "break",
+            "b": "continue",
+            "c": "pass",
+            "d": "return"
+          },
+          "answer": "a",
+          "explanation": "break terminates the nearest enclosing loop; continue only skips to the next iteration."
+        },
+        {
+          "id": "pyb_008",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Inside a loop, the continue statement:",
+          "options": {
+            "a": "skips to the next iteration",
+            "b": "exits the loop entirely",
+            "c": "restarts the program",
+            "d": "raises an exception"
+          },
+          "answer": "a",
+          "explanation": "continue jumps to the next iteration, skipping the rest of the current loop body."
+        },
+        {
+          "id": "pyb_009",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Iterating with 'for c in \"hi\"' visits:",
+          "options": {
+            "a": "each character",
+            "b": "each whole word",
+            "c": "each text line",
+            "d": "each byte pair"
+          },
+          "answer": "a",
+          "explanation": "Iterating a string yields its characters one at a time, so c is 'h' then 'i'."
+        },
+        {
+          "id": "pyb_010",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "During iteration, enumerate() yields:",
+          "options": {
+            "a": "index and value pairs",
+            "b": "only the raw values",
+            "c": "only the numeric indices",
+            "d": "a reverse-sorted copy"
+          },
+          "answer": "a",
+          "explanation": "enumerate() produces (index, value) tuples, handy when you need both the position and the item."
+        }
+      ]
+    },
+    "functions_exceptions": {
+      "weight": 1,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "pyb_011",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "A Python function with no return statement returns:",
+          "options": {
+            "a": "None",
+            "b": "0",
+            "c": "an empty string",
+            "d": "False"
+          },
+          "answer": "a",
+          "explanation": "Falling off the end of a function returns None implicitly."
+        },
+        {
+          "id": "pyb_012",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which block runs whether or not an exception was raised?",
+          "options": {
+            "a": "finally",
+            "b": "except",
+            "c": "else",
+            "d": "try"
+          },
+          "answer": "a",
+          "explanation": "The finally block always executes, making it ideal for cleanup; except runs only on an error."
+        },
+        {
+          "id": "pyb_013",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "In 'def greet(name=\"world\")', the \"world\" is:",
+          "options": {
+            "a": "a default argument value",
+            "b": "a global variable",
+            "c": "a keyword-only flag",
+            "d": "a return annotation"
+          },
+          "answer": "a",
+          "explanation": "It is a default value used when the caller omits that argument."
+        },
+        {
+          "id": "pyb_014",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which keyword deliberately raises an exception?",
+          "options": {
+            "a": "raise",
+            "b": "throw",
+            "c": "error",
+            "d": "except"
+          },
+          "answer": "a",
+          "explanation": "Python uses raise to signal an exception; throw is not a Python keyword."
+        },
+        {
+          "id": "pyb_015",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "In a function signature, *args collects:",
+          "options": {
+            "a": "extra positional arguments",
+            "b": "keyword arguments only",
+            "c": "one single tuple index",
+            "d": "the function's return values"
+          },
+          "answer": "a",
+          "explanation": "*args gathers any extra positional arguments into a tuple; **kwargs gathers keyword arguments."
+        }
+      ]
+    },
+    "data_structures": {
+      "weight": 1,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "pyb_016",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which literal creates a dictionary?",
+          "options": {
+            "a": "{\"k\": \"v\"}",
+            "b": "[\"k\", \"v\"]",
+            "c": "(\"k\", \"v\")",
+            "d": "{\"k\", \"v\"}"
+          },
+          "answer": "a",
+          "explanation": "Braces with key:value pairs make a dict; braces with bare items make a set, brackets a list."
+        },
+        {
+          "id": "pyb_017",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "How do you read the value for key \"x\" from dict d?",
+          "options": {
+            "a": "d[\"x\"]",
+            "b": "d.x",
+            "c": "d(\"x\")",
+            "d": "d->x"
+          },
+          "answer": "a",
+          "explanation": "Subscript with the key: d[\"x\"]. Attribute or call syntax does not index a dict."
+        },
+        {
+          "id": "pyb_018",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which list method adds an item to the end?",
+          "options": {
+            "a": "append()",
+            "b": "add()",
+            "c": "insert()",
+            "d": "pop()"
+          },
+          "answer": "a",
+          "explanation": "append() adds one item at the end; add() is for sets, insert() needs an index, pop() removes."
+        },
+        {
+          "id": "pyb_019",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "A Python set stores:",
+          "options": {
+            "a": "unique, unordered items",
+            "b": "ordered duplicate items",
+            "c": "paired keys and values",
+            "d": "immutable characters only"
+          },
+          "answer": "a",
+          "explanation": "Sets hold unique elements with no defined order and reject duplicates."
+        },
+        {
+          "id": "pyb_020",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "What does d.get(\"k\") return when \"k\" is missing and no default is given?",
+          "options": {
+            "a": "None",
+            "b": "a KeyError",
+            "c": "0",
+            "d": "an empty string"
+          },
+          "answer": "a",
+          "explanation": "get() returns None for a missing key instead of raising KeyError like d[\"k\"] would."
+        }
+      ]
+    },
+    "oop_classes": {
+      "weight": 1,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "pyb_021",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "The first parameter of an instance method is conventionally named:",
+          "options": {
+            "a": "self",
+            "b": "this",
+            "c": "cls",
+            "d": "me"
+          },
+          "answer": "a",
+          "explanation": "By convention the instance is received as self; cls is used for class methods."
+        },
+        {
+          "id": "pyb_022",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "A class's __init__ method runs:",
+          "options": {
+            "a": "when an object is created",
+            "b": "when a class is deleted",
+            "c": "on every attribute read",
+            "d": "when the module loads"
+          },
+          "answer": "a",
+          "explanation": "__init__ initializes a new instance right after it is created."
+        },
+        {
+          "id": "pyb_023",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "An attribute defined in the class body but outside any method is:",
+          "options": {
+            "a": "shared by all instances",
+            "b": "unique to each instance",
+            "c": "a local variable",
+            "d": "automatically private"
+          },
+          "answer": "a",
+          "explanation": "It is a class attribute shared across instances unless an instance shadows it."
+        },
+        {
+          "id": "pyb_024",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Inheritance allows a class to:",
+          "options": {
+            "a": "reuse another class's methods",
+            "b": "hide all of its methods",
+            "c": "run without any __init__",
+            "d": "turn into a function"
+          },
+          "answer": "a",
+          "explanation": "A subclass inherits and can extend or override the behavior of its parent class."
+        },
+        {
+          "id": "pyb_025",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Calling str(obj) invokes which special method?",
+          "options": {
+            "a": "__str__",
+            "b": "__repr__",
+            "c": "__len__",
+            "d": "__call__"
+          },
+          "answer": "a",
+          "explanation": "str() calls __str__ for a readable form; __repr__ is the fallback and the developer representation."
+        }
+      ]
+    },
+    "libraries_regex_tests": {
+      "weight": 1,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "pyb_026",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which statement imports only sqrt from the math module?",
+          "options": {
+            "a": "from math import sqrt",
+            "b": "import sqrt from math",
+            "c": "include math.sqrt",
+            "d": "using math.sqrt"
+          },
+          "answer": "a",
+          "explanation": "The correct form is 'from math import sqrt'; the others are not valid Python import syntax."
+        },
+        {
+          "id": "pyb_027",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which re function looks for a match anywhere in the string?",
+          "options": {
+            "a": "re.search",
+            "b": "re.match",
+            "c": "re.compile",
+            "d": "re.split"
+          },
+          "answer": "a",
+          "explanation": "re.search scans the whole string; re.match only anchors at the beginning."
+        },
+        {
+          "id": "pyb_028",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "When its condition is False, an assert statement:",
+          "options": {
+            "a": "raises AssertionError",
+            "b": "prints a warning",
+            "c": "returns False quietly",
+            "d": "skips the next line"
+          },
+          "answer": "a",
+          "explanation": "A failed assert raises AssertionError, which is how test frameworks detect failures."
+        },
+        {
+          "id": "pyb_029",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which standard-library module is used to write unit tests?",
+          "options": {
+            "a": "unittest",
+            "b": "requests",
+            "c": "numpy",
+            "d": "flask"
+          },
+          "answer": "a",
+          "explanation": "unittest ships with Python; requests, numpy, and flask are third-party packages."
+        },
+        {
+          "id": "pyb_030",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "By default, the regex metacharacter '.' matches:",
+          "options": {
+            "a": "any char except newline",
+            "b": "only a literal dot",
+            "c": "the start of a line",
+            "d": "one or more digits"
+          },
+          "answer": "a",
+          "explanation": "'.' matches any single character except a newline unless the DOTALL flag is set."
+        }
+      ]
+    }
+  }
+}

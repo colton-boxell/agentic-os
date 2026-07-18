@@ -1,0 +1,551 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "course": "Harvard CS50x — Introduction to Computer Science",
+    "exam_version": "CS50x 2025 curriculum (no formal exam; topical sections, verified 2026-07-18)",
+    "total_questions": 35,
+    "last_updated": "2026-07-18"
+  },
+  "pdf_to_section": {},
+  "sections": {
+    "c_basics": {
+      "weight": 1,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "csb_001",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "In C, which printf format specifier prints a signed integer?",
+          "options": {
+            "a": "%c",
+            "b": "%d",
+            "c": "%s",
+            "d": "%f"
+          },
+          "answer": "b",
+          "explanation": "%d (or %i) prints a signed decimal integer; %c is a char, %s a string, %f a float."
+        },
+        {
+          "id": "csb_002",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which C keyword declares a variable whose value cannot be reassigned?",
+          "options": {
+            "a": "const",
+            "b": "static",
+            "c": "volatile",
+            "d": "register"
+          },
+          "answer": "a",
+          "explanation": "const marks a variable read-only after initialization; the others affect storage/optimization, not reassignment."
+        },
+        {
+          "id": "csb_003",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "In C, what is the value of the expression 7 / 2 when both operands are ints?",
+          "options": {
+            "a": "3",
+            "b": "3.5",
+            "c": "4",
+            "d": "2"
+          },
+          "answer": "a",
+          "explanation": "Integer division truncates toward zero, so 7 / 2 is 3; you would need a float operand to get 3.5."
+        },
+        {
+          "id": "csb_004",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which loop is guaranteed to execute its body at least once?",
+          "options": {
+            "a": "for loop",
+            "b": "while loop",
+            "c": "do-while loop",
+            "d": "nested for loop"
+          },
+          "answer": "c",
+          "explanation": "A do-while checks its condition after the body runs, so the body always executes at least once."
+        },
+        {
+          "id": "csb_005",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which header must be included to use printf?",
+          "options": {
+            "a": "stdio.h",
+            "b": "stdlib.h",
+            "c": "string.h",
+            "d": "math.h"
+          },
+          "answer": "a",
+          "explanation": "printf is declared in stdio.h; stdlib.h has malloc, string.h has strlen, math.h has sqrt."
+        }
+      ]
+    },
+    "functions_scope": {
+      "weight": 1,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "csb_006",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "A variable declared inside a function is:",
+          "options": {
+            "a": "local to that function",
+            "b": "global across the program",
+            "c": "shared among all files",
+            "d": "stored on the heap"
+          },
+          "answer": "a",
+          "explanation": "Automatic variables declared in a function have local scope and lifetime; they are not visible elsewhere."
+        },
+        {
+          "id": "csb_007",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "What return type declares a function that returns no value?",
+          "options": {
+            "a": "void",
+            "b": "int",
+            "c": "null",
+            "d": "empty"
+          },
+          "answer": "a",
+          "explanation": "void indicates a function returns nothing; int would require returning a value and null/empty are not C types."
+        },
+        {
+          "id": "csb_008",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "In C, passing an argument by value means the function receives:",
+          "options": {
+            "a": "a copy of the argument",
+            "b": "the original variable",
+            "c": "a pointer to it",
+            "d": "a global alias"
+          },
+          "answer": "a",
+          "explanation": "By value, the parameter is a separate copy, so changes inside the function do not affect the caller's variable."
+        },
+        {
+          "id": "csb_009",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "To call a function before its definition, C needs a:",
+          "options": {
+            "a": "function prototype",
+            "b": "macro definition",
+            "c": "typedef alias",
+            "d": "header guard"
+          },
+          "answer": "a",
+          "explanation": "A prototype declares the function's signature so the compiler can check calls before the definition appears."
+        },
+        {
+          "id": "csb_010",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "The base case in a recursive function exists to:",
+          "options": {
+            "a": "stop the recursion",
+            "b": "speed up the calls",
+            "c": "allocate the stack",
+            "d": "print the result"
+          },
+          "answer": "a",
+          "explanation": "The base case returns without recursing, ending the chain of calls so recursion terminates."
+        }
+      ]
+    },
+    "arrays_strings": {
+      "weight": 1,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "csb_011",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "In C, a string is represented as:",
+          "options": {
+            "a": "a char array ending in NUL",
+            "b": "a built-in immutable String type",
+            "c": "an array of integers",
+            "d": "a single wide char"
+          },
+          "answer": "a",
+          "explanation": "C strings are arrays of char terminated by the '\\0' (NUL) byte; C has no built-in String object."
+        },
+        {
+          "id": "csb_012",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "In a zero-indexed C array, the first element has index:",
+          "options": {
+            "a": "0",
+            "b": "1",
+            "c": "-1",
+            "d": "the array length"
+          },
+          "answer": "a",
+          "explanation": "C arrays are zero-indexed, so the first element is arr[0] and the last is arr[length-1]."
+        },
+        {
+          "id": "csb_013",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "What does strlen(\"CS50\") return?",
+          "options": {
+            "a": "3",
+            "b": "4",
+            "c": "5",
+            "d": "an error"
+          },
+          "answer": "b",
+          "explanation": "strlen counts characters up to but not including the NUL terminator; \"CS50\" has four characters."
+        },
+        {
+          "id": "csb_014",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which function copies one C string into another?",
+          "options": {
+            "a": "strcpy",
+            "b": "strcat",
+            "c": "strcmp",
+            "d": "strlen"
+          },
+          "answer": "a",
+          "explanation": "strcpy copies a string; strcat concatenates, strcmp compares, and strlen measures length."
+        },
+        {
+          "id": "csb_015",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Reading arr[5] in an array declared with 5 elements causes:",
+          "options": {
+            "a": "undefined behavior",
+            "b": "a return of zero",
+            "c": "a wrap to arr[0]",
+            "d": "a compile error"
+          },
+          "answer": "a",
+          "explanation": "Valid indices are 0–4; arr[5] is out of bounds and is undefined behavior, not a guaranteed value or wrap."
+        }
+      ]
+    },
+    "algorithms": {
+      "weight": 1,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "csb_016",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "What is the worst-case running time of linear search?",
+          "options": {
+            "a": "O(1)",
+            "b": "O(log n)",
+            "c": "O(n)",
+            "d": "O(n^2)"
+          },
+          "answer": "c",
+          "explanation": "Linear search may check every element, so its worst case is O(n)."
+        },
+        {
+          "id": "csb_017",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Binary search requires that the input data be:",
+          "options": {
+            "a": "sorted",
+            "b": "reversed",
+            "c": "hashed",
+            "d": "all unique"
+          },
+          "answer": "a",
+          "explanation": "Binary search halves a sorted range each step; on unsorted data it cannot decide which half to keep."
+        },
+        {
+          "id": "csb_018",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "What is the running time of binary search on n elements?",
+          "options": {
+            "a": "O(log n)",
+            "b": "O(n)",
+            "c": "O(n log n)",
+            "d": "O(1)"
+          },
+          "answer": "a",
+          "explanation": "Each comparison discards half the remaining elements, giving logarithmic time."
+        },
+        {
+          "id": "csb_019",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "What is the worst-case running time of bubble sort?",
+          "options": {
+            "a": "O(n^2)",
+            "b": "O(n)",
+            "c": "O(log n)",
+            "d": "O(1)"
+          },
+          "answer": "a",
+          "explanation": "Bubble sort makes about n passes each scanning n elements, so worst case is O(n^2)."
+        },
+        {
+          "id": "csb_020",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Big-O notation O(1) describes an operation whose time is:",
+          "options": {
+            "a": "constant regardless of size",
+            "b": "growing linearly with n",
+            "c": "doubling at each step",
+            "d": "proportional to n squared"
+          },
+          "answer": "a",
+          "explanation": "O(1) means the running time does not depend on the input size."
+        }
+      ]
+    },
+    "memory_pointers": {
+      "weight": 1,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "csb_021",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "A pointer variable stores:",
+          "options": {
+            "a": "a memory address",
+            "b": "a copy of a value",
+            "c": "a function's name",
+            "d": "an array's length"
+          },
+          "answer": "a",
+          "explanation": "A pointer holds the address of another object; dereferencing it (*p) reads the value at that address."
+        },
+        {
+          "id": "csb_022",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "On success, malloc returns:",
+          "options": {
+            "a": "a pointer to the memory",
+            "b": "the size in bytes",
+            "c": "an integer index",
+            "d": "a copy of the data"
+          },
+          "answer": "a",
+          "explanation": "malloc returns a pointer to the newly allocated block, or NULL if the allocation fails."
+        },
+        {
+          "id": "csb_023",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "The free() function is used to:",
+          "options": {
+            "a": "release heap memory",
+            "b": "allocate more memory",
+            "c": "copy a string",
+            "d": "open a file"
+          },
+          "answer": "a",
+          "explanation": "free returns previously malloc'd heap memory to the allocator; using the pointer afterward is undefined."
+        },
+        {
+          "id": "csb_024",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which operator accesses a struct member through a pointer?",
+          "options": {
+            "a": "->",
+            "b": ".",
+            "c": "&",
+            "d": "*"
+          },
+          "answer": "a",
+          "explanation": "p->field is shorthand for (*p).field; the dot accesses a member of a struct value, not through a pointer."
+        },
+        {
+          "id": "csb_025",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "A memory leak occurs when:",
+          "options": {
+            "a": "allocated memory is never freed",
+            "b": "a pointer is set to NULL",
+            "c": "an array is declared too small",
+            "d": "a variable leaves its scope"
+          },
+          "answer": "a",
+          "explanation": "Heap memory that is allocated but never freed cannot be reused, so the program's memory use grows."
+        }
+      ]
+    },
+    "data_structures": {
+      "weight": 1,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "csb_026",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Each node in a singly linked list stores data and:",
+          "options": {
+            "a": "a pointer to the next node",
+            "b": "a fixed backing array index",
+            "c": "the total list length",
+            "d": "a copy of the entire head node"
+          },
+          "answer": "a",
+          "explanation": "A node holds its value plus a pointer to the next node; the last node's pointer is NULL."
+        },
+        {
+          "id": "csb_027",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "The main advantage of a hash table is:",
+          "options": {
+            "a": "average O(1) lookup",
+            "b": "always sorted order",
+            "c": "zero memory overhead",
+            "d": "unlimited capacity"
+          },
+          "answer": "a",
+          "explanation": "A good hash function gives average constant-time insert and lookup; it does not keep keys sorted."
+        },
+        {
+          "id": "csb_028",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "A stack follows which access order?",
+          "options": {
+            "a": "last-in, first-out",
+            "b": "first-in, first-out",
+            "c": "sorted on insert",
+            "d": "indexed by key"
+          },
+          "answer": "a",
+          "explanation": "A stack is LIFO: the most recently pushed element is the first popped."
+        },
+        {
+          "id": "csb_029",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "A queue removes elements in which order?",
+          "options": {
+            "a": "first-in, first-out order",
+            "b": "last-in, first-out order",
+            "c": "purely random order",
+            "d": "reverse sorted order"
+          },
+          "answer": "a",
+          "explanation": "A queue is FIFO: the earliest enqueued element is dequeued first."
+        },
+        {
+          "id": "csb_030",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "A hash collision happens when:",
+          "options": {
+            "a": "two keys map to one bucket",
+            "b": "a key is inserted then removed",
+            "c": "the whole table is empty",
+            "d": "a value is too large"
+          },
+          "answer": "a",
+          "explanation": "A collision is when different keys hash to the same bucket; chaining or probing resolves it."
+        }
+      ]
+    },
+    "cli_fileio": {
+      "weight": 1,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "csb_031",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "In a C program, argv[0] holds:",
+          "options": {
+            "a": "the program's name",
+            "b": "the first user argument",
+            "c": "the argument count",
+            "d": "the exit status"
+          },
+          "answer": "a",
+          "explanation": "argv[0] is conventionally the program's invocation name; user arguments start at argv[1]."
+        },
+        {
+          "id": "csb_032",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "The parameter argc represents:",
+          "options": {
+            "a": "the count of arguments",
+            "b": "the argument values",
+            "c": "the program exit code",
+            "d": "the environment block"
+          },
+          "answer": "a",
+          "explanation": "argc is the number of command-line arguments, including the program name; argv holds their values."
+        },
+        {
+          "id": "csb_033",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which fopen mode opens a file for appending?",
+          "options": {
+            "a": "\"a\"",
+            "b": "\"r\"",
+            "c": "\"w\"",
+            "d": "\"x\""
+          },
+          "answer": "a",
+          "explanation": "\"a\" appends to the end (creating the file if needed); \"r\" reads, \"w\" truncates, \"x\" fails if it exists."
+        },
+        {
+          "id": "csb_034",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "What does fopen return if it cannot open the file?",
+          "options": {
+            "a": "NULL",
+            "b": "0.0",
+            "c": "-1",
+            "d": "EOF"
+          },
+          "answer": "a",
+          "explanation": "fopen returns NULL on failure, which is why its result should always be checked before use."
+        },
+        {
+          "id": "csb_035",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which function reads a line of input with a size limit for safety?",
+          "options": {
+            "a": "fgets",
+            "b": "gets",
+            "c": "printf",
+            "d": "puts"
+          },
+          "answer": "a",
+          "explanation": "fgets bounds the read to a buffer size; gets is unsafe (no bound) and was removed from modern C."
+        }
+      ]
+    }
+  }
+}

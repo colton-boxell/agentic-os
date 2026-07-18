@@ -1,10 +1,12 @@
 import { memo, useEffect, useState } from 'react';
+import { useMercurial } from '../../state/store';
 
 type Milestone = {
   id: string;
   name: string;
   phase: string;
   status: string;
+  bank?: string | null;
   window_start: string | null;
   target: string | null;
   actions: string[];
@@ -41,6 +43,8 @@ export const CareerPanel = memo(function CareerPanel() {
   const [data, setData] = useState<Roadmap | null>(null);
   const [failed, setFailed] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const setCenterTab = useMercurial((s) => s.setCenterTab);
+  const setStudyBank = useMercurial((s) => s.setStudyBank);
 
   useEffect(() => {
     fetch('/api/career/roadmap')
@@ -101,6 +105,18 @@ export const CareerPanel = memo(function CareerPanel() {
                         ))}
                         {m.notes && (
                           <div className="label-mercurial italic text-mercury-500">{m.notes}</div>
+                        )}
+                        {m.bank && (
+                          <button
+                            type="button"
+                            className="label-mercurial text-arc-400 hover:text-arc-300"
+                            onClick={() => {
+                              setStudyBank(m.bank!);
+                              setCenterTab('study');
+                            }}
+                          >
+                            → drill {m.bank}
+                          </button>
                         )}
                       </div>
                     )}
