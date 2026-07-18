@@ -55,6 +55,7 @@ def _brief(m):
         "name": m["name"],
         "phase": m["phase"],
         "status": m["status"],
+        "bank": m.get("bank"),
         "window_start": str(m["window_start"]) if m.get("window_start") else None,
         "target": str(m["target"]) if m.get("target") else None,
         "actions": m.get("actions", []),
