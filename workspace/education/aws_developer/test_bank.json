@@ -1,0 +1,376 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "course": "AWS Certified Developer – Associate (DVA-C02)",
+    "exam_version": "DVA-C02 (domains verified against AWS exam guide 2026-07-18)",
+    "total_questions": 24,
+    "last_updated": "2026-07-18"
+  },
+  "pdf_to_section": {},
+  "sections": {
+    "Development with AWS Services": {
+      "weight": 32,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "dva_001",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which AWS service runs code without provisioning servers, billed per request and duration?",
+          "options": {
+            "a": "Amazon EC2",
+            "b": "AWS Lambda",
+            "c": "Amazon ECS on EC2",
+            "d": "AWS Batch"
+          },
+          "answer": "b",
+          "explanation": "Lambda is serverless: you deploy functions and pay per invocation and run time, with no servers to manage."
+        },
+        {
+          "id": "dva_002",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which service is a managed NoSQL key-value store with single-digit millisecond latency?",
+          "options": {
+            "a": "Amazon DynamoDB",
+            "b": "Amazon RDS",
+            "c": "Amazon Redshift",
+            "d": "Amazon Aurora"
+          },
+          "answer": "a",
+          "explanation": "DynamoDB is a serverless NoSQL key-value/document database; RDS, Redshift, and Aurora are relational."
+        },
+        {
+          "id": "dva_003",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "To decouple microservices with a managed message queue, use:",
+          "options": {
+            "a": "Amazon SQS",
+            "b": "Amazon SNS",
+            "c": "Amazon SES",
+            "d": "Amazon SWF"
+          },
+          "answer": "a",
+          "explanation": "SQS is a pull-based message queue for decoupling; SNS is push pub/sub and SES sends email."
+        },
+        {
+          "id": "dva_004",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which service stores and retrieves objects over HTTPS APIs?",
+          "options": {
+            "a": "Amazon S3",
+            "b": "Amazon EBS",
+            "c": "Amazon EFS",
+            "d": "Amazon FSx"
+          },
+          "answer": "a",
+          "explanation": "S3 is object storage accessed via HTTP(S) APIs; EBS and EFS/FSx are block and file storage for compute."
+        },
+        {
+          "id": "dva_005",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which service runs containers without managing the underlying servers?",
+          "options": {
+            "a": "AWS Fargate",
+            "b": "Amazon EC2",
+            "c": "Amazon Lightsail",
+            "d": "AWS Batch"
+          },
+          "answer": "a",
+          "explanation": "Fargate is serverless compute for containers; with EC2 you manage the instances yourself."
+        },
+        {
+          "id": "dva_006",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Where should a Lambda function's environment configuration values be stored?",
+          "options": {
+            "a": "Systems Manager Parameter Store",
+            "b": "a hardcoded source constant",
+            "c": "the deployment package name",
+            "d": "a public S3 bucket URL"
+          },
+          "answer": "a",
+          "explanation": "Parameter Store (or Secrets Manager) externalizes config safely; hardcoding or public buckets is insecure."
+        }
+      ]
+    },
+    "Security": {
+      "weight": 26,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "dva_007",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "How should an application on EC2 be granted access to an S3 bucket?",
+          "options": {
+            "a": "an attached IAM role",
+            "b": "embedded root keys",
+            "c": "a shared account password",
+            "d": "a public API key"
+          },
+          "answer": "a",
+          "explanation": "An IAM role supplies temporary credentials to the instance; long-lived embedded keys are discouraged."
+        },
+        {
+          "id": "dva_008",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "AWS IAM policies are written in which format?",
+          "options": {
+            "a": "JSON",
+            "b": "YAML",
+            "c": "XML",
+            "d": "TOML"
+          },
+          "answer": "a",
+          "explanation": "IAM policy documents are JSON, listing effects, actions, resources, and conditions."
+        },
+        {
+          "id": "dva_009",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which service creates and manages encryption keys for data at rest?",
+          "options": {
+            "a": "AWS KMS",
+            "b": "AWS IAM",
+            "c": "AWS WAF",
+            "d": "Amazon GuardDuty"
+          },
+          "answer": "a",
+          "explanation": "KMS manages encryption keys used by S3, EBS, and other services; IAM manages access, not keys."
+        },
+        {
+          "id": "dva_010",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "The principle of least privilege means you should:",
+          "options": {
+            "a": "grant only the permissions needed",
+            "b": "give every user admin rights",
+            "c": "reuse one role everywhere",
+            "d": "turn off all access logging"
+          },
+          "answer": "a",
+          "explanation": "Least privilege grants only the access a task requires, limiting blast radius if credentials leak."
+        },
+        {
+          "id": "dva_011",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which service stores database credentials and rotates them automatically?",
+          "options": {
+            "a": "AWS Secrets Manager",
+            "b": "AWS CloudTrail",
+            "c": "Amazon Inspector",
+            "d": "Amazon Macie"
+          },
+          "answer": "a",
+          "explanation": "Secrets Manager stores and rotates secrets; CloudTrail logs API calls and Inspector scans for vulns."
+        },
+        {
+          "id": "dva_012",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Temporary, short-lived AWS credentials are issued by:",
+          "options": {
+            "a": "AWS STS",
+            "b": "Amazon SES",
+            "c": "Amazon SQS",
+            "d": "Amazon SNS"
+          },
+          "answer": "a",
+          "explanation": "Security Token Service (STS) issues temporary credentials for roles and federation."
+        }
+      ]
+    },
+    "Deployment": {
+      "weight": 24,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "dva_013",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which service orchestrates CI/CD release pipelines on AWS?",
+          "options": {
+            "a": "AWS CodePipeline",
+            "b": "AWS CloudFormation",
+            "c": "Amazon CloudWatch",
+            "d": "Amazon CloudFront"
+          },
+          "answer": "a",
+          "explanation": "CodePipeline models the build-test-deploy stages; CloudFormation provisions infrastructure."
+        },
+        {
+          "id": "dva_014",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which service provisions infrastructure from declarative templates?",
+          "options": {
+            "a": "AWS CloudFormation",
+            "b": "AWS CodeDeploy",
+            "c": "AWS CodeBuild",
+            "d": "AWS OpsWorks"
+          },
+          "answer": "a",
+          "explanation": "CloudFormation defines infrastructure as code; CodeDeploy handles application rollout, CodeBuild builds."
+        },
+        {
+          "id": "dva_015",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which deployment strategy shifts traffic between two identical environments to cut downtime?",
+          "options": {
+            "a": "blue/green deployment",
+            "b": "in-place overwrite",
+            "c": "manual FTP upload",
+            "d": "a full cold restart"
+          },
+          "answer": "a",
+          "explanation": "Blue/green runs a parallel environment and switches traffic, enabling fast rollback with little downtime."
+        },
+        {
+          "id": "dva_016",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "The AWS Serverless Application Model (SAM) is used to:",
+          "options": {
+            "a": "define and deploy serverless apps",
+            "b": "monitor EC2 CPU usage",
+            "c": "store large binary objects",
+            "d": "resolve DNS records"
+          },
+          "answer": "a",
+          "explanation": "SAM is a template shorthand for defining and deploying serverless resources like Lambda and API Gateway."
+        },
+        {
+          "id": "dva_017",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Within a pipeline, AWS CodeBuild is responsible for:",
+          "options": {
+            "a": "compiling and testing code",
+            "b": "provisioning a new VPC",
+            "c": "serving live web traffic",
+            "d": "rotating stored secrets"
+          },
+          "answer": "a",
+          "explanation": "CodeBuild compiles source, runs tests, and produces artifacts for later pipeline stages."
+        },
+        {
+          "id": "dva_018",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which format is used to write AWS SAM templates?",
+          "options": {
+            "a": "YAML",
+            "b": "HCL",
+            "c": "INI",
+            "d": "CSV"
+          },
+          "answer": "a",
+          "explanation": "SAM templates are YAML (or JSON); HCL is Terraform's language, not AWS SAM's."
+        }
+      ]
+    },
+    "Troubleshooting and Optimization": {
+      "weight": 18,
+      "pdf_files": [],
+      "status": "available",
+      "questions": [
+        {
+          "id": "dva_019",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Where do AWS Lambda logs go by default?",
+          "options": {
+            "a": "Amazon CloudWatch Logs",
+            "b": "Amazon S3 access logs",
+            "c": "AWS CloudTrail events",
+            "d": "VPC flow logs"
+          },
+          "answer": "a",
+          "explanation": "Lambda writes execution logs to CloudWatch Logs; CloudTrail records API activity, not function output."
+        },
+        {
+          "id": "dva_020",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Which service provides distributed tracing to locate latency across services?",
+          "options": {
+            "a": "AWS X-Ray",
+            "b": "Amazon Athena",
+            "c": "Amazon Kinesis",
+            "d": "Amazon Cognito"
+          },
+          "answer": "a",
+          "explanation": "X-Ray traces requests across services to pinpoint bottlenecks; Athena queries data in S3."
+        },
+        {
+          "id": "dva_021",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "A Lambda function stops mid-run with a timeout error. First check its:",
+          "options": {
+            "a": "configured timeout setting",
+            "b": "IAM account password",
+            "c": "target S3 bucket name",
+            "d": "public DNS record TTL"
+          },
+          "answer": "a",
+          "explanation": "Lambda enforces a per-function timeout; long-running work needs a higher limit or a different service."
+        },
+        {
+          "id": "dva_022",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "To speed up repeated DynamoDB reads, add:",
+          "options": {
+            "a": "an in-memory cache (DAX)",
+            "b": "several extra IAM roles",
+            "c": "a larger EC2 instance",
+            "d": "a second AWS Region"
+          },
+          "answer": "a",
+          "explanation": "DynamoDB Accelerator (DAX) caches reads in memory, cutting latency and read cost for hot items."
+        },
+        {
+          "id": "dva_023",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "Amazon CloudWatch Alarms are used to:",
+          "options": {
+            "a": "act on metric thresholds",
+            "b": "write application code",
+            "c": "store objects durably",
+            "d": "encrypt data at rest"
+          },
+          "answer": "a",
+          "explanation": "An alarm watches a metric and triggers actions (notifications, scaling) when a threshold is crossed."
+        },
+        {
+          "id": "dva_024",
+          "type": "multiple_choice",
+          "points": 1,
+          "question": "An API Gateway response of HTTP 429 indicates:",
+          "options": {
+            "a": "request throttling",
+            "b": "an internal crash",
+            "c": "a DNS failure",
+            "d": "an expired certificate"
+          },
+          "answer": "a",
+          "explanation": "429 Too Many Requests means the caller exceeded the rate/throttle limit and should back off."
+        }
+      ]
+    }
+  }
+}
