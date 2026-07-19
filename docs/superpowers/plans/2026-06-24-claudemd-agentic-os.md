@@ -27,11 +27,11 @@
 - Consumes: existing CLAUDE.md content (two sections: New projects, graphify)
 - Produces: updated CLAUDE.md with Agentic OS section appended at end
 
-- [ ] **Step 1: Read the current CLAUDE.md**
+- [x] **Step 1: Read the current CLAUDE.md**
 
 Confirm existing content is intact before modifying. Expected: two sections (`# New projects`, `# graphify`).
 
-- [ ] **Step 2: Append the Agentic OS section**
+- [x] **Step 2: Append the Agentic OS section**
 
 Append exactly the following to the end of `/opt/data/home/.claude/CLAUDE.md`:
 
@@ -74,7 +74,7 @@ Be quiet if everything is clean. Surface issues without being asked.
 - Bypass Hermes as the inference layer for agent work
 ```
 
-- [ ] **Step 3: Verify the append**
+- [x] **Step 3: Verify the append**
 
 Run:
 ```bash
@@ -82,7 +82,7 @@ cat /opt/data/home/.claude/CLAUDE.md
 ```
 Expected: original two sections intact, followed by `# Agentic OS` section with all four subsections present. Confirm the table renders correctly (pipe characters aligned) and all file paths are present.
 
-- [ ] **Step 4: Confirm session-start paths resolve**
+- [x] **Step 4: Confirm session-start paths resolve**
 
 Run:
 ```bash

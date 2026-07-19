@@ -63,7 +63,7 @@
 **Interfaces:**
 - Produces: `manifest["goal"]` — absolute path string consumed by Task 2's `_load_goal()`
 
-- [ ] **Step 1: Add the `goal` key to manifest.json**
+- [x] **Step 1: Add the `goal` key to manifest.json**
 
 Open `system/manifest.json`. Add a new top-level key after `"description"`:
 
@@ -83,7 +83,7 @@ The resulting top of the file should look like:
   "agents": {
 ```
 
-- [ ] **Step 2: Validate JSON is still valid**
+- [x] **Step 2: Validate JSON is still valid**
 
 ```bash
 python3 -c "import json; json.load(open('system/manifest.json')); print('OK')"
@@ -91,7 +91,7 @@ python3 -c "import json; json.load(open('system/manifest.json')); print('OK')"
 
 Expected: `OK`
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add system/manifest.json
@@ -110,7 +110,7 @@ git commit -m "feat: register GOAL.md as top-level manifest reference"
 - Consumes: `manifest["goal"]` path from Task 1 (but `_load_goal()` reads the path directly from `OS_ROOT`, not from manifest — simpler and consistent with `_load_soul()`)
 - Produces: `_load_goal() -> str` — used in `cross_agent_synthesis` and `agent_health_report` prompts
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Add to `system/scripts/tests/test_vera_workflows.py` after the existing imports:
 
@@ -166,7 +166,7 @@ def test_cross_agent_synthesis_includes_goal_in_prompt(tmp_path):
     assert "penthouse" in captured_prompts[0]
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 ```bash
 cd /opt/data/agentic-os-root/system/scripts
@@ -175,7 +175,7 @@ python3 -m pytest tests/test_vera_workflows.py::test_load_goal_returns_content_w
 
 Expected: 3 FAILs — `AttributeError: module 'vera_workflows' has no attribute '_load_goal'`
 
-- [ ] **Step 3: Add `_load_goal()` to vera_workflows.py**
+- [x] **Step 3: Add `_load_goal()` to vera_workflows.py**
 
 Add immediately after the `_load_soul()` function (around line 62):
 
@@ -185,7 +185,7 @@ def _load_goal() -> str:
     return p.read_text() if p.exists() else ""
 ```
 
-- [ ] **Step 4: Inject goal into `cross_agent_synthesis` prompt**
+- [x] **Step 4: Inject goal into `cross_agent_synthesis` prompt**
 
 Find the `cross_agent_synthesis` function. Replace the prompt construction:
 
@@ -222,7 +222,7 @@ Find the `cross_agent_synthesis` function. Replace the prompt construction:
     )
 ```
 
-- [ ] **Step 5: Inject goal into `agent_health_report` prompt**
+- [x] **Step 5: Inject goal into `agent_health_report` prompt**
 
 Find the `agent_health_report` function. Replace the prompt construction:
 
@@ -264,7 +264,7 @@ Find the `agent_health_report` function. Replace the prompt construction:
     )
 ```
 
-- [ ] **Step 6: Run tests to verify they pass**
+- [x] **Step 6: Run tests to verify they pass**
 
 ```bash
 cd /opt/data/agentic-os-root/system/scripts
@@ -273,7 +273,7 @@ python3 -m pytest tests/test_vera_workflows.py -v
 
 Expected: All tests PASS including the 3 new ones.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add system/scripts/vera_workflows.py system/scripts/tests/test_vera_workflows.py
@@ -319,7 +319,7 @@ git commit -m "feat: inject GOAL.md into Vera synthesis and health report prompt
 | `storefront.scout` | Tier 1: OS income gap — FBA product discovery toward first Amazon listing |
 | `petty_cash.scout` | Tier 1: OS income gap — floor income stack while larger streams build |
 
-- [ ] **Step 1: Append contribution section to `system.vera` SOUL.md**
+- [x] **Step 1: Append contribution section to `system.vera` SOUL.md**
 
 File: `/opt/data/projects/orchestrator/SOUL.md`
 
@@ -334,7 +334,7 @@ Append to end of file:
 Orchestrates all income streams toward Tier 1 ($160k–$200k combined); surfaces cross-domain risks and accelerators weekly via synthesis so no opportunity or threat goes unnoticed.
 ```
 
-- [ ] **Step 2: Append contribution section to `system.health_report` SOUL.md**
+- [x] **Step 2: Append contribution section to `system.health_report` SOUL.md**
 
 File: `/opt/data/projects/system/health_report/SOUL.md`
 
@@ -349,7 +349,7 @@ Append to end of file:
 Monitors OS reliability — a system that fails silently can't earn. Nightly health checks protect the uptime of every income-generating agent.
 ```
 
-- [ ] **Step 3: Append contribution sections to all 5 career agent SOUL.md files**
+- [x] **Step 3: Append contribution sections to all 5 career agent SOUL.md files**
 
 File: `/opt/data/projects/career/strategy/SOUL.md`
 ```markdown
@@ -401,7 +401,7 @@ File: `/opt/data/projects/career/compensation/SOUL.md`
 Tier 1 — career income track: negotiation strategy and offer evaluation to capture maximum wage at every step. Closing the gap between offered and achievable is direct income.
 ```
 
-- [ ] **Step 4: Append contribution sections to all 6 trading agent SOUL.md files**
+- [x] **Step 4: Append contribution sections to all 6 trading agent SOUL.md files**
 
 File: `/opt/data/projects/trading/SOUL.md`
 ```markdown
@@ -463,7 +463,7 @@ File: `/opt/data/projects/trading/strategies/SOUL.md`
 Tier 1 and beyond: researches and evaluates new income mechanisms (crypto, forex, options, futures, prediction markets) to diversify the OS income gap beyond equity stat arb and accelerate the path to $160k–$200k combined.
 ```
 
-- [ ] **Step 5: Append contribution sections to all research agent SOUL.md files**
+- [x] **Step 5: Append contribution sections to all research agent SOUL.md files**
 
 File: `/opt/data/projects/research_synthesis/SOUL.md`
 ```markdown
@@ -535,7 +535,7 @@ File: `/opt/data/projects/research_synthesis/operations/SOUL.md`
 Tier 1 — OS income gap: pipeline automation keeping the research synthesis business running without manual intervention. Automation is leverage.
 ```
 
-- [ ] **Step 6: Append contribution sections to remaining SOUL.md files**
+- [x] **Step 6: Append contribution sections to remaining SOUL.md files**
 
 File: `/opt/data/projects/accounting_and_forecast/SOUL.md`
 ```markdown
@@ -577,7 +577,7 @@ File: `/opt/data/projects/petty_cash/SOUL.md`
 Tier 1 — OS income gap: verified micro-income stack that builds floor income while larger streams (trading, research, FBA) reach meaningful scale. Every dollar counts while the gap closes.
 ```
 
-- [ ] **Step 7: Verify all 24 files have the section**
+- [x] **Step 7: Verify all 24 files have the section**
 
 ```bash
 grep -rl "Contribution to GOAL" /opt/data/projects/ | wc -l
@@ -585,7 +585,7 @@ grep -rl "Contribution to GOAL" /opt/data/projects/ | wc -l
 
 Expected: `24`
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add /opt/data/projects/
@@ -602,7 +602,7 @@ git commit -m "feat: add Contribution to GOAL.md section to all 24 agent SOUL.md
 **Interfaces:**
 - No code interface — design reference for future implementation
 
-- [ ] **Step 1: Create the pattern document**
+- [x] **Step 1: Create the pattern document**
 
 Create `/opt/data/agentic-os-root/docs/superpowers/plans/per-project-goal-propagation-pattern.md`:
 
@@ -687,7 +687,7 @@ Implement per-project GOAL.md files when:
 Priority order: trading → career → research_synthesis → amazon_storefront → petty_cash
 ```
 
-- [ ] **Step 2: Commit**
+- [x] **Step 2: Commit**
 
 ```bash
 git add docs/superpowers/plans/per-project-goal-propagation-pattern.md

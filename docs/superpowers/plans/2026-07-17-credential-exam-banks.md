@@ -54,7 +54,7 @@ Each bank is authored to satisfy the parametrized structure test and the wordine
 Sections (equal `weight: 1`, no official exam), ID prefix `csb_`, ≥5 MC each:
 `c_basics`, `functions_scope`, `arrays_strings`, `algorithms`, `memory_pointers`, `data_structures`, `cli_fileio`.
 
-- [ ] **Step 1: Author `cs50/test_bank.json`**
+- [x] **Step 1: Author `cs50/test_bank.json`**
 
 Exact shape (metadata verbatim; author ≥5 questions per section following Global Constraints):
 
@@ -90,7 +90,7 @@ Exact shape (metadata verbatim; author ≥5 questions per section following Glob
 
 Fill every section with ≥5 MC questions (`csb_002` …). Vary option lengths so the correct answer is not consistently longest.
 
-- [ ] **Step 2: Add the test scaffold to `tests/test_exam_engine.py`**
+- [x] **Step 2: Add the test scaffold to `tests/test_exam_engine.py`**
 
 Append after the existing `WORDIEST_TELL_CEILING` guard block:
 
@@ -120,17 +120,17 @@ Also extend the existing `BANKS` list (line ~167) to include the new bank:
 BANKS = ["3rd_period_electrical", "red_seal", "network_plus", "security_plus", "cs50"]
 ```
 
-- [ ] **Step 3: Run tests**
+- [x] **Step 3: Run tests**
 
 Run: `cd workspace/education && python3 -m pytest tests/ -q`
 Expected: PASS (new `test_new_credential_bank_structure[cs50]` and `test_correct_answer_not_systematically_wordiest[cs50]` green).
 
-- [ ] **Step 4: Verify weighted generation**
+- [x] **Step 4: Verify weighted generation**
 
 Run: `python3 generate_exam.py --bank cs50 -n 14 --name "CS50 Check" --seed 1`
 Expected: `Questions: 14` with a 7-section breakdown printed. Then delete the artifact: `rm -f cs50/exams/CS50_Check_*`
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root
@@ -152,7 +152,7 @@ git commit -m "feat(education): CS50x starter bank + credential-bank structure t
 Sections (equal `weight: 1`), ID prefix `pyb_`, ≥5 MC each:
 `python_basics`, `loops_iteration`, `functions_exceptions`, `data_structures`, `oop_classes`, `libraries_regex_tests`.
 
-- [ ] **Step 1: Author `cs50p/test_bank.json`**
+- [x] **Step 1: Author `cs50p/test_bank.json`**
 
 Same shape as Task 1; `metadata.course` = `"Harvard CS50P — Introduction to Programming with Python"`, `exam_version` = `"CS50P 2025 curriculum (no formal exam; topical sections, verified 2026-07-17)"`, `total_questions` = 30, 6 sections above. Example first question:
 
@@ -166,21 +166,21 @@ Same shape as Task 1; `metadata.course` = `"Harvard CS50P — Introduction to Pr
 }
 ```
 
-- [ ] **Step 2: Register the bank in the tests**
+- [x] **Step 2: Register the bank in the tests**
 
 In `tests/test_exam_engine.py`, add `"cs50p": 6,` to `EXPECTED_SECTIONS` and `"cs50p"` to `BANKS`.
 
-- [ ] **Step 3: Run tests**
+- [x] **Step 3: Run tests**
 
 Run: `python3 -m pytest tests/ -q`
 Expected: PASS (`[cs50p]` variants green).
 
-- [ ] **Step 4: Verify generation**
+- [x] **Step 4: Verify generation**
 
 Run: `python3 generate_exam.py --bank cs50p -n 12 --name "CS50P Check" --seed 1` then `rm -f cs50p/exams/CS50P_Check_*`
 Expected: `Questions: 12`, 6-section breakdown.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add workspace/education/cs50p/test_bank.json workspace/education/tests/test_exam_engine.py
@@ -198,7 +198,7 @@ git commit -m "feat(education): CS50P Python starter bank"
 Sections (official DVA-C02 domain weights), ID prefix `dva_`, ≥6 MC each:
 `Development with AWS Services` (weight 32), `Security` (26), `Deployment` (24), `Troubleshooting and Optimization` (18).
 
-- [ ] **Step 1: Author `aws_developer/test_bank.json`**
+- [x] **Step 1: Author `aws_developer/test_bank.json`**
 
 `metadata.course` = `"AWS Certified Developer – Associate (DVA-C02)"`, `exam_version` = `"DVA-C02 (domains verified against AWS exam guide 2026-07-17)"`, `total_questions` = 24. Example:
 
@@ -214,21 +214,21 @@ Sections (official DVA-C02 domain weights), ID prefix `dva_`, ≥6 MC each:
 
 Section keys in the JSON use the exact strings above (spaces allowed, matching red_seal/network_plus section-name style).
 
-- [ ] **Step 2: Register the bank in the tests**
+- [x] **Step 2: Register the bank in the tests**
 
 Add `"aws_developer": 4,` to `EXPECTED_SECTIONS` and `"aws_developer"` to `BANKS`.
 
-- [ ] **Step 3: Run tests**
+- [x] **Step 3: Run tests**
 
 Run: `python3 -m pytest tests/ -q`
 Expected: PASS.
 
-- [ ] **Step 4: Verify weighted generation**
+- [x] **Step 4: Verify weighted generation**
 
 Run: `python3 generate_exam.py --bank aws_developer -n 20 --name "DVA Check" --seed 1` then `rm -f aws_developer/exams/DVA_Check_*`
 Expected: 20 questions, "Development with AWS Services" gets the largest share (weight 32).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add workspace/education/aws_developer/test_bank.json workspace/education/tests/test_exam_engine.py
@@ -247,7 +247,7 @@ git commit -m "feat(education): AWS Certified Developer (DVA-C02) starter bank"
 Sections (provisional weights), ID prefix `lfc_`, ≥5 MC each:
 `Essential Commands` (25), `Operation of Running Systems` (20), `User and Group Management` (10), `Networking` (12), `Service Configuration` (20), `Storage Management` (13).
 
-- [ ] **Step 1: Author `lfcs/test_bank.json`**
+- [x] **Step 1: Author `lfcs/test_bank.json`**
 
 `metadata.course` = `"Linux Foundation Certified Sysadmin (LFCS)"`, `exam_version` = `"LFCS (domain weights PROVISIONAL — verify vs Linux Foundation guide; recorded 2026-07-17)"`, `provisional_weights: true`, `total_questions` = 30. Example:
 
@@ -261,7 +261,7 @@ Sections (provisional weights), ID prefix `lfc_`, ≥5 MC each:
 }
 ```
 
-- [ ] **Step 2: Write `lfcs/README.md`**
+- [x] **Step 2: Write `lfcs/README.md`**
 
 ```markdown
 # LFCS bank — Linux Foundation Certified Sysadmin
@@ -284,21 +284,21 @@ option lengths, explanation states the reasoning). Bump `metadata.total_question
 and `last_updated` when adding questions.
 ```
 
-- [ ] **Step 3: Register the bank in the tests**
+- [x] **Step 3: Register the bank in the tests**
 
 Add `"lfcs": 6,` to `EXPECTED_SECTIONS` and `"lfcs"` to `BANKS`.
 
-- [ ] **Step 4: Run tests**
+- [x] **Step 4: Run tests**
 
 Run: `python3 -m pytest tests/ -q`
 Expected: PASS.
 
-- [ ] **Step 5: Verify weighted generation**
+- [x] **Step 5: Verify weighted generation**
 
 Run: `python3 generate_exam.py --bank lfcs -n 20 --name "LFCS Check" --seed 1` then `rm -f lfcs/exams/LFCS_Check_*`
 Expected: 20 questions, "Essential Commands" largest share.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add workspace/education/lfcs/test_bank.json workspace/education/lfcs/README.md workspace/education/tests/test_exam_engine.py
@@ -316,7 +316,7 @@ git commit -m "feat(education): LFCS starter bank (provisional weights) + README
 Sections (official SAA-C03 domain weights), ID prefix `saa_`, ≥6 MC each:
 `Design Secure Architectures` (30), `Design Resilient Architectures` (26), `Design High-Performing Architectures` (24), `Design Cost-Optimized Architectures` (20).
 
-- [ ] **Step 1: Author `aws_saa/test_bank.json`**
+- [x] **Step 1: Author `aws_saa/test_bank.json`**
 
 `metadata.course` = `"AWS Certified Solutions Architect – Associate (SAA-C03)"`, `exam_version` = `"SAA-C03 (domains verified against AWS exam guide 2026-07-17)"`, `total_questions` = 24. Example:
 
@@ -330,21 +330,21 @@ Sections (official SAA-C03 domain weights), ID prefix `saa_`, ≥6 MC each:
 }
 ```
 
-- [ ] **Step 2: Register the bank in the tests**
+- [x] **Step 2: Register the bank in the tests**
 
 Add `"aws_saa": 4,` to `EXPECTED_SECTIONS` and `"aws_saa"` to `BANKS`.
 
-- [ ] **Step 3: Run tests**
+- [x] **Step 3: Run tests**
 
 Run: `python3 -m pytest tests/ -q`
 Expected: PASS. `BANKS` now has all nine banks; `EXPECTED_SECTIONS` has all five new banks.
 
-- [ ] **Step 4: Verify weighted generation**
+- [x] **Step 4: Verify weighted generation**
 
 Run: `python3 generate_exam.py --bank aws_saa -n 20 --name "SAA Check" --seed 1` then `rm -f aws_saa/exams/SAA_Check_*`
 Expected: 20 questions, "Design Secure Architectures" largest share.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add workspace/education/aws_saa/test_bank.json workspace/education/tests/test_exam_engine.py
@@ -358,7 +358,7 @@ git commit -m "feat(education): AWS Solutions Architect Associate (SAA-C03) star
 **Files:**
 - Modify: `workspace/scripts/exam_drill.sh`
 
-- [ ] **Step 1: Add three generate calls**
+- [x] **Step 1: Add three generate calls**
 
 Find the existing two lines:
 
@@ -379,17 +379,17 @@ generate aws_saa 25 "AWS SAA Drill ${WEEK}"
 
 (cs50 / cs50p are intentionally omitted — study-space only.)
 
-- [ ] **Step 2: Syntax check**
+- [x] **Step 2: Syntax check**
 
 Run: `bash -n workspace/scripts/exam_drill.sh`
 Expected: no output (exit 0).
 
-- [ ] **Step 3: Smoke-test one cert bank through the same path the script uses**
+- [x] **Step 3: Smoke-test one cert bank through the same path the script uses**
 
 Run: `cd workspace/education && python3 generate_exam.py --bank aws_saa --adaptive -n 25 --name "SAA Drill smoke" --output aws_saa/exams/weekly`
 Expected: manifest + PDF written. Then remove: `rm -f aws_saa/exams/weekly/SAA_Drill_smoke_*`
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root
@@ -409,7 +409,7 @@ git commit -m "feat(education): weekly auto-drill for AWS Dev, LFCS, AWS SAA ban
 **Interfaces:**
 - Produces: `_brief()` output gains `"bank"` key (string or null), consumed by `CareerPanel.tsx` in Task 8.
 
-- [ ] **Step 1: Add `bank:` to the five mapped milestones in `ROADMAP.yaml`**
+- [x] **Step 1: Add `bank:` to the five mapped milestones in `ROADMAP.yaml`**
 
 Add a `bank:` line to each of these milestone blocks (leave all other fields untouched):
 - `network_plus` → `bank: network_plus`
@@ -429,7 +429,7 @@ Example (lfcs block after edit):
     notes: "Formalizes ops layer of agentic-OS work; see credential_stack_agentic_20260715.md. Alt: Linux+"
 ```
 
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 
 In `workspace/career/scripts/tests/test_roadmap_status.py`, add (the file imports the module as `rs`):
 
@@ -445,12 +445,12 @@ def test_brief_bank_defaults_none():
     assert rs._brief(m)["bank"] is None
 ```
 
-- [ ] **Step 3: Run test to verify it fails**
+- [x] **Step 3: Run test to verify it fails**
 
 Run: `cd workspace/career/scripts && python3 -m pytest tests/test_roadmap_status.py -q -k bank`
 Expected: FAIL (`KeyError: 'bank'`).
 
-- [ ] **Step 4: Add `bank` passthrough to `_brief()`**
+- [x] **Step 4: Add `bank` passthrough to `_brief()`**
 
 In `roadmap_status.py`, add one line inside the returned dict in `_brief` (after `"status"`):
 
@@ -458,17 +458,17 @@ In `roadmap_status.py`, add one line inside the returned dict in `_brief` (after
         "bank": m.get("bank"),
 ```
 
-- [ ] **Step 5: Run tests to verify pass**
+- [x] **Step 5: Run tests to verify pass**
 
 Run: `python3 -m pytest tests/test_roadmap_status.py -q`
 Expected: PASS (all, including the two new ones).
 
-- [ ] **Step 6: Verify JSON emission end to end**
+- [x] **Step 6: Verify JSON emission end to end**
 
 Run: `python3 roadmap_status.py --format json | python3 -c "import sys,json; d=json.load(sys.stdin); print([ (m['id'],m.get('bank')) for b in d.values() if isinstance(b,list) for m in b if m.get('bank') ])"`
 Expected: prints the five `(id, bank)` pairs (network_plus, security_plus, red_seal_309a, lfcs, aws_saa).
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root
@@ -491,7 +491,7 @@ git commit -m "feat(career): link roadmap milestones to exam banks via bank fiel
 
 Rationale: the study tab is not deep-linkable — `App.tsx` mounts `<StudySpace />` when `centerTab === 'study'` (store-driven), and StudySpace holds its selected bank in local state (`useState('network_plus')`). To make the roadmap link open a specific bank, add a shared `studyBank` to the store: CareerPanel sets it and switches the tab; StudySpace consumes and clears it.
 
-- [ ] **Step 1: Add a `studyBank` field to the UI slice in `store.ts`**
+- [x] **Step 1: Add a `studyBank` field to the UI slice in `store.ts`**
 
 In the `UISlice` interface (around line 68, alongside `setCenterTab`), add:
 
@@ -507,7 +507,7 @@ In the `create<MercurialStore>(...)` initializer (near `setCenterTab: (centerTab
   setStudyBank: (studyBank) => set({ studyBank }),
 ```
 
-- [ ] **Step 2: Add `bank` to the `Milestone` type and a drill button in CareerPanel**
+- [x] **Step 2: Add `bank` to the `Milestone` type and a drill button in CareerPanel**
 
 In `CareerPanel.tsx`, add to the `type Milestone = { ... }` block (line 3):
 
@@ -545,7 +545,7 @@ Inside the `{expanded === m.id && ( ... )}` block, after the `{m.notes && ( ... 
                         )}
 ```
 
-- [ ] **Step 3: Consume `studyBank` in StudySpace**
+- [x] **Step 3: Consume `studyBank` in StudySpace**
 
 In `StudySpace.tsx`, add the store import at the top:
 
@@ -567,12 +567,12 @@ Inside the component (after the `const [bank, setBank] = useState<string>('netwo
   }, [studyBank, setStudyBank]);
 ```
 
-- [ ] **Step 4: Type-check**
+- [x] **Step 4: Type-check**
 
 Run: `cd workspace/mercurial_dashboard && npx tsc --noEmit`
 Expected: no errors.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root
@@ -586,7 +586,7 @@ git commit -m "feat(dashboard): drill link from roadmap milestone opens its bank
 
 **Files:** none (verification only)
 
-- [ ] **Step 1: Confirm all five banks are discoverable (mirrors `getEduBanks` in the bridge)**
+- [x] **Step 1: Confirm all five banks are discoverable (mirrors `getEduBanks` in the bridge)**
 
 Run:
 ```bash
@@ -603,17 +603,17 @@ for b in ['cs50','cs50p','aws_developer','lfcs','aws_saa']:
 ```
 Expected: five lines, each with a `course` and question count matching `total_questions`.
 
-- [ ] **Step 2: Full education suite**
+- [x] **Step 2: Full education suite**
 
 Run: `python3 -m pytest tests/ -q`
 Expected: PASS — all structure tests and wordiness guard green for all nine banks.
 
-- [ ] **Step 3: Final roadmap emission check**
+- [x] **Step 3: Final roadmap emission check**
 
 Run: `cd /opt/data/agentic-os-root/workspace/career/scripts && python3 -m pytest tests/ -q`
 Expected: PASS.
 
-- [ ] **Step 4: No stray exam artifacts committed**
+- [x] **Step 4: No stray exam artifacts committed**
 
 Run: `cd /opt/data/agentic-os-root && git status --short workspace/education/ | grep -E 'exams/|Check|smoke' || echo "clean"`
 Expected: `clean` (all verification PDFs removed in earlier tasks).

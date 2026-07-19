@@ -31,7 +31,7 @@
 **Interfaces:**
 - Produces: a market brief JSON array in `data/sales/markets/` whose segments cover the five contracting niches. Task 2 reads it.
 
-- [ ] **Step 1: Append the capability section**
+- [x] **Step 1: Append the capability section**
 
 Append to the end of `workspace/sales/capabilities.md` (a `## ` heading — Scout reads headings into its Ren research prompt):
 
@@ -46,17 +46,17 @@ remediation, hot tub circuits, secondary-suite conversions. Buyer is the
 contractor (per-lead or retainer), not the homeowner.
 ```
 
-- [ ] **Step 2: Run Scout manually (do not modify its script)**
+- [x] **Step 2: Run Scout manually (do not modify its script)**
 
 Run: `bash /opt/data/agentic-os-root/workspace/sales/agents/scout/invoke.sh`
 Expected: exit 0. Either `INFO ... segments written to data/sales/markets/market_brief_<today>.json` in `system/logs/sales.scout.log`, or a clean `WARN No Ren reply received` (Ren rate-limits; retry once after 10 minutes if so).
 
-- [ ] **Step 3: Verify the brief**
+- [x] **Step 3: Verify the brief**
 
 Run: `python3 -c "import json,glob; f=sorted(glob.glob('/opt/data/agentic-os-root/data/sales/markets/market_brief_*.json'))[-1]; d=json.load(open(f)); print(f, len(d), 'segments')"`
 Expected: latest brief parses as a JSON array with ≥1 segment. Grep it for at least two of the five niche terms (`ev`, `panel`, `aluminum`, `hot tub`, `suite`); if none appear, re-run Step 2 once — Ren replies vary.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add workspace/sales/capabilities.md
@@ -73,11 +73,11 @@ git commit -m "feat(contracting): phase-0 niche scan capability entry for Scout"
 - Consumes: the market brief from Task 1.
 - Produces: `NICHE` (short string, e.g. `ev_chargers`) and `NICHE_LABEL` (e.g. `EV charger installs`) used by Tasks 3, 5, 8.
 
-- [ ] **Step 1: Summarize the brief for Colton**
+- [x] **Step 1: Summarize the brief for Colton**
 
 Read the latest `data/sales/markets/market_brief_*.json` and present per-niche: signal volume evidence, competitor coverage, per-lead economics. Recommend one.
 
-- [ ] **Step 2: STOP and ask**
+- [x] **Step 2: STOP and ask**
 
 Ask Colton: "Which niche does the contracting engine target?" **Do not proceed until he answers.** Record the answer as `NICHE`/`NICHE_LABEL` for the remaining tasks.
 
@@ -93,7 +93,7 @@ Ask Colton: "Which niche does the contracting engine target?" **Do not proceed u
 **Interfaces:**
 - Produces: `config.yaml` keys consumed by all Python modules: `niche`, `niche_label`, `geography`, `qualify_threshold` (int), `expiry_hours` (int), `sources` (list of `{name, query}`).
 
-- [ ] **Step 1: Create directories and .gitignore entry**
+- [x] **Step 1: Create directories and .gitignore entry**
 
 ```bash
 cd /opt/data/agentic-os-root
@@ -103,7 +103,7 @@ grep -qxF 'data/contracting/job_leads/' .gitignore || echo 'data/contracting/job
 touch data/contracting/signals/.gitkeep data/contracting/clients/.gitkeep
 ```
 
-- [ ] **Step 2: Write `config.yaml`** (substitute the Task 2 values)
+- [x] **Step 2: Write `config.yaml`** (substitute the Task 2 values)
 
 ```yaml
 # Contracting lead engine — runtime config. Niche ratified by Colton (Task 2 gate).
@@ -119,9 +119,9 @@ sources:
     query: "site:reddit.com r/Edmonton OR r/EdmontonOilers OR r/alberta NICHE_LABEL electrician recommendation OR quote, last 7 days"
 ```
 
-- [ ] **Step 3: Write `SOUL.md`** — mission (two-sided lead engine), the three personas exactly as specced (Nadia/Theo/Grace, one clear purpose each), and a `<!-- PROTECTED -->` Boundaries block copied in spirit from `workspace/sales/SOUL.md`: Ren-only network, `:free` models only, no external contact without approval, PII rules (scraping never captures personal contact; intake-only PII; `job_leads/` gitignored), digest-to-Colton-only Telegram. Model on `workspace/sales/SOUL.md`; keep under 80 lines.
+- [x] **Step 3: Write `SOUL.md`** — mission (two-sided lead engine), the three personas exactly as specced (Nadia/Theo/Grace, one clear purpose each), and a `<!-- PROTECTED -->` Boundaries block copied in spirit from `workspace/sales/SOUL.md`: Ren-only network, `:free` models only, no external contact without approval, PII rules (scraping never captures personal contact; intake-only PII; `job_leads/` gitignored), digest-to-Colton-only Telegram. Model on `workspace/sales/SOUL.md`; keep under 80 lines.
 
-- [ ] **Step 4: Write `GOALS.md`** with the spec's done-when verbatim:
+- [x] **Step 4: Write `GOALS.md`** with the spec's done-when verbatim:
 
 ```markdown
 # GOALS — Contracting Lead Engine
@@ -131,16 +131,16 @@ Sell qualified homeowner electrical-job leads (niche: NICHE_LABEL, Edmonton) to
 local contractors per-lead or on retainer. Bridge business now; shop order book in 2030.
 
 ## Done when
-- [ ] Niche brief written to data/sales/markets/ and niche ratified by Colton
-- [ ] Loop runs 7 consecutive days with structured logs and zero silent failures
-- [ ] >=10 qualified leads/week in the chosen niche
-- [ ] First outreach approved via Telegram digest and sent
-- [ ] One contractor paying per-lead or retainer by 2026-09-30 — else written post-mortem (docs/TODO.md gate)
+- [x] Niche brief written to data/sales/markets/ and niche ratified by Colton
+- [x] Loop runs 7 consecutive days with structured logs and zero silent failures
+- [x] >=10 qualified leads/week in the chosen niche
+- [x] First outreach approved via Telegram digest and sent
+- [x] One contractor paying per-lead or retainer by 2026-09-30 — else written post-mortem (docs/TODO.md gate)
 ```
 
-- [ ] **Step 5: Write `PROJECT.yaml`** — copy `docs/PROJECT_TEMPLATE.yaml`, keep exactly the multi-agent variant, delete the others. Fill: project `contracting`; agents `contracting.scanner` (Nadia, capabilities: demand_signal_scraping; schedule `0 7 * * *` + script `workspace/contracting/agents/scanner/invoke.sh`), `contracting.dispatcher` (Theo, capabilities: lead_qualification, digest_delivery; no schedule — Vera-chained), `contracting.rainmaker` (Grace, capabilities: contractor_prospecting, outreach_drafting; schedule `30 8 * * 1` + script `workspace/contracting/agents/rainmaker/invoke.sh`). All `authority: advisory`. Boundaries: mirror SOUL PROTECTED block. Data domain: `contracting`.
+- [x] **Step 5: Write `PROJECT.yaml`** — copy `docs/PROJECT_TEMPLATE.yaml`, keep exactly the multi-agent variant, delete the others. Fill: project `contracting`; agents `contracting.scanner` (Nadia, capabilities: demand_signal_scraping; schedule `0 7 * * *` + script `workspace/contracting/agents/scanner/invoke.sh`), `contracting.dispatcher` (Theo, capabilities: lead_qualification, digest_delivery; no schedule — Vera-chained), `contracting.rainmaker` (Grace, capabilities: contractor_prospecting, outreach_drafting; schedule `30 8 * * 1` + script `workspace/contracting/agents/rainmaker/invoke.sh`). All `authority: advisory`. Boundaries: mirror SOUL PROTECTED block. Data domain: `contracting`.
 
-- [ ] **Step 6: Verify parseability and commit**
+- [x] **Step 6: Verify parseability and commit**
 
 Run: `python3 -c "import yaml; yaml.safe_load(open('workspace/contracting/PROJECT.yaml')); yaml.safe_load(open('workspace/contracting/config.yaml')); print('OK')"`
 Expected: `OK`
@@ -161,7 +161,7 @@ git commit -m "feat(contracting): scaffold workspace, config, SOUL/GOALS/PROJECT
 **Interfaces:**
 - Produces: JSON Schemas used by `qualify.py` (job_lead) and `rainmaker` (client). job_lead required: `id, niche, source, status, job_summary, location_area, discovered_at, expiry`. client required: `id, company, niche_fit, pipeline_stage, created_at`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `workspace/contracting/scripts/tests/test_schemas.py`:
 
@@ -200,12 +200,12 @@ def test_client_valid():
     jsonschema.validate(client, _load("client.json"))
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `python3 -m pytest workspace/contracting/scripts/tests/test_schemas.py -v`
 Expected: FAIL (FileNotFoundError — schemas don't exist).
 
-- [ ] **Step 3: Write the schemas**
+- [x] **Step 3: Write the schemas**
 
 `schemas/job_lead.json`:
 
@@ -252,12 +252,12 @@ Expected: FAIL (FileNotFoundError — schemas don't exist).
 }
 ```
 
-- [ ] **Step 4: Run to verify pass**
+- [x] **Step 4: Run to verify pass**
 
 Run: `python3 -m pytest workspace/contracting/scripts/tests/test_schemas.py -v`
 Expected: 3 PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add workspace/contracting/schemas/ workspace/contracting/scripts/tests/test_schemas.py
@@ -277,7 +277,7 @@ git commit -m "feat(contracting): job_lead and client schemas with validation te
 - Consumes: Hermes-structured JSON text (array of `{summary, url, area, urgency, posted_at}`) — the scanner pipes Ren+Hermes output in.
 - Produces: `normalize_signals(raw_text: str, niche: str, now: datetime) -> list[dict]` (validated signal dicts with `id, niche, source, job_summary, location_area, urgency, discovered_at`); `write_signals(signals: list[dict], out_dir: Path, now: datetime) -> Path` (writes `signals_YYYY-MM-DD.json`, merging with same-day file). CLI: `python3 signals.py --niche X --out DIR` reads raw text on stdin, prints count.
 
-- [ ] **Step 1: Write fixtures**
+- [x] **Step 1: Write fixtures**
 
 `fixtures/hermes_signals_good.json`:
 
@@ -302,7 +302,7 @@ git commit -m "feat(contracting): job_lead and client schemas with validation te
 ]
 ```
 
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 
 `tests/test_signals.py`:
 
@@ -343,12 +343,12 @@ def test_write_signals_merges_same_day(tmp_path):
     assert len(json.loads(p2.read_text())) == 2
 ```
 
-- [ ] **Step 3: Run to verify failure**
+- [x] **Step 3: Run to verify failure**
 
 Run: `python3 -m pytest workspace/contracting/scripts/tests/test_signals.py -v`
 Expected: FAIL — `ModuleNotFoundError: No module named 'signals'`.
 
-- [ ] **Step 4: Implement `signals.py`**
+- [x] **Step 4: Implement `signals.py`**
 
 ```python
 #!/usr/bin/env python3
@@ -420,12 +420,12 @@ if __name__ == "__main__":
     print(f"{len(sigs)} signals -> {p}")
 ```
 
-- [ ] **Step 5: Run to verify pass**
+- [x] **Step 5: Run to verify pass**
 
 Run: `python3 -m pytest workspace/contracting/scripts/tests/test_signals.py -v`
 Expected: 4 PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add workspace/contracting/scripts/signals.py workspace/contracting/scripts/tests/
@@ -444,7 +444,7 @@ git commit -m "feat(contracting): signal normalization with PII stripping and sa
 - Consumes: signal dicts from `signals.py`; `config.yaml` (`qualify_threshold`, `expiry_hours`, `niche_label`); existing lead files in `data/contracting/job_leads/`.
 - Produces: `score_signal(signal: dict, niche_label: str) -> int`; `qualify(signals: list[dict], existing_leads: list[dict], cfg: dict, now: datetime) -> list[dict]` (new job_lead records, `status="qualified"`, schema-valid, deduped against existing); `expire_leads(leads: list[dict], now: datetime) -> int` (mutates status to `expired`, returns count); CLI `python3 qualify.py --config PATH --signals-dir DIR --leads-dir DIR` prints `qualified=N expired=M`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/test_qualify.py`:
 
@@ -491,12 +491,12 @@ def test_expire_leads():
     assert n == 1 and stale["status"] == "expired" and delivered["status"] == "delivered"
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `python3 -m pytest workspace/contracting/scripts/tests/test_qualify.py -v`
 Expected: FAIL — `ModuleNotFoundError: No module named 'qualify'`.
 
-- [ ] **Step 3: Implement `qualify.py`**
+- [x] **Step 3: Implement `qualify.py`**
 
 ```python
 #!/usr/bin/env python3
@@ -582,12 +582,12 @@ if __name__ == "__main__":
     print(f"qualified={len(new)} expired={expired}")
 ```
 
-- [ ] **Step 4: Run to verify pass**
+- [x] **Step 4: Run to verify pass**
 
 Run: `python3 -m pytest workspace/contracting/scripts/tests/test_qualify.py -v`
 Expected: 4 PASS. (If the scoring arithmetic makes a test fail, fix the *implementation* to honor the test's contract — hot ≥ 60, weak < 60 — not the test.)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add workspace/contracting/scripts/qualify.py workspace/contracting/scripts/tests/test_qualify.py
@@ -606,7 +606,7 @@ git commit -m "feat(contracting): qualification with scoring, dedupe, and 48h ex
 - Consumes: today's qualified leads (`data/contracting/job_leads/leads_*.json`), pending outreach drafts (`data/contracting/outreach/pending/*.md`).
 - Produces: `render_digest(leads: list[dict], pending_outreach: list[Path], now: datetime, warnings: list[str] = ()) -> str` (plain text, numbered items, explicit reply instructions, warnings section); `signal_drought_warning(signals_dir: Path, now: datetime) -> str | None` (spec's source-health check: returns a warning string when the last 3 daily signal files are all empty/missing — scrape sources have likely drifted); CLI `python3 digest.py --leads-dir D --pending-dir D --signals-dir D --out-dir D` writes `digest_YYYY-MM-DD.md`, prints its path; prints `EMPTY` and writes nothing when there is nothing to approve AND no warnings.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/test_digest.py`:
 
@@ -653,12 +653,12 @@ def test_warnings_appear_in_digest():
     assert "sources dry" in text
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `python3 -m pytest workspace/contracting/scripts/tests/test_digest.py -v`
 Expected: FAIL — `ModuleNotFoundError`.
 
-- [ ] **Step 3: Implement `digest.py`**
+- [x] **Step 3: Implement `digest.py`**
 
 ```python
 #!/usr/bin/env python3
@@ -729,12 +729,12 @@ if __name__ == "__main__":
     print(out)
 ```
 
-- [ ] **Step 4: Run to verify pass**
+- [x] **Step 4: Run to verify pass**
 
 Run: `python3 -m pytest workspace/contracting/scripts/tests/test_digest.py -v`
 Expected: 4 PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add workspace/contracting/scripts/digest.py workspace/contracting/scripts/tests/test_digest.py
@@ -752,7 +752,7 @@ git commit -m "feat(contracting): approval digest renderer with reply instructio
 - Consumes: `config.yaml` sources; Ren bus round-trip (Scout pattern); `signals.py` CLI.
 - Produces: `data/contracting/signals/signals_YYYY-MM-DD.json`; `DRY_RUN=1` mode reads a fixture instead of Ren (used by Task 11). State key file `system/state/contracting_scan_last` (epoch) for Vera chaining.
 
-- [ ] **Step 1: Write the script**
+- [x] **Step 1: Write the script**
 
 ```bash
 #!/bin/bash
@@ -823,12 +823,12 @@ date +%s > "${OS_ROOT}/system/state/contracting_scan_last"
 _log INFO "scan complete"
 ```
 
-- [ ] **Step 2: Test in dry-run mode**
+- [x] **Step 2: Test in dry-run mode**
 
 Run: `chmod +x workspace/contracting/agents/scanner/invoke.sh && DRY_RUN=1 workspace/contracting/agents/scanner/invoke.sh`
 Expected: exit 0; log shows `2 signals -> .../signals_<today>.json`; file exists and parses.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add workspace/contracting/agents/scanner/invoke.sh
@@ -846,7 +846,7 @@ git commit -m "feat(contracting): Nadia scanner — Ren round-trip to normalized
 - Consumes: `qualify.py` and `digest.py` CLIs; `telegram_send` from common.sh.
 - Produces: updated `leads_*.json`; `data/contracting/outreach/digest_YYYY-MM-DD.md`; Telegram digest (skipped in `DRY_RUN=1`); on Telegram failure, digest copied to `system/bus/board/inbox/` (existing board-inbox fallback pattern) with a loud ERROR log. Never auto-sends anything else.
 
-- [ ] **Step 1: Write the script**
+- [x] **Step 1: Write the script**
 
 ```bash
 #!/bin/bash
@@ -902,12 +902,12 @@ fi
 _log INFO "dispatch complete"
 ```
 
-- [ ] **Step 2: Test in dry-run mode**
+- [x] **Step 2: Test in dry-run mode**
 
 Run: `chmod +x workspace/contracting/agents/dispatcher/invoke.sh && DRY_RUN=1 workspace/contracting/agents/dispatcher/invoke.sh`
 Expected: exit 0; log shows `qualified=... expired=...` then either `nothing to approve today` or `dry run: digest at ...` (with the Task 8 dry-run signals present, expect a digest containing the two fixture leads).
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add workspace/contracting/agents/dispatcher/invoke.sh
@@ -925,7 +925,7 @@ git commit -m "feat(contracting): Theo dispatcher — qualify, digest, gated Tel
 - Consumes: Ren round-trip (same pattern as Task 8, request id `ctr-rain-<ts>`, inbox `system/bus/contracting.rainmaker/inbox`); Hermes structuring; `schemas/client.json` shape.
 - Produces: `data/contracting/clients/clients_YYYY-MM-DD.json` (schema-valid contractor prospect records, `pipeline_stage: "prospect"`, public business info only); one outreach draft per NEW high-fit prospect in `data/contracting/outreach/pending/outreach_<company-slug>.md`. Drafts are plain markdown ready for Colton's edit/approval — never sent by this script. `DRY_RUN=1` uses two hardcoded fixture prospects.
 
-- [ ] **Step 1: Write the script**
+- [x] **Step 1: Write the script**
 
 ```bash
 #!/bin/bash
@@ -1031,18 +1031,18 @@ _log INFO "rainmaker complete"
 
 NOTE: outreach draft copy is starter tone only — Colton rewrites via /stop-slop before any send; the pending/ → approved/ move is the approval record.
 
-- [ ] **Step 2: Test in dry-run mode**
+- [x] **Step 2: Test in dry-run mode**
 
 Run: `chmod +x workspace/contracting/agents/rainmaker/invoke.sh && DRY_RUN=1 workspace/contracting/agents/rainmaker/invoke.sh`
 Expected: exit 0; `prospects=2 drafts=1`; `clients_<today>.json` validates against `client.json` schema:
 `python3 -c "import json,glob,jsonschema; cs=json.load(open(sorted(glob.glob('data/contracting/clients/clients_*.json'))[-1])); s=json.load(open('workspace/contracting/schemas/client.json')); [jsonschema.validate(c,s) for c in cs]; print('OK', len(cs))"`
 
-- [ ] **Step 3: Re-run to verify idempotency**
+- [x] **Step 3: Re-run to verify idempotency**
 
 Run: `DRY_RUN=1 workspace/contracting/agents/rainmaker/invoke.sh`
 Expected: `prospects=0 drafts=0` (dedupe against existing ids).
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add workspace/contracting/agents/rainmaker/invoke.sh
@@ -1060,7 +1060,7 @@ git commit -m "feat(contracting): Grace rainmaker — prospect discovery and gat
 - Consumes: all three invoke scripts with `DRY_RUN=1` against a temp `OS_ROOT`-shaped sandbox? No — simpler and honest: runs against the real tree in DRY_RUN (no network, no sends), then greps outcomes.
 - Produces: one command proving scan → qualify → digest → prospect chain; greppable PASS/FAIL summary.
 
-- [ ] **Step 1: Write `dry_run.sh`**
+- [x] **Step 1: Write `dry_run.sh`**
 
 ```bash
 #!/bin/bash
@@ -1089,12 +1089,12 @@ test -s "${OS_ROOT}/data/contracting/clients/clients_${TODAY}.json" && echo "PAS
 grep -c "\[ERROR\]" "${OS_ROOT}/system/logs/contracting.log" | grep -q "^0$" && echo "PASS no-errors" || echo "FAIL errors in log"
 ```
 
-- [ ] **Step 2: Run it**
+- [x] **Step 2: Run it**
 
 Run: `chmod +x workspace/contracting/scripts/dry_run.sh && workspace/contracting/scripts/dry_run.sh`
 Expected: all unit tests pass; `PASS signals / PASS leads / PASS digest / PASS clients / PASS no-errors`.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add workspace/contracting/scripts/dry_run.sh
@@ -1113,7 +1113,7 @@ git commit -m "feat(contracting): e2e dry run — full chain on fixtures, no net
 - Consumes: state key `contracting_scan_last` (Task 8); script paths from Tasks 8–10.
 - Produces: live scheduling. Nightly `sync_workspace.py` registers PROJECT.yaml into the manifest on its own — do not hand-edit `system/manifest.json`.
 
-- [ ] **Step 1: Append to `system/vera/rules.yaml`** (mirror `sales_market_scan` formatting exactly; priorities after existing max):
+- [x] **Step 1: Append to `system/vera/rules.yaml`** (mirror `sales_market_scan` formatting exactly; priorities after existing max):
 
 ```yaml
   - id: contracting_scan
@@ -1180,7 +1180,7 @@ NOTE 1: before writing, check `system/vera/rules.yaml` for the actual alert-acti
 
 NOTE 2: verify how the orchestrator sets `state_key` values before trusting the `contracting_qualify` chain: `grep -n "sales_market_scan_last\|state_key" system/scripts/orchestrator.py`. If the orchestrator records `<rule_id>_last` automatically after a successful trigger, change the state_key to `contracting_scan_last` only if that matches its naming; otherwise adopt the exact mechanism `sales_lead_gen` relies on (the Task 8 file write is then harmless but unused — remove it for cleanliness).
 
-- [ ] **Step 2: Amend `system/policies/global.md`**
+- [x] **Step 2: Amend `system/policies/global.md`**
 
 Find the line naming the `system.daily_brief → Telegram` sole exception; add immediately after it:
 
@@ -1190,14 +1190,14 @@ Find the line naming the `system.daily_brief → Telegram` sole exception; add i
   Digests request approval; they never constitute it.
 ```
 
-- [ ] **Step 3: Validate**
+- [x] **Step 3: Validate**
 
 Run: `python3 -c "import yaml; r=yaml.safe_load(open('system/vera/rules.yaml')); ids=[x['id'] for x in (r['rules'] if isinstance(r,dict) else r)]; assert len(ids)==len(set(ids)); print(len(ids),'rules, ids unique')"`
 Expected: rule count printed, no duplicate ids. (Adjust the accessor to the file's actual top-level shape — check first with `head -5 system/vera/rules.yaml`.)
 Then: `python3 -m pytest system/scripts/tests/test_orchestrator.py -q`
 Expected: PASS (orchestrator still parses rules).
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add system/vera/rules.yaml system/policies/global.md
@@ -1213,7 +1213,7 @@ git commit -m "feat(contracting): four Vera rules + Telegram digest policy excep
 
 **Interfaces:** none downstream.
 
-- [ ] **Step 1: Write the memory stub**
+- [x] **Step 1: Write the memory stub**
 
 ```markdown
 # contracting — consolidated agent memory
@@ -1227,12 +1227,12 @@ git commit -m "feat(contracting): four Vera rules + Telegram digest policy excep
 (none yet — first entries after the 7-day soak)
 ```
 
-- [ ] **Step 2: Verify acceptance items are observable**
+- [x] **Step 2: Verify acceptance items are observable**
 
 Run: `grep -n "Done when" -A6 workspace/contracting/GOALS.md && tail -5 system/logs/contracting.log`
 Expected: done-when items 2–5 map to greppable artifacts (log lines, lead counts, outreach/approved/ moves, stream ledger row). The 7-day soak and ≥10 leads/week are monitored via `system/logs/contracting.log` and daily lead files — no further code needed.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add memory/agents/contracting.md

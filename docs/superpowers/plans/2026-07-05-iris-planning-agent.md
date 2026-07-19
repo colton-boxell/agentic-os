@@ -52,7 +52,7 @@
 - Consumes: nothing.
 - Produces: on-disk persona + memory files referenced by the agent registration in Task 7; `GOALS.md` convention anchor read by the worker in Task 5.
 
-- [ ] **Step 1: Create Iris SOUL**
+- [x] **Step 1: Create Iris SOUL**
 
 Write `workspace/orchestrator/iris/SOUL.md`:
 
@@ -109,7 +109,7 @@ Keeps every stream's path-to-autonomy explicit and current so no project stalls
 silently between "built" and "running on its own".
 ```
 
-- [ ] **Step 2: Create memory stubs**
+- [x] **Step 2: Create memory stubs**
 
 Write `memory/agents/system.iris.md`:
 
@@ -129,7 +129,7 @@ Write `memory/agents/system.iris.learnings.md`:
 (empty — Vera routes distilled findings here)
 ```
 
-- [ ] **Step 3: Create the GOALS.md convention anchor**
+- [x] **Step 3: Create the GOALS.md convention anchor**
 
 Write `GOALS.md` (OS root). Seed from the existing `docs/TODO.md` goal preamble so the file is real, not a stub:
 
@@ -151,14 +151,14 @@ Tier 1 ($160k–$200k combined), minimum risk, maximum leverage per token.
 - No project stalls silently between "built" and "running end-to-end on its own".
 ```
 
-- [ ] **Step 4: Create empty dirs**
+- [x] **Step 4: Create empty dirs**
 
 ```bash
 mkdir -p /opt/data/agentic-os-root/data/iris /opt/data/agentic-os-root/tests/iris
 touch /opt/data/agentic-os-root/data/iris/.gitkeep /opt/data/agentic-os-root/tests/iris/.gitkeep
 ```
 
-- [ ] **Step 5: Verify files exist**
+- [x] **Step 5: Verify files exist**
 
 Run:
 ```bash
@@ -166,7 +166,7 @@ cd /opt/data/agentic-os-root && ls workspace/orchestrator/iris/SOUL.md memory/ag
 ```
 Expected: all six paths listed, no "No such file".
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root && git add workspace/orchestrator/iris/SOUL.md memory/agents/system.iris.md memory/agents/system.iris.learnings.md GOALS.md data/iris/.gitkeep tests/iris/.gitkeep && git commit -m "iris: scaffolding — SOUL, memory, GOALS anchor, dirs"
@@ -206,7 +206,7 @@ cd /opt/data/agentic-os-root && git add workspace/orchestrator/iris/SOUL.md memo
     ```
   - `load_manifest(os_root: str) -> dict` returning parsed `system/manifest.json` (or `{}`).
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Append to `tests/iris/test_iris_plan.py`:
 
@@ -252,12 +252,12 @@ if __name__ == "__main__":
     print("ALL PASS")
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd /opt/data/agentic-os-root && python3 tests/iris/test_iris_plan.py`
 Expected: FAIL — `ModuleNotFoundError: No module named 'iris_plan'` (or `AttributeError: module 'iris_plan' has no attribute 'audit_project'`).
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Create `system/scripts/iris_plan.py`:
 
@@ -345,12 +345,12 @@ def _output_fresh(out_dir):
     return (time.time() - newest) < OUTPUT_FRESH_DAYS * 86400
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd /opt/data/agentic-os-root && python3 tests/iris/test_iris_plan.py`
 Expected: `test_audit_project_reports_facts PASS` then `ALL PASS`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root && git add system/scripts/iris_plan.py tests/iris/test_iris_plan.py && git commit -m "iris: filesystem fact audit (audit_project)"
@@ -371,7 +371,7 @@ cd /opt/data/agentic-os-root && git add system/scripts/iris_plan.py tests/iris/t
   - `extract_locked(text: str) -> tuple[str, list[str]]` — replaces each `<!-- human-locked -->…<!-- /human-locked -->` block with sentinel `<<<HUMAN_LOCKED_BLOCK_{i}>>>`; returns `(stripped_text, blocks)` where `blocks[i]` is the full original block including markers.
   - `restore_locked(text: str, blocks: list[str]) -> str` — replaces each sentinel with its block; any block whose sentinel is absent is appended under `## Human-locked (restored)` so it is never lost.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Append to `tests/iris/test_iris_plan.py` (before the `__main__` block; also add the three calls into `__main__`):
 
@@ -425,12 +425,12 @@ if __name__ == "__main__":
     print("ALL PASS")
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd /opt/data/agentic-os-root && python3 tests/iris/test_iris_plan.py`
 Expected: FAIL — `AttributeError: module 'iris_plan' has no attribute 'layer_is_stale'`.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Append to `system/scripts/iris_plan.py`:
 
@@ -476,12 +476,12 @@ def restore_locked(text, blocks):
     return text
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd /opt/data/agentic-os-root && python3 tests/iris/test_iris_plan.py`
 Expected: all four `PASS` lines then `ALL PASS`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root && git add system/scripts/iris_plan.py tests/iris/test_iris_plan.py && git commit -m "iris: staleness check + human-locked block preservation"
@@ -504,7 +504,7 @@ cd /opt/data/agentic-os-root && git add system/scripts/iris_plan.py tests/iris/t
   - `git_snapshot(os_root: str, rel_path: str, label: str) -> None` — commits current state of one file (no-op if unchanged).
   - `write_todo(os_root: str, rel_path: str, content: str, label: str) -> None` — snapshots then writes.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Append test functions and register them in `__main__`:
 
@@ -544,12 +544,12 @@ def test_write_todo_snapshots_and_writes(tmp_is_git=True):
 
 Add to `__main__`: `test_prompt_contains_facts_and_rules()` and `test_write_todo_snapshots_and_writes()`.
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd /opt/data/agentic-os-root && python3 tests/iris/test_iris_plan.py`
 Expected: FAIL — `AttributeError: module 'iris_plan' has no attribute 'build_project_prompt'`.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Append to `system/scripts/iris_plan.py`:
 
@@ -621,12 +621,12 @@ def write_todo(os_root, rel_path, content, label):
     target.write_text(content if content.endswith("\n") else content + "\n")
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd /opt/data/agentic-os-root && python3 tests/iris/test_iris_plan.py`
 Expected: all prior PASS lines plus `test_prompt_contains_facts_and_rules PASS` and `test_write_todo_snapshots_and_writes PASS`, then `ALL PASS`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root && git add system/scripts/iris_plan.py tests/iris/test_iris_plan.py && git commit -m "iris: prompt builders, hermes call, git-safe TODO writer"
@@ -649,7 +649,7 @@ cd /opt/data/agentic-os-root && git add system/scripts/iris_plan.py tests/iris/t
   - `plan_global(os_root, manifest, model, dry_run, force) -> str`.
   - `main(argv: list[str]) -> int` — parses args; zero-arg == `--all`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Append and register in `__main__`:
 
@@ -683,12 +683,12 @@ def test_plan_project_flags_undefined_goal():
 
 Register all three in `__main__`.
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd /opt/data/agentic-os-root && python3 tests/iris/test_iris_plan.py`
 Expected: FAIL — `AttributeError: module 'iris_plan' has no attribute 'discover_projects'`.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Append to `system/scripts/iris_plan.py`:
 
@@ -814,12 +814,12 @@ if __name__ == "__main__":
 
 Note: the `if __name__` block in the WORKER is added now. The TEST file has its own `if __name__` runner — they are separate files, no conflict.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd /opt/data/agentic-os-root && python3 tests/iris/test_iris_plan.py`
 Expected: every PASS line including the three new ones, then `ALL PASS`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root && git add system/scripts/iris_plan.py tests/iris/test_iris_plan.py && git commit -m "iris: orchestration (plan_project/global, discover, main, arg parsing)"
@@ -837,12 +837,12 @@ cd /opt/data/agentic-os-root && git add system/scripts/iris_plan.py tests/iris/t
 - Consumes: `iris_plan.py` `main()` (Task 5).
 - Produces: executable `iris_plan.sh` that Vera and humans invoke.
 
-- [ ] **Step 1: Confirm preflight accepts an agent arg**
+- [x] **Step 1: Confirm preflight accepts an agent arg**
 
 Run: `cd /opt/data/agentic-os-root && bash system/scripts/preflight.sh iris; echo "exit=$?"`
 Expected: exit 0 (preflight is agent-name-agnostic or accepts arbitrary names). If it exits non-zero specifically because "iris" is unknown, omit the preflight line in Step 2 and note it.
 
-- [ ] **Step 2: Write the entrypoint**
+- [x] **Step 2: Write the entrypoint**
 
 Create `workspace/scripts/iris_plan.sh`:
 
@@ -866,13 +866,13 @@ exec /usr/bin/python3 "${OS_ROOT}/system/scripts/iris_plan.py" "$@"
 
 (If Step 1 showed preflight rejects "iris", delete the preflight line.)
 
-- [ ] **Step 3: Make executable**
+- [x] **Step 3: Make executable**
 
 ```bash
 chmod +x /opt/data/agentic-os-root/workspace/scripts/iris_plan.sh
 ```
 
-- [ ] **Step 4: Confirm a working free model, then live dry-run on one project**
+- [x] **Step 4: Confirm a working free model, then live dry-run on one project**
 
 First confirm the default model responds (adjust `IRIS_MODEL` if this errors):
 ```bash
@@ -886,7 +886,7 @@ cd /opt/data/agentic-os-root && ./workspace/scripts/iris_plan.sh --dry-run amazo
 ```
 Expected: a markdown TODO printed to stdout with a Goal section (or a "⚠ goal undefined" flag if `workspace/amazon_storefront/GOALS.md` is absent), an Autonomy checklist whose ✓/✗ match reality, and `iris: amazon_storefront -> dry` (or `-> undefined`) on the last line. No file written (confirm `git status` shows no change to `workspace/amazon_storefront/TODO.md`).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root && git add workspace/scripts/iris_plan.sh && git commit -m "iris: bash entrypoint + verified dry-run"
@@ -906,7 +906,7 @@ cd /opt/data/agentic-os-root && git add workspace/scripts/iris_plan.sh && git co
 - Consumes: Iris SOUL/memory (Task 1), `iris_plan.sh` (Task 6).
 - Produces: Iris registered in the manifest; Vera fires Iris daily.
 
-- [ ] **Step 1: Convert `orchestrator/PROJECT.yaml` to multi-agent form**
+- [x] **Step 1: Convert `orchestrator/PROJECT.yaml` to multi-agent form**
 
 Replace the file's contents with (preserving Vera's exact fields, adding Iris):
 
@@ -959,28 +959,28 @@ agents:
     status: active
 ```
 
-- [ ] **Step 2: Dry-check then run the sync**
+- [x] **Step 2: Dry-check then run the sync**
 
 ```bash
 cd /opt/data/agentic-os-root && python3 system/scripts/sync_workspace.py 2>&1 | tail -20
 ```
 Expected: log lines showing it processed `orchestrator`, wrote/updated `agents/system.iris.yaml`, and patched the manifest. No error.
 
-- [ ] **Step 3: Verify Iris landed in manifest and agents/, and Vera is intact**
+- [x] **Step 3: Verify Iris landed in manifest and agents/, and Vera is intact**
 
 ```bash
 cd /opt/data/agentic-os-root && python3 -c "import json;m=json.load(open('system/manifest.json'));print('iris' , 'system.iris' in m['agents']);print('vera', 'system.vera' in m['agents'])" && ls agents/system.iris.yaml && cat agents/system.iris.yaml
 ```
 Expected: `iris True`, `vera True`, the yaml file exists with `id: system.iris`, `script: .../iris_plan.sh`, `schedule: null`.
 
-- [ ] **Step 4: Run the drift checker (manifest ↔ crontab consistency)**
+- [x] **Step 4: Run the drift checker (manifest ↔ crontab consistency)**
 
 ```bash
 cd /opt/data/agentic-os-root && python3 system/scripts/check_scheduler_consistency.py 2>&1 | tail -20; echo "exit=$?"
 ```
 Expected: green / exit 0. Iris has `schedule: null`, so it must NOT appear as a missing crontab entry. If the checker flags Iris, that's a real inconsistency to fix before proceeding (confirm the generated `system.iris.yaml` has `schedule: null`, not an empty cron string).
 
-- [ ] **Step 5: Add the Vera trigger rule**
+- [x] **Step 5: Add the Vera trigger rule**
 
 Append to the `rules:` list in `system/vera/rules.yaml` (match existing indentation):
 
@@ -999,7 +999,7 @@ Append to the `rules:` list in `system/vera/rules.yaml` (match existing indentat
     throttle_minutes: 720
 ```
 
-- [ ] **Step 6: Make the rule self-quiescing**
+- [x] **Step 6: Make the rule self-quiescing**
 
 The `state_age` trigger fires until `iris_last_plan` is set. Have Iris stamp it at the end of a successful non-dry run so Vera doesn't re-fire every pass. Add to `iris_plan.py` `main()`, immediately before `return 0` (only when not dry-run):
 
@@ -1028,7 +1028,7 @@ Re-run the test suite to confirm no regression:
 Run: `cd /opt/data/agentic-os-root && python3 tests/iris/test_iris_plan.py`
 Expected: `ALL PASS`.
 
-- [ ] **Step 7: Document the delegation in Vera's SOUL**
+- [x] **Step 7: Document the delegation in Vera's SOUL**
 
 In `workspace/orchestrator/SOUL.md`, under `## Operating Principles`, add as a new numbered principle (authorized by Colton):
 
@@ -1038,14 +1038,14 @@ In `workspace/orchestrator/SOUL.md`, under `## Operating Principles`, add as a n
    reads the resulting TODOs; she does not write TODO files herself.
 ```
 
-- [ ] **Step 8: Verify Vera can see the rule (parse check)**
+- [x] **Step 8: Verify Vera can see the rule (parse check)**
 
 ```bash
 cd /opt/data/agentic-os-root && python3 -c "import sys;sys.path.insert(0,'system/scripts');import orchestrator;r=orchestrator.load_rules('.');print([x['id'] for x in r])"
 ```
 Expected: a list of rule ids including `iris_replan`. (No error means `rules.yaml` still parses.)
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root && git add workspace/orchestrator/PROJECT.yaml agents/system.iris.yaml system/manifest.json system/vera/rules.yaml workspace/orchestrator/SOUL.md system/scripts/iris_plan.py && git commit -m "iris: register agent (manifest) + Vera daily replan trigger + SOUL delegation"
@@ -1057,7 +1057,7 @@ cd /opt/data/agentic-os-root && git add workspace/orchestrator/PROJECT.yaml agen
 
 **Files:** none (verification only).
 
-- [ ] **Step 1: Real write on one project**
+- [x] **Step 1: Real write on one project**
 
 Pick a project and ensure it has a goal, then run for real:
 ```bash
@@ -1067,14 +1067,14 @@ cat workspace/amazon_storefront/TODO.md
 ```
 Expected: last log line `iris: amazon_storefront -> written`; `TODO.md` has Goal / Autonomy checklist / Next actions / Blockers, and the checklist matches the real filesystem.
 
-- [ ] **Step 2: Idempotency — second run no-ops**
+- [x] **Step 2: Idempotency — second run no-ops**
 
 ```bash
 cd /opt/data/agentic-os-root && ./workspace/scripts/iris_plan.sh amazon_storefront 2>&1 | tail -3
 ```
 Expected: `iris: amazon_storefront -> skip` (TODO now newer than GOALS; nothing rewritten).
 
-- [ ] **Step 3: Human-locked block survives a global run**
+- [x] **Step 3: Human-locked block survives a global run**
 
 ```bash
 cd /opt/data/agentic-os-root && grep -q "human-locked" docs/TODO.md || sed -i '1i <!-- human-locked -->\nP1 ranking — do not regenerate\n<!-- /human-locked -->' docs/TODO.md
@@ -1085,7 +1085,7 @@ grep -c "P1 ranking — do not regenerate" docs/TODO.md
 ```
 Expected: last log `iris: global -> written`; grep count `1` — the locked line survived verbatim. Confirm `git log --oneline -3` shows an `iris: snapshot global before rewrite` commit.
 
-- [ ] **Step 4: Vera fires Iris (integration)**
+- [x] **Step 4: Vera fires Iris (integration)**
 
 Force the trigger by clearing the stamp, then run one orchestrator pass:
 ```bash
@@ -1095,7 +1095,7 @@ grep -i "iris" system/logs/vera.log | tail -5
 ```
 Expected: vera.log shows `Triggering system.iris via .../iris_plan.sh` and `launched in background`. After it runs, `system/vera/state.json` has a fresh `iris_last_plan` timestamp.
 
-- [ ] **Step 5: Final commit of any test-artifact TODOs**
+- [x] **Step 5: Final commit of any test-artifact TODOs**
 
 ```bash
 cd /opt/data/agentic-os-root && git add -A && git commit -m "iris: end-to-end verification artifacts" || echo "nothing to commit"

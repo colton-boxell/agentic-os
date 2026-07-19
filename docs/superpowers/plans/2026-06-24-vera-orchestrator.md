@@ -56,7 +56,7 @@
 **Interfaces:**
 - Produces: `SOUL.md` content consumed by `vera_workflows.py` as Hermes system prompt
 
-- [ ] **Step 1: Create directories**
+- [x] **Step 1: Create directories**
 
 ```bash
 mkdir -p /opt/data/projects/orchestrator
@@ -64,7 +64,7 @@ mkdir -p /opt/data/agentic-os-root/system/vera
 mkdir -p /opt/data/agentic-os-root/data/vera
 ```
 
-- [ ] **Step 2: Write SOUL.md**
+- [x] **Step 2: Write SOUL.md**
 
 Write `/opt/data/projects/orchestrator/SOUL.md`:
 
@@ -122,7 +122,7 @@ When writing synthesis findings: name the pattern, name the agents implicated, r
 an action. Max 3 findings per synthesis — if there are more, pick the most cross-domain.
 ```
 
-- [ ] **Step 3: Write MEMORY.md and LEARNINGS.md**
+- [x] **Step 3: Write MEMORY.md and LEARNINGS.md**
 
 Write `/opt/data/projects/orchestrator/MEMORY.md`:
 ```markdown
@@ -138,7 +138,7 @@ Write `/opt/data/projects/orchestrator/LEARNINGS.md`:
 *Distilled conclusions that change how Vera operates.*
 ```
 
-- [ ] **Step 4: Write PROJECT.yaml**
+- [x] **Step 4: Write PROJECT.yaml**
 
 Write `/opt/data/projects/orchestrator/PROJECT.yaml`:
 ```yaml
@@ -167,7 +167,7 @@ tools:
 status: active
 ```
 
-- [ ] **Step 5: Verify directories exist**
+- [x] **Step 5: Verify directories exist**
 
 ```bash
 ls /opt/data/projects/orchestrator/
@@ -194,7 +194,7 @@ Expected: SOUL.md, MEMORY.md, LEARNINGS.md, PROJECT.yaml in orchestrator/; empty
   - `load_vera_state(os_root: str) -> dict`
   - `save_vera_state(os_root: str, state: dict) -> None`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `/opt/data/agentic-os-root/system/scripts/tests/__init__.py` (empty).
 
@@ -304,7 +304,7 @@ def test_sense_consecutive_failures_from_log(tmp_path):
     assert state.agents["career.priya"].consecutive_failures == 3
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 ```bash
 cd /opt/data/agentic-os-root/system/scripts
@@ -313,7 +313,7 @@ python3 -m pytest tests/test_orchestrator.py -v 2>&1 | head -30
 
 Expected: `ModuleNotFoundError: No module named 'orchestrator'`
 
-- [ ] **Step 3: Write orchestrator.py with SystemState + sense()**
+- [x] **Step 3: Write orchestrator.py with SystemState + sense()**
 
 Create `/opt/data/agentic-os-root/system/scripts/orchestrator.py`:
 
@@ -501,7 +501,7 @@ def sense(os_root: str) -> SystemState:
     )
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 ```bash
 cd /opt/data/agentic-os-root/system/scripts
@@ -510,7 +510,7 @@ python3 -m pytest tests/test_orchestrator.py -v
 
 Expected: all 6 tests PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root
@@ -535,7 +535,7 @@ git commit -m "feat: Vera scaffold — SystemState + sense() + project files"
   - `load_rules(os_root: str) -> list[dict]`
   - `decide(state: SystemState, rules: list[dict], os_root: str) -> list[Action]`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Append to `/opt/data/agentic-os-root/system/scripts/tests/test_orchestrator.py`:
 
@@ -701,7 +701,7 @@ def test_decide_agent_failure_triggers_diagnosis(tmp_path):
     assert failure_actions[0].params.get("agent_id") == "career.priya"
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 ```bash
 cd /opt/data/agentic-os-root/system/scripts
@@ -710,7 +710,7 @@ python3 -m pytest tests/test_orchestrator.py -k "rules or decide or load_rules" 
 
 Expected: `AttributeError: module 'orchestrator' has no attribute 'load_rules'`
 
-- [ ] **Step 3: Write rules.yaml**
+- [x] **Step 3: Write rules.yaml**
 
 Create `/opt/data/agentic-os-root/system/vera/rules.yaml`:
 
@@ -825,7 +825,7 @@ rules:
     reason: "Monthly health report due"
 ```
 
-- [ ] **Step 4: Add load_rules(), Action, evaluate_trigger(), decide() to orchestrator.py**
+- [x] **Step 4: Add load_rules(), Action, evaluate_trigger(), decide() to orchestrator.py**
 
 Append to `/opt/data/agentic-os-root/system/scripts/orchestrator.py`:
 
@@ -971,7 +971,7 @@ def decide(state: SystemState, rules: list[dict], os_root: str) -> list[Action]:
     return actions
 ```
 
-- [ ] **Step 5: Run tests to verify they pass**
+- [x] **Step 5: Run tests to verify they pass**
 
 ```bash
 cd /opt/data/agentic-os-root/system/scripts
@@ -980,7 +980,7 @@ python3 -m pytest tests/test_orchestrator.py -v
 
 Expected: all tests PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root
@@ -1004,7 +1004,7 @@ git commit -m "feat: Vera rules engine — load_rules(), evaluate_trigger(), dec
   - `write_brief_flag(os_root: str, message: str) -> None`
   - `act(actions: list[Action], state: SystemState, os_root: str) -> None`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Append to `/opt/data/agentic-os-root/system/scripts/tests/test_orchestrator.py`:
 
@@ -1069,7 +1069,7 @@ def test_act_executes_trigger_script(tmp_path):
         assert "/bin/echo" in call_args
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 ```bash
 cd /opt/data/agentic-os-root/system/scripts
@@ -1078,7 +1078,7 @@ python3 -m pytest tests/test_orchestrator.py -k "brief_flag or append_to_md or a
 
 Expected: `AttributeError: module 'orchestrator' has no attribute 'write_brief_flag'`
 
-- [ ] **Step 3: Add act(), append_to_md(), write_brief_flag() to orchestrator.py**
+- [x] **Step 3: Add act(), append_to_md(), write_brief_flag() to orchestrator.py**
 
 Append to `/opt/data/agentic-os-root/system/scripts/orchestrator.py`:
 
@@ -1169,7 +1169,7 @@ def act(actions: list[Action], state: SystemState, os_root: str) -> None:
         })
 ```
 
-- [ ] **Step 4: Create stub vera_workflows.py so imports don't fail**
+- [x] **Step 4: Create stub vera_workflows.py so imports don't fail**
 
 Create `/opt/data/agentic-os-root/system/scripts/vera_workflows.py`:
 
@@ -1179,7 +1179,7 @@ Create `/opt/data/agentic-os-root/system/scripts/vera_workflows.py`:
 WORKFLOW_HANDLERS: dict = {}
 ```
 
-- [ ] **Step 5: Run tests to verify they pass**
+- [x] **Step 5: Run tests to verify they pass**
 
 ```bash
 cd /opt/data/agentic-os-root/system/scripts
@@ -1188,7 +1188,7 @@ python3 -m pytest tests/test_orchestrator.py -v
 
 Expected: all tests PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root
@@ -1210,7 +1210,7 @@ git commit -m "feat: Vera act() — brief_flag, memory_flag, trigger_script, her
 - Produces: per-agent `LEARNINGS.md` entries; updates `vera_state["audit_last_processed"]`
 - Handler signature: `learnings_routing(state: SystemState, vera_state: dict, os_root: str, params: dict) -> str`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `/opt/data/agentic-os-root/system/scripts/tests/test_vera_workflows.py`:
 
@@ -1298,7 +1298,7 @@ def test_learnings_routing_updates_state_timestamp(tmp_path):
     assert vera_state["audit_last_processed"] is not None
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 ```bash
 cd /opt/data/agentic-os-root/system/scripts
@@ -1307,7 +1307,7 @@ python3 -m pytest tests/test_vera_workflows.py -v 2>&1 | head -20
 
 Expected: `AttributeError: module 'vera_workflows' has no attribute 'call_hermes'`
 
-- [ ] **Step 3: Implement learnings_routing in vera_workflows.py**
+- [x] **Step 3: Implement learnings_routing in vera_workflows.py**
 
 Replace `/opt/data/agentic-os-root/system/scripts/vera_workflows.py`:
 
@@ -1450,7 +1450,7 @@ WORKFLOW_HANDLERS: dict = {
 }
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 ```bash
 cd /opt/data/agentic-os-root/system/scripts
@@ -1459,7 +1459,7 @@ python3 -m pytest tests/test_vera_workflows.py -v
 
 Expected: both tests PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root
@@ -1480,7 +1480,7 @@ git commit -m "feat: Vera learnings_routing workflow — distil audit findings i
 - Produces: diagnosis entry in `MEMORY.md`; brief flag; throttle update in `vera_state`
 - Handler signature: same as learnings_routing
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Append to `/opt/data/agentic-os-root/system/scripts/tests/test_vera_workflows.py`:
 
@@ -1542,7 +1542,7 @@ def test_failure_diagnosis_handles_hermes_failure(tmp_path):
     assert "failed" in result.lower() or "error" in result.lower()
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 ```bash
 cd /opt/data/agentic-os-root/system/scripts
@@ -1551,7 +1551,7 @@ python3 -m pytest tests/test_vera_workflows.py::test_failure_diagnosis_writes_to
 
 Expected: `AttributeError: module 'vera_workflows' has no attribute 'failure_diagnosis'`
 
-- [ ] **Step 3: Add failure_diagnosis to vera_workflows.py**
+- [x] **Step 3: Add failure_diagnosis to vera_workflows.py**
 
 Add before `WORKFLOW_HANDLERS` in `/opt/data/agentic-os-root/system/scripts/vera_workflows.py`:
 
@@ -1654,7 +1654,7 @@ WORKFLOW_HANDLERS: dict = {
 }
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 ```bash
 cd /opt/data/agentic-os-root/system/scripts
@@ -1663,7 +1663,7 @@ python3 -m pytest tests/test_vera_workflows.py -v
 
 Expected: all 4 tests PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root
@@ -1683,7 +1683,7 @@ git commit -m "feat: Vera failure_diagnosis workflow — diagnose agent failures
 - Consumes: all active agents' `MEMORY.md` files (from manifest soul paths)
 - Produces: `data/vera/synthesis_YYYY-MM-DD.md`; updates `vera_state["last_synthesis"]`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Append to `/opt/data/agentic-os-root/system/scripts/tests/test_vera_workflows.py`:
 
@@ -1732,7 +1732,7 @@ def test_cross_agent_synthesis_writes_report(tmp_path):
     assert vera_state["last_synthesis"] is not None
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 ```bash
 cd /opt/data/agentic-os-root/system/scripts
@@ -1741,7 +1741,7 @@ python3 -m pytest tests/test_vera_workflows.py::test_cross_agent_synthesis_write
 
 Expected: `AttributeError: module 'vera_workflows' has no attribute 'cross_agent_synthesis'`
 
-- [ ] **Step 3: Add cross_agent_synthesis to vera_workflows.py**
+- [x] **Step 3: Add cross_agent_synthesis to vera_workflows.py**
 
 Add before `WORKFLOW_HANDLERS`:
 
@@ -1829,7 +1829,7 @@ WORKFLOW_HANDLERS: dict = {
 }
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 ```bash
 cd /opt/data/agentic-os-root/system/scripts
@@ -1838,7 +1838,7 @@ python3 -m pytest tests/test_vera_workflows.py -v
 
 Expected: all 5 tests PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root
@@ -1858,7 +1858,7 @@ git commit -m "feat: Vera cross_agent_synthesis — weekly cross-domain pattern 
 - Consumes: all agents' `LEARNINGS.md`, Vera's `MEMORY.md`, last 3 `synthesis_*.md` reports
 - Produces: `data/vera/health_report.md` (overwrite); updates `vera_state["last_health_report"]`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Append to `/opt/data/agentic-os-root/system/scripts/tests/test_vera_workflows.py`:
 
@@ -1901,7 +1901,7 @@ def test_agent_health_report_writes_report(tmp_path):
     assert vera_state["last_health_report"] is not None
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 ```bash
 cd /opt/data/agentic-os-root/system/scripts
@@ -1910,7 +1910,7 @@ python3 -m pytest tests/test_vera_workflows.py::test_agent_health_report_writes_
 
 Expected: `AttributeError: module 'vera_workflows' has no attribute 'agent_health_report'`
 
-- [ ] **Step 3: Add agent_health_report to vera_workflows.py**
+- [x] **Step 3: Add agent_health_report to vera_workflows.py**
 
 Add before `WORKFLOW_HANDLERS`:
 
@@ -1997,7 +1997,7 @@ WORKFLOW_HANDLERS: dict = {
 }
 ```
 
-- [ ] **Step 4: Run all tests**
+- [x] **Step 4: Run all tests**
 
 ```bash
 cd /opt/data/agentic-os-root/system/scripts
@@ -2006,7 +2006,7 @@ python3 -m pytest tests/ -v
 
 Expected: all tests PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root
@@ -2026,7 +2026,7 @@ git commit -m "feat: Vera agent_health_report — monthly OS health synthesis"
 - Consumes: all prior tasks
 - Produces: runnable script invoked by cron
 
-- [ ] **Step 1: Add main() to orchestrator.py**
+- [x] **Step 1: Add main() to orchestrator.py**
 
 Append to `/opt/data/agentic-os-root/system/scripts/orchestrator.py`:
 
@@ -2073,7 +2073,7 @@ if __name__ == "__main__":
     sys.exit(main())
 ```
 
-- [ ] **Step 2: Write orchestrator.sh**
+- [x] **Step 2: Write orchestrator.sh**
 
 Create `/opt/data/projects/scripts/orchestrator.sh`:
 
@@ -2093,14 +2093,14 @@ export HERMES_BIN="${HERMES_BIN:-/opt/hermes/.venv/bin/hermes}"
 exec /usr/bin/python3 "${OS_ROOT}/system/scripts/orchestrator.py"
 ```
 
-- [ ] **Step 3: Make executable**
+- [x] **Step 3: Make executable**
 
 ```bash
 chmod +x /opt/data/projects/scripts/orchestrator.sh
 chmod +x /opt/data/agentic-os-root/system/scripts/orchestrator.py
 ```
 
-- [ ] **Step 4: Run a dry smoke test (no cron)**
+- [x] **Step 4: Run a dry smoke test (no cron)**
 
 ```bash
 OS_ROOT=/opt/data/agentic-os-root \
@@ -2121,7 +2121,7 @@ Verify `system/vera/state.json` was written:
 cat /opt/data/agentic-os-root/system/vera/state.json
 ```
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root
@@ -2143,7 +2143,7 @@ git commit -m "feat: Vera main() loop and orchestrator.sh cron entry point"
 - Consumes: `system/vera/brief_flags.json` written by Vera
 - Produces: ⚙️ System section in daily brief when flags present
 
-- [ ] **Step 1: Write initial state.json**
+- [x] **Step 1: Write initial state.json**
 
 ```bash
 cat > /opt/data/agentic-os-root/system/vera/state.json << 'EOF'
@@ -2158,7 +2158,7 @@ cat > /opt/data/agentic-os-root/system/vera/state.json << 'EOF'
 EOF
 ```
 
-- [ ] **Step 2: Update manifest.json**
+- [x] **Step 2: Update manifest.json**
 
 Add to `manifest.json` `"agents"` block (after `"system.daily_brief"` entry):
 
@@ -2194,7 +2194,7 @@ Add to `"scheduler.jobs"`:
 { "id": "vera_heartbeat", "agent": "system.vera", "schedule": "0 * * * *" }
 ```
 
-- [ ] **Step 3: Update daily_brief.sh to read brief_flags.json**
+- [x] **Step 3: Update daily_brief.sh to read brief_flags.json**
 
 Add after the existing `AUDIT_FLAG` block in `daily_brief.sh`:
 
@@ -2248,7 +2248,7 @@ Update brief instruction line for system flags:
 - If SYSTEM FLAGS has content, add a ⚙️ System section listing each flag as a bullet. If empty, omit entirely.
 ```
 
-- [ ] **Step 4: Add crontab entries**
+- [x] **Step 4: Add crontab entries**
 
 ```bash
 crontab -l > /tmp/cron_vera_backup.txt
@@ -2262,7 +2262,7 @@ crontab -l | grep orchestrator
 
 Expected: two lines containing `orchestrator.sh`.
 
-- [ ] **Step 5: Run sync_workspace.py to register orchestrator project**
+- [x] **Step 5: Run sync_workspace.py to register orchestrator project**
 
 ```bash
 python3 /opt/data/agentic-os-root/system/scripts/sync_workspace.py
@@ -2270,7 +2270,7 @@ python3 /opt/data/agentic-os-root/system/scripts/sync_workspace.py
 
 Expected: `symlink created: .../workspace/orchestrator`, `agent yaml written: agents/system_vera.yaml`, `memory stub written`.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 cd /opt/data/agentic-os-root
@@ -2284,7 +2284,7 @@ git commit -m "feat: Vera registration — manifest, crontab, daily brief integr
 
 **Files:** None modified — verification only.
 
-- [ ] **Step 1: Run full test suite**
+- [x] **Step 1: Run full test suite**
 
 ```bash
 cd /opt/data/agentic-os-root/system/scripts
@@ -2293,7 +2293,7 @@ python3 -m pytest tests/ -v
 
 Expected: all tests PASS, 0 failures.
 
-- [ ] **Step 2: Run orchestrator.py and verify state.json**
+- [x] **Step 2: Run orchestrator.py and verify state.json**
 
 ```bash
 OS_ROOT=/opt/data/agentic-os-root python3 /opt/data/agentic-os-root/system/scripts/orchestrator.py
@@ -2302,7 +2302,7 @@ cat /opt/data/agentic-os-root/system/vera/state.json
 
 Expected: `last_pass` is a recent unix timestamp; no Python exceptions in output.
 
-- [ ] **Step 3: Verify vera in workspace and agents/**
+- [x] **Step 3: Verify vera in workspace and agents/**
 
 ```bash
 ls /opt/data/agentic-os-root/workspace/orchestrator
@@ -2311,7 +2311,7 @@ ls /opt/data/agentic-os-root/agents/system_vera.yaml
 
 Expected: both exist.
 
-- [ ] **Step 4: Verify crontab has both entries**
+- [x] **Step 4: Verify crontab has both entries**
 
 ```bash
 crontab -l | grep orchestrator
@@ -2319,7 +2319,7 @@ crontab -l | grep orchestrator
 
 Expected: two lines — `*/10 6-14 * * *` and `0 * * * *`.
 
-- [ ] **Step 5: Verify log file is written on next invocation**
+- [x] **Step 5: Verify log file is written on next invocation**
 
 ```bash
 OS_ROOT=/opt/data/agentic-os-root /opt/data/projects/scripts/orchestrator.sh
@@ -2328,7 +2328,7 @@ tail -5 /opt/data/agentic-os-root/system/logs/vera.log
 
 Expected: `[vera] === vera end ===` in log tail.
 
-- [ ] **Step 6: Final commit**
+- [x] **Step 6: Final commit**
 
 ```bash
 cd /opt/data/agentic-os-root
