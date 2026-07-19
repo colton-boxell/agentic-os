@@ -91,7 +91,7 @@ Judge0 language IDs (Python 3, Bash) are resolved once at bridge startup via `GE
 - `tests` are **hidden** (never sent to the client until after grading, surfaced only as pass/fail + counts).
 - `stdin` at problem level is optional scratch input for the visible Run; grading always uses `tests[].input`.
 
-**SR state** — `workspace/education/<bank>/<bank>_coding_sr_state.json`. New `_coding_sr_state` suffix so it never collides with the MCQ `<bank>_sr_state.json`. Same schema the existing scheduler reads/writes.
+**SR state** — `workspace/education/results/<bank>_coding_sr_state.json` (the shared `results/` dir, i.e. `EDU_SR_DIR`, alongside the MCQ `<bank>_sr_state.json`). New `_coding_sr_state` suffix so it never collides with the MCQ state. Same `{ version, cards: { <id>: { easiness, interval, reps, next_review } } }` schema the existing `postEduReview` scheduler reads/writes.
 
 ## Problem authoring — `exam-generator` extension
 
