@@ -67,10 +67,10 @@ interface SystemSlice {
 
 interface UISlice {
   commandVeilOpen: boolean;
-  centerTab: 'hub' | 'canvas' | 'kanban' | 'agents' | 'study';
+  centerTab: 'hub' | 'canvas' | 'kanban' | 'agents' | 'study' | 'career';
   studyBank: string | null;
   setVeil: (open: boolean) => void;
-  setCenterTab: (t: 'hub' | 'canvas' | 'kanban' | 'agents' | 'study') => void;
+  setCenterTab: (t: 'hub' | 'canvas' | 'kanban' | 'agents' | 'study' | 'career') => void;
   setStudyBank: (b: string | null) => void;
 }
 
