@@ -27,8 +27,13 @@ interactive side never sees them → silence.
   persistent Claude session — keeps it always-on and cheap, honors the OS
   invariant that Hermes is the inference layer.
 - **One responder:** an always-on Hermes daemon is the sole `getUpdates`
-  consumer. Talking to Claude specifically happens via terminal/desktop. The
-  interactive Telegram plugin is retired as a poller.
+  consumer. The interactive Telegram plugin is retired as a poller.
+- **Conversational memory:** Hermes replies use a rolling per-chat window of
+  recent turns so it can hold a thread, not just answer one-shot.
+- **Claude escalation:** a message prefixed with **`build:`** (case-insensitive)
+  is handed to a headless `claude -p` run in the repo for actual building;
+  everything else goes to Hermes. Explicit prefix = the user controls when a
+  paid Claude run fires; no auto-escalation.
 - Supervised with the house idiom: a `watchdog.sh` wired into cron
   (`@reboot sleep N && watchdog` + `*/10 * * * * watchdog`), matching
   `bridge_watchdog.sh`, `frontend_watchdog.sh`, Ren's `watchdog.sh`.
@@ -46,14 +51,45 @@ Long-running single consumer of the bot token.
   Messages from unknown senders are ignored.
 - **Routing per message:**
   - Matches `approve <id>` / `no <id>` → `board_gateway.sh --reply "<cmd>"`
-    (unchanged behavior), then a short confirmation reply.
-  - Otherwise → `hermes_lite.py -q "<prompt>"` → reply text.
+    (unchanged behavior), then a short confirmation reply. Not recorded in
+    chat memory.
+  - Starts with `build:` → **Claude escalation** (see §5). Not recorded in
+    chat memory.
+  - Otherwise → Hermes: build a prompt = recent-turns window + this message,
+    call `hermes_lite.py -q "<prompt>"`, reply, and append both the user turn
+    and the reply to the chat-memory window.
 - **Reply/send:** reuse `telegram_send` from `lib/common.sh` (already knows
   token + `TELEGRAM_HOME_CHANNEL`).
 - **Single-instance:** `flock` on `system/locks/telegram_daemon.lock` so the
   watchdog can never double-start it.
 - **Logging:** `system/logs/telegram_daemon.log`, structured
   (`[ts] [LEVEL] [telegram_daemon] …`), errors surfaced (no silent failure).
+
+#### Conversational memory
+- Per-chat rolling window persisted to `system/state/telegram_context.json`:
+  a list of `{role, text}` turns keyed by chat id.
+- Bounded to the last **N turns** (default 10) **and** a char budget, whichever
+  is smaller, so it can't grow unbounded or blow the Hermes context.
+- Only free-text Hermes turns are recorded; approvals and `build:` escalations
+  are excluded so they don't pollute the thread.
+- Injected into the Hermes prompt as a short `You:` / `Bot:` transcript ahead of
+  the current message.
+
+#### §5 Claude escalation (`build:` prefix)
+- On a `build:` message from the allowlisted user: strip the prefix; reply
+  immediately (`🔨 on it — running Claude, I'll report back`).
+- Spawn **`claude -p "<request>"`** in the background with `cwd = OS_ROOT`, on a
+  fresh branch `tg-build/<UTC-timestamp>` (checked out in an isolated worktree
+  so it never disturbs the working tree), capturing stdout. A **single-build
+  lock** allows only one concurrent Claude run; a second `build:` while one is
+  live gets "a build is already running, hang tight."
+- On completion: reply with a short summary (tail of Claude's output) **plus the
+  branch name** so the user reviews/merges. The run **does not push or merge** —
+  code changes land on the branch for human review (honors the OS "human
+  approval before external action" posture; local branch work is advisory).
+- **Timeout** (default 30 min) → kill the run, reply that it timed out.
+- The build runs off the poll loop (subprocess tracked by the daemon); the
+  daemon keeps answering other messages while it runs.
 
 ### 2. `workspace/scripts/telegram_watchdog.sh` (new)
 Modeled on `bridge_watchdog.sh`. `pgrep -f telegram_daemon.py`; if absent,
@@ -70,15 +106,19 @@ start it detached (`nohup … &`), appending to the daemon log; log a
   its cron line — approval handling now lives in the daemon.
 - Disable the interactive Telegram MCP plugin as a live poller via
   `/opt/data/home/.claude/settings.json` so it no longer competes for
-  `getUpdates`. **Consequence (accepted):** Telegram no longer reaches a Claude
-  Code session; Claude is terminal/desktop only.
+  `getUpdates`. **Consequence (accepted):** Telegram no longer reaches a live
+  *interactive* Claude session; day-to-day chat is Hermes, and Claude is reached
+  on demand via the `build:` escalation (§5) or from terminal/desktop.
 
 ## Data flow
 
 ```
 phone → Telegram → telegram_daemon (long-poll, single consumer)
   ├─ approve/no <id> → board_gateway.sh --reply → confirmation → sendMessage
-  └─ free text       → hermes_lite.py -q → reply → sendMessage
+  ├─ build: <req>    → "on it" → claude -p (bg, tg-build/<ts> worktree)
+  │                    → summary + branch name → sendMessage
+  └─ free text       → [recent-turns window + msg] → hermes_lite.py -q
+                       → reply → sendMessage (+ append to chat memory)
 ```
 
 ## Error handling
@@ -91,10 +131,20 @@ phone → Telegram → telegram_daemon (long-poll, single consumer)
   crash the loop.
 - Any unhandled exception in per-message handling is caught so one bad message
   can't kill the daemon.
+- Claude escalation: spawn failure / non-zero exit / timeout → reply with the
+  error, release the single-build lock, leave the branch for inspection.
+- Chat-memory file corrupt/unreadable → start a fresh window, log WARN; never
+  block replying.
 
 ## Testing / "done when"
 
 - Message the bot free-text from the phone → receive a Hermes-generated reply.
+- Send a follow-up that references the previous message → Hermes answers with
+  the earlier turn in context (memory works).
+- Send `build: <small task>` → get an immediate "on it", then a follow-up with a
+  summary + `tg-build/<ts>` branch name; the branch holds the changes and
+  nothing was pushed/merged.
+- Send a second `build:` while one runs → "already running" reply.
 - Send `approve <id>` → board gateway processes it (parity with old poller) and
   a confirmation comes back.
 - Message from a non-allowlisted user id → ignored, logged.
@@ -105,8 +155,9 @@ phone → Telegram → telegram_daemon (long-poll, single consumer)
 
 ## Out of scope
 
-- Conversational memory / multi-turn context beyond the single incoming message
-  (can be added later if wanted).
 - Any change to what Hermes model/prompt is used beyond `hermes_lite` defaults.
+- Auto-merging or pushing Claude `build:` branches — always human-reviewed.
+- Streaming live Claude build progress token-by-token (just start + final
+  summary for now).
 - Grocery-list push (that is chore #2, which will call into this daemon's send
   path).
