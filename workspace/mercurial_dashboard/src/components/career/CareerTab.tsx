@@ -53,10 +53,6 @@ function groupByPhase(milestones: Milestone[]): Map<string, Milestone[]> {
   return map;
 }
 
-function doneIds(milestones: Milestone[]): Set<string> {
-  return new Set(milestones.filter((m) => m.status === 'done').map((m) => m.id));
-}
-
 export const CareerTab = memo(function CareerTab() {
   const [data, setData] = useState<Roadmap | null>(null);
   const [failed, setFailed] = useState(false);
@@ -134,8 +130,7 @@ export const CareerTab = memo(function CareerTab() {
 
   const milestones = allMilestones(data);
   const grouped = groupByPhase(milestones);
-  // doneIds is computed but not currently used for locking (phase-lock is deferred)
-  void doneIds(milestones);
+  // TODO: phase-lock milestones whose prerequisites are incomplete
 
   return (
     <section className="glass flex h-full flex-col overflow-hidden" aria-label="Career credentials">
