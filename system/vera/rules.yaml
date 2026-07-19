@@ -357,3 +357,14 @@ rules:
     reason: "Network coordinator daemon health check"
     throttle_minutes: 60
     max_daily_triggers: 3
+
+  - id: credential_completed
+    priority: 5
+    trigger:
+      type: file_nonempty
+      path: data/career/milestone_completed.json
+    action:
+      type: hermes_workflow
+      workflow: credential_completed
+    reason: "Credential marked done — cascade to STRATEGY.md, career memory, Telegram"
+    throttle_minutes: 5
