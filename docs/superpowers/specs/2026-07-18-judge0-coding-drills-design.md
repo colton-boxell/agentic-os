@@ -23,18 +23,23 @@ Three layers, each following an existing OS/dashboard convention.
 
 ### Layer 1 — Execution engine (infra; provided, deployed by Colton)
 
-Judge0 CE via Docker Compose on the Hostinger VPS:
+**Deployment target: the VPS *host* (`2.24.123.127`), NOT inside the dashboard container.** The dashboard runs in a container (`172.16.1.2`, cgroups v2 unified) with no local Docker daemon; nested privileged Docker there fails on cgroup delegation. The host is a KVM VM with a real kernel, so `isolate` gets genuine cgroup access. Judge0's privileged worker is a child of the host daemon, not nested in the session container.
+
+Judge0 CE via Docker Compose on the host:
 
 - Services: `server`, `workers`, `db` (Postgres), `redis`.
-- **Bound to `127.0.0.1:2358` only** — never published to a public interface. This satisfies the hard invariant that no agent surface reaches an external platform.
-- Sandbox config (`judge0.conf`): `enable_network=false`, `max_cpu_time`, `max_memory`, `max_processes_and_or_threads` capped to conservative values. Each submission runs in the `isolate` sandbox (requires privileged Docker).
-- Health probe: `GET http://127.0.0.1:2358/languages` — a periodic check writes a structured line to `system/logs/` (health surfaced like every other agent; silent failure is a policy violation).
+- **Publish the server on the internal bridge interface only: `172.16.1.1:2358:2358`** — never `2358:2358` (which Docker would bind to `0.0.0.0` = the public IP). Bound to `172.16.1.1`, only the host and the dashboard container can reach it; port 2358 never answers on `2.24.123.127`. Verify the host firewall does not open 2358 publicly. This satisfies the hard invariant that no agent surface reaches an external platform.
+- Sandbox config (`judge0.conf`): `enable_network=false`, `max_cpu_time`, `max_memory`, `max_processes_and_or_threads` capped to conservative values. Each submission runs in the `isolate` sandbox (requires privileged Docker — available on the host).
+- Network path: the in-container bridge reaches the host at gateway **`172.16.1.1`** (confirmed from the container route table). Base URL is a `JUDGE0_URL` env var, default `http://172.16.1.1:2358`.
+- Health probe: bridge does `GET ${JUDGE0_URL}/languages` — a periodic check writes a structured line to `system/logs/` (health surfaced like every other agent; silent failure is a policy violation).
 
-**Deployment note / known risk:** `isolate` needs privileged Docker + cgroups. Confirm this runs inside the VPS container before relying on it. If privileged Docker is unavailable, fall back is out of scope for this spec (would be a separate decision).
+**Deployment gate (Step 0 of implementation):** before hand-coding Layers 2–3, confirm `isolate` runs on the host. Over SSH on `root@2.24.123.127`:
+`docker run --rm --privileged judge0/compilers isolate --init && echo "isolate init OK"`.
+`OK` = build the full CE with confidence. A cgroup/permission error = fix at host level (cgroup delegation / v1 hierarchy) before investing in the build. This gate must pass first.
 
 ### Layer 2 — Bridge endpoints (hand-coded by Colton, `server/agentic-bridge.mjs`)
 
-Mirror the **existing education endpoint pattern** (`/api/education/banks`, `getEduDrill`, `getEduBanks`). The dashboard talks only to the bridge; the bridge is the **sole client of Judge0**, keeping the engine private.
+Mirror the **existing education endpoint pattern** (`/api/education/banks`, `getEduDrill`, `getEduBanks`). The dashboard talks only to the bridge; the bridge is the **sole client of Judge0** (base URL `JUDGE0_URL`, default `http://172.16.1.1:2358` — the VPS host), keeping the engine private.
 
 - `GET  /api/education/coding/banks`
   Scan `workspace/education/<bank>/coding_bank.json` (same idiom as the `test_bank.json` scan at `agentic-bridge.mjs:281`). Return `{ id, course, language, total_problems }[]`.
@@ -109,5 +114,5 @@ Extend the `exam-generator` skill with a **coding-problem mode** that emits `cod
 
 ## Build split (explicit)
 
-- **Provided:** this spec; `docker-compose.yml` + `judge0.conf`; `exam-generator` coding mode; one seed `coding_bank.json`.
+- **Provided:** this spec; host-side `docker-compose.yml` (published on `172.16.1.1:2358`) + `judge0.conf`; `exam-generator` coding mode; one seed `coding_bank.json`.
 - **Colton hand-codes:** Layer 2 (bridge endpoints) and Layer 3 (React panel + `StudySpace` wiring) — the manual-coding practice this whole effort exists to create.
