@@ -22,9 +22,20 @@ each path is used — a map that visibly learns and grows.
   event-driven arcs.
 - **Stay in the mercurial design system.** Reuse `theme/tokens` (`arc`/`volt`/
   `mercury`/`abyss`, `stateColor`, `stateGlow`, `springs`) and `LiquidCore`.
-- **Motion runs outside React render.** Follow the existing pattern
-  (`motionValue → spring → transform`); a burst of SSE events must not re-render
-  the tree.
+- **Motion runs outside React render.** In R3F, animation lives in `useFrame`
+  and refs, never in React state; a burst of SSE events must not re-render the
+  tree.
+
+## Rendering stack
+
+The field is **GPU-rendered 3D via WebGL**, not 2D DOM/SVG. New dependencies
+(currently absent from the dashboard): `three`, `@react-three/fiber`,
+`@react-three/drei`, and `@react-three/postprocessing` + `postprocessing` (for
+the **bloom** pass that makes the pointillist glow and electric arcs read as
+energy). Camera is **fixed** (a gentle idle drift/parallax only — no user
+orbit controls). The `<Canvas>` is **lazy-loaded** so the orb fallback never
+pulls three.js into the bundle. Everything still keys off `theme/tokens`
+colors.
 
 ## Data sources
 
@@ -128,50 +139,64 @@ a mind's eye watching the system, not a snap to the last event.
 
 ## Component / file structure
 
-Replace the single `NeuralHub.tsx` with a focused `hub/NeuralField/` folder:
+Add a focused `hub/NeuralField/` folder alongside the retained `NeuralHub.tsx`:
 
 | File | Responsibility |
 |---|---|
-| `NeuralField.tsx` | Orchestrator: subscribes to store slices, lays out clusters, renders center + nodes + traces + arcs |
-| `clusterLayout.ts` | Pure fn: manifest agents → node positions grouped by `project` (radial clusters; agent + automation sub-nodes). Deterministic, unit-testable |
-| `useUsageWeights.ts` | Fetch `/api/usage`, apply log-scale + recency decay, expose smoothed per-node weights |
-| `useMindsEyeFocus.ts` | Maintain per-node activity heat, Gaussian convolution, focus vector + pupil dilation (motion values) |
-| `IrisCore.tsx` | The literal iris/eye over `LiquidCore`; consumes focus vector + dilation |
-| `ElectricArc.tsx` | The event-driven electric bolt primitive (jittered animated path) |
+| `NeuralField.tsx` | R3F orchestrator: lazy `<Canvas>` + bloom pass, mounts center/nodes/traces/arcs, drives them from store slices via `useFrame` |
+| `clusterLayout.ts` | Pure fn: manifest agents → 3D node positions grouped by `project` (radial clusters on a shallow dome; agent + automation sub-nodes). Deterministic, unit-testable |
+| `useUsageWeights.ts` | Fetch `/api/usage`, apply log-scale + recency decay, expose per-node weights (0..1) |
+| `mindsEyeFocus.ts` | Pure math: per-node heat deposit/decay, Gaussian convolution, focus vector + pupil dilation. Unit-testable; consumed by `useFrame` |
+| `NodeField.tsx` | Instanced `THREE.Points` (one draw call) with a shader sizing/glowing each point by its weight; automation points tethered to agents |
+| `TraceLines.tsx` | The Vera→cluster→agent→automation circuit traces; stroke width/opacity/emissive scale with weight (the myelination) |
+| `IrisCore.tsx` | Literal iris/eye mesh over `LiquidCore`; pupil dilates and eyeball rotates toward the focus vector |
+| `ElectricArc.tsx` | Event-driven electric bolt: a jittered line along a node's trace, bright emissive, short-lived; concurrent bolts capped by a ring buffer |
 
-`LiquidCore` is retained as the molten center under the iris. `NeuralHub.tsx` is
-deleted; wherever `App.tsx` mounts it, mount `NeuralField` instead.
+`LiquidCore` is retained as the molten center under the iris.
+
+### Fallback toggle (keep the orb)
+
+`NeuralHub.tsx` is **not** deleted. A store UI flag `hubMode: '3d' | 'orb'`
+(persisted to `localStorage`, default `'3d'`) selects which mounts in `App.tsx`
+(line 219). A small toggle in the hub corner flips it. `NeuralField` is
+`React.lazy`-loaded behind a `Suspense` fallback so choosing `'orb'` never loads
+three.js. This also gives a safe escape hatch if WebGL is unavailable.
 
 ## Testing
 
-- **`clusterLayout.ts`** — unit tests: N agents across M projects produce M
-  clusters; automations nest under their agent; positions are deterministic and
+Unit tests use the repo's existing runner (`node --test`, as in `tests/kanban/`)
+and target the **pure logic** extracted out of the R3F components:
+
+- **`clusterLayout`** — N agents across M projects produce M clusters;
+  automations nest under their agent; positions are deterministic and
   non-overlapping within tolerance.
-- **`useUsageWeights`** — unit: given fixture `/api/usage` payload, weights are
-  log-scaled, recency-decayed, and normalized to 0..1.
-- **`useMindsEyeFocus`** — unit: heat deposit + decay + convolution yields a
+- **`weights`** (from `useUsageWeights`) — given a fixture `/api/usage` payload,
+  weights are log-scaled, recency-decayed, and normalized to 0..1.
+- **`mindsEyeFocus`** — heat deposit + decay + Gaussian convolution yields a
   focus vector pointing at the highest-activity region; diffuse input → centroid
   near center.
-- **`/api/usage`** — unit: given fixture log files, counts fall inside the
-  window and exclude older entries.
-- **Visual smoke** — run the dashboard, confirm clusters render, a simulated
-  `log_line` produces an arc, and the iris turns toward it.
+- **`/api/usage`** — given fixture log files, counts fall inside the window and
+  exclude older entries.
+- **Visual smoke** — run the dashboard, confirm clusters render in 3D with
+  bloom, a simulated `log_line` produces an electric arc, the iris turns toward
+  it, and the `hubMode` toggle swaps to the orb without loading three.js.
 
 ## Out of scope
 
 - Changing the automation tab (shelved separately; revisit after this ships).
 - Persisting weights server-side beyond log-derived counts (the logs already are
   the persistence).
-- 3D/WebGL — this stays 2D SVG/DOM + framer-motion, consistent with the current
-  stack.
+- User-controlled camera / orbit controls — the camera is fixed with only a
+  gentle idle drift. No VR/AR.
 
 ## Non-obvious risks
 
-- **Node count:** 59 agents + automations ≈ 80–100 points. Layout must stay
-  legible; cluster into projects and cap automation sub-nodes visually if a
-  project is huge. Use `onlyRenderVisibleElements`-style discipline and keep arcs
-  GPU-composited (transform/opacity only).
+- **Node count / draw calls:** 59 agents + automations ≈ 80–100 points. Render
+  all points as a single instanced `THREE.Points` (one draw call), not per-node
+  meshes. Keep bloom to one postprocessing pass; watch fragment cost on the
+  integrated-GPU VPS case (the toggle to the orb is the escape hatch).
 - **Arc storm:** a burst of `log_line` events could spawn many arcs; cap
-  concurrent arcs (e.g. ring-buffer of active bolts) so motion stays readable.
+  concurrent bolts via a ring buffer so motion — and the frame rate — stays
+  readable.
 - **`/api/usage` cost:** counting logs every poll must be cheap — cache ~60s and
   count by cheap means (line count / mtime), never parse full files per request.
