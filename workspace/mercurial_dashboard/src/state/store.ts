@@ -10,6 +10,8 @@ export interface AgentInfo {
   schedule?: string;
   soul?: string;
   boundaries?: string[];
+  project?: string;                 // manifest cluster key
+  hasAutomation?: boolean;          // derived: manifest agent had an automation block
 }
 
 /** One project discovered via PROJECT.yaml scan (same contract as sync_workspace.py). */
