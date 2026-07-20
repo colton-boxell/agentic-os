@@ -232,7 +232,7 @@ The neural field is a data-driven 3D visualization of agent and project activity
 - `/api/usage` endpoint: agent usage counts (`agentId`, `count`, `lastTs`) aggregated over 30-day window
 - SSE events: live `log_line` and `agent_activity` streamed from the bridge
 
-**Pure logic (tested via `node --test tests/neuralfield/`):**
+**Pure logic (tested via `node --import tsx --test tests/neuralfield/`):**
 - `clusterLayout`: maps manifest agents → 2D grid of nodes (one cluster per project, automation subnodes)
 - `useUsageWeights`: fetches `/api/usage` and returns per-agent weight (circuit strength / myelination)
 - `mindsEyeFocus` / `HeatField`: convolutional heat field tracking activity over 7-day window; emits focus point and intensity
