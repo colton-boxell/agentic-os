@@ -3,7 +3,13 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 
 const MAX_BOLTS = 12;   // ring-buffer cap → no arc storm
-interface Bolt { id: number; pts: THREE.Vector3[]; color: THREE.Color; born: number }
+interface Bolt {
+  id: number;
+  born: number;
+  geom: THREE.BufferGeometry;
+  mat: THREE.LineBasicMaterial;
+  line: THREE.Line;
+}
 export interface ArcHandle { spawn: (from: [number,number,number], to: [number,number,number], color: string) => void; }
 
 function jitteredPath(a: THREE.Vector3, b: THREE.Vector3, segs = 10): THREE.Vector3[] {
@@ -17,6 +23,11 @@ function jitteredPath(a: THREE.Vector3, b: THREE.Vector3, segs = 10): THREE.Vect
   return pts;
 }
 
+function disposeBolt(b: Bolt) {
+  b.geom.dispose();
+  b.mat.dispose();
+}
+
 export const ArcLayer = forwardRef<ArcHandle>(function ArcLayer(_props, ref) {
   const bolts = useRef<Bolt[]>([]);
   const idc = useRef(0);
@@ -24,29 +35,46 @@ export const ArcLayer = forwardRef<ArcHandle>(function ArcLayer(_props, ref) {
 
   useImperativeHandle(ref, () => ({
     spawn: (from, to, color) => {
-      const b: Bolt = { id: idc.current++, pts: jitteredPath(new THREE.Vector3(...from), new THREE.Vector3(...to)), color: new THREE.Color(color), born: performance.now() };
+      const geom = new THREE.BufferGeometry().setFromPoints(
+        jitteredPath(new THREE.Vector3(...from), new THREE.Vector3(...to))
+      );
+      const mat = new THREE.LineBasicMaterial({
+        color: new THREE.Color(color),
+        transparent: true,
+        opacity: 1,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const line = new THREE.Line(geom, mat);
+      const b: Bolt = { id: idc.current++, born: performance.now(), geom, mat, line };
+      if (bolts.current.length >= MAX_BOLTS) {
+        disposeBolt(bolts.current.shift()!);  // ring buffer — dispose evicted bolt
+      }
       bolts.current.push(b);
-      if (bolts.current.length > MAX_BOLTS) bolts.current.shift();  // ring buffer
       force(n => n + 1);
     },
   }), []);
 
   useFrame(() => {
     const now = performance.now();
-    const before = bolts.current.length;
-    bolts.current = bolts.current.filter(b => now - b.born < 600);
-    if (bolts.current.length !== before) force(n => n + 1);
+    // Smooth per-frame opacity — no re-render needed for fade
+    for (const b of bolts.current) {
+      b.mat.opacity = Math.max(0, 1 - (now - b.born) / 600);
+    }
+    // Remove expired bolts and dispose their GPU resources
+    const expired = bolts.current.filter(b => now - b.born >= 600);
+    if (expired.length > 0) {
+      expired.forEach(disposeBolt);
+      bolts.current = bolts.current.filter(b => now - b.born < 600);
+      force(n => n + 1);
+    }
   });
 
   return (
     <group>
-      {bolts.current.map(b => {
-        const life = Math.max(0, 1 - (performance.now() - b.born) / 600);
-        const g = new THREE.BufferGeometry().setFromPoints(b.pts);
-        const mat = new THREE.LineBasicMaterial({ color: b.color, transparent: true, opacity: life, blending: THREE.AdditiveBlending, depthWrite: false });
-        const obj = new THREE.Line(g, mat);
-        return <primitive key={b.id} object={obj} />;
-      })}
+      {bolts.current.map(b => (
+        <primitive key={b.id} object={b.line} />
+      ))}
     </group>
   );
 });

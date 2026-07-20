@@ -16,9 +16,10 @@ export function NodeField({ nodes, weights }: { nodes: LaidOutNode[]; weights: M
   const ref = useRef<THREE.Points>(null);
   useFrame(() => {
     const attr = geom.getAttribute('aWeight') as THREE.BufferAttribute;
+    const arr = attr.array as Float32Array;
     nodes.forEach((n, i) => {
       const target = (n.kind === 'automation' ? 0.5 : 1) * (weights.get(n.id.replace(/:auto$/, '')) ?? 0.05);
-      attr.array[i] += (target - attr.array[i]) * 0.08;   // spring-ease toward weight
+      arr[i] += (target - arr[i]) * 0.08;   // spring-ease toward weight
     });
     attr.needsUpdate = true;
   });

@@ -12,7 +12,7 @@ export function TraceLines({ nodes, weights }: { nodes: LaidOutNode[]; weights: 
       else if (n.parentId && byId.get(n.parentId)) segs.push({ id: n.id, a: byId.get(n.parentId)!.pos, b: n.pos });
     }
     return segs;
-  }, [nodes, byId]);
+  }, [nodes]);
 
   const geom = useMemo(() => {
     const g = new THREE.BufferGeometry();
