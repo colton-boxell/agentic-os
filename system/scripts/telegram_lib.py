@@ -90,7 +90,7 @@ class ChatMemory:
 
     @staticmethod
     def _render_turns(turns):
-        label = {"user": "You", "bot": "Bot"}
+        label = {"user": "User", "bot": "Assistant"}
         return "".join(f"{label.get(t['role'], t['role'])}: {t['text']}\n"
                        for t in turns)
 
@@ -102,8 +102,10 @@ def build_hermes_prompt(transcript, message):
     if transcript:
         return (
             "You are a concise, helpful assistant replying over Telegram. "
-            "Here is the recent conversation:\n\n"
-            f"{transcript}\nThe user just said: {message}\n\n"
+            "Here is the recent conversation — lines marked 'User:' were sent "
+            "by the person you are talking to, and lines marked 'Assistant:' "
+            "were sent by you:\n\n"
+            f"{transcript}\nThe user has now sent: {message}\n\n"
             "Reply to their latest message."
         )
     return (

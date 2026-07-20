@@ -66,7 +66,7 @@ class TestChatMemory(unittest.TestCase):
         mem = tl.ChatMemory(self.tmp)
         mem.append(42, "user", "hi")
         mem.append(42, "bot", "hello there")
-        self.assertEqual(mem.render(42), "You: hi\nBot: hello there\n")
+        self.assertEqual(mem.render(42), "User: hi\nAssistant: hello there\n")
 
     def test_render_empty_is_blank(self):
         self.assertEqual(tl.ChatMemory(self.tmp).render(99), "")
@@ -85,8 +85,8 @@ class TestChatMemory(unittest.TestCase):
         self.assertIn("remember me", tl.ChatMemory(self.tmp).render(7))
 
     def test_build_hermes_prompt_includes_history(self):
-        p = tl.build_hermes_prompt("You: hi\nBot: hey\n", "and now?")
-        self.assertIn("You: hi", p)
+        p = tl.build_hermes_prompt("User: hi\nAssistant: hey\n", "and now?")
+        self.assertIn("User: hi", p)
         self.assertIn("and now?", p)
 
 
