@@ -2,7 +2,7 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMercurial } from './state/store';
 import { useAgenticStream } from './state/useAgenticStream';
-import { NeuralHub } from './components/hub/NeuralHub';
+import { HubSwitch } from './components/hub/HubSwitch';
 import { TaskRibbons } from './components/stream/TaskRibbons';
 import { AutomationCanvas } from './components/canvas/AutomationCanvas';
 import { AgentSidebar } from './components/sidebar/AgentSidebar';
@@ -216,7 +216,7 @@ export default function App() {
             {isNarrow || centerTab === 'hub' ? (
               <>
                 <div className="glass shrink-0">
-                  <NeuralHub />
+                  <HubSwitch />
                 </div>
                 <TaskRibbons />
               </>

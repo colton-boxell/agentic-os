@@ -71,9 +71,11 @@ interface UISlice {
   commandVeilOpen: boolean;
   centerTab: 'hub' | 'canvas' | 'kanban' | 'agents' | 'study' | 'career';
   studyBank: string | null;
+  hubMode: '3d' | 'orb';
   setVeil: (open: boolean) => void;
   setCenterTab: (t: 'hub' | 'canvas' | 'kanban' | 'agents' | 'study' | 'career') => void;
   setStudyBank: (b: string | null) => void;
+  setHubMode: (m: '3d' | 'orb') => void;
 }
 
 /** Streaming token accumulator for prompt exchanges (per request_id). */
@@ -156,9 +158,11 @@ export const useMercurial = create<MercurialStore>((set) => ({
   commandVeilOpen: false,
   centerTab: 'hub',
   studyBank: null,
+  hubMode: (localStorage.getItem('hubMode') as '3d' | 'orb') ?? '3d',
   setVeil: (commandVeilOpen) => set({ commandVeilOpen }),
   setCenterTab: (centerTab) => set({ centerTab }),
   setStudyBank: (studyBank) => set({ studyBank }),
+  setHubMode: (m) => { localStorage.setItem('hubMode', m); set({ hubMode: m }); },
 
   // prompt streams (WP6)
   promptStreams: new Map(),
