@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 
-const TS_RE = /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)/;
+const TS_RE = /^\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)/;
 
 /** Count log lines whose leading ISO timestamp is within windowDays of now. */
 export function countLinesInWindow(lines, now, windowDays) {
