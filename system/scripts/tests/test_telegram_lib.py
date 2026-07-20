@@ -1,7 +1,9 @@
 """test_telegram_lib.py — helpers for the Telegram Hermes daemon."""
 import os
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 _SCRIPTS = os.path.join(
     os.environ.get("OS_ROOT", "/opt/data/agentic-os-root"), "system", "scripts"
@@ -54,6 +56,38 @@ class TestAllowlist(unittest.TestCase):
         ids, configured = tl.allowed_user_ids()
         self.assertTrue(configured)
         self.assertEqual(ids, {123, 456, -789})
+
+
+class TestChatMemory(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp()) / "ctx.json"
+
+    def test_append_and_render_roundtrip(self):
+        mem = tl.ChatMemory(self.tmp)
+        mem.append(42, "user", "hi")
+        mem.append(42, "bot", "hello there")
+        self.assertEqual(mem.render(42), "You: hi\nBot: hello there\n")
+
+    def test_render_empty_is_blank(self):
+        self.assertEqual(tl.ChatMemory(self.tmp).render(99), "")
+
+    def test_trims_to_max_turns(self):
+        mem = tl.ChatMemory(self.tmp, max_turns=2)
+        for i in range(5):
+            mem.append(1, "user", f"m{i}")
+        rendered = mem.render(1)
+        self.assertNotIn("m0", rendered)
+        self.assertIn("m4", rendered)
+        self.assertEqual(rendered.count("\n"), 2)
+
+    def test_persists_across_instances(self):
+        tl.ChatMemory(self.tmp).append(7, "user", "remember me")
+        self.assertIn("remember me", tl.ChatMemory(self.tmp).render(7))
+
+    def test_build_hermes_prompt_includes_history(self):
+        p = tl.build_hermes_prompt("You: hi\nBot: hey\n", "and now?")
+        self.assertIn("You: hi", p)
+        self.assertIn("and now?", p)
 
 
 if __name__ == "__main__":

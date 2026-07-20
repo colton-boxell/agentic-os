@@ -2,6 +2,7 @@
 """telegram_lib.py — pure helpers for telegram_daemon.py (no I/O side effects
 beyond env + the chat-memory file). Kept dependency-free for easy testing."""
 
+import json
 import os
 import re
 from datetime import datetime, timezone
@@ -56,3 +57,56 @@ def classify(text):
 
 def build_branch_name():
     return "tg-build/" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+
+
+class ChatMemory:
+    """Rolling per-chat window persisted as JSON: {chat_id: [{role,text}]}."""
+
+    def __init__(self, path, max_turns=10, max_chars=4000):
+        self.path = Path(path)
+        self.max_turns = max_turns
+        self.max_chars = max_chars
+
+    def _load(self):
+        if self.path.is_file():
+            try:
+                return json.loads(self.path.read_text())
+            except (ValueError, OSError):
+                return {}
+        return {}
+
+    def append(self, chat_id, role, text):
+        data = self._load()
+        key = str(chat_id)
+        turns = data.get(key, [])
+        turns.append({"role": role, "text": text})
+        turns = turns[-self.max_turns:]
+        # drop oldest until rendered size fits the char budget
+        while turns and len(self._render_turns(turns)) > self.max_chars:
+            turns = turns[1:]
+        data[key] = turns
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(json.dumps(data))
+
+    @staticmethod
+    def _render_turns(turns):
+        label = {"user": "You", "bot": "Bot"}
+        return "".join(f"{label.get(t['role'], t['role'])}: {t['text']}\n"
+                       for t in turns)
+
+    def render(self, chat_id):
+        return self._render_turns(self._load().get(str(chat_id), []))
+
+
+def build_hermes_prompt(transcript, message):
+    if transcript:
+        return (
+            "You are a concise, helpful assistant replying over Telegram. "
+            "Here is the recent conversation:\n\n"
+            f"{transcript}\nThe user just said: {message}\n\n"
+            "Reply to their latest message."
+        )
+    return (
+        "You are a concise, helpful assistant replying over Telegram. "
+        f"The user said: {message}\n\nReply to them."
+    )
