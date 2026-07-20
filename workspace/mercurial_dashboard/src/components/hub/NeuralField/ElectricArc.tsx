@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 
@@ -32,6 +32,8 @@ export const ArcLayer = forwardRef<ArcHandle>(function ArcLayer(_props, ref) {
   const bolts = useRef<Bolt[]>([]);
   const idc = useRef(0);
   const [, force] = useState(0);
+
+  useEffect(() => () => { bolts.current.forEach(disposeBolt); }, []);
 
   useImperativeHandle(ref, () => ({
     spawn: (from, to, color) => {
