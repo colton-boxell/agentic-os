@@ -50,5 +50,32 @@ class TestSplitMarkdown(unittest.TestCase):
             self.assertLessEqual(len(c), 50)
 
 
+import tempfile
+
+
+class TestSendChunks(unittest.TestCase):
+    def test_prefixes_and_counts_failures(self):
+        sent = []
+        # first send fails, rest succeed
+        seq = iter([False, True, True])
+        sw.send_one = lambda text: sent.append(text) or next(seq)
+        sw.SLEEP_BETWEEN = 0
+        failures = sw.send_chunks(["a", "b", "c"])
+        self.assertEqual(failures, 1)
+        self.assertEqual(len(sent), 3)
+        self.assertTrue(sent[0].startswith("🛒 Weekly Groceries (1/3)"))
+        self.assertTrue(sent[2].startswith("🛒 Weekly Groceries (3/3)"))
+        self.assertIn("\n\nc", sent[2])
+
+
+class TestGenerateIfMissing(unittest.TestCase):
+    def test_true_when_present_without_generating(self):
+        p = Path(tempfile.mkdtemp()) / "week.md"
+        p.write_text("plan")
+        # if this tried to generate, it would raise (no generate_plan here) —
+        # existence short-circuits before any subprocess call
+        self.assertTrue(sw.generate_if_missing(p))
+
+
 if __name__ == "__main__":
     unittest.main()
