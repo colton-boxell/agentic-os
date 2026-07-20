@@ -26,6 +26,21 @@ def test_dirty_fixture_drops_invalid_and_strips_phone():
 def test_not_json_returns_empty():
     assert normalize_signals("Ren timed out, sorry", "ev_chargers", NOW) == []
 
+def test_placeholder_urls_are_rejected():
+    # Hermes fills url with a placeholder when the research had no real link;
+    # these must never become leads (they render as null/garbage links).
+    raw = json.dumps([
+        {"summary": "EV charger install wanted", "url": "null", "area": "Oliver", "urgency": "asap"},
+        {"summary": "Tesla charger quote", "url": "N/A", "area": "Windermere", "urgency": "asap"},
+        {"summary": "panel upgrade help", "url": "#", "area": "Beverly", "urgency": "asap"},
+        {"summary": "no scheme host", "url": "kijiji.ca/adId=5", "area": "Downtown", "urgency": "asap"},
+        {"summary": "real EV charger install", "url": "https://www.kijiji.ca/v-view?adId=9",
+         "area": "Mill Woods", "urgency": "asap"},
+    ])
+    out = normalize_signals(raw, "ev_chargers", NOW)
+    assert len(out) == 1
+    assert out[0]["source"] == "https://www.kijiji.ca/v-view?adId=9"
+
 def test_write_signals_merges_same_day(tmp_path):
     a = normalize_signals((FIX / "hermes_signals_good.json").read_text(), "ev_chargers", NOW)
     p1 = write_signals(a[:1], tmp_path, NOW)
