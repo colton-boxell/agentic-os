@@ -32,6 +32,7 @@ import {
   saveOverlay,
 } from './kanban.mjs';
 import { patchMilestoneStatus } from './career.mjs';
+import { countUsage } from './usage.mjs';
 
 const execPromise     = promisify(exec);
 const execFilePromise = promisify(execFile);
@@ -70,6 +71,17 @@ const MAX_RING_BUFFER  = 100;
 // Valid node kinds for graph validation
 const SENSOR_KINDS = new Set(['file_stale', 'log_failure', 'flag_newer_than_state']);
 const ACTION_KINDS = new Set(['run_script', 'telegram_alert', 'hermes_workflow']);
+
+// ── /api/usage cache ──────────────────────────────────────────────────────────
+let _usageCache = { at: 0, body: null };
+async function handleUsage(res, manifest, osRoot) {
+  const nowMs = Date.now();
+  if (!_usageCache.body || nowMs - _usageCache.at > 60_000) {
+    _usageCache = { at: nowMs, body: await countUsage(manifest.agents ?? {}, nowMs, 30, osRoot) };
+  }
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify(_usageCache.body));
+}
 
 // ── auth ───────────────────────────────────────────────────────────────────────
 function loadEnvToken() {
@@ -654,6 +666,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/manifest') return send(res, 200, await getManifest());
     if (req.method === 'GET' && url.pathname === '/api/projects') return send(res, 200, await getProjects());
     if (req.method === 'GET' && url.pathname === '/api/rules')    return send(res, 200, await getRules());
+    if (req.method === 'GET' && url.pathname === '/api/usage') {
+      const manifest = await readJSON(MANIFEST);
+      return handleUsage(res, manifest, OS_ROOT);
+    }
     if (req.method === 'GET' && url.pathname === '/api/career/roadmap') {
       try {
         return send(res, 200, await getCareerRoadmap());
