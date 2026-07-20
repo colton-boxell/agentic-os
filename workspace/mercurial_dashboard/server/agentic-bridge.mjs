@@ -216,12 +216,14 @@ async function getManifest() {
   const m = await readJSON(MANIFEST);
   const agents = Object.entries(m.agents ?? {}).map(([id, a]) => ({
     id,
-    name:       a.name ?? id,
-    role:       a.role ?? '',
-    status:     a.status ?? 'active',
-    schedule:   a.automation?.schedule,
-    soul:       a.soul,
-    boundaries: a.constraints ?? a.boundaries ?? [],
+    name:         a.name ?? id,
+    role:         a.role ?? '',
+    status:       a.status ?? 'active',
+    schedule:     a.automation?.schedule,
+    soul:         a.soul,
+    boundaries:   a.constraints ?? a.boundaries ?? [],
+    project:      a.project,
+    hasAutomation: !!a.automation,
   }));
   return { agents };
 }
