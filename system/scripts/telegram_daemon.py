@@ -14,6 +14,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 import urllib.error
@@ -205,10 +206,70 @@ def main():
             _write_offset(offset)
 
 
-# Stub replaced with full implementation in Task 4.
+BUILD_TIMEOUT = 1800  # 30 min
+WORKTREE_ROOT = OS_ROOT / ".claude" / "worktrees"
+
+
 class BuildManager:
+    """Runs one headless `claude -p` build at a time on an isolated branch."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._running = False
+
+    def is_running(self):
+        return self._running
+
     def start(self, request, chat_id, token):
-        return "Build escalation not yet enabled."
+        with self._lock:
+            if self._running:
+                return "🔨 A build is already running — hang tight, I'll report back."
+            self._running = True
+        threading.Thread(target=self._run, args=(request, chat_id, token),
+                         daemon=True).start()
+        return "🔨 On it — running Claude. I'll report back when it's done."
+
+    def _invoke_claude(self, request, cwd):
+        try:
+            r = subprocess.run(["claude", "-p", request], cwd=cwd,
+                               capture_output=True, text=True, timeout=BUILD_TIMEOUT,
+                               env={**os.environ, "HOME": "/opt/data/home"})
+            return (r.returncode, (r.stdout or r.stderr).strip())
+        except subprocess.TimeoutExpired:
+            return (124, "timed out after 30 minutes")
+
+    def _run(self, request, chat_id, token):
+        branch = tl.build_branch_name()
+        wt = WORKTREE_ROOT / branch.replace("/", "-")
+        try:
+            WORKTREE_ROOT.mkdir(parents=True, exist_ok=True)
+            subprocess.run(["git", "-C", str(OS_ROOT), "worktree", "add",
+                            "-b", branch, str(wt), "HEAD"],
+                           capture_output=True, text=True, check=True)
+            rc, out = self._invoke_claude(request, str(wt))
+            # capture any uncommitted changes on the branch for review
+            subprocess.run(["git", "-C", str(wt), "add", "-A"],
+                           capture_output=True, text=True)
+            subprocess.run(["git", "-C", str(wt), "commit", "-m",
+                            f"tg-build: {request[:60]}"],
+                           capture_output=True, text=True)
+            tail = out[-500:] if out else "(no output)"
+            if rc == 0:
+                send_message(token, chat_id,
+                             f"✅ Build done on branch `{branch}` — review & merge.\n\n{tail}")
+            else:
+                send_message(token, chat_id,
+                             f"⚠️ Build exited {rc} on branch `{branch}`.\n\n{tail}")
+        except subprocess.CalledProcessError as e:
+            log(f"build setup failed: {e.stderr}", "ERROR")
+            send_message(token, chat_id, f"⚠️ Couldn't start the build: {e.stderr[:200]}")
+        except Exception as e:
+            log(f"build error: {e}", "ERROR")
+            send_message(token, chat_id, f"⚠️ Build error: {str(e)[:200]}")
+        finally:
+            subprocess.run(["git", "-C", str(OS_ROOT), "worktree", "remove",
+                            str(wt), "--force"], capture_output=True, text=True)
+            self._running = False
 
 
 if __name__ == "__main__":

@@ -80,5 +80,40 @@ class TestSeedOffset(unittest.TestCase):
         self.assertEqual(td.seed_offset("T"), 0)
 
 
+import threading
+
+
+class TestBuildManager(unittest.TestCase):
+    def setUp(self):
+        self.sent = []
+        td.send_message = lambda token, chat_id, text: self.sent.append(text) or True
+
+    def test_single_build_lock(self):
+        bm = td.BuildManager()
+        gate = threading.Event()
+        bm._invoke_claude = lambda request, cwd: (gate.wait(5), (0, "done"))[1]
+        first = bm.start("task one", 1, "T")
+        second = bm.start("task two", 1, "T")   # while first still running
+        self.assertIn("on it", first.lower())
+        self.assertIn("already", second.lower())
+        gate.set()
+        for _ in range(50):
+            if not bm.is_running():
+                break
+            threading.Event().wait(0.1)
+        self.assertFalse(bm.is_running())
+
+    def test_reports_branch_on_success(self):
+        bm = td.BuildManager()
+        bm._invoke_claude = lambda request, cwd: (0, "made the change")
+        bm.start("do a thing", 1, "T")
+        for _ in range(50):
+            if not bm.is_running():
+                break
+            threading.Event().wait(0.1)
+        joined = "\n".join(self.sent)
+        self.assertIn("tg-build/", joined)
+
+
 if __name__ == "__main__":
     unittest.main()
