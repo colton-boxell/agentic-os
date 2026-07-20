@@ -137,6 +137,19 @@ def _write_offset(offset):
     OFFSET_FILE.write_text(str(offset))
 
 
+def seed_offset(token):
+    """When no offset is stored, jump past any backlog so stale messages
+    (old approve/build commands) are never processed. getUpdates with
+    offset=-1 returns only the most recent update; we store last_id+1.
+    Returns the resolved offset (0 if there are no pending updates)."""
+    data = api_get(token, "getUpdates", {"offset": "-1", "limit": "1", "timeout": "0"})
+    if data and data.get("ok") and data.get("result"):
+        new_offset = data["result"][-1]["update_id"] + 1
+        _write_offset(new_offset)
+        return new_offset
+    return 0
+
+
 def main():
     global _log_fh
     for d in (LOG_FILE.parent, LOCK_FILE.parent, MEMORY_FILE.parent):
@@ -167,6 +180,9 @@ def main():
         "builder": BuildManager(),
     }
     offset = _read_offset()
+    if not offset:
+        offset = seed_offset(token)
+        log(f"cold start — seeded offset to {offset} (skipped backlog)")
 
     while True:
         params = {"limit": "20", "timeout": str(LONGPOLL)}
