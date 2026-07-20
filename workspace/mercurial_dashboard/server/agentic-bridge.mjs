@@ -64,7 +64,7 @@ const ROADMAP_YAML    = path.join(PROJECTS_ROOT, 'career/credentials/ROADMAP.yam
 const COMPLETIONS_LOG = path.join(OS_ROOT, 'data/career/credential_completions.jsonl');
 const MILESTONE_FLAG  = path.join(OS_ROOT, 'data/career/milestone_completed.json');
 
-const PORT             = 8787;
+const PORT             = Number(process.env.BRIDGE_PORT) || 8787;
 const HERMES_MIN_GAP_MS = 3000;
 const MAX_RING_BUFFER  = 100;
 
@@ -184,7 +184,13 @@ async function emitNewLogLines() {
         /trigger/i.test(text) ? 'trigger' :
         /error|alert|fail/i.test(text) ? 'alert' :
         /pass/i.test(text) ? 'pass' : 'job';
-      const agentId = text.match(/trigger(?:ed|ing)?\s+([a-z_.]+)/i)?.[1] ?? 'vera';
+      // Resolve to an agent node id. Agent ids are dotted (career.jordan,
+      // secops.lead); grab the first dotted token that isn't a filename so
+      // lines like "skipping sales.prospector" or "Triggering secops.lead via
+      // .../gateway.sh" still map to a node (the .sh path is skipped).
+      const dotted = text.match(/\b[a-z][a-z_]*\.[a-z][a-z_]*\b/gi) ?? [];
+      const agentId =
+        dotted.find((t) => !/\.(sh|py|json|log|ya?ml|md|txt)$/i.test(t)) ?? 'vera';
       const id = ++logLineId;
       const data = { ts: new Date().toISOString(), agentId, kind, text: text.slice(0, 200) };
       logRingBuffer.push({ id, data });

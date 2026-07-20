@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 
 const TS_RE = /^\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)/;
 
@@ -18,20 +18,31 @@ export function countLinesInWindow(lines, now, windowDays) {
   return { count, lastTs };
 }
 
-/** Build the /api/usage payload from manifest agents (each may have automation.log). */
+/**
+ * Build the /api/usage payload from manifest agents (each may have automation.log).
+ *
+ * Weight signal = log volume (non-blank line count) + recency (file mtime). The
+ * OS's agent logs don't use a consistent leading-ISO-timestamp format (some are
+ * `[tag] msg`, some `[YYYY-MM-DD HH:MM:SS] ...`), so per-line timestamp windowing
+ * (`countLinesInWindow`) can't see them. Line-count + mtime is format-agnostic;
+ * the client's recency decay (τ≈7d, on lastTs=mtime) supplies the "fade when
+ * quiet" the hard window was meant to give. `windowDays` is echoed for the client.
+ */
 export async function countUsage(agents, now, windowDays, osRoot) {
   const usage = [];
   for (const [agentId, a] of Object.entries(agents)) {
     const rel = a?.automation?.log;
     if (!rel) continue;
     const path = rel.startsWith('/') ? rel : `${osRoot}/${rel}`;
-    let lines = [];
+    let count = 0;
+    let lastTs = null;
     try {
-      lines = (await readFile(path, 'utf8')).split('\n');
+      const content = await readFile(path, 'utf8');
+      count = content ? content.split('\n').filter((l) => l.trim()).length : 0;
+      lastTs = (await stat(path)).mtime.toISOString();
     } catch {
-      // no log yet → count 0
+      // no log yet → count 0, lastTs null
     }
-    const { count, lastTs } = countLinesInWindow(lines, now, windowDays);
     usage.push({ agentId, count, lastTs });
   }
   return { window_days: windowDays, usage };

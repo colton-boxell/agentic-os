@@ -16,8 +16,8 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '../dist');
 const BRIDGE_HOST = '127.0.0.1';
-const BRIDGE_PORT = 8787;
-const PORT = 5180;
+const BRIDGE_PORT = Number(process.env.BRIDGE_PORT) || 8787;
+const PORT = Number(process.env.FRONTEND_PORT) || 5180;
 
 function loadEnv() {
   try {
