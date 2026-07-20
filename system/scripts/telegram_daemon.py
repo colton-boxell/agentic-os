@@ -238,21 +238,30 @@ class BuildManager:
         except subprocess.TimeoutExpired:
             return (124, "timed out after 30 minutes")
 
+    def _create_worktree(self, branch, wt):
+        WORKTREE_ROOT.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["git", "-C", str(OS_ROOT), "worktree", "add",
+                        "-b", branch, str(wt), "HEAD"],
+                       capture_output=True, text=True, check=True)
+
+    def _commit_worktree(self, wt, request):
+        subprocess.run(["git", "-C", str(wt), "add", "-A"],
+                       capture_output=True, text=True)
+        subprocess.run(["git", "-C", str(wt), "commit", "-m",
+                        f"tg-build: {request[:60]}"],
+                       capture_output=True, text=True)
+
+    def _remove_worktree(self, wt):
+        subprocess.run(["git", "-C", str(OS_ROOT), "worktree", "remove",
+                        str(wt), "--force"], capture_output=True, text=True)
+
     def _run(self, request, chat_id, token):
         branch = tl.build_branch_name()
         wt = WORKTREE_ROOT / branch.replace("/", "-")
         try:
-            WORKTREE_ROOT.mkdir(parents=True, exist_ok=True)
-            subprocess.run(["git", "-C", str(OS_ROOT), "worktree", "add",
-                            "-b", branch, str(wt), "HEAD"],
-                           capture_output=True, text=True, check=True)
+            self._create_worktree(branch, wt)
             rc, out = self._invoke_claude(request, str(wt))
-            # capture any uncommitted changes on the branch for review
-            subprocess.run(["git", "-C", str(wt), "add", "-A"],
-                           capture_output=True, text=True)
-            subprocess.run(["git", "-C", str(wt), "commit", "-m",
-                            f"tg-build: {request[:60]}"],
-                           capture_output=True, text=True)
+            self._commit_worktree(wt, request)
             tail = out[-500:] if out else "(no output)"
             if rc == 0:
                 send_message(token, chat_id,
@@ -267,8 +276,7 @@ class BuildManager:
             log(f"build error: {e}", "ERROR")
             send_message(token, chat_id, f"⚠️ Build error: {str(e)[:200]}")
         finally:
-            subprocess.run(["git", "-C", str(OS_ROOT), "worktree", "remove",
-                            str(wt), "--force"], capture_output=True, text=True)
+            self._remove_worktree(wt)
             self._running = False
 
 

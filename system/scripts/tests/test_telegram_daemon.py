@@ -88,8 +88,14 @@ class TestBuildManager(unittest.TestCase):
         self.sent = []
         td.send_message = lambda token, chat_id, text: self.sent.append(text) or True
 
+    def _stub_git(self, bm):
+        bm._create_worktree = lambda branch, wt: None
+        bm._commit_worktree = lambda wt, request: None
+        bm._remove_worktree = lambda wt: None
+
     def test_single_build_lock(self):
         bm = td.BuildManager()
+        self._stub_git(bm)
         gate = threading.Event()
         bm._invoke_claude = lambda request, cwd: (gate.wait(5), (0, "done"))[1]
         first = bm.start("task one", 1, "T")
@@ -105,6 +111,7 @@ class TestBuildManager(unittest.TestCase):
 
     def test_reports_branch_on_success(self):
         bm = td.BuildManager()
+        self._stub_git(bm)
         bm._invoke_claude = lambda request, cwd: (0, "made the change")
         bm.start("do a thing", 1, "T")
         for _ in range(50):
