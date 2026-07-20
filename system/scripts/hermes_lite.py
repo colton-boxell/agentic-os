@@ -26,11 +26,23 @@ def strip_fences(raw: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Hermes CLI wrapper")
     parser.add_argument("-q", dest="prompt", required=True, help="Prompt text")
+    parser.add_argument("--tier", choices=["standard", "precision"],
+                        default="standard", help="Model tier (precision → os-precision combo)")
+    parser.add_argument("--print-argv", action="store_true",
+                        help="Print the hermes argv that would run, then exit 0 (dry run)")
     args = parser.parse_args()
 
     hermes_bin = os.environ.get("HERMES_BIN", "/opt/hermes/.venv/bin/hermes")
+    argv = [hermes_bin, "chat", "-Q", "-q", args.prompt]
+    if args.tier == "precision":
+        argv += ["-m", "os-precision"]
+
+    if args.print_argv:
+        print(" ".join(argv))
+        return 0
+
     result = subprocess.run(
-        [hermes_bin, "chat", "-Q", "-q", args.prompt],
+        argv,
         capture_output=True, text=True, timeout=300,
         env={**os.environ, "HERMES_HOME": "/opt/data"},
     )
