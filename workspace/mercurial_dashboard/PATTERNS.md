@@ -220,3 +220,31 @@ node --test tests/career/roadmap-patch.test.mjs
 ```
 
 Write one test file per helper module under `tests/<domain>/`.
+
+---
+
+## Neural Field pattern (`src/components/hub/NeuralField/`)
+
+The neural field is a data-driven 3D visualization of agent and project activity:
+
+**Data sources:**
+- Manifest (agent nodes from `agents` slice: `id`, `project`, `hasAutomation`)
+- `/api/usage` endpoint: agent usage counts (`agentId`, `count`, `lastTs`) aggregated over 30-day window
+- SSE events: live `log_line` and `agent_activity` streamed from the bridge
+
+**Pure logic (tested via `node --test tests/neuralfield/`):**
+- `clusterLayout`: maps manifest agents → 2D grid of nodes (one cluster per project, automation subnodes)
+- `useUsageWeights`: fetches `/api/usage` and returns per-agent weight (circuit strength / myelination)
+- `mindsEyeFocus` / `HeatField`: convolutional heat field tracking activity over 7-day window; emits focus point and intensity
+
+**Visuals (R3F + Three.js):**
+- Lazy-loaded `<Canvas>` under a `<Suspense>` boundary (fallback: `NeuralHub` orb)
+- `NodeField`: instanced points shader (pointillism layout)
+- `TraceLines`: myelinated connections (weight → line opacity)
+- `IrisCore`: literal iris + convolutional mind's-eye focus (tracked by `HeatField`)
+- `ElectricArc`: electric arcs spawned on log_line events; color = event kind (trigger/alert/log)
+- `EffectComposer`: Bloom post-process (survives minification in production build)
+
+**Mode toggle (`hubMode` localStorage):**
+- `HubSwitch` button (top-right) toggles between `'3d'` (NeuralField) and `'orb'` (NeuralHub fallback)
+- Persisted in Zustand store; fallback on slow/missing network is the spinning orb (`NeuralHub`)
