@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""telegram_daemon.py — single always-on Telegram consumer.
+
+Long-polls getUpdates, enforces the allowlist, and routes each message:
+  approve/no <id> -> board_gateway.sh   (unchanged board behavior)
+  build: <req>    -> headless claude -p on a review branch (BuildManager)
+  <free text>     -> Hermes reply, with rolling conversational memory
+Replies via the Bot API. Logs to system/logs/telegram_daemon.log.
+Single-instance via flock. Supervised by telegram_watchdog.sh.
+"""
+
+import fcntl
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+import urllib.error
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import telegram_lib as tl
+
+OS_ROOT = Path(os.environ.get("OS_ROOT", "/opt/data/agentic-os-root"))
+OFFSET_FILE = OS_ROOT / "system" / "vera" / "telegram_poll_offset"
+LOG_FILE = OS_ROOT / "system" / "logs" / "telegram_daemon.log"
+LOCK_FILE = OS_ROOT / "system" / "locks" / "telegram_daemon.lock"
+MEMORY_FILE = OS_ROOT / "system" / "state" / "telegram_context.json"
+BOARD_GW = OS_ROOT / "system" / "scripts" / "board_gateway.sh"
+HERMES = OS_ROOT / "system" / "scripts" / "hermes_lite.py"
+LONGPOLL = 25
+_log_fh = None
+
+
+def log(msg, level="INFO"):
+    line = f"[{datetime.now().strftime('%Y-%m-%dT%H:%M:%S')}] [{level}] [telegram_daemon] {msg}"
+    print(line, flush=True)
+    if _log_fh:
+        _log_fh.write(line + "\n")
+        _log_fh.flush()
+
+
+def api_get(token, method, params=None):
+    url = f"https://api.telegram.org/bot{token}/{method}"
+    if params:
+        url += "?" + "&".join(f"{k}={v}" for k, v in params.items())
+    req = urllib.request.Request(url, headers={"User-Agent": "agentic-os/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=LONGPOLL + 10) as resp:
+            return json.loads(resp.read())
+    except Exception as e:
+        log(f"{method} failed: {e}", "ERROR")
+        return None
+
+
+def send_message(token, chat_id, text):
+    payload = json.dumps({"chat_id": chat_id, "text": text}).encode()
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    req = urllib.request.Request(url, data=payload,
+                                headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read()).get("ok", False)
+    except Exception as e:
+        log(f"sendMessage failed: {e}", "ERROR")
+        return False
+
+
+def run_board_command(cmd):
+    try:
+        r = subprocess.run(["bash", str(BOARD_GW), "--reply", cmd],
+                           capture_output=True, text=True, timeout=30,
+                           env={**os.environ, "OS_ROOT": str(OS_ROOT)})
+        return (r.returncode == 0, r.stdout.strip() or r.stderr.strip())
+    except Exception as e:
+        return (False, str(e))
+
+
+def run_hermes(prompt):
+    try:
+        r = subprocess.run([sys.executable, str(HERMES), "-q", prompt],
+                           capture_output=True, text=True, timeout=300,
+                           env={**os.environ, "OS_ROOT": str(OS_ROOT)})
+        out = r.stdout.strip()
+        if r.returncode == 0 and out:
+            return out
+        log(f"hermes failed rc={r.returncode}: {r.stderr.strip()[:300]}", "ERROR")
+    except Exception as e:
+        log(f"hermes call failed: {e}", "ERROR")
+    return "Sorry — I couldn't reach my brain just now. Try again shortly."
+
+
+def handle_message(msg, ctx):
+    sender = msg.get("from", {}).get("id")
+    chat_id = msg.get("chat", {}).get("id")
+    if sender not in ctx["allowed"]:
+        log(f"ignoring message from unknown user {sender}")
+        return
+    text = (msg.get("text") or "").strip()
+    if not text:
+        return
+    kind, payload = tl.classify(text)
+
+    if kind == "build":
+        status = ctx["builder"].start(payload, chat_id, ctx["token"])
+        send_message(ctx["token"], chat_id, status)
+        return
+    if kind in ("approve", "no"):
+        cmd = f"{kind} {payload}"
+        ok, detail = run_board_command(cmd)
+        log(f"board '{cmd}' -> ok={ok}")
+        send_message(ctx["token"], chat_id,
+                     f"✅ {cmd}" if ok else f"⚠️ '{cmd}' failed: {detail[:200]}")
+        return
+
+    # chat -> Hermes, with memory
+    transcript = ctx["memory"].render(chat_id)
+    reply = run_hermes(tl.build_hermes_prompt(transcript, text))
+    send_message(ctx["token"], chat_id, reply)
+    ctx["memory"].append(chat_id, "user", text)
+    ctx["memory"].append(chat_id, "bot", reply)
+
+
+def _read_offset():
+    if OFFSET_FILE.is_file():
+        try:
+            return int(OFFSET_FILE.read_text().strip())
+        except ValueError:
+            pass
+    return 0
+
+
+def _write_offset(offset):
+    OFFSET_FILE.parent.mkdir(parents=True, exist_ok=True)
+    OFFSET_FILE.write_text(str(offset))
+
+
+def main():
+    global _log_fh
+    for d in (LOG_FILE.parent, LOCK_FILE.parent, MEMORY_FILE.parent):
+        d.mkdir(parents=True, exist_ok=True)
+    _log_fh = open(LOG_FILE, "a")
+
+    lock_fd = open(LOCK_FILE, "w")
+    try:
+        fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        log("another instance running — exiting", "WARN")
+        return 0
+
+    tl.load_env()
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        log("TELEGRAM_BOT_TOKEN not set — aborting", "ERROR")
+        return 1
+    allowed, configured = tl.allowed_user_ids()
+    if not configured:
+        log("allowlist NOT configured — refusing all messages", "ERROR")
+    log(f"daemon up — allowlist {len(allowed)} id(s), long-poll {LONGPOLL}s")
+
+    ctx = {
+        "token": token,
+        "allowed": allowed,
+        "memory": tl.ChatMemory(MEMORY_FILE),
+        "builder": BuildManager(),
+    }
+    offset = _read_offset()
+
+    while True:
+        params = {"limit": "20", "timeout": str(LONGPOLL)}
+        if offset:
+            params["offset"] = str(offset)
+        data = api_get(token, "getUpdates", params)
+        if not data or not data.get("ok"):
+            time.sleep(5)
+            continue
+        for upd in data.get("result", []):
+            offset = upd["update_id"] + 1
+            msg = upd.get("message") or upd.get("edited_message")
+            if not msg:
+                continue
+            try:
+                if configured:
+                    handle_message(msg, ctx)
+            except Exception as e:
+                log(f"handle_message error: {e}", "ERROR")
+            _write_offset(offset)
+
+
+# Stub replaced with full implementation in Task 4.
+class BuildManager:
+    def start(self, request, chat_id, token):
+        return "Build escalation not yet enabled."
+
+
+if __name__ == "__main__":
+    sys.exit(main())
