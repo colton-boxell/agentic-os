@@ -30,7 +30,9 @@ commitments, and **flags conflicts** rather than silently double-booking.
   the OS only ever creates/updates/deletes **its own** events. Manual events are
   strictly read-only.
 - **Availability (read):** busy blocks are read across **all** the user's
-  calendars; any non-OS event is a busy block.
+  calendars; any non-OS **timed, opaque** event is a busy block. **All-day
+  events and events marked "free"/`transparency: transparent` are ignored** (they
+  are informational and would otherwise over-block whole days — false positives).
 - **Events to write (v1):** martial-arts training grid (incl. documented
   precedence rules), grocery Saturday block, study/drill sessions — all defined in
   a new `calendar_events.yaml` config (not parsed from prose at runtime).
@@ -38,6 +40,10 @@ commitments, and **flags conflicts** rather than silently double-booking.
   event that overlaps a manual/work busy block, **skip creating it** and send a
   **Telegram alert** so the user resolves it. No interactive reschedule loop in
   v1; re-run picks it up once the conflict clears (idempotent).
+- **Alert dedupe:** conflicts already alerted are tracked in
+  `system/state/calendar_conflicts_alerted.json` (keyed by the desired event's
+  stable key); a conflict is only alerted **once** (until it clears and recurs),
+  so a standing recurring conflict does not spam every daily run.
 
 ## Components
 
@@ -48,7 +54,8 @@ Thin Google Calendar client. Responsibilities:
   the token is missing/invalid (caller alerts via Telegram).
 - `list_calendar_ids() -> list[str]` — all calendars the user can read.
 - `list_busy(time_min, time_max) -> list[(start, end, summary, calendar_id)]` —
-  busy intervals across all calendars.
+  busy intervals across all calendars, **excluding all-day events and events with
+  `transparency == "transparent"` (free)**.
 - `list_owned(time_min, time_max) -> dict[key, event]` — existing OS-tagged events
   (via `extendedProperties.private.agentic_os`).
 - `upsert_event(desired) -> None` / `delete_event(event_id) -> None` — create or
@@ -84,7 +91,10 @@ Orchestrator (+ `--dry-run`):
    patch changed, delete owned-but-no-longer-desired. Never touch untagged events.
 6. For **conflicting** events: ensure they are NOT created (delete if a prior run
    created one that now conflicts), collect for the alert.
-7. If conflicts exist, send a Telegram digest via `system/scripts/send_telegram.sh`.
+7. Load the alerted-conflicts state; alert only on **newly** conflicting keys;
+   write back the current conflicting-key set (so cleared conflicts can re-alert
+   if they recur). If any new conflicts, send a Telegram digest via
+   `system/scripts/send_telegram.sh`.
 8. Log to `system/logs/calendar_sync.log` (structured).
 
 ### 6. Cron
@@ -117,7 +127,9 @@ cron (daily 05:00)
 - Unit: `event_sources.expand` — correct events + stable keys for a known window;
   precedence drops the right collisions (Alliance > Ludus Gi Tue/Thu).
 - Unit: conflict partition — overlap logic (touching edges, containment, no
-  overlap) is correct.
+  overlap) is correct; all-day and `transparent` events are excluded from busy.
+- Unit: alert dedupe — a standing conflict alerts once; a cleared-then-recurring
+  conflict alerts again; state round-trips.
 - Unit: reconciliation against a **mock client** — creates missing, patches
   changed, deletes owned-but-undesired, and **never** touches untagged events;
   re-run is a no-op (idempotent).
