@@ -37,10 +37,14 @@ _log_fh = None
 
 def log(msg, level="INFO"):
     line = f"[{datetime.now().strftime('%Y-%m-%dT%H:%M:%S')}] [{level}] [telegram_daemon] {msg}"
-    print(line, flush=True)
+    # When started via the watchdog, stdout is already redirected to LOG_FILE;
+    # writing through _log_fh as well would double every line. Prefer the file
+    # handle when we have it, otherwise print (interactive/debug runs).
     if _log_fh:
         _log_fh.write(line + "\n")
         _log_fh.flush()
+    else:
+        print(line, flush=True)
 
 
 def api_get(token, method, params=None):
