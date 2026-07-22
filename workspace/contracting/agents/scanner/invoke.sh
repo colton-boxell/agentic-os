@@ -56,7 +56,7 @@ PYEOF
   PROMPT="Extract homeowner service-request signals from this research as a JSON array of objects with fields: summary, url, area, urgency (asap|this_week|this_month|flexible|unknown), posted_at. Return ONLY valid JSON.
 
 $REN_REPLY"
-  STRUCTURED=$(hermes_call_with_retry 3 120 15 -- python3 "${SCRIPTS_DIR}/hermes_lite.py" -q "$PROMPT") \
+  STRUCTURED=$(hermes_call_with_retry 3 120 15 -- python3 "${SCRIPTS_DIR}/hermes_lite.py" -q "$PROMPT" --tier precision) \
     || { _log ERROR "hermes structuring failed"; exit 1; }
 fi
 

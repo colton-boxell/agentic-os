@@ -10,7 +10,7 @@
 
 - **Vera** (`system.vera`) orchestrates: every 10 min 6 AM–2 PM, hourly otherwise (`0 0-5,15-23`). The two schedules are flock-guarded (`system/locks/vera.lock`) so passes never overlap; state writes use unique temp files + atomic rename.
 - **Shared library** `system/scripts/lib/common.sh` provides `load_env`, `telegram_send`, `hermes_call_with_retry` (discards partial output from failed attempts — never write a failed model call to a data file), and `with_lock`. All new scripts must use it.
-- **Free-tier only:** every hermes call uses `:free` OpenRouter models. Note the account has a free-models-per-day quota; when it 429s, scripts exit 1 with a Telegram alert and leave previous outputs untouched.
+- **Inference:** Hermes routes through the loopback OmniRoute proxy (`os-standard` combo by default; `os-precision` for structured-output agents — scanner, rainmaker, secops). OmniRoute fails over across providers (OpenRouter → NVIDIA NIM → Cerebras) before surfacing a 429 alert. Toggle with `system/scripts/hermes_route.sh {omniroute|direct}`.
 - All scheduled agents log to `system/logs/<job>.log`; `pipeline_status.sh` verifies success signals nightly.
 
 ## Scheduled jobs (21, all Edmonton local)

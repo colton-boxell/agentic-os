@@ -53,7 +53,7 @@ PYEOF
   PROMPT="Extract contractors as a JSON array of objects with fields: company, website, service_focus, review_signal. Return ONLY valid JSON.
 
 $REN_REPLY"
-  STRUCTURED=$(hermes_call_with_retry 3 120 15 -- python3 "${SCRIPTS_DIR}/hermes_lite.py" -q "$PROMPT") \
+  STRUCTURED=$(hermes_call_with_retry 3 120 15 -- python3 "${SCRIPTS_DIR}/hermes_lite.py" -q "$PROMPT" --tier precision) \
     || { _log ERROR "hermes structuring failed"; exit 1; }
 fi
 

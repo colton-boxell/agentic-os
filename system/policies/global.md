@@ -35,7 +35,7 @@
 
 ## 5. Credential & Cost Constraints
 
-- Inference must route through Hermes (OpenRouter/free tier) unless a project has independently budgeted paid API access.
+- Inference must route through Hermes, which fans out across free-tier providers via the loopback OmniRoute proxy (`127.0.0.1:20128`). OmniRoute is Ren-exempt infrastructure — it is loopback-only and holds free-tier provider keys (OpenRouter, NVIDIA NIM, Cerebras). Ren still gates all other agent-initiated external network. No agent may call a provider directly or bypass the Hermes/OmniRoute layer.
 - No agent may add new paid API dependencies without human approval.
 - **Paid-model access (v0.2.0):** Ren (`system.network_coordinator`) may request paid-model access via a cost/benefit memo to `finance.cfo`. Approval requires CFO sign-off AND fit within the Board-set monthly inference budget line of **$25 CAD/month** (all paid inference combined). Rulings are logged as bus `verdict` messages. Exceeding the line requires a new Board decision, not a memo.
 
