@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""telegram_daemon.py — single always-on Telegram consumer.
+
+Long-polls getUpdates, enforces the allowlist, and routes each message:
+  approve/no <id> -> board_gateway.sh   (unchanged board behavior)
+  build: <req>    -> headless claude -p on a review branch (BuildManager)
+  <free text>     -> Hermes reply, with rolling conversational memory
+Replies via the Bot API. Logs to system/logs/telegram_daemon.log.
+Single-instance via flock. Supervised by telegram_watchdog.sh.
+"""
+
+import fcntl
+import json
+import os
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+import urllib.error
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import telegram_lib as tl
+
+OS_ROOT = Path(os.environ.get("OS_ROOT", "/opt/data/agentic-os-root"))
+OFFSET_FILE = OS_ROOT / "system" / "vera" / "telegram_poll_offset"
+LOG_FILE = OS_ROOT / "system" / "logs" / "telegram_daemon.log"
+LOCK_FILE = OS_ROOT / "system" / "locks" / "telegram_daemon.lock"
+MEMORY_FILE = OS_ROOT / "system" / "state" / "telegram_context.json"
+BOARD_GW = OS_ROOT / "system" / "scripts" / "board_gateway.sh"
+HERMES = OS_ROOT / "system" / "scripts" / "hermes_lite.py"
+LONGPOLL = 25
+_log_fh = None
+
+
+def log(msg, level="INFO"):
+    line = f"[{datetime.now().strftime('%Y-%m-%dT%H:%M:%S')}] [{level}] [telegram_daemon] {msg}"
+    # When started via the watchdog, stdout is already redirected to LOG_FILE;
+    # writing through _log_fh as well would double every line. Prefer the file
+    # handle when we have it, otherwise print (interactive/debug runs).
+    if _log_fh:
+        _log_fh.write(line + "\n")
+        _log_fh.flush()
+    else:
+        print(line, flush=True)
+
+
+def api_get(token, method, params=None):
+    url = f"https://api.telegram.org/bot{token}/{method}"
+    if params:
+        url += "?" + "&".join(f"{k}={v}" for k, v in params.items())
+    req = urllib.request.Request(url, headers={"User-Agent": "agentic-os/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=LONGPOLL + 10) as resp:
+            return json.loads(resp.read())
+    except Exception as e:
+        log(f"{method} failed: {e}", "ERROR")
+        return None
+
+
+def send_message(token, chat_id, text):
+    payload = json.dumps({"chat_id": chat_id, "text": text}).encode()
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    req = urllib.request.Request(url, data=payload,
+                                headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read()).get("ok", False)
+    except Exception as e:
+        log(f"sendMessage failed: {e}", "ERROR")
+        return False
+
+
+def run_board_command(cmd):
+    try:
+        r = subprocess.run(["bash", str(BOARD_GW), "--reply", cmd],
+                           capture_output=True, text=True, timeout=30,
+                           env={**os.environ, "OS_ROOT": str(OS_ROOT)})
+        return (r.returncode == 0, r.stdout.strip() or r.stderr.strip())
+    except Exception as e:
+        return (False, str(e))
+
+
+def run_hermes(prompt):
+    try:
+        r = subprocess.run([sys.executable, str(HERMES), "-q", prompt],
+                           capture_output=True, text=True, timeout=300,
+                           env={**os.environ, "OS_ROOT": str(OS_ROOT)})
+        out = r.stdout.strip()
+        if r.returncode == 0 and out:
+            return out
+        log(f"hermes failed rc={r.returncode}: {r.stderr.strip()[:300]}", "ERROR")
+    except Exception as e:
+        log(f"hermes call failed: {e}", "ERROR")
+    return "Sorry — I couldn't reach my brain just now. Try again shortly."
+
+
+def handle_message(msg, ctx):
+    sender = msg.get("from", {}).get("id")
+    chat_id = msg.get("chat", {}).get("id")
+    if sender not in ctx["allowed"]:
+        log(f"ignoring message from unknown user {sender}")
+        return
+    text = (msg.get("text") or "").strip()
+    if not text:
+        return
+    kind, payload = tl.classify(text)
+
+    if kind == "build":
+        status = ctx["builder"].start(payload, chat_id, ctx["token"])
+        send_message(ctx["token"], chat_id, status)
+        return
+    if kind in ("approve", "no"):
+        cmd = f"{kind} {payload}"
+        ok, detail = run_board_command(cmd)
+        log(f"board '{cmd}' -> ok={ok}")
+        send_message(ctx["token"], chat_id,
+                     f"✅ {cmd}" if ok else f"⚠️ '{cmd}' failed: {detail[:200]}")
+        return
+
+    # chat -> Hermes, with memory
+    transcript = ctx["memory"].render(chat_id)
+    reply = run_hermes(tl.build_hermes_prompt(transcript, text))
+    send_message(ctx["token"], chat_id, reply)
+    ctx["memory"].append(chat_id, "user", text)
+    ctx["memory"].append(chat_id, "bot", reply)
+
+
+def _read_offset():
+    if OFFSET_FILE.is_file():
+        try:
+            return int(OFFSET_FILE.read_text().strip())
+        except ValueError:
+            pass
+    return 0
+
+
+def _write_offset(offset):
+    OFFSET_FILE.parent.mkdir(parents=True, exist_ok=True)
+    OFFSET_FILE.write_text(str(offset))
+
+
+def seed_offset(token):
+    """When no offset is stored, jump past any backlog so stale messages
+    (old approve/build commands) are never processed. getUpdates with
+    offset=-1 returns only the most recent update; we store last_id+1.
+    Returns the resolved offset (0 if there are no pending updates)."""
+    data = api_get(token, "getUpdates", {"offset": "-1", "limit": "1", "timeout": "0"})
+    if data and data.get("ok") and data.get("result"):
+        new_offset = data["result"][-1]["update_id"] + 1
+        _write_offset(new_offset)
+        return new_offset
+    return 0
+
+
+def main():
+    global _log_fh
+    for d in (LOG_FILE.parent, LOCK_FILE.parent, MEMORY_FILE.parent):
+        d.mkdir(parents=True, exist_ok=True)
+    _log_fh = open(LOG_FILE, "a")
+
+    lock_fd = open(LOCK_FILE, "w")
+    try:
+        fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        log("another instance running — exiting", "WARN")
+        return 0
+
+    tl.load_env()
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        log("TELEGRAM_BOT_TOKEN not set — aborting", "ERROR")
+        return 1
+    allowed, configured = tl.allowed_user_ids()
+    if not configured:
+        log("allowlist NOT configured — refusing all messages", "ERROR")
+    log(f"daemon up — allowlist {len(allowed)} id(s), long-poll {LONGPOLL}s")
+
+    ctx = {
+        "token": token,
+        "allowed": allowed,
+        "memory": tl.ChatMemory(MEMORY_FILE),
+        "builder": BuildManager(),
+    }
+    offset = _read_offset()
+    if not offset:
+        offset = seed_offset(token)
+        log(f"cold start — seeded offset to {offset} (skipped backlog)")
+
+    while True:
+        params = {"limit": "20", "timeout": str(LONGPOLL)}
+        if offset:
+            params["offset"] = str(offset)
+        data = api_get(token, "getUpdates", params)
+        if not data or not data.get("ok"):
+            time.sleep(5)
+            continue
+        for upd in data.get("result", []):
+            offset = upd["update_id"] + 1
+            msg = upd.get("message") or upd.get("edited_message")
+            if not msg:
+                continue
+            try:
+                if configured:
+                    handle_message(msg, ctx)
+            except Exception as e:
+                log(f"handle_message error: {e}", "ERROR")
+            _write_offset(offset)
+
+
+BUILD_TIMEOUT = 1800  # 30 min
+WORKTREE_ROOT = OS_ROOT / ".claude" / "worktrees"
+
+
+class BuildManager:
+    """Runs one headless `claude -p` build at a time on an isolated branch."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._running = False
+
+    def is_running(self):
+        return self._running
+
+    def start(self, request, chat_id, token):
+        with self._lock:
+            if self._running:
+                return "🔨 A build is already running — hang tight, I'll report back."
+            self._running = True
+        threading.Thread(target=self._run, args=(request, chat_id, token),
+                         daemon=True).start()
+        return "🔨 On it — running Claude. I'll report back when it's done."
+
+    def _invoke_claude(self, request, cwd):
+        try:
+            r = subprocess.run(["claude", "-p", request], cwd=cwd,
+                               capture_output=True, text=True, timeout=BUILD_TIMEOUT,
+                               env={**os.environ, "HOME": "/opt/data/home"})
+            return (r.returncode, (r.stdout or r.stderr).strip())
+        except subprocess.TimeoutExpired:
+            return (124, "timed out after 30 minutes")
+
+    def _create_worktree(self, branch, wt):
+        WORKTREE_ROOT.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["git", "-C", str(OS_ROOT), "worktree", "add",
+                        "-b", branch, str(wt), "HEAD"],
+                       capture_output=True, text=True, check=True)
+
+    def _commit_worktree(self, wt, request):
+        subprocess.run(["git", "-C", str(wt), "add", "-A"],
+                       capture_output=True, text=True)
+        subprocess.run(["git", "-C", str(wt), "commit", "-m",
+                        f"tg-build: {request[:60]}"],
+                       capture_output=True, text=True)
+
+    def _remove_worktree(self, wt):
+        subprocess.run(["git", "-C", str(OS_ROOT), "worktree", "remove",
+                        str(wt), "--force"], capture_output=True, text=True)
+
+    def _run(self, request, chat_id, token):
+        branch = tl.build_branch_name()
+        wt = WORKTREE_ROOT / branch.replace("/", "-")
+        try:
+            self._create_worktree(branch, wt)
+            rc, out = self._invoke_claude(request, str(wt))
+            self._commit_worktree(wt, request)
+            tail = out[-500:] if out else "(no output)"
+            if rc == 0:
+                send_message(token, chat_id,
+                             f"✅ Build done on branch `{branch}` — review & merge.\n\n{tail}")
+            else:
+                send_message(token, chat_id,
+                             f"⚠️ Build exited {rc} on branch `{branch}`.\n\n{tail}")
+        except subprocess.CalledProcessError as e:
+            log(f"build setup failed: {e.stderr}", "ERROR")
+            send_message(token, chat_id, f"⚠️ Couldn't start the build: {e.stderr[:200]}")
+        except Exception as e:
+            log(f"build error: {e}", "ERROR")
+            send_message(token, chat_id, f"⚠️ Build error: {str(e)[:200]}")
+        finally:
+            self._remove_worktree(wt)
+            self._running = False
+
+
+if __name__ == "__main__":
+    sys.exit(main())

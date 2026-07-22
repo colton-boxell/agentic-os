@@ -1,0 +1,16 @@
+# OS-owned recurring events synced to the primary Google Calendar.
+# priority: higher wins when two OS events overlap (see calendar_and_scheduling.md).
+events:
+  - {key_prefix: "train:ludus-nogi",   title: "Ludus Adult NoGi",   category: training, weekday: mon, start: "18:45", duration_min: 75, priority: 3}
+  - {key_prefix: "train:alliance-box", title: "Alliance Boxing",     category: training, weekday: tue, start: "18:00", duration_min: 90, priority: 5}
+  - {key_prefix: "train:ludus-gi",     title: "Ludus Adult Gi",      category: training, weekday: tue, start: "18:00", duration_min: 75, priority: 1}
+  - {key_prefix: "train:ludus-kick",   title: "Ludus Kickboxing",    category: training, weekday: tue, start: "19:15", duration_min: 60, priority: 2}
+  - {key_prefix: "train:ludus-nogi",   title: "Ludus Adult NoGi",    category: training, weekday: wed, start: "18:45", duration_min: 75, priority: 3}
+  - {key_prefix: "train:alliance-box", title: "Alliance Boxing",     category: training, weekday: thu, start: "18:00", duration_min: 90, priority: 5}
+  - {key_prefix: "train:ludus-gi",     title: "Ludus Adult Gi",      category: training, weekday: thu, start: "18:00", duration_min: 75, priority: 1}
+  - {key_prefix: "train:ludus-wrestle",title: "Ludus NoGi Wrestling",category: training, weekday: fri, start: "18:30", duration_min: 60, priority: 3}
+  - {key_prefix: "train:ludus-mma",    title: "Ludus Adult MMA",     category: training, weekday: sat, start: "12:00", duration_min: 90, priority: 3}
+  - {key_prefix: "grocery",            title: "Groceries",           category: errand,   weekday: sat, start: "10:00", duration_min: 60, priority: 4}
+  - {key_prefix: "study:netplus",      title: "Network+ drill",      category: study,    weekday: mon, start: "07:00", duration_min: 45, priority: 4}
+  - {key_prefix: "study:secplus",      title: "Security+ drill",     category: study,    weekday: wed, start: "07:00", duration_min: 45, priority: 4}
+  - {key_prefix: "study:redseal",      title: "Red Seal drill",      category: study,    weekday: fri, start: "07:00", duration_min: 45, priority: 4}

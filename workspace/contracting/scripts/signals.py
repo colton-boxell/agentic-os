@@ -15,7 +15,15 @@ from pathlib import Path
 
 PHONE_RE = re.compile(r"(\+?1[-. ]?)?\(?\d{3}\)?[-. ]?\d{3}[-. ]?\d{4}")
 EMAIL_RE = re.compile(r"\S+@\S+\.\S+")
+# A real listing link: http(s) scheme + a host with a dot. Rejects the
+# placeholders Hermes emits when the research had no link ("null", "N/A", "#",
+# bare hostnames) so those never become leads with null/garbage source links.
+URL_RE = re.compile(r"^https?://[^\s/]+\.[^\s]+", re.IGNORECASE)
 REQUIRED = ("summary", "url", "area")
+
+
+def _valid_url(u) -> bool:
+    return isinstance(u, str) and bool(URL_RE.match(u.strip()))
 
 
 def _sid(url: str, summary: str) -> str:
@@ -32,6 +40,8 @@ def normalize_signals(raw_text: str, niche: str, now: datetime) -> list[dict]:
     out = []
     for rec in data:
         if not isinstance(rec, dict) or not all(rec.get(k) for k in REQUIRED):
+            continue
+        if not _valid_url(rec["url"]):          # placeholder/non-URL -> never a lead
             continue
         summary = EMAIL_RE.sub("", PHONE_RE.sub("", rec["summary"])).strip()
         out.append({

@@ -277,7 +277,7 @@ def _call_reviewer(reviewer_id: str, lens_prompt: str, msg: dict, action: dict,
     python = sys.executable
     try:
         result = subprocess.run(
-            [python, str(_HERMES_LITE), "-q", full_prompt],
+            [python, str(_HERMES_LITE), "-q", full_prompt, "--tier", "precision"],
             capture_output=True, text=True, timeout=120,
         )
         if result.returncode != 0 or not result.stdout.strip():
