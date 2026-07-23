@@ -22,21 +22,27 @@ _log INFO "scan started niche=$NICHE dry_run=${DRY_RUN:-0}"
 if [[ "${DRY_RUN:-0}" == "1" ]]; then
   STRUCTURED=$(cat "${CTR}/scripts/tests/fixtures/hermes_signals_good.json")
 else
-  QUERIES=$(python3 -c "
+  # Pinned queries/URLs from config -> Ren's deterministic lane (no LLM query
+  # derivation; see network_coordinator daemon.py deterministic_fetch).
+  FETCH_BODY=$(python3 -c "
 import yaml
 cfg = yaml.safe_load(open('${CTR}/config.yaml'))
-print('; '.join(s['query'] for s in cfg['sources']))")
+queries = [s['query'] for s in cfg['sources'] if 'query' in s]
+urls    = [s['url'] for s in cfg['sources'] if 'url' in s]
+parts = []
+if queries: parts.append('SEARCH_QUERIES:\n' + '\n'.join(queries))
+if urls:    parts.append('SCRAPE_URLS:\n' + '\n'.join(urls))
+print('\n\n'.join(parts))")
   REQ_ID="ctr-scan-$(date +%s)"
   INBOX="${BUS_DIR}/contracting.scanner/inbox"
   mkdir -p "$INBOX"
   REQ_FILE=$(mktemp -t ctr_scan_req.XXXXXX)
-  python3 - "$REQ_ID" "$QUERIES" <<'PYEOF' > "$REQ_FILE"
+  python3 - "$REQ_ID" "$FETCH_BODY" <<'PYEOF' > "$REQ_FILE"
 import json, sys, datetime
 print(json.dumps({"id": sys.argv[1], "from": "contracting.scanner",
   "to": "system.network_coordinator",
   "subject": "Demand signals: Edmonton residential electrical",
-  "body": "Find individual homeowner requests (public posts, last 7 days) for: " + sys.argv[2] +
-          ". For each: one-line summary, direct URL, neighborhood/area, urgency. Public info only.",
+  "body": sys.argv[2],
   "thread": None, "type": "request", "ts": datetime.datetime.now().astimezone().isoformat()}))
 PYEOF
   python3 "${SCRIPTS_DIR}/bus.py" send "$REQ_FILE" || { _log WARN "Ren send failed; exiting"; rm -f "$REQ_FILE"; exit 0; }
@@ -53,7 +59,7 @@ PYEOF
     fi
   done
   [[ -n "$REN_REPLY" ]] || { _log WARN "no Ren reply; exiting"; exit 0; }
-  PROMPT="Extract homeowner service-request signals from this research as a JSON array of objects with fields: summary, url, area, urgency (asap|this_week|this_month|flexible|unknown), posted_at. Return ONLY valid JSON.
+  PROMPT="Below are scraped web pages, each under an '=== <url> ===' header. Extract DEMAND-side signals only: individual homeowners asking for electrical/EV-charger work (requests, recommendations, quotes wanted). SKIP supply-side content: contractors advertising, products for sale, news. Return a JSON array of objects with fields: summary, url (the specific post/listing URL if visible in the content, else the block header URL), area, urgency (asap|this_week|this_month|flexible|unknown), posted_at. Empty array if no demand signals. Return ONLY valid JSON.
 
 $REN_REPLY"
   STRUCTURED=$(hermes_call_with_retry 3 120 15 -- python3 "${SCRIPTS_DIR}/hermes_lite.py" -q "$PROMPT" --tier precision) \

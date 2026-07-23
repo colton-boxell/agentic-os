@@ -49,10 +49,14 @@ API_URL = "https://openrouter.ai/api/v1/chat/completions"
 # model memory alone.
 FIRECRAWL_API_KEY = os.environ.get("FIRECRAWL_API_KEY", "")
 FIRECRAWL_SEARCH_URL = "https://api.firecrawl.dev/v1/search"
+FIRECRAWL_SCRAPE_URL = "https://api.firecrawl.dev/v1/scrape"
 MAX_SEARCH_QUERIES = 3
 RESULTS_PER_QUERY = 3
 MAX_SOURCES = 8
 CHARS_PER_SOURCE = 4000
+# Deterministic-fetch lane (SEARCH_QUERIES:/SCRAPE_URLS: body headers)
+MAX_SCRAPE_URLS = 5
+CHARS_PER_SCRAPE = 6000
 # NOTE: default must be a general-purpose model — content-safety classifiers
 # return verdicts like "User Safety: safe" instead of research output.
 MODEL = os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free")
@@ -326,6 +330,69 @@ def firecrawl_search(query: str, limit: int = RESULTS_PER_QUERY) -> list:
     except Exception as e:
         log.warning(f"Firecrawl search failed for '{query[:60]}': {e}")
         return []
+
+
+def firecrawl_scrape(url: str) -> str:
+    """Scrape a single URL, return its markdown ('' on failure)."""
+    payload = {"url": url, "formats": ["markdown"], "onlyMainContent": True}
+    req = urllib.request.Request(
+        FIRECRAWL_SCRAPE_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {FIRECRAWL_API_KEY}",
+            "Content-Type": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=90) as resp:
+            result = json.loads(resp.read())
+        if not result.get("success"):
+            log.warning(f"Firecrawl scrape unsuccessful for {url}")
+            return ""
+        return (result.get("data") or {}).get("markdown") or ""
+    except Exception as e:
+        log.warning(f"Firecrawl scrape failed for {url}: {e}")
+        return ""
+
+
+def deterministic_fetch(request_body: str) -> str:
+    """Deterministic lane: the requester pins exact queries/URLs; no LLM anywhere.
+
+    Body convention (either or both sections, one item per line):
+        SEARCH_QUERIES:
+        site:reddit.com/r/Edmonton EV charger
+        SCRAPE_URLS:
+        https://www.kijiji.ca/b-edmonton/ev-charger/k0l1700203
+
+    Returns per-source markdown blocks with URLs, or None if nothing fetched
+    (caller replies FETCH_FAILED — never a model-only fallback, which would
+    hallucinate sources)."""
+    queries, urls, section = [], [], None
+    for line in request_body.splitlines():
+        line = line.strip()
+        if line == "SEARCH_QUERIES:":
+            section = queries
+        elif line == "SCRAPE_URLS:":
+            section = urls
+        elif not line:
+            section = None
+        elif section is not None:
+            section.append(line)
+    urls = [u for u in urls if u.startswith("https://") or u.startswith("http://")]
+
+    blocks = []
+    for query in queries[:MAX_SEARCH_QUERIES]:
+        for src in firecrawl_search(query):
+            if src["markdown"]:
+                blocks.append(f"=== {src['url']} ===\n{src['markdown'][:CHARS_PER_SOURCE]}")
+    for url in urls[:MAX_SCRAPE_URLS]:
+        markdown = firecrawl_scrape(url)
+        if markdown:
+            blocks.append(f"=== {url} ===\n{markdown[:CHARS_PER_SCRAPE]}")
+    if not blocks:
+        return None
+    log.info(f"Deterministic fetch: {len(queries)} queries + {len(urls)} urls -> {len(blocks)} blocks")
+    return "\n\n".join(blocks)
 
 
 def web_research(request_body: str, rate_limiter: RateLimiter) -> str:
@@ -602,6 +669,17 @@ def process_message(msg_path: Path, rate_limiter: RateLimiter) -> bool:
         if not rate_limiter.check_quota():
             log.warning("Daily quota exceeded; deferring request")
             return False  # Leave in inbox; will retry later
+
+        # Deterministic-fetch lane: requester pinned exact queries/URLs.
+        # No model fallback here — a hallucinated "scrape" is worse than none.
+        if FIRECRAWL_API_KEY and ("SEARCH_QUERIES:" in request_body or "SCRAPE_URLS:" in request_body):
+            result = deterministic_fetch(request_body)
+            if result is None:
+                log.warning(f"Deterministic fetch got no pages for {msg_id}")
+                result = "FETCH_FAILED: no pages retrieved for the pinned queries/URLs."
+            send_reply(from_agent, msg, result)
+            move_to_processed(msg_path)
+            return True
 
         # Web-grounded research when Firecrawl is available; otherwise (or when
         # no sources can be fetched) fall back to model-only with a disclosure

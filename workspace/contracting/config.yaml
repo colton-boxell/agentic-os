@@ -4,8 +4,14 @@ niche_label: "EV charger installs"
 geography: "Edmonton, AB and surrounding area"
 qualify_threshold: 60        # 0-100 score floor for raw -> qualified
 expiry_hours: 48             # scraped signals expire; stale leads are worse than none
+# Sources feed Ren's deterministic lane: `query` -> SEARCH_QUERIES (firecrawl
+# search, exact string, no LLM derivation), `url` -> SCRAPE_URLS (firecrawl
+# scrape). Reddit must go via search (firecrawl can't scrape reddit.com;
+# direct JSON API 403s from the VPS).
 sources:
-  - name: kijiji
-    query: "Edmonton Kijiji services wanted EV charger installs homeowner requests, last 7 days"
-  - name: reddit
-    query: "site:reddit.com r/Edmonton OR r/EdmontonOilers OR r/alberta EV charger installs electrician recommendation OR quote, last 7 days"
+  - name: reddit_edmonton
+    query: 'site:reddit.com/r/Edmonton "EV charger" OR "electrician recommendation"'
+  - name: reddit_alberta
+    query: 'site:reddit.com/r/alberta "EV charger" install OR electrician Edmonton'
+  - name: kijiji_edmonton
+    url: "https://www.kijiji.ca/b-edmonton/ev-charger/k0l1700203"
