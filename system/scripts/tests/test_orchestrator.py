@@ -354,3 +354,44 @@ def test_act_continues_after_action_failure(tmp_path):
     orch.act([bad, good], state, root)  # must not raise
     flags = json.loads((Path(root) / "system" / "vera" / "brief_flags.json").read_text())
     assert any("still ran" in f for f in flags["flags"])
+
+
+def _write_log(root, lines):
+    p = Path(root) / "system" / "logs" / "ren.log"
+    p.write_text("\n".join(lines) + "\n")
+    return p
+
+
+def _log_stale_trigger():
+    return {"type": "log_stale", "path": "system/logs/ren.log",
+            "max_age_minutes": 5, "pattern": "Heartbeat:|daemon started"}
+
+
+def test_log_stale_fires_when_last_match_old(tmp_path):
+    from datetime import datetime, timedelta
+    root = make_os_root(tmp_path)
+    old = (datetime.now() - timedelta(minutes=30)).strftime("[%Y-%m-%dT%H:%M:%S]")
+    _write_log(root, [f"{old} [INFO] [ren] Heartbeat: ok"])
+    fires, _ = orch.evaluate_trigger(_log_stale_trigger(), None, root)
+    assert fires
+
+
+def test_log_stale_quiet_when_recent_match(tmp_path):
+    from datetime import datetime
+    root = make_os_root(tmp_path)
+    now = datetime.now().strftime("[%Y-%m-%dT%H:%M:%S]")
+    _write_log(root, ["[2026-01-01T00:00:00] [INFO] [ren] daemon started",
+                      f"{now} [INFO] [ren] Heartbeat: ok"])
+    fires, _ = orch.evaluate_trigger(_log_stale_trigger(), None, root)
+    assert not fires
+
+
+def test_log_stale_fires_when_no_match_or_missing(tmp_path):
+    root = make_os_root(tmp_path)
+    _write_log(root, ["[2026-01-01T00:00:00] [ERROR] [ren] crash"])
+    fires, _ = orch.evaluate_trigger(_log_stale_trigger(), None, root)
+    assert fires
+    # missing log file entirely → daemon never started → fire
+    (Path(root) / "system" / "logs" / "ren.log").unlink()
+    fires, _ = orch.evaluate_trigger(_log_stale_trigger(), None, root)
+    assert fires

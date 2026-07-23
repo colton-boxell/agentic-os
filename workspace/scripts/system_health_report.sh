@@ -62,7 +62,7 @@ def check_keys(env_path, keys):
 
 results = {}
 results.update(check_keys("/opt/data/.env", ["OPENROUTER_API_KEY", "TELEGRAM_BOT_TOKEN", "FIRECRAWL_API_KEY"]))
-results.update(check_keys("${WORKSPACE}/trading/.env", ["APCA_API_KEY_ID", "APCA_API_SECRET_KEY"]))
+# APCA keys intentionally not checked here — the live Alpaca call below proves them.
 print(json.dumps(results))
 PYEOF
 API_KEYS=$(cat "$TMPDIR/api_keys.json")
@@ -106,13 +106,15 @@ elif ! echo "$TELEGRAM_BOT_TOKEN" | grep -qE '^[0-9]+:[A-Za-z0-9_-]{30,}$'; then
 fi
 
 # Export all variables for Python scripts
-export API_KEYS DISK_FREE_MB DISK_USE_PCT VECTOR_AGE_DAYS TRADING_HEALTH TG_DELIVERY TARGET_DATE
+export API_KEYS DISK_FREE_MB DISK_USE_PCT VECTOR_AGE_DAYS TRADING_HEALTH TG_DELIVERY TARGET_DATE OS_ROOT
 
 # ── Build Report ───────────────────────────────────────────────────────────
 python3 - <<'PYEOF' > "$TMPDIR/report_body.txt"
-import json, os, sys, subprocess as _sp
+import json, os, sys, time, subprocess as _sp
+from datetime import datetime
 
 api_keys = json.loads(os.environ.get('API_KEYS', '{}'))
+os_root = os.environ.get('OS_ROOT', '/opt/data/agentic-os-root')
 disk_free_mb = int(os.environ.get('DISK_FREE_MB', '0'))
 disk_use_pct = int(os.environ.get('DISK_USE_PCT', '0'))
 vector_age_days = int(os.environ.get('VECTOR_AGE_DAYS', '0'))
@@ -146,6 +148,50 @@ def classify_trading(health):
 def classify_tg(delivery):
     return "🟢 HEALTHY" if delivery.startswith("OK") else "🔴 CRITICAL"
 
+# ── Orchestration checks: Vera pass age, Ren heartbeat age, vera.log errors ──
+vera_age_min = None
+try:
+    lp = json.load(open(f"{os_root}/system/vera/state.json")).get("last_pass")
+    if lp:
+        vera_age_min = (time.time() - lp) / 60
+except Exception:
+    pass
+
+ren_age_min = None
+try:
+    ren_log = f"{os_root}/system/logs/network_coordinator.log"
+    with open(ren_log, "rb") as f:
+        f.seek(max(0, os.path.getsize(ren_log) - 65536))
+        for line in f.read().decode(errors="replace").splitlines():
+            if "Heartbeat:" in line and line.startswith("["):
+                try:
+                    ts = datetime.strptime(
+                        line[1:line.index("]")].replace("T", " "), "%Y-%m-%d %H:%M:%S")
+                    ren_age_min = (datetime.now() - ts).total_seconds() / 60
+                except ValueError:
+                    continue
+except Exception:
+    pass
+
+vera_errors = []
+try:
+    for line in open(f"{os_root}/system/logs/vera.log", errors="replace"):
+        if line.startswith(f"[{target_date}") and "[ERROR]" in line:
+            vera_errors.append(line.strip())
+except Exception:
+    pass
+
+def classify_age(age_min, ok, degraded):
+    if age_min is None: return "🔴 CRITICAL"
+    if age_min <= ok: return "🟢 HEALTHY"
+    if age_min <= degraded: return "🟡 DEGRADED"
+    return "🔴 CRITICAL"
+
+vera_status = classify_age(vera_age_min, 90, 360)      # hourly overnight cadence
+ren_status = classify_age(ren_age_min, 10, 60)         # 1-min heartbeat
+errors_status = ("🟢 HEALTHY" if not vera_errors
+                 else "🟡 DEGRADED" if len(vera_errors) <= 5 else "🔴 CRITICAL")
+
 disk_status = classify_disk(disk_free_mb)
 vector_status = classify_vector(vector_age_days)
 keys_status = classify_keys(api_keys)
@@ -153,7 +199,8 @@ trading_status = classify_trading(trading_health)
 tg_status = classify_tg(tg_delivery)
 
 # Overall status
-statuses = [disk_status, vector_status, keys_status, trading_status, tg_status]
+statuses = [disk_status, vector_status, keys_status, trading_status, tg_status,
+            vera_status, ren_status, errors_status]
 if "🔴 CRITICAL" in statuses:
     overall = "🔴 CRITICAL"
 elif "🟡 DEGRADED" in statuses:
@@ -187,6 +234,12 @@ lines.append("")
 lines.append("📱 Telegram Delivery")
 lines.append(f"  {tg_delivery} — {tg_status}")
 lines.append("")
+lines.append("🤖 Orchestration")
+fmt_age = lambda m: "never" if m is None else f"{m:.0f} min ago"
+lines.append(f"  Vera last pass: {fmt_age(vera_age_min)} — {vera_status}")
+lines.append(f"  Ren heartbeat: {fmt_age(ren_age_min)} — {ren_status}")
+lines.append(f"  Vera errors today: {len(vera_errors)} — {errors_status}")
+lines.append("")
 lines.append("🚨 Action Items (Auto-detected)")
 
 actions = []
@@ -201,22 +254,31 @@ if trading_health.startswith("CRITICAL") or trading_health.startswith("DEGRADED"
     actions.append(f"- Trading API: {trading_health}")
 if tg_delivery.startswith("CRITICAL"):
     actions.append(f"- Telegram delivery: {tg_delivery}")
+if "HEALTHY" not in vera_status:
+    actions.append(f"- Vera last pass {fmt_age(vera_age_min)} — check cron / orchestrator.sh")
+if "HEALTHY" not in ren_status:
+    actions.append(f"- Ren heartbeat {fmt_age(ren_age_min)} — check network_coordinator daemon")
+if vera_errors:
+    actions.append(f"- vera.log errors today ({len(vera_errors)}), first: {vera_errors[0][:120]}")
 
 if actions:
     lines.extend(actions)
 else:
     lines.append("  ✅ No critical action items detected")
 
-lines.append("")
-lines.append("Review Required: Reply with APPROVE to acknowledge, or ESCALATE [details] for Vera to investigate.")
-
 print('\n'.join(lines))
 PYEOF
 
 REPORT_BODY=$(cat "$TMPDIR/report_body.txt")
-echo "$REPORT_BODY" > "${OUT_FILE}.tmp" && mv "${OUT_FILE}.tmp" "$OUT_FILE"
-
 MESSAGE="$REPORT_BODY"
+
+if [[ "${DRY_RUN:-0}" == "1" ]]; then
+    echo "$LOG_TAG DRY_RUN=1 — skipping archive write and Telegram send"
+    echo "$MESSAGE"
+    exit 0
+fi
+
+echo "$REPORT_BODY" > "${OUT_FILE}.tmp" && mv "${OUT_FILE}.tmp" "$OUT_FILE"
 
 # ── Send to Telegram ───────────────────────────────────────────────────────
 JSON_PAYLOAD=$(python3 -c "

@@ -424,3 +424,20 @@ def test_credential_completed_no_roadmap_still_appends_memory(mock_run, tmp_path
 
     career_md = (root / "memory" / "long-term" / "career.md").read_text()
     assert "CompTIA Network+" in career_md
+
+
+def test_learnings_routing_parse_failure_does_not_stamp_state(tmp_path):
+    """A hermes/parse failure must leave audit_last_processed untouched so the
+    flag_newer_than_state trigger retries on the next pass (findings not dropped)."""
+    root = make_os_root(tmp_path)
+    (Path(root) / "data" / "audit" / "SUGGESTIONS.md").write_text(
+        "## somefile.py\n- unroutable finding\n"
+    )
+    vera_state = dict(orch.DEFAULT_VERA_STATE)
+    with patch("vera_workflows.call_hermes", return_value="not json at all"), \
+         patch("vera_workflows.MANIFEST_AGENT_LEARNINGS", {}):
+        try:
+            wf.learnings_routing(make_state(tmp_path), vera_state, root, {})
+        except Exception:
+            pass
+    assert vera_state["audit_last_processed"] is None

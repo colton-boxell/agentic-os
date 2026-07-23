@@ -30,11 +30,14 @@ def _strip_json_fences(raw: str) -> str:
     return raw
 
 
-def call_hermes(prompt: str) -> str:
+def call_hermes(prompt: str, model: str | None = None) -> str:
     """Call Hermes with plain mode. Returns stdout. Raises on failure."""
     hermes_bin = os.environ.get("HERMES_BIN", "/opt/hermes/.venv/bin/hermes")
+    cmd = [hermes_bin, "chat", "-Q", "-q", prompt]
+    if model:
+        cmd += ["-m", model]
     result = subprocess.run(
-        [hermes_bin, "chat", "-Q", "-q", prompt],
+        cmd,
         capture_output=True, text=True, timeout=300,
         env={**os.environ, "HERMES_HOME": "/opt/data"},
     )
@@ -158,13 +161,15 @@ def learnings_routing(state: Any, vera_state: dict, os_root: str, params: dict) 
             '{"trading.counsel": ["Float arithmetic lacks Decimal in strategy.py"]}'
         )
         try:
-            raw = call_hermes(prompt)
+            # structured output → os-precision combo (OS convention)
+            raw = call_hermes(prompt, model="os-precision")
             # strip markdown fences if present
             raw = _strip_json_fences(raw)
             routing = json.loads(raw)
         except (json.JSONDecodeError, RuntimeError) as e:
+            # Do NOT stamp audit_last_processed — leave the flag "unprocessed"
+            # so flag_newer_than_state retries on the next pass.
             log.exception(f"{LOG_TAG} learnings_routing: hermes/parse failed — {e}")
-            vera_state["audit_last_processed"] = time.time()
             raise
 
     # Merge: keyword results base, Hermes results extend (Hermes wins by appending last)

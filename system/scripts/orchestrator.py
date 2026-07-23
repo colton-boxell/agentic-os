@@ -341,6 +341,31 @@ def evaluate_trigger(trigger: dict, state: SystemState, os_root: str) -> tuple[b
                 return False, {}
         return True, {}
 
+    if t_type == "log_stale":
+        import re
+        path = Path(os_root) / trigger["path"]
+        if not path.exists():
+            return True, {}  # no log at all → daemon never started
+        pattern = re.compile(trigger["pattern"])
+        # ponytail: only scan the last 64KB — heartbeats are frequent, full log can be MBs
+        with open(path, "rb") as f:
+            f.seek(max(0, path.stat().st_size - 65536))
+            tail = f.read().decode(errors="replace")
+        last_ts = None
+        for line in tail.splitlines():
+            if pattern.search(line) and line.startswith("["):
+                try:
+                    last_ts = datetime.strptime(
+                        line[1:line.index("]")].replace("T", " "),
+                        "%Y-%m-%d %H:%M:%S",
+                    )
+                except ValueError:
+                    continue
+        if last_ts is None:
+            return True, {}  # no matching line in recent history → stale
+        age_min = (datetime.now() - last_ts).total_seconds() / 60
+        return age_min >= trigger["max_age_minutes"], {}
+
     log.warning(f"{LOG_TAG} Unknown trigger type: {t_type}")
     return False, {}
 
