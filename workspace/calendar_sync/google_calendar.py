@@ -32,10 +32,11 @@ class CalendarClient:
         return out
 
     def list_owned(self, time_min, time_max):
+        # ponytail: no server-side filter — Google's privateExtendedProperty is
+        # exact-match only (no wildcards); filter client-side, window is small.
         res = self.service.events().list(
             calendarId=self.calendar_id, timeMin=time_min, timeMax=time_max,
-            singleEvents=True,
-            privateExtendedProperty=f"{self.OWNER_PROP}=*").execute()
+            singleEvents=True).execute()
         owned = {}
         for e in res.get("items", []):
             key = e.get("extendedProperties", {}).get("private", {}).get(self.OWNER_PROP)
