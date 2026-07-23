@@ -1,8 +1,8 @@
 # Global Policies — Agentic OS
 
-**Version:** 0.2.0  
+**Version:** 0.2.1  
 **Owner:** Colton Boxell  
-**Last updated:** 2026-07-08
+**Last updated:** 2026-07-22
 
 ---
 
@@ -14,6 +14,10 @@
 - Exception (approved 2026-07-16, spec 2026-07-16-contracting-lead-engine-design.md):
   `contracting.dispatcher` may send approval digests via Telegram to Colton only.
   Digests request approval; they never constitute it.
+- Exception (approved 2026-07-22): `calendar_sync` (workspace/calendar_sync/, daily 05:00 cron)
+  may write OS-derived events to Colton's personal primary Google Calendar autonomously.
+  Scope: Colton's own calendar only — it integrates OS schedules with his personal life/goals;
+  it reaches no other person or platform. Writes beyond his own calendar remain gated.
 
 ## 2. Capital Protection
 
