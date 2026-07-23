@@ -60,7 +60,6 @@ TZ=America/Edmonton
 @reboot sleep 90 && /opt/data/agentic-os-root/system/scripts/vera_liveness.sh >> /opt/data/agentic-os-root/system/logs/liveness.log 2>&1
 
 # ── Telegram inbound: poll for board gateway replies every 5 min ─────────────
-*/5 * * * * /usr/bin/python3 /opt/data/agentic-os-root/system/scripts/telegram_poll.py >> /opt/data/agentic-os-root/system/logs/telegram_poll.log 2>&1
 
 # ── Ren daemon: start on boot, watchdog every 10 min ─────────────────────────
 @reboot sleep 30 && /opt/data/agentic-os-root/workspace/network_coordinator/watchdog.sh
@@ -70,3 +69,12 @@ TZ=America/Edmonton
 # ── ngrok tunnel: start on boot, watchdog every 10 min ───────────────────────
 @reboot sleep 35 && /opt/data/agentic-os-root/workspace/scripts/ngrok_watchdog.sh >> /opt/data/agentic-os-root/system/logs/ngrok_watchdog.log 2>&1
 */10 * * * * /opt/data/agentic-os-root/workspace/scripts/ngrok_watchdog.sh >> /opt/data/agentic-os-root/system/logs/ngrok_watchdog.log 2>&1
+# ── Telegram Hermes daemon: start on boot, watchdog every 10 min ─────────────
+@reboot sleep 40 && /opt/data/agentic-os-root/workspace/scripts/telegram_watchdog.sh >> /opt/data/agentic-os-root/system/logs/telegram_daemon.log 2>&1
+*/10 * * * * /opt/data/agentic-os-root/workspace/scripts/telegram_watchdog.sh >> /opt/data/agentic-os-root/system/logs/telegram_daemon.log 2>&1
+# ── Grocery plan: full weekly list to Telegram every Saturday 10:00 ──────────
+0 10 * * 6 /opt/hermes/venv/bin/python /opt/data/agentic-os-root/workspace/grocery_planning/scripts/send_weekly.py >> /opt/data/agentic-os-root/system/logs/grocery_weekly.log 2>&1
+@reboot sleep 10 && DATA_DIR=/opt/data/.omniroute PORT=20128 REQUIRE_API_KEY=false omniroute >> /opt/data/agentic-os-root/system/logs/omniroute.log 2>&1
+@reboot sleep 10 && DATA_DIR=/opt/data/.omniroute PORT=20128 REQUIRE_API_KEY=false omniroute >> /opt/data/agentic-os-root/system/logs/omniroute.log 2>&1
+# ── Calendar sync: OS events -> primary Google Calendar, daily 05:00 ─────────
+0 5 * * * GOOGLE_CREDENTIALS_PATH=/opt/data/life/martial_arts/client_secret_394269968333-iv7bmtfuepmrdmq262cgcoa1um20skb5.apps.googleusercontent.com.json GOOGLE_TOKEN_PATH=/opt/data/life/.google_token.json /opt/hermes/venv/bin/python /opt/data/agentic-os-root/workspace/calendar_sync/calendar_sync.py >> /opt/data/agentic-os-root/system/logs/calendar_sync.log 2>&1
