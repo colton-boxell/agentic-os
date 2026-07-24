@@ -434,6 +434,67 @@ class TestBusSend(unittest.TestCase):
         self.assertIn("list-001", out)
 
 
+class TestBusPropose(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.root = _setup_fake_root(self.tmp)
+        os.environ["OS_ROOT"] = str(self.root)
+        import importlib
+        import bus
+        bus._reload_paths()
+        importlib.reload(bus)
+        self.bus = bus
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        os.environ.pop("OS_ROOT", None)
+
+    def _propose(self, **kwargs):
+        class Args:
+            pass
+        a = Args()
+        a.__dict__.update({
+            "from_": kwargs.get("from_", "system.vera"),
+            "project": kwargs.get("project", "contracting"),
+            "subject": kwargs.get("subject", "Draft outreach email"),
+            "body": kwargs.get("body", ""),
+        })
+        return self.bus.cmd_propose(a)
+
+    def test_propose_delivers_task_proposal_to_board_inbox(self):
+        rc = self._propose(from_="system.vera", project="contracting",
+                            subject="Draft outreach email")
+        self.assertEqual(rc, 0)
+        inbox = self.root / "system" / "bus" / "board" / "inbox"
+        files = list(inbox.glob("*.json"))
+        self.assertEqual(len(files), 1)
+        msg = json.loads(files[0].read_text())
+        self.assertEqual(msg["type"], "task_proposal")
+        self.assertEqual(msg["to"], "board")
+        self.assertEqual(msg["from"], "system.vera")
+        self.assertEqual(msg["project"], "contracting")
+        self.assertEqual(msg["subject"], "Draft outreach email")
+        self.assertEqual(msg["thread"], None)
+
+    def test_propose_rejects_unknown_from_agent(self):
+        rc = self._propose(from_="nonexistent.agent")
+        self.assertNotEqual(rc, 0)
+        inbox = self.root / "system" / "bus" / "board" / "inbox"
+        self.assertEqual(list(inbox.glob("*.json")), [])
+
+    def test_propose_rejects_empty_subject(self):
+        rc = self._propose(subject="")
+        self.assertNotEqual(rc, 0)
+
+    def test_propose_two_calls_produce_two_distinct_files(self):
+        rc1 = self._propose(project="contracting", subject="Task A")
+        rc2 = self._propose(project="contracting", subject="Task B")
+        self.assertEqual(rc1, 0)
+        self.assertEqual(rc2, 0)
+        inbox = self.root / "system" / "bus" / "board" / "inbox"
+        self.assertEqual(len(list(inbox.glob("*.json"))), 2)
+
+
 # ---------------------------------------------------------------------------
 # consult_router.py tests
 # ---------------------------------------------------------------------------

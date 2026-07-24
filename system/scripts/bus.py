@@ -25,6 +25,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -308,7 +309,11 @@ def cmd_send(args) -> int:
         _log("send", "rejected", f"unknown_recipient={recipient} id={msg.get('id', '?')}")
         return 1
 
-    # Determine destination
+    return _deliver(msg, recipient, action="send", ok_prefix="SENT")
+
+
+def _deliver(msg: dict, recipient: str, action: str, ok_prefix: str) -> int:
+    """Shared atomic-write-and-log delivery, used by both cmd_send and cmd_propose."""
     _ensure_agent_dirs(recipient)
     dest_dir = _inbox_path(recipient)
     filename = _message_filename(msg)
@@ -324,17 +329,52 @@ def cmd_send(args) -> int:
     except Exception as e:
         os.unlink(tmp)
         print(f"ERROR: write failed: {e}", file=sys.stderr)
-        _log("send", "error", f"write_failed={e} id={msg.get('id', '?')}")
+        _log(action, "error", f"write_failed={e} id={msg.get('id', '?')}")
         return 1
 
-    _log("send", "ok", f"id={msg['id']} from={msg['from']} to={recipient} type={msg['type']} dest={dest}")
-    print(f"SENT: {dest}")
+    _log(action, "ok", f"id={msg['id']} from={msg['from']} to={recipient} type={msg['type']} dest={dest}")
+    print(f"{ok_prefix}: {dest}")
 
     # Learning messages also append pointer to memory
     if msg.get("type") == "learning" and recipient not in ("_open", "board"):
         _append_learning_pointer(recipient, msg)
 
     return 0
+
+
+def cmd_propose(args) -> int:
+    from_agent = getattr(args, "from_")
+    project = args.project
+    subject = args.subject
+    body = getattr(args, "body", "") or ""
+
+    msg = {
+        "id": f"propose-{project}-{int(time.time())}",
+        "from": from_agent,
+        "to": "board",
+        "subject": subject,
+        "body": body,
+        "thread": None,
+        "type": "task_proposal",
+        "project": project,
+        "ts": datetime.now(_EDMONTON).isoformat(),
+    }
+
+    errors = _validate_message(msg)
+    if errors:
+        for err in errors:
+            print(f"REJECTED: {err}", file=sys.stderr)
+        _log("propose", "rejected", f"schema_errors={'; '.join(errors)} from={from_agent}")
+        return 1
+
+    known = _get_known_agent_ids()
+    if from_agent not in known:
+        err = f"unknown sender: {from_agent!r} (not in manifest)"
+        print(f"REJECTED: {err}", file=sys.stderr)
+        _log("propose", "rejected", f"unknown_sender={from_agent}")
+        return 1
+
+    return _deliver(msg, "board", action="propose", ok_prefix="PROPOSED")
 
 
 def cmd_list(args) -> int:
@@ -384,6 +424,12 @@ def main():
     p_list.add_argument("agent_id", help="Agent ID (or '_open' for RFC channel)")
     p_list.add_argument("--folder", choices=["inbox", "processed"], default="inbox")
 
+    p_propose = sub.add_parser("propose", help="Propose a kanban backlog task")
+    p_propose.add_argument("--from", dest="from_", required=True, help="Sender agent_id (must be a registered manifest agent)")
+    p_propose.add_argument("--project", required=True, help="Target workspace/<project> dirname (kanban board id)")
+    p_propose.add_argument("--subject", required=True, help="One-line task text")
+    p_propose.add_argument("--body", default="", help="Optional rationale/context")
+
     args = parser.parse_args()
     if args.command == "send":
         sys.exit(cmd_send(args))
@@ -391,6 +437,8 @@ def main():
         sys.exit(cmd_validate(args))
     elif args.command == "list":
         sys.exit(cmd_list(args))
+    elif args.command == "propose":
+        sys.exit(cmd_propose(args))
 
 
 if __name__ == "__main__":
