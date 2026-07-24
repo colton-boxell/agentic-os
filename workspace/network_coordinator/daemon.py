@@ -16,16 +16,19 @@ Environment variables (required):
 """
 
 import asyncio
+import ipaddress
 import json
 import logging
 import logging.handlers
 import os
 import signal
+import socket
 import subprocess
 import sys
 import time
 import urllib.request
 import urllib.error
+import urllib.parse
 from datetime import datetime
 from pathlib import Path
 from threading import Event
@@ -333,13 +336,46 @@ def firecrawl_search(query: str, limit: int = RESULTS_PER_QUERY) -> list:
         return []
 
 
+def _resolves_to_public_address(hostname: str) -> bool:
+    """Reject hostnames that resolve to loopback/private/link-local/reserved
+    addresses (incl. the 169.254.169.254 cloud metadata endpoint) — crwl runs a
+    real browser locally, so an internal URL here is SSRF against this host."""
+    try:
+        infos = socket.getaddrinfo(hostname, None)
+    except socket.gaierror:
+        return False
+    for info in infos:
+        addr = info[4][0]
+        ip = ipaddress.ip_address(addr.split("%")[0])
+        if (
+            ip.is_private or ip.is_loopback or ip.is_link_local
+            or ip.is_reserved or ip.is_multicast or ip.is_unspecified
+        ):
+            return False
+    return True
+
+
 def crawl4ai_scrape(url: str) -> str:
     """Local fallback scrape when Firecrawl fails (exhausted credits, bad key,
     API outage). Runs Crawl4AI's CLI against the shared Playwright Chromium —
     no API key, no credits, no external service. Returns '' on failure."""
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        log.warning(f"crawl4ai fallback refused non-http(s) url: {url!r}")
+        return ""
+    if parsed.username or parsed.password:
+        log.warning(f"crawl4ai fallback refused url with userinfo: {url!r}")
+        return ""
+    if not _resolves_to_public_address(parsed.hostname):
+        log.warning(f"crawl4ai fallback refused non-public host: {url!r}")
+        return ""
+    # ponytail: checks the initial host only, crwl follows redirects and a
+    # malicious page could 302 to an internal address post-check. Upgrade if
+    # deterministic_fetch URLs ever stop being trusted-agent-only (verdict
+    # token gate, same as _execute_external_action).
     try:
         res = subprocess.run(
-            ["crwl", "crawl", url, "-o", "markdown"],
+            ["crwl", "crawl", "-o", "markdown", "--", url],
             capture_output=True, text=True, timeout=90,
         )
         if res.returncode != 0:
