@@ -130,6 +130,9 @@ def _validate_message(msg: dict) -> list[str]:
                 errors.append(f"field {field!r}: expected string, got {type(val).__name__}")
             elif spec.get("minLength", 0) > 0 and len(val) < spec["minLength"]:
                 errors.append(f"field {field!r}: must not be empty")
+        # Check enum constraint for string fields
+        if allowed_types == "string" and "enum" in spec and val not in spec["enum"]:
+            errors.append(f"field {field!r}: {val!r} not in {spec['enum']}")
 
     # Validate optional `action` object (present only on type=request messages)
     if "action" in msg:
@@ -169,9 +172,6 @@ def _validate_message(msg: dict) -> list[str]:
                     errors.append(f"action.{str_field}: must be a string")
                 elif str_field in action and len(action[str_field]) == 0:
                     errors.append(f"action.{str_field}: must not be empty")
-        # enum check
-        if "enum" in spec and val not in spec["enum"]:
-            errors.append(f"field {field!r}: {val!r} not in {spec['enum']}")
 
     # ts pattern check
     if "ts" in msg and isinstance(msg.get("ts"), str):
