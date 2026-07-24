@@ -1549,6 +1549,27 @@
         "schedule": "30 8 * * 1",
         "log": "system/logs/contracting.rainmaker.log"
       }
+    },
+    "website_leads.scout": {
+      "name": "Mara Chen",
+      "project": "website-leads",
+      "soul": "/opt/data/agentic-os-root/workspace/website-leads/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/website_leads.scout.md",
+      "capabilities": [
+        "maps_lead_scraping",
+        "no_website_filtering",
+        "lead_verification",
+        "lead_scoring",
+        "call_list_assembly"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "web-services",
+      "reports_to": "board",
+      "persona": "Mara Chen",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
     }
   },
   "data_domains": {
@@ -1572,7 +1593,9 @@
     "data/sales/markets/": "/opt/data/agentic-os-root/data/data/sales/markets//",
     "data/sales/seo/": "/opt/data/agentic-os-root/data/data/sales/seo//",
     "data/secops/": "/opt/data/agentic-os-root/data/data/secops//",
-    "contracting": "/opt/data/agentic-os-root/data/contracting/"
+    "contracting": "/opt/data/agentic-os-root/data/contracting/",
+    "calendar": "/opt/data/agentic-os-root/data/calendar/",
+    "website_leads": "/opt/data/agentic-os-root/data/website_leads/"
   },
   "memory": {
     "vectors": "/opt/data/agentic-os-root/memory/vectors/",

@@ -1,0 +1,25 @@
+id: website_leads.scout
+name: Mara Chen
+version: '1.0'
+project: website-leads
+soul: /opt/data/agentic-os-root/workspace/website-leads/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/website_leads.scout.md
+learnings: /opt/data/agentic-os-root/memory/agents/website_leads.scout.learnings.md
+schedule: null
+script: null
+output_dir: /opt/data/agentic-os-root/data/website_leads
+log: /opt/data/agentic-os-root/system/logs/website_leads.scout.log
+capabilities:
+- maps_lead_scraping
+- no_website_filtering
+- lead_verification
+- lead_scoring
+- call_list_assembly
+boundaries:
+- advisory_only
+- no_contact_with_businesses
+- no_autonomous_outreach
+- human_approval_before_any_demo_reaches_a_business
+tools:
+- playwright
+- hermes_plain

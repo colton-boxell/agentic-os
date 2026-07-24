@@ -1,0 +1,36 @@
+# website-leads — single-agent project (Variant 1)
+# Validation stage: advisory only, no schedule/script until 5-call validation passes.
+
+name: website-leads
+data_domain: website_leads
+
+agent_id: website_leads.scout
+name: Mara Chen
+
+soul: SOUL.md
+
+capabilities:
+  - maps_lead_scraping
+  - no_website_filtering
+  - lead_verification
+  - lead_scoring
+  - call_list_assembly
+
+boundaries:
+  - advisory_only
+  - no_contact_with_businesses
+  - no_autonomous_outreach
+  - human_approval_before_any_demo_reaches_a_business
+
+tools:
+  - playwright
+  - hermes_plain
+
+status: active
+
+category: business
+division: web-services
+reports_to: board
+persona: Mara Chen
+invoke:
+  prompt: SOUL.md
