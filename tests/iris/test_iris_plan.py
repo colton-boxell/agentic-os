@@ -172,6 +172,32 @@ def test_restore_locked_replaces_sentinel_once():
     assert "<<<HUMAN_LOCKED_BLOCK_0>>>" not in out, out
     print("test_restore_locked_replaces_sentinel_once PASS")
 
+def test_call_hermes_rejects_swallowed_failure(monkeypatch):
+    # Hermes reports exhausted retries as a normal exit-0 final_response
+    # instead of a nonzero exit code — call_hermes must not treat that text
+    # as valid TODO content just because the process "succeeded".
+    class FakeProc:
+        returncode = 0
+        stdout = "API call failed after 3 retries: HTTP 429: All credentials cooling down"
+        stderr = ""
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: FakeProc())
+    try:
+        iris_plan.call_hermes("prompt", "model")
+        assert False, "expected RuntimeError"
+    except RuntimeError as e:
+        assert "swallowed failure" in str(e), e
+    print("test_call_hermes_rejects_swallowed_failure PASS")
+
+def test_call_hermes_accepts_markdown(monkeypatch):
+    class FakeProc:
+        returncode = 0
+        stdout = "# demo — TODO\n\n- [ ] real item\n"
+        stderr = ""
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: FakeProc())
+    out = iris_plan.call_hermes("prompt", "model")
+    assert out.startswith("# demo"), out
+    print("test_call_hermes_accepts_markdown PASS")
+
 if __name__ == "__main__":
     test_audit_project_reports_facts()
     test_layer_is_stale()

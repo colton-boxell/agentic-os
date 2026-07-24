@@ -190,7 +190,16 @@ def call_hermes(prompt, model):
         env=env, capture_output=True, text=True, timeout=600)
     if proc.returncode != 0:
         raise RuntimeError("hermes failed ({0}): {1}".format(proc.returncode, proc.stderr[-500:]))
-    return proc.stdout.strip()
+    out = proc.stdout.strip()
+    # Hermes reports exhausted retries/provider failures as a normal exit-0
+    # final_response (e.g. "API call failed after 3 retries: ..."), not a
+    # nonzero exit — so a clean exit code alone doesn't mean real content.
+    # Our own prompt rules require markdown output starting with a heading;
+    # anything else is a swallowed failure and must not overwrite a TODO.md.
+    if not out.startswith("#"):
+        raise RuntimeError("hermes returned non-markdown output (likely a swallowed "
+                            "failure, not a real TODO): {0}".format(out[:300]))
+    return out
 
 
 def git_snapshot(os_root, rel_path, label):
