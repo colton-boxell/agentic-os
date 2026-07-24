@@ -15,3 +15,21 @@ sources:
     query: 'site:reddit.com/r/alberta "EV charger" install OR electrician Edmonton'
   - name: kijiji_edmonton
     url: "https://www.kijiji.ca/b-edmonton/ev-charger/k0l1700203"
+
+# Second, independent source: City of Edmonton's open-data building permits
+# (Socrata dataset 24uj-dj8v, free, no key, updated daily). Fetched via its
+# own Ren SCRAPE_URLS round-trip and parsed deterministically by permits.py —
+# no Hermes structuring, so it never depends on a free-tier model being up.
+# Supply-side signal (a permit was filed) rather than demand-side (someone
+# asked online), and never stale the way paywalled lead vendors are.
+permit_source:
+  dataset_url: "https://data.edmonton.ca/resource/24uj-dj8v.json"
+  lookback_days: 45
+  limit: 12               # keep the query under Ren's 4000-char scrape cap
+  keywords:
+    - "EV CHARG"
+    - "ELECTRIC VEHICLE"
+    - "RENEWABLE ENERGY"
+    - "SOLAR"
+    - "PANEL UPGRADE"
+    - "HOT TUB"

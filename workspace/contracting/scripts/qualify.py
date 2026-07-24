@@ -7,6 +7,7 @@ Dedupe key is the signal id (sha1 of source+summary). Scraped leads expire on a
 import argparse
 import glob
 import json
+import re
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -17,14 +18,20 @@ NICHE_SYNONYMS = {
 }
 
 
+def _term_in(term: str, text: str) -> bool:
+    # Word-boundary match — a bare substring check lets short/generic terms
+    # like "ev" false-positive inside unrelated words ("device", "elevator").
+    return re.search(r"\b" + re.escape(term) + r"\b", text) is not None
+
+
 def score_signal(signal: dict, niche_label: str) -> int:
     score = 20  # has required fields at all
     terms = [t.lower() for t in niche_label.split() if len(t) > 2]
     synonyms = NICHE_SYNONYMS.get(signal.get("niche", ""), [])
     all_terms = terms + synonyms
     summary = signal["job_summary"].lower()
-    score += 25 * min(2, sum(1 for t in all_terms if t in summary)) // 2 + \
-             (25 if any(t in summary for t in all_terms) else 0)
+    score += 25 * min(2, sum(1 for t in all_terms if _term_in(t, summary))) // 2 + \
+             (25 if any(_term_in(t, summary) for t in all_terms) else 0)
     score += URGENCY_POINTS.get(signal.get("urgency", "unknown"), 0)
     if signal.get("location_area") and signal["location_area"].lower() != "unknown":
         score += 15
