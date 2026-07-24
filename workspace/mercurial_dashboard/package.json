@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "bridge": "node server/agentic-bridge.mjs",
     "frontend": "node server/frontend-server.mjs",
-    "test": "node --test tests/kanban/",
+    "test": "node --test tests/kanban/*.test.mjs",
     "test:unit": "node --import tsx --test tests/neuralfield/"
   },
   "dependencies": {

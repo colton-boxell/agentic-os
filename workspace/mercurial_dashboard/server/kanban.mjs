@@ -9,6 +9,7 @@
  *   loadOverlay(filePath)                 → Promise<OverlayFile>
  *   saveOverlay(filePath, data)           → Promise<void>  (atomic temp+rename)
  *   resolveTodoPath(osRoot, boardId)      → string         (validated TODO.md path)
+ *   atomicWrite(filePath, content)        → Promise<void>  (shared atomic file writer)
  *   pruneOverlay(overlay, liveKeys, now)  → OverlayFile    (30-day rule)
  *   buildBoards(osRoot, overlay)          → Promise<Board[]>
  */
@@ -196,7 +197,7 @@ export async function loadOverlay(filePath) {
  * Write a file atomically: write to a temp file in the same directory,
  * then fs.rename (same filesystem → atomic on POSIX).
  */
-async function atomicWrite(filePath, content) {
+export async function atomicWrite(filePath, content) {
   const dir  = path.dirname(filePath);
   const tmp  = path.join(dir, `.kanban_tmp_${Date.now()}_${Math.random().toString(36).slice(2)}.json`);
   try {
