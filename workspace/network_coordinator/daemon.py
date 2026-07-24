@@ -21,6 +21,7 @@ import logging
 import logging.handlers
 import os
 import signal
+import subprocess
 import sys
 import time
 import urllib.request
@@ -332,8 +333,32 @@ def firecrawl_search(query: str, limit: int = RESULTS_PER_QUERY) -> list:
         return []
 
 
+def crawl4ai_scrape(url: str) -> str:
+    """Local fallback scrape when Firecrawl fails (exhausted credits, bad key,
+    API outage). Runs Crawl4AI's CLI against the shared Playwright Chromium —
+    no API key, no credits, no external service. Returns '' on failure."""
+    try:
+        res = subprocess.run(
+            ["crwl", "crawl", url, "-o", "markdown"],
+            capture_output=True, text=True, timeout=90,
+        )
+        if res.returncode != 0:
+            log.warning(f"crawl4ai fallback failed for {url}: {res.stderr.strip()[:200]}")
+            return ""
+        return res.stdout.strip()
+    except Exception as e:
+        log.warning(f"crawl4ai fallback failed for {url}: {e}")
+        return ""
+
+
 def firecrawl_scrape(url: str) -> str:
-    """Scrape a single URL, return its markdown ('' on failure)."""
+    """Scrape a single URL, return its markdown ('' on failure).
+
+    Firecrawl is primary (handles anti-bot/JS-heavy sites better). Any
+    failure — exhausted team credits, bad key, API outage — falls back to
+    a local Crawl4AI crawl so a Firecrawl account issue doesn't silently
+    drop sources from deterministic_fetch.
+    """
     payload = {"url": url, "formats": ["markdown"], "onlyMainContent": True}
     req = urllib.request.Request(
         FIRECRAWL_SCRAPE_URL,
@@ -347,12 +372,12 @@ def firecrawl_scrape(url: str) -> str:
         with urllib.request.urlopen(req, timeout=90) as resp:
             result = json.loads(resp.read())
         if not result.get("success"):
-            log.warning(f"Firecrawl scrape unsuccessful for {url}")
-            return ""
-        return (result.get("data") or {}).get("markdown") or ""
+            log.warning(f"Firecrawl scrape unsuccessful for {url} — falling back to crawl4ai")
+            return crawl4ai_scrape(url)
+        return (result.get("data") or {}).get("markdown") or crawl4ai_scrape(url)
     except Exception as e:
-        log.warning(f"Firecrawl scrape failed for {url}: {e}")
-        return ""
+        log.warning(f"Firecrawl scrape failed for {url}: {e} — falling back to crawl4ai")
+        return crawl4ai_scrape(url)
 
 
 def deterministic_fetch(request_body: str) -> str:
