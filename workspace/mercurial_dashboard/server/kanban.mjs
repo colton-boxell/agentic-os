@@ -8,6 +8,7 @@
  *   resolveColumn(card, overlay)          → 'backlog'|'in_progress'|'done'
  *   loadOverlay(filePath)                 → Promise<OverlayFile>
  *   saveOverlay(filePath, data)           → Promise<void>  (atomic temp+rename)
+ *   resolveTodoPath(osRoot, boardId)      → string         (validated TODO.md path)
  *   pruneOverlay(overlay, liveKeys, now)  → OverlayFile    (30-day rule)
  *   buildBoards(osRoot, overlay)          → Promise<Board[]>
  */
@@ -192,20 +193,78 @@ export async function loadOverlay(filePath) {
 // ── saveOverlay ───────────────────────────────────────────────────────────────
 
 /**
- * Write overlay JSON atomically: write to a temp file in the same directory,
+ * Write a file atomically: write to a temp file in the same directory,
  * then fs.rename (same filesystem → atomic on POSIX).
  */
-export async function saveOverlay(filePath, data) {
+async function atomicWrite(filePath, content) {
   const dir  = path.dirname(filePath);
   const tmp  = path.join(dir, `.kanban_tmp_${Date.now()}_${Math.random().toString(36).slice(2)}.json`);
   try {
     await fsp.mkdir(dir, { recursive: true });
-    await fsp.writeFile(tmp, JSON.stringify(data, null, 2), 'utf8');
+    await fsp.writeFile(tmp, content, 'utf8');
     await fsp.rename(tmp, filePath);
   } catch (err) {
     await fsp.unlink(tmp).catch(() => {});
     throw err;
   }
+}
+
+export async function saveOverlay(filePath, data) {
+  await atomicWrite(filePath, JSON.stringify(data, null, 2));
+}
+
+// ── resolveTodoPath ───────────────────────────────────────────────────────────
+
+// Matches every real workspace dirname in use; rejects path separators,
+// '..', and anything else that could escape osRoot when joined in.
+const SAFE_BOARD_ID = /^[A-Za-z0-9_-]+$/;
+
+/**
+ * Resolve a boardId to its TODO.md path, validating boardId first — the
+ * single choke point every caller that turns a boardId into a filesystem
+ * path must go through (markTaskDone here, and proposals.mjs's approval
+ * write both route through this).
+ *
+ * @throws {Error & {status: 400}} if boardId is not 'global' and doesn't
+ *   match SAFE_BOARD_ID
+ */
+export function resolveTodoPath(osRoot, boardId) {
+  if (boardId !== 'global' && !SAFE_BOARD_ID.test(boardId)) {
+    const err = new Error(`invalid boardId: ${JSON.stringify(boardId)}`);
+    err.status = 400;
+    throw err;
+  }
+  return boardId === 'global'
+    ? path.join(osRoot, 'docs', 'TODO.md')
+    : path.join(osRoot, 'workspace', boardId, 'TODO.md');
+}
+
+// ── markTaskDone ──────────────────────────────────────────────────────────────
+
+/**
+ * Flip the source TODO.md checkbox for the card matching `key` from
+ * "- [ ]" to "- [x]". This is the ONLY way a card enters the done column —
+ * source truth stays in the markdown, downstream readers (Iris, Vera) see it.
+ *
+ * @returns {Promise<string>} the task text that was marked done
+ * @throws {Error & {status}} 404 if no unchecked task matches the key
+ */
+export async function markTaskDone(osRoot, boardId, key) {
+  const todoPath = resolveTodoPath(osRoot, boardId);
+
+  const md    = await fsp.readFile(todoPath, 'utf8');
+  const lines = md.split('\n');
+  const idx   = lines.findIndex(l =>
+    /^\s*- \[ \]/.test(l) && taskKey(boardId, stripCheckboxPrefix(l)) === key,
+  );
+  if (idx === -1) {
+    const err = new Error(`no unchecked task with key ${key} in ${todoPath}`);
+    err.status = 404;
+    throw err;
+  }
+  lines[idx] = lines[idx].replace('- [ ]', '- [x]');
+  await atomicWrite(todoPath, lines.join('\n'));
+  return stripDoneMarker(stripCheckboxPrefix(lines[idx])).trim();
 }
 
 // ── pruneOverlay ──────────────────────────────────────────────────────────────

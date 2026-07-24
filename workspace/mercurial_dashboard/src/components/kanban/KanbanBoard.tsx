@@ -44,11 +44,11 @@ async function fetchBoards(): Promise<Board[]> {
   return boards as Board[];
 }
 
-async function postState(key: string, column: 'backlog' | 'in_progress'): Promise<void> {
+async function postState(key: string, column: Column, boardId: string): Promise<void> {
   const res = await fetch('/api/todos/state', {
     method:  'POST',
     headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify({ key, column }),
+    body:    JSON.stringify({ key, column, boardId }),
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -107,13 +107,11 @@ const Column = memo(function Column({
   onDrop:      (col: Column) => void;
 }) {
   const [dragOver, setDragOver] = useState(false);
-  const isDone = col === 'done';
 
   return (
     <div
       className="flex min-h-0 flex-1 flex-col"
       onDragOver={(e) => {
-        if (isDone) return;
         e.preventDefault();
         setDragOver(true);
       }}
@@ -121,7 +119,7 @@ const Column = memo(function Column({
       onDrop={(e) => {
         e.preventDefault();
         setDragOver(false);
-        if (!isDone) onDrop(col);
+        onDrop(col);
       }}
     >
       {/* Column header */}
@@ -133,7 +131,7 @@ const Column = memo(function Column({
       {/* Drop zone */}
       <div
         className={`flex flex-1 flex-col gap-2 rounded-xl p-2 transition-colors ${
-          dragOver && !isDone
+          dragOver
             ? 'bg-arc-500/10 ring-1 ring-arc-500/30'
             : 'bg-white/[0.02]'
         }`}
@@ -224,30 +222,29 @@ export const KanbanBoard = memo(function KanbanBoard() {
     const card = board.cards.find(c => c.key === key);
     if (!card) return;
     if (card.column === targetCol) return;
-    if (targetCol === 'done') return; // should never reach here (column blocks drops)
     if (card.column === 'done') return; // done cards not draggable
 
     const prevColumn = card.column;
 
-    // Optimistic update
+    // Optimistic update (done drops also flip the source checkbox server-side)
     setBoards(prev => prev.map(b =>
       b.id !== boardId ? b : {
         ...b,
         cards: b.cards.map(c =>
-          c.key === key ? { ...c, column: targetCol } : c,
+          c.key === key ? { ...c, column: targetCol, ...(targetCol === 'done' ? { checked: true } : {}) } : c,
         ),
       },
     ));
 
     try {
-      await postState(key, targetCol);
+      await postState(key, targetCol, boardId);
     } catch (err) {
       // Revert on failure
       setBoards(prev => prev.map(b =>
         b.id !== boardId ? b : {
           ...b,
           cards: b.cards.map(c =>
-            c.key === key ? { ...c, column: prevColumn } : c,
+            c.key === key ? { ...c, column: prevColumn, checked: card.checked } : c,
           ),
         },
       ));

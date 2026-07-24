@@ -4,8 +4,9 @@
  * files and the Mercurial dashboard.
  *
  * Binds to 127.0.0.1 ONLY. Read-only on all OS files except the staged
- * workflow directory (data/vera/staged_workflows/), which is the designated
- * write path for canvas edits. WP8 implements the apply + prompt endpoints.
+ * workflow directory (data/vera/staged_workflows/), the kanban overlay, and
+ * TODO.md checkbox flips via /api/todos/state (drag-to-done).
+ * WP8 implements the apply + prompt endpoints.
  *
  * Endpoints:
  *   GET  /events                    SSE: vera_state, agent_activity, log_line, system_load
@@ -30,6 +31,7 @@ import {
   buildBoards,
   loadOverlay,
   saveOverlay,
+  markTaskDone,
 } from './kanban.mjs';
 import { patchMilestoneStatus } from './career.mjs';
 import { countUsage } from './usage.mjs';
@@ -59,6 +61,7 @@ const SCAN_EXCLUDE = new Set([
 ]);
 
 const OVERLAY_PATH = path.join(OS_ROOT, 'workspace/mercurial_dashboard/kanban_state.json');
+const BRIDGE_LOG   = path.join(OS_ROOT, 'system/logs/mercurial_bridge.log');
 
 const ROADMAP_YAML    = path.join(PROJECTS_ROOT, 'career/credentials/ROADMAP.yaml');
 const COMPLETIONS_LOG = path.join(OS_ROOT, 'data/career/credential_completions.jsonl');
@@ -753,7 +756,8 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    // /api/todos/state — no auth (bridge is loopback-only; writes only dashboard overlay)
+    // /api/todos/state — no auth (bridge is loopback-only; writes dashboard
+    // overlay, plus the source TODO.md checkbox for done moves)
     if (req.method === 'POST' && url.pathname === '/api/todos/state') {
       let raw = '';
       for await (const chunk of req) {
@@ -763,12 +767,33 @@ const server = http.createServer(async (req, res) => {
       let body;
       try { body = JSON.parse(raw); } catch { return send(res, 400, { error: 'invalid JSON' }); }
 
-      const { key, column } = body ?? {};
+      const { key, column, boardId } = body ?? {};
       if (typeof key !== 'string' || !/^[0-9a-f]{40}$/.test(key)) {
         return send(res, 400, { error: 'key must be a 40-char hex string' });
       }
-      if (column !== 'backlog' && column !== 'in_progress') {
-        return send(res, 400, { error: 'column must be backlog or in_progress' });
+      if (column !== 'backlog' && column !== 'in_progress' && column !== 'done') {
+        return send(res, 400, { error: 'column must be backlog, in_progress or done' });
+      }
+
+      // done → write [x] back into the source TODO.md (source truth), drop any
+      // overlay entry, and log the transition for downstream readers.
+      if (column === 'done') {
+        if (typeof boardId !== 'string' || !/^[\w-]+$/.test(boardId)) {
+          return send(res, 400, { error: 'boardId required for done moves' });
+        }
+        try {
+          const text    = await markTaskDone(OS_ROOT, boardId, key);
+          const overlay = await loadOverlay(OVERLAY_PATH);
+          delete overlay.overlay[key];
+          await saveOverlay(OVERLAY_PATH, overlay);
+          await fsp.appendFile(
+            BRIDGE_LOG,
+            `${new Date().toISOString()} [mercurial_bridge] kanban_done board=${boardId} key=${key} text="${text}"\n`,
+          );
+          return send(res, 200, { ok: true });
+        } catch (err) {
+          return send(res, err.status ?? 500, { error: err.message ?? String(err) });
+        }
       }
 
       try {
