@@ -262,9 +262,29 @@ _timeout_check() {
 
   for req_file in "$BOARD_INBOX"/*.json; do
     [[ -f "$req_file" ]] || continue
-    local ts req_id
+    local ts req_id type
     ts=$(_msg_field "$req_file" "ts")
     req_id=$(_msg_field "$req_file" "id")
+    type=$(_msg_field "$req_file" "type")
+
+    # Only "request" messages need an approve/deny verdict. Other types
+    # (memo, verdict, task_proposal, ...) sitting in the board inbox are not
+    # pending approvals — sweeping them through the deny path manufactures a
+    # verdict nobody asked for and mails it back to the sender, which can
+    # trigger another acknowledgement memo and loop indefinitely (each cycle
+    # appending another "-verdict-<ts>" to the id). Archive them silently
+    # once stale instead.
+    if [[ "$type" != "request" ]]; then
+      local req_epoch_nonreq
+      req_epoch_nonreq=$(_ts_to_epoch "$ts")
+      if [[ $req_epoch_nonreq -ne -1 && $(( now_epoch - req_epoch_nonreq )) -gt $TIMEOUT_SECS ]]; then
+        _log "timeout_sweep" "archived_stale_non_request" "req_id=${req_id} type=${type}"
+        mkdir -p "$BOARD_PROCESSED"
+        mv "$req_file" "$BOARD_PROCESSED/"
+      fi
+      continue
+    fi
+
     local req_epoch
     req_epoch=$(_ts_to_epoch "$ts")
 

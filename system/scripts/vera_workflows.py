@@ -726,6 +726,16 @@ def _invoke_agent(agent_id: str, entry: dict, msg: dict,
     if invoke.get("prompt"):
         msg_id = msg.get("id", "unknown")
 
+        # memo/verdict messages are already replies — acking them with another
+        # reply-memo is what causes the reply-to-a-reply ping-pong (each hop
+        # re-wraps the id as re-<id>-<ts>, growing without bound). Only
+        # request-shaped messages (rfc, request, task_proposal, ...) get a
+        # drafted response; anything else is delivered with no further action.
+        if msg.get("type") in ("memo", "verdict"):
+            log.info(f"{LOG_TAG} bus: {agent_id} received {msg.get('type')} {msg_id} "
+                      "— delivered, no reply (terminal message type)")
+            return True
+
         # Initialise retry-count store if absent (additive, backward-compatible).
         if vera_state is None:
             vera_state = {}
