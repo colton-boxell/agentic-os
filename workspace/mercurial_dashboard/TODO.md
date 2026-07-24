@@ -23,6 +23,12 @@ Provide at-a-glance observability into the agentic OS — agent state, output fr
 - Empty agents config → cannot verify end-to-end autonomy
 
 ## Pending ops
+- [ ] **Alerts tab** — 2026-07-23. Surface `system/vera/state.json` triggers_issued (esp.
+      `failure_diagnosis` escalations from eng.platform's incident-response logic in
+      `vera_workflows.py`) and MEMORY.md "Failure Diagnosis" entries as a graphical tab —
+      status per agent, deterministic-vs-escalated, links to the Telegram alert. Deferred as
+      a larger investment; for now escalation is Telegram-only (see
+      `system/scripts/vera_workflows.py::failure_diagnosis` / `_DETERMINISTIC_FIXES`).
 - [x] **ngrok tunnel (interim)** — done 2026-07-13. ngrok v3 + watchdog running as a temporary
       solution. Free-tier URL changes on restart — check `system/logs/ngrok.log` for current URL.
 - [ ] **Stable public URL via Hostinger domain** — move off ngrok free tier. Options:

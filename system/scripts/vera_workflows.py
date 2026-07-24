@@ -235,6 +235,40 @@ def _get_agent_log_path(os_root: str, agent_id: str) -> str:
         return str(Path(os_root) / f"system/logs/{agent_id}.log")
 
 
+# eng.platform incident response: known failure signatures with a safe, idempotent,
+# non-code-editing remediation. Anything not matched here is NOT deterministic —
+# it escalates to a human/interactive session via Telegram instead of being guessed at.
+# Add entries only for fixes already validated as safe to re-run unattended.
+_DETERMINISTIC_FIXES = [
+    {
+        "id": "restart_omniroute",
+        "match": lambda log_tail: bool(re.search(r"20128|omniroute", log_tail, re.IGNORECASE))
+        and bool(re.search(r"Connection refused|ECONNREFUSED|connection_refused", log_tail, re.IGNORECASE)),
+        "description": "OmniRoute proxy unreachable on 127.0.0.1:20128",
+        "action": lambda os_root: ["bash", f"{os_root}/system/scripts/omniroute_setup.sh", "--skip-smoke"],
+    },
+]
+
+
+def _attempt_deterministic_fix(os_root: str, log_tail: str) -> dict | None:
+    """Try each registered fix in order. Return a result dict if one matched, else None."""
+    for fix in _DETERMINISTIC_FIXES:
+        if not fix["match"](log_tail):
+            continue
+        argv = fix["action"](os_root)
+        try:
+            proc = subprocess.run(argv, capture_output=True, text=True, timeout=120)
+            return {
+                "id": fix["id"],
+                "description": fix["description"],
+                "success": proc.returncode == 0,
+                "output": (proc.stdout or proc.stderr or "")[-500:],
+            }
+        except Exception as e:
+            return {"id": fix["id"], "description": fix["description"], "success": False, "output": str(e)}
+    return None
+
+
 def _get_agent_project_dir(os_root: str, agent_id: str) -> str:
     """Return absolute path to agent's project directory (from SOUL.md path)."""
     try:
@@ -305,19 +339,47 @@ def failure_diagnosis(state: Any, vera_state: dict, os_root: str, params: dict) 
             vera_state.setdefault("throttle", {})[agent_id] = time.time()
             return f"failed: {e}"
 
-    entry = (
-        f"- Failure mode: {diagnosis.get('failure_mode', 'unknown')}\n"
-        f"- Likely cause: {diagnosis.get('likely_cause', 'unknown')}\n"
-        f"- Recommended action: {diagnosis.get('recommended_action', 'investigate logs')}"
-    )
+    # eng.platform incident response: try a known-safe fix before escalating.
+    fix_result = _attempt_deterministic_fix(os_root, log_tail)
+
+    entry_lines = [
+        f"- Failure mode: {diagnosis.get('failure_mode', 'unknown')}",
+        f"- Likely cause: {diagnosis.get('likely_cause', 'unknown')}",
+        f"- Recommended action: {diagnosis.get('recommended_action', 'investigate logs')}",
+    ]
+    if fix_result:
+        status = "auto-fixed" if fix_result["success"] else "fix attempted, failed"
+        entry_lines.append(f"- eng.platform: {status} — {fix_result['description']} ({fix_result['id']})")
     _append_to_md(
         MEMORY_PATH,
         f"## [Failure Diagnosis — {today} | Agent: {agent_id}]",
-        entry,
+        "\n".join(entry_lines),
     )
 
     vera_state.setdefault("throttle", {})[agent_id] = time.time()
-    summary = f"Diagnosed {agent_id}: {diagnosis.get('failure_mode', 'unknown')}"
+
+    if fix_result and fix_result["success"]:
+        summary = f"eng.platform auto-fixed {agent_id}: {fix_result['description']}"
+        log.info(f"{LOG_TAG} failure_diagnosis: {summary}")
+        return summary
+
+    # No deterministic fix (or the fix failed) — not safe to guess further. Escalate.
+    escalation = (
+        f"🔧 eng.platform: {agent_id} has failed 3+ consecutive runs.\n"
+        f"Failure mode: {diagnosis.get('failure_mode', 'unknown')} — {diagnosis.get('likely_cause', 'unknown')}\n"
+    )
+    if fix_result:
+        escalation += f"Auto-fix attempted ({fix_result['id']}) but failed. "
+    escalation += "No deterministic fix available — needs an interactive session."
+    try:
+        subprocess.run(
+            [f"{os_root}/system/scripts/send_telegram.sh", escalation],
+            timeout=15, capture_output=True,
+        )
+    except Exception as e:
+        log.error(f"{LOG_TAG} failure_diagnosis: telegram escalation failed — {e}")
+
+    summary = f"Escalated {agent_id}: {diagnosis.get('failure_mode', 'unknown')}"
     log.info(f"{LOG_TAG} failure_diagnosis: {summary}")
     return summary
 

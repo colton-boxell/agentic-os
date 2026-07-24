@@ -33,9 +33,9 @@ mkdir -p "$DATA_DIR" "$SHORT_TERM_DIR" "$PRODUCTS_DIR" "$PROJECT_DIR/brand"
 hermes_query() {
     local mode="$1" prompt="$2"
     if [[ "$mode" == "web" ]]; then
-        HERMES_HOME=/opt/data "$HERMES_BIN" -t web -m google/gemini-2.5-flash -z "$prompt"
+        HERMES_HOME=/opt/data "$HERMES_BIN" -t web -m openrouter/google/gemini-2.5-flash -z "$prompt"
     else
-        HERMES_HOME=/opt/data "$HERMES_BIN" -m google/gemini-2.5-flash -z "$prompt"
+        HERMES_HOME=/opt/data "$HERMES_BIN" -m openrouter/google/gemini-2.5-flash -z "$prompt"
     fi
 }
 

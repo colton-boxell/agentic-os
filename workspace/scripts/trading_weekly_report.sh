@@ -25,7 +25,7 @@ fi
 NARRATIVE=""
 if NARRATIVE=$(hermes_call_with_retry 1 120 0 -- \
     "$HERMES_BIN" chat -Q -q "You are the Risk Engine for a statistical arbitrage paper-trading system. In 2-3 plain sentences, interpret this weekly report for the owner. No advice to go live, no hype, flag anything concerning: ${REPORT}" \
-    -m google/gemini-2.5-flash) && [[ ${#NARRATIVE} -ge 40 && ${#NARRATIVE} -le 1200 ]]; then
+    -m openrouter/google/gemini-2.5-flash) && [[ ${#NARRATIVE} -ge 40 && ${#NARRATIVE} -le 1200 ]]; then
   REPORT="${REPORT}
 
 Risk Engine's read: ${NARRATIVE}"

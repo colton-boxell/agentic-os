@@ -317,8 +317,8 @@ ENDPROMPT
 
 # ── Generate message via Hermes (primary free model, fallback on failure) ────
 ALERT_SCRIPT="${OS_ROOT}/system/scripts/send_telegram.sh"
-PRIMARY_MODEL="google/gemini-2.5-flash"
-FALLBACK_MODEL="openai/gpt-4o-mini"
+PRIMARY_MODEL="openrouter/google/gemini-2.5-flash"
+FALLBACK_MODEL="openrouter/openai/gpt-4o-mini"
 MAX_ATTEMPTS=2
 MESSAGE=""
 for MODEL in "$PRIMARY_MODEL" "$FALLBACK_MODEL"; do

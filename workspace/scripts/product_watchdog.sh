@@ -138,7 +138,7 @@ with open(prompt_file, 'w') as fh:
 PYEOF
 
 echo "$LOG_TAG Calling Alex to generate new draft pool..."
-timeout 300 "$HERMES_BIN" chat -Q -q "$(cat "$PROMPT_FILE")" -m google/gemini-2.5-flash > "$OUTPUT_FILE" 2>/tmp/watchdog_alex.log || {
+timeout 300 "$HERMES_BIN" chat -Q -q "$(cat "$PROMPT_FILE")" -m openrouter/google/gemini-2.5-flash > "$OUTPUT_FILE" 2>/tmp/watchdog_alex.log || {
   echo "$LOG_TAG ERROR: Alex draft generation failed" >&2
   cat /tmp/watchdog_alex.log >&2
   exit 1

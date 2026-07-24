@@ -124,7 +124,7 @@ ATTEMPT=0
 while [[ $ATTEMPT -lt $MAX_ATTEMPTS ]]; do
   ATTEMPT=$(( ATTEMPT + 1 ))
   echo "$LOG_TAG Calling hermes (attempt $ATTEMPT/$MAX_ATTEMPTS)..."
-  OUTPUT=$(timeout 600 "$HERMES_BIN" chat -Q -q "$PROMPT" -t web -m google/gemini-2.5-flash \
+  OUTPUT=$(timeout 600 "$HERMES_BIN" chat -Q -q "$PROMPT" -t web -m openrouter/google/gemini-2.5-flash \
     2>/tmp/career_search_hermes_err.log) && break
   EXIT_CODE=$?
   echo "$LOG_TAG WARN: hermes exited with code $EXIT_CODE on attempt $ATTEMPT" >&2
