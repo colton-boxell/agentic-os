@@ -14,6 +14,8 @@
  *   GET  /api/manifest              agents from system/manifest.json (source of truth)
  *   GET  /api/projects              PROJECT.yaml scan (same contract as sync_workspace.py)
  *   GET  /api/rules                 vera rules.yaml as JSON
+ *   GET  /api/todos/proposals       pending agent task_proposal bus messages
+ *   POST /api/todos/proposals/decide  approve/reject a proposal (writes TODO.md on approve)
  *   POST /api/agents/:id/prompt     Hermes-routed inference, SSE-streamed tokens
  *   POST /api/workflows/stage       write staged canvas graph (validates + rotates)
  *   POST /api/workflows/apply       atomic rules+manifest+cron triple-write with rollback
@@ -33,6 +35,7 @@ import {
   saveOverlay,
   markTaskDone,
 } from './kanban.mjs';
+import { listProposals, decideProposal } from './proposals.mjs';
 import { patchMilestoneStatus } from './career.mjs';
 import { countUsage } from './usage.mjs';
 
@@ -62,6 +65,8 @@ const SCAN_EXCLUDE = new Set([
 
 const OVERLAY_PATH = path.join(OS_ROOT, 'workspace/mercurial_dashboard/kanban_state.json');
 const BRIDGE_LOG   = path.join(OS_ROOT, 'system/logs/mercurial_bridge.log');
+const BOARD_INBOX_PATH     = path.join(OS_ROOT, 'system/bus/board/inbox');
+const BOARD_PROCESSED_PATH = path.join(OS_ROOT, 'system/bus/board/processed');
 
 const ROADMAP_YAML    = path.join(PROJECTS_ROOT, 'career/credentials/ROADMAP.yaml');
 const COMPLETIONS_LOG = path.join(OS_ROOT, 'data/career/credential_completions.jsonl');
@@ -803,6 +808,47 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, { ok: true });
       } catch (err) {
         return send(res, 500, { error: String(err) });
+      }
+    }
+
+    // /api/todos/proposals — agent-proposed backlog tasks awaiting review
+    if (req.method === 'GET' && url.pathname === '/api/todos/proposals') {
+      try {
+        const proposals = await listProposals(BOARD_INBOX_PATH);
+        return send(res, 200, { proposals });
+      } catch (err) {
+        return send(res, 500, { error: String(err) });
+      }
+    }
+
+    // /api/todos/proposals/decide — approve writes into the project's
+    // TODO.md agent-intake block; reject just archives the bus message.
+    if (req.method === 'POST' && url.pathname === '/api/todos/proposals/decide') {
+      let raw = '';
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 65_536) return send(res, 413, { error: 'payload too large' });
+      }
+      let body;
+      try { body = JSON.parse(raw); } catch { return send(res, 400, { error: 'invalid JSON' }); }
+
+      const { id, verdict } = body ?? {};
+      if (typeof id !== 'string' || !id) {
+        return send(res, 400, { error: 'id must be a non-empty string' });
+      }
+      if (verdict !== 'approve' && verdict !== 'reject') {
+        return send(res, 400, { error: 'verdict must be approve or reject' });
+      }
+
+      try {
+        const result = await decideProposal(OS_ROOT, BOARD_INBOX_PATH, BOARD_PROCESSED_PATH, id, verdict);
+        await fsp.appendFile(
+          BRIDGE_LOG,
+          `${new Date().toISOString()} [mercurial_bridge] kanban_proposal id=${id} project=${result.project} verdict=${verdict} written=${result.written} from=${result.from}\n`,
+        );
+        return send(res, 200, { ok: true, written: result.written });
+      } catch (err) {
+        return send(res, err.status ?? 500, { error: err.message ?? String(err) });
       }
     }
 
