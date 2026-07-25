@@ -25,6 +25,15 @@ interface Board {
   cards: KanbanCard[];
 }
 
+interface Proposal {
+  id:      string;
+  from:    string;
+  project: string;
+  subject: string;
+  body:    string;
+  ts:      string;
+}
+
 type Column = 'backlog' | 'in_progress' | 'done';
 
 const COLUMN_LABELS: Record<Column, string> = {
@@ -54,6 +63,33 @@ async function postState(key: string, column: Column, boardId: string): Promise<
     const body = await res.json().catch(() => ({}));
     throw new Error(body.error ?? `HTTP ${res.status}`);
   }
+}
+
+async function fetchProposals(): Promise<Proposal[]> {
+  const res = await fetch('/api/todos/proposals');
+  if (!res.ok) throw new Error(`/api/todos/proposals ${res.status}`);
+  const { proposals } = await res.json();
+  return proposals as Proposal[];
+}
+
+async function postDecision(id: string, verdict: 'approve' | 'reject'): Promise<void> {
+  const res = await fetch('/api/todos/proposals/decide', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ id, verdict }),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error ?? `HTTP ${res.status}`);
+  }
+}
+
+function timeAgo(iso: string): string {
+  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  return `${Math.floor(hrs / 24)}d ago`;
 }
 
 // ── Card component ────────────────────────────────────────────────────────────
@@ -93,18 +129,59 @@ const Card = memo(function Card({
   );
 });
 
+// ── ProposalCard component ────────────────────────────────────────────────────────
+
+const ProposalCard = memo(function ProposalCard({
+  proposal,
+  onDecide,
+}: {
+  proposal: Proposal;
+  onDecide: (id: string, verdict: 'approve' | 'reject') => void;
+}) {
+  return (
+    <div className="rounded-xl border border-dashed border-volt-500/60 bg-volt-500/10 px-3 py-2 text-left">
+      <p className="text-sm font-extralight leading-snug text-volt-300">{proposal.subject}</p>
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <span className="truncate text-[10px] font-light tracking-mercurial text-mercury-500">
+          {proposal.from} · {timeAgo(proposal.ts)}
+        </span>
+        <div className="flex shrink-0 gap-1">
+          <button
+            onClick={() => onDecide(proposal.id, 'approve')}
+            title="approve"
+            className="rounded bg-volt-500/20 px-2 py-0.5 text-[10px] font-light text-volt-300 hover:bg-volt-500/30"
+          >
+            ✓
+          </button>
+          <button
+            onClick={() => onDecide(proposal.id, 'reject')}
+            title="reject"
+            className="rounded bg-white/[0.04] px-2 py-0.5 text-[10px] font-light text-mercury-500 hover:bg-white/[0.08]"
+          >
+            ✗
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+});
+
 // ── Column component ──────────────────────────────────────────────────────────
 
 const Column = memo(function Column({
   col,
   cards,
+  proposals,
   onDragStart,
   onDrop,
+  onDecide,
 }: {
   col:         Column;
   cards:       KanbanCard[];
+  proposals?:  Proposal[];
   onDragStart: (key: string) => void;
   onDrop:      (col: Column) => void;
+  onDecide?:   (id: string, verdict: 'approve' | 'reject') => void;
 }) {
   const [dragOver, setDragOver] = useState(false);
 
@@ -136,6 +213,9 @@ const Column = memo(function Column({
             : 'bg-white/[0.02]'
         }`}
       >
+        {proposals?.map((p) => (
+          <ProposalCard key={p.id} proposal={p} onDecide={onDecide!} />
+        ))}
         {cards.map((card) => (
           <Card key={card.key} card={card} onDragStart={onDragStart} />
         ))}
@@ -170,6 +250,7 @@ const ErrorToast = memo(function ErrorToast({ message }: { message: string | nul
 
 export const KanbanBoard = memo(function KanbanBoard() {
   const [boards, setBoards]         = useState<Board[]>([]);
+  const [proposals, setProposals]   = useState<Proposal[]>([]);
   const [boardId, setBoardId]       = useState<string>('global');
   const [error, setError]           = useState<string | null>(null);
   const [loading, setLoading]       = useState(true);
@@ -198,12 +279,22 @@ export const KanbanBoard = memo(function KanbanBoard() {
     }
   }, [boardId, showError]);
 
+  const loadProposals = useCallback(async () => {
+    try {
+      const next = await fetchProposals();
+      setProposals(next);
+    } catch (err) {
+      showError(`Failed to load proposals: ${String(err)}`);
+    }
+  }, [showError]);
+
   // Initial load + 60 s polling
   useEffect(() => {
     load();
-    const id = setInterval(load, POLL_MS);
+    loadProposals();
+    const id = setInterval(() => { load(); loadProposals(); }, POLL_MS);
     return () => clearInterval(id);
-  }, [load]);
+  }, [load, loadProposals]);
 
   const board = boards.find(b => b.id === boardId) ?? null;
 
@@ -252,6 +343,18 @@ export const KanbanBoard = memo(function KanbanBoard() {
     }
   }, [board, boardId, showError]);
 
+  const handleDecide = useCallback(async (id: string, verdict: 'approve' | 'reject') => {
+    const prevProposals = proposals;
+    setProposals(prev => prev.filter(p => p.id !== id));
+    try {
+      await postDecision(id, verdict);
+      if (verdict === 'approve') load();
+    } catch (err) {
+      setProposals(prevProposals);
+      showError(`Decision failed: ${String(err)}`);
+    }
+  }, [proposals, load, showError]);
+
   // Sort board selector: 'global' first, rest alphabetical
   const sortedBoards = [...boards].sort((a, b) =>
     a.id === 'global' ? -1 : b.id === 'global' ? 1 : a.label.localeCompare(b.label),
@@ -292,8 +395,10 @@ export const KanbanBoard = memo(function KanbanBoard() {
             key={col}
             col={col}
             cards={cardsByColumn(col)}
+            proposals={col === 'backlog' ? proposals.filter(p => p.project === boardId) : undefined}
             onDragStart={handleDragStart}
             onDrop={handleDrop}
+            onDecide={col === 'backlog' ? handleDecide : undefined}
           />
         ))}
       </div>
