@@ -14,8 +14,8 @@
  *   GET  /api/manifest              agents from system/manifest.json (source of truth)
  *   GET  /api/projects              PROJECT.yaml scan (same contract as sync_workspace.py)
  *   GET  /api/rules                 vera rules.yaml as JSON
- *   GET  /api/todos/proposals       pending agent task_proposal bus messages
- *   POST /api/todos/proposals/decide  approve/reject a proposal (writes TODO.md on approve)
+ *   GET  /api/todos/proposals       pending agent task_proposal bus messages (auth: x-mercurial-token)
+ *   POST /api/todos/proposals/decide  approve/reject a proposal (writes TODO.md on approve) (auth: x-mercurial-token)
  *   POST /api/agents/:id/prompt     Hermes-routed inference, SSE-streamed tokens
  *   POST /api/workflows/stage       write staged canvas graph (validates + rotates)
  *   POST /api/workflows/apply       atomic rules+manifest+cron triple-write with rollback
@@ -811,8 +811,14 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    // /api/todos/proposals — agent-proposed backlog tasks awaiting review
+    // /api/todos/proposals — agent-proposed backlog tasks awaiting review.
+    // Requires x-mercurial-token (unlike /api/todos/state, which stays
+    // no-auth by deliberate choice — out of scope for this fix, do not
+    // "fix" that inconsistency without a separate explicit decision).
     if (req.method === 'GET' && url.pathname === '/api/todos/proposals') {
+      if (!MERCURIAL_TOKEN || req.headers['x-mercurial-token'] !== MERCURIAL_TOKEN) {
+        return send(res, 401, { error: 'unauthorized' });
+      }
       try {
         const proposals = await listProposals(BOARD_INBOX_PATH);
         return send(res, 200, { proposals });
@@ -823,7 +829,13 @@ const server = http.createServer(async (req, res) => {
 
     // /api/todos/proposals/decide — approve writes into the project's
     // TODO.md agent-intake block; reject just archives the bus message.
+    // Requires x-mercurial-token (unlike /api/todos/state, which stays
+    // no-auth by deliberate choice — out of scope for this fix, do not
+    // "fix" that inconsistency without a separate explicit decision).
     if (req.method === 'POST' && url.pathname === '/api/todos/proposals/decide') {
+      if (!MERCURIAL_TOKEN || req.headers['x-mercurial-token'] !== MERCURIAL_TOKEN) {
+        return send(res, 401, { error: 'unauthorized' });
+      }
       let raw = '';
       for await (const chunk of req) {
         raw += chunk;
