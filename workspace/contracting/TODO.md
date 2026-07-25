@@ -18,5 +18,6 @@ system/scripts/iris_plan.py (call_hermes now rejects non-markdown output instead
 of writing it). This file is a manual stub from GOALS.md's "Done when" list;
 Iris will regenerate it properly once the model is back. -->
 
-<!-- human-locked: agent-intake -->
-<!-- /human-locked: agent-intake -->
+<!-- human-locked -->
+<!-- agentic-os:agent-intake -->
+<!-- /human-locked -->

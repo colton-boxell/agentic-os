@@ -29,17 +29,22 @@ export const SCAN_EXCLUDE = new Set([
 
 /**
  * Stable sha1 identifier: sha1(boardId + "\0" + normalizedText).
- * normalizedText has the *(DONE ...)* marker stripped and is trimmed.
+ * normalizedText has trailing metadata markers (e.g. *(DONE ...)*,
+ * *(from ...)*) stripped and is trimmed.
  */
 export function taskKey(boardId, text) {
-  const normalized = stripDoneMarker(text).trim();
+  const normalized = stripMetadataMarkers(text).trim();
   return crypto.createHash('sha1').update(boardId + '\0' + normalized).digest('hex');
 }
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
-function stripDoneMarker(text) {
-  return text.replace(/\*\(DONE[^)]*\)\*/g, '').trim();
+// Strips trailing status/provenance metadata markers appended to task text —
+// *(DONE 2026-07-10)* from markTaskDone, *(from <agent>, <date>)* from the
+// agent-intake proposal pipeline — so a task's identity (key) is based on
+// its text alone, regardless of which markers happen to be present.
+function stripMetadataMarkers(text) {
+  return text.replace(/\*\((?:DONE|from)[^)]*\)\*/g, '').trim();
 }
 
 function stripCheckboxPrefix(line) {
@@ -131,7 +136,7 @@ export function parseTodoMarkdown(markdown, boardId) {
         const raw     = stripCheckboxPrefix(line);
         const checked = /^\s*- \[x\]/.test(line);
         const hasMarker = /\*\(DONE[^)]*\)\*/.test(raw);
-        const text    = stripDoneMarker(raw).trim();
+        const text    = stripMetadataMarkers(raw).trim();
 
         current = {
           key:        taskKey(boardId, text),
@@ -265,7 +270,7 @@ export async function markTaskDone(osRoot, boardId, key) {
   }
   lines[idx] = lines[idx].replace('- [ ]', '- [x]');
   await atomicWrite(todoPath, lines.join('\n'));
-  return stripDoneMarker(stripCheckboxPrefix(lines[idx])).trim();
+  return stripMetadataMarkers(stripCheckboxPrefix(lines[idx])).trim();
 }
 
 // ── pruneOverlay ──────────────────────────────────────────────────────────────

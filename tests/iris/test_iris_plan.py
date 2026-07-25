@@ -172,6 +172,31 @@ def test_restore_locked_replaces_sentinel_once():
     assert "<<<HUMAN_LOCKED_BLOCK_0>>>" not in out, out
     print("test_restore_locked_replaces_sentinel_once PASS")
 
+def test_agent_intake_block_is_actually_protected():
+    # Reproduces the exact sentinel shape proposals.mjs's insertAgentIntakeLine
+    # (Fix 1) produces: a bare <!-- human-locked --> block Iris's LOCKED_RE
+    # actually matches, with the agent-intake label as an inner marker line
+    # (not on the delimiter itself, which is what broke the old format).
+    md = (
+        "## P1\n\n"
+        "<!-- human-locked -->\n"
+        "<!-- agentic-os:agent-intake -->\n"
+        "- [ ] some task *(from system.vera, 2026-07-23)*\n"
+        "<!-- /human-locked -->\n"
+    )
+    stripped, blocks = iris_plan.extract_locked(md)
+    # This is the assertion a round-trip-only check would miss: a block must
+    # actually be found, not silently zero (Critical #1/#2's failure mode).
+    assert len(blocks) == 1, f"expected exactly 1 locked block, got {len(blocks)}"
+    block_text = blocks[0]
+    assert "agentic-os:agent-intake" in block_text
+    assert "some task *(from system.vera, 2026-07-23)*" in block_text
+    # Secondary check: round-trip is still valid, in addition to (not instead
+    # of) the block-count assertion above.
+    restored = iris_plan.restore_locked(stripped, blocks)
+    assert restored == md
+    print("test_agent_intake_block_is_actually_protected PASS")
+
 def test_call_hermes_rejects_swallowed_failure(monkeypatch):
     # Hermes reports exhausted retries as a normal exit-0 final_response
     # instead of a nonzero exit code — call_hermes must not treat that text
@@ -211,4 +236,5 @@ if __name__ == "__main__":
     test_plan_project_flags_undefined_goal()
     test_global_is_stale_gates_on_change()
     test_restore_locked_replaces_sentinel_once()
+    test_agent_intake_block_is_actually_protected()
     print("ALL PASS")

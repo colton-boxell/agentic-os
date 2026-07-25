@@ -16,30 +16,47 @@ test('insertAgentIntakeLine creates the block when absent', () => {
   const md = '## P1\n\n- [ ] existing task\n';
   const out = insertAgentIntakeLine(md, '- [ ] new proposed task');
   assert.match(out, /- \[ \] existing task/);
-  assert.match(out, /<!-- human-locked: agent-intake -->\n- \[ \] new proposed task\n<!-- \/human-locked: agent-intake -->/);
+  assert.match(out, /<!-- human-locked -->\n<!-- agentic-os:agent-intake -->\n- \[ \] new proposed task\n<!-- \/human-locked -->/);
 });
 
 test('insertAgentIntakeLine appends into an existing block, preserving other lines', () => {
   const md = [
     '## P1',
     '',
-    '<!-- human-locked: agent-intake -->',
+    '<!-- human-locked -->',
+    '<!-- agentic-os:agent-intake -->',
     '- [ ] first proposed task',
-    '<!-- /human-locked: agent-intake -->',
+    '<!-- /human-locked -->',
     '',
   ].join('\n');
   const out = insertAgentIntakeLine(md, '- [ ] second proposed task');
   assert.match(out, /- \[ \] first proposed task/);
   assert.match(out, /- \[ \] second proposed task/);
   // second line lands before the closing sentinel
-  const closeIdx = out.indexOf('<!-- /human-locked: agent-intake -->');
+  const closeIdx = out.indexOf('<!-- /human-locked -->');
   const secondIdx = out.indexOf('- [ ] second proposed task');
   assert.ok(secondIdx < closeIdx);
 });
 
 test('insertAgentIntakeLine throws if the block is missing its closing sentinel', () => {
-  const md = '<!-- human-locked: agent-intake -->\n- [ ] orphaned\n';
+  const md = '<!-- human-locked -->\n<!-- agentic-os:agent-intake -->\n- [ ] orphaned\n';
   assert.throws(() => insertAgentIntakeLine(md, '- [ ] x'));
+});
+
+test('insertAgentIntakeLine ignores an unrelated human-locked block and creates its own', () => {
+  const md = [
+    '<!-- human-locked -->',
+    '- [ ] a human wrote this by hand',
+    '<!-- /human-locked -->',
+    '',
+  ].join('\n');
+  const out = insertAgentIntakeLine(md, '- [ ] agent proposed task');
+  // Original human block untouched
+  assert.match(out, /- \[ \] a human wrote this by hand/);
+  // A second, distinct locked block was created for the agent-intake marker
+  const blockCount = (out.match(/<!-- human-locked -->/g) || []).length;
+  assert.equal(blockCount, 2);
+  assert.match(out, /<!-- agentic-os:agent-intake -->\n- \[ \] agent proposed task/);
 });
 
 // ── listProposals ────────────────────────────────────────────────────────────
@@ -122,8 +139,49 @@ test('decideProposal approve writes the intake block and moves the file', async 
   assert.equal(result.from, 'system.vera');
   const todo = await fsp.readFile(path.join(osRoot, 'workspace', 'contracting', 'TODO.md'), 'utf8');
   assert.match(todo, /- \[ \] Approve me \*\(from system\.vera, 2026-07-23\)\*/);
-  assert.match(todo, /<!-- human-locked: agent-intake -->/);
+  assert.match(todo, /<!-- human-locked -->/);
+  assert.match(todo, /<!-- agentic-os:agent-intake -->/);
   assert.deepEqual(await fsp.readdir(processed), ['app1.json']);
+});
+
+test('decideProposal approving two proposals for the same project appends into one shared block', async () => {
+  const { osRoot, inbox, processed } = await makeTmpBusAndProject();
+  await writeInboxMsg(inbox, {
+    id: 'app2a', from: 'system.vera', to: 'board', subject: 'First task', body: '',
+    thread: null, type: 'task_proposal', project: 'contracting', ts: '2026-07-23T10:00:00-06:00',
+  });
+  await decideProposal(osRoot, inbox, processed, 'app2a', 'approve');
+  await writeInboxMsg(inbox, {
+    id: 'app2b', from: 'system.vera', to: 'board', subject: 'Second task', body: '',
+    thread: null, type: 'task_proposal', project: 'contracting', ts: '2026-07-23T10:00:01-06:00',
+  });
+  await decideProposal(osRoot, inbox, processed, 'app2b', 'approve');
+  const todo = await fsp.readFile(path.join(osRoot, 'workspace', 'contracting', 'TODO.md'), 'utf8');
+  assert.match(todo, /First task/);
+  assert.match(todo, /Second task/);
+  const openCount = (todo.match(/<!-- human-locked -->/g) || []).length;
+  const closeCount = (todo.match(/<!-- \/human-locked -->/g) || []).length;
+  assert.equal(openCount, 1, 'expected exactly one shared locked block');
+  assert.equal(closeCount, 1);
+});
+
+test('decideProposal approving a duplicate subject twice is caught by the dedup guard', async () => {
+  const { osRoot, inbox, processed } = await makeTmpBusAndProject();
+  await writeInboxMsg(inbox, {
+    id: 'dup2a', from: 'system.vera', to: 'board', subject: 'Duplicate task', body: '',
+    thread: null, type: 'task_proposal', project: 'contracting', ts: '2026-07-23T10:00:00-06:00',
+  });
+  const first = await decideProposal(osRoot, inbox, processed, 'dup2a', 'approve');
+  assert.equal(first.written, true);
+  await writeInboxMsg(inbox, {
+    id: 'dup2b', from: 'system.vera', to: 'board', subject: 'Duplicate task', body: '',
+    thread: null, type: 'task_proposal', project: 'contracting', ts: '2026-07-23T10:05:00-06:00',
+  });
+  const second = await decideProposal(osRoot, inbox, processed, 'dup2b', 'approve');
+  assert.equal(second.written, false);
+  const todo = await fsp.readFile(path.join(osRoot, 'workspace', 'contracting', 'TODO.md'), 'utf8');
+  const occurrences = (todo.match(/Duplicate task/g) || []).length;
+  assert.equal(occurrences, 1, 'expected the duplicate task line to appear exactly once');
 });
 
 test('decideProposal approve skips the write but still processes when the task already exists', async () => {

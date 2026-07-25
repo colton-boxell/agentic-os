@@ -2,7 +2,8 @@
  * proposals.mjs — agent → kanban backlog proposal pipeline.
  * Scans system/bus/board/inbox/ for type=task_proposal messages and,
  * on approval, writes the task into the target project's TODO.md inside
- * a <!-- human-locked: agent-intake --> block (Iris-safe sentinel).
+ * a <!-- human-locked --> block (Iris-safe sentinel) tagged with an inner
+ * marker comment.
  *
  * Exports:
  *   listProposals(boardInboxDir)                                → Promise<Proposal[]>
@@ -15,23 +16,35 @@ import fsp  from 'node:fs/promises';
 import path from 'node:path';
 import { parseTodoMarkdown, taskKey, atomicWrite, resolveTodoPath } from './kanban.mjs';
 
-const AGENT_INTAKE_OPEN  = '<!-- human-locked: agent-intake -->';
-const AGENT_INTAKE_CLOSE = '<!-- /human-locked: agent-intake -->';
+// Iris's LOCKED_RE (system/scripts/iris_plan.py) only tolerates whitespace
+// between "human-locked" and "-->" — a label on the delimiter itself (the
+// old `<!-- human-locked: agent-intake -->` form) breaks the match entirely
+// and leaves the block unprotected. So the label lives as its own inner
+// marker comment, first line inside a bare `<!-- human-locked -->` block,
+// used only to find "this feature's" block among any others in the file.
+const AGENT_INTAKE_OPEN   = '<!-- human-locked -->';
+const AGENT_INTAKE_CLOSE  = '<!-- /human-locked -->';
+const AGENT_INTAKE_MARKER = '<!-- agentic-os:agent-intake -->';
 
 // ── insertAgentIntakeLine ─────────────────────────────────────────────────────
 
 /**
  * Insert `line` into the agent-intake locked block, creating the block at
- * end-of-file if it doesn't exist yet. Pure string transform — no I/O.
+ * end-of-file if it doesn't exist yet. Locates "its" block by searching for
+ * AGENT_INTAKE_MARKER first, then the nearest open/close sentinels around
+ * it — so an unrelated bare <!-- human-locked --> block a human added by
+ * hand is never mistaken for the agent-intake block. Pure string transform
+ * — no I/O.
  */
 export function insertAgentIntakeLine(markdown, line) {
-  const openIdx = markdown.indexOf(AGENT_INTAKE_OPEN);
-  if (openIdx === -1) {
+  const markerIdx = markdown.indexOf(AGENT_INTAKE_MARKER);
+  if (markerIdx === -1) {
     const base = markdown.replace(/\n*$/, '');
-    return `${base}\n\n${AGENT_INTAKE_OPEN}\n${line}\n${AGENT_INTAKE_CLOSE}\n`;
+    return `${base}\n\n${AGENT_INTAKE_OPEN}\n${AGENT_INTAKE_MARKER}\n${line}\n${AGENT_INTAKE_CLOSE}\n`;
   }
-  const closeIdx = markdown.indexOf(AGENT_INTAKE_CLOSE, openIdx);
-  if (closeIdx === -1) {
+  const openIdx = markdown.lastIndexOf(AGENT_INTAKE_OPEN, markerIdx);
+  const closeIdx = markdown.indexOf(AGENT_INTAKE_CLOSE, markerIdx);
+  if (openIdx === -1 || closeIdx === -1) {
     throw new Error('agent-intake block is missing its closing sentinel');
   }
   return markdown.slice(0, closeIdx) + `${line}\n` + markdown.slice(closeIdx);
