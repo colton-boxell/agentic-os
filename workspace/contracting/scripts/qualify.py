@@ -48,7 +48,7 @@ def qualify(signals: list[dict], existing_leads: list[dict], cfg: dict, now: dat
         if sc < cfg["qualify_threshold"]:
             continue
         out.append({**s, "status": "qualified", "score": sc, "contact": {},
-                    "delivered_to": None,
+                    "delivered_to": None, "notified": False,
                     "expiry": (now + timedelta(hours=cfg["expiry_hours"])).isoformat()})
     return out
 

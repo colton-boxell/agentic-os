@@ -36,11 +36,15 @@ if [[ "${DRY_RUN:-0}" == "1" ]]; then
 elif telegram_send "$(cat "$DIGEST_PATH")"; then
   _log INFO "digest sent to Telegram"
 else
-  FALLBACK="${OS_ROOT}/system/bus/board/inbox/$(date +%Y%m%dT%H%M%S)-contracting-digest.json"
-  python3 - "$DIGEST_PATH" "$FALLBACK" <<'PYEOF'
+  REQ_ID="ctr-digest-$(date +%s)"
+  # board_gateway.sh's verdict writer resolves the requester by globbing
+  # inbox/processed for a filename ending in "-${req_id}.json" — the filename
+  # must carry the same id as the message body, or verdicts route to "unknown".
+  FALLBACK="${OS_ROOT}/system/bus/board/inbox/$(date +%Y%m%dT%H%M%S)-${REQ_ID}.json"
+  python3 - "$DIGEST_PATH" "$FALLBACK" "$REQ_ID" <<'PYEOF'
 import json, sys, datetime, pathlib
-p, out = sys.argv[1], sys.argv[2]
-msg = {"id": f"ctr-digest-{datetime.datetime.now():%s}", "from": "contracting.dispatcher",
+p, out, req_id = sys.argv[1], sys.argv[2], sys.argv[3]
+msg = {"id": req_id, "from": "contracting.dispatcher",
        "to": "board", "subject": "Contracting approval digest (Telegram send FAILED)",
        "body": pathlib.Path(p).read_text(), "thread": None, "type": "request",
        "ts": datetime.datetime.now().astimezone().isoformat()}

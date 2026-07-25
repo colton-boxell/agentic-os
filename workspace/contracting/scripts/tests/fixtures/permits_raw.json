@@ -1,6 +1,6 @@
 === https://data.edmonton.ca/resource/24uj-dj8v.json?fixture=1 ===
 ```json
-[{"issue_date":"2026-07-22T00:00:00.000","job_category":"Home Improvement","job_description":"To install a Renewable Energy Device (28 solar panels in a ground-mount array).","address":"1815 - 41 AVENUE SW","neighbourhood":"EDMONTON SOUTH EAST"}
-,{"issue_date":"2026-06-01T00:00:00.000","job_category":"Home Improvement","job_description":"To install an EV Charger (Level 2 Wall Connector) in an attached garage.","address":"580 - HODGSON ROAD NW","neighbourhood":"HODGSON"}
-,{"issue_date":"2025-01-01T00:00:00.000","job_category":"Home Improvement","job_description":"To install a hot tub on an existing deck.","address":"510 - GEISSINGER LOOP NW","neighbourhood":"GLASTONBURY"}]
+[{"row_id":"1-100001","issue_date":"2026-07-22T00:00:00.000","job_category":"Home Improvement","job_description":"To install a Renewable Energy Device (28 solar panels in a ground-mount array).","address":"1815 - 41 AVENUE SW","neighbourhood":"EDMONTON SOUTH EAST"}
+,{"row_id":"1-100002","issue_date":"2026-06-01T00:00:00.000","job_category":"Home Improvement","job_description":"To install an EV Charger (Level 2 Wall Connector) in an attached garage.","address":"580 - HODGSON ROAD NW","neighbourhood":"HODGSON"}
+,{"row_id":"1-100003","issue_date":"2025-01-01T00:00:00.000","job_category":"Home Improvement","job_description":"To install a hot tub on an existing deck.","address":"510 - GEISSINGER LOOP NW","neighbourhood":"GLASTONBURY"}]
 ```

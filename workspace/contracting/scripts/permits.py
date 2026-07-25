@@ -32,7 +32,7 @@ def build_query_url(cfg: dict, now: datetime) -> str:
     )
     where = f"issue_date > '{since}' AND ({keyword_clauses})"
     params = {
-        "$select": "issue_date,job_category,job_description,address,neighbourhood",
+        "$select": "row_id,issue_date,job_category,job_description,address,neighbourhood",
         "$where": where,
         "$order": "issue_date DESC",
         "$limit": str(cfg["limit"]),
@@ -86,6 +86,10 @@ def _sid(record: dict) -> str:
 
 
 def permits_to_signals(text: str, niche: str, source_url: str, now: datetime) -> list[dict]:
+    # Colton needs a link he can personally verify each lead against — the
+    # batch query URL returns up to `limit` unrelated permits, not the one
+    # named in the lead. row_id scopes the API to that exact record.
+    base_url = source_url.split("?", 1)[0]
     out = []
     for r in _parse_records(text):
         desc = (r.get("job_description") or "").strip()
@@ -94,10 +98,12 @@ def permits_to_signals(text: str, niche: str, source_url: str, now: datetime) ->
             continue
         category = r.get("job_category") or "Building Permit"
         summary = f"Permit filed ({category}): {desc} — {address}"
+        row_id = (r.get("row_id") or "").strip()
+        record_source = f"{base_url}?row_id={row_id}" if row_id else source_url
         out.append({
             "id": _sid(r),
             "niche": niche,
-            "source": source_url,
+            "source": record_source,
             "job_summary": summary,
             "location_area": r.get("neighbourhood") or "unknown",
             "urgency": _urgency(r.get("issue_date", ""), now),

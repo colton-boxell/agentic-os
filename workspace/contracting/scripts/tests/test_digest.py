@@ -25,6 +25,11 @@ def test_digest_skips_non_qualified():
     text = render_digest([_lead(status="expired")], [], NOW)
     assert "Mill Woods" not in text
 
+def test_digest_skips_already_notified():
+    # unexpired lead already shown in a prior digest must not resurface
+    text = render_digest([{**_lead(), "notified": True}], [], NOW)
+    assert "Mill Woods" not in text
+
 def test_signal_drought_warning(tmp_path):
     from digest import signal_drought_warning
     # three empty daily files -> warning

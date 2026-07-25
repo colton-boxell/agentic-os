@@ -15,7 +15,10 @@ from pathlib import Path
 def render_digest(leads: list[dict], pending_outreach: list[Path], now: datetime,
                   warnings: list[str] = ()) -> str:
     lines = [f"CONTRACTING DIGEST — {now:%a %b %d, %H:%M}"]
-    qualified = [l for l in leads if l.get("status") == "qualified"]
+    # Only leads not already surfaced in a prior digest: qualify.py's expiry
+    # window spans multiple daily runs, so an unexpired lead from yesterday's
+    # file would otherwise get re-listed as "new" today.
+    qualified = [l for l in leads if l.get("status") == "qualified" and not l.get("notified")]
     if qualified:
         lines.append(f"\nNew qualified leads ({len(qualified)}):")
         for i, l in enumerate(qualified, 1):
@@ -51,15 +54,24 @@ if __name__ == "__main__":
     ap.add_argument("--out-dir", required=True)
     args = ap.parse_args()
     now = datetime.now().astimezone()
-    leads = []
-    for f in sorted(glob.glob(f"{args.leads_dir}/leads_*.json"))[-2:]:  # today + yesterday
-        leads.extend(json.loads(Path(f).read_text()))
+    files = sorted(glob.glob(f"{args.leads_dir}/leads_*.json"))[-2:]  # today + yesterday
+    by_file = {f: json.loads(Path(f).read_text()) for f in files}
+    leads = [l for ls in by_file.values() for l in ls]
     pending = sorted(Path(args.pending_dir).glob("*.md"))
     warn = signal_drought_warning(Path(args.signals_dir), now)
     text = render_digest(leads, pending, now, warnings=[warn] if warn else [])
     if not text:
         print("EMPTY")
         raise SystemExit(0)
+    shown = {l["id"] for l in leads if l.get("status") == "qualified" and not l.get("notified")}
+    for f, ls in by_file.items():
+        changed = False
+        for l in ls:
+            if l.get("id") in shown:
+                l["notified"] = True
+                changed = True
+        if changed:
+            Path(f).write_text(json.dumps(ls, indent=2))
     out = Path(args.out_dir) / f"digest_{now:%Y-%m-%d}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text)

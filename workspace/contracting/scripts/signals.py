@@ -26,8 +26,11 @@ def _valid_url(u) -> bool:
     return isinstance(u, str) and bool(URL_RE.match(u.strip()))
 
 
-def _sid(url: str, summary: str) -> str:
-    return hashlib.sha1(f"{url}|{summary}".encode()).hexdigest()[:12]
+def _sid(url: str) -> str:
+    # URL alone, not summary: Hermes rewords the same post's summary on every
+    # re-scrape, so hashing summary text minted a fresh id for the same
+    # underlying post each day and let it re-qualify as a "new" lead forever.
+    return hashlib.sha1(url.encode()).hexdigest()[:12]
 
 
 def normalize_signals(raw_text: str, niche: str, now: datetime) -> list[dict]:
@@ -45,7 +48,7 @@ def normalize_signals(raw_text: str, niche: str, now: datetime) -> list[dict]:
             continue
         summary = EMAIL_RE.sub("", PHONE_RE.sub("", rec["summary"])).strip()
         out.append({
-            "id": _sid(rec["url"], summary),
+            "id": _sid(rec["url"]),
             "niche": niche,
             "source": rec["url"],
             "job_summary": summary,

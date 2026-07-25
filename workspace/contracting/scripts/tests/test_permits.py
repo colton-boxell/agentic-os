@@ -16,10 +16,24 @@ def test_fixture_parses_and_normalizes():
     out = permits_to_signals(raw, "ev_chargers", SRC, NOW)
     assert len(out) == 3
     assert all(s["niche"] == "ev_chargers" for s in out)
-    assert all(s["source"] == SRC for s in out)
     assert all(len(s["id"]) == 12 for s in out)
     ev = next(s for s in out if "EV Charger" in s["job_summary"])
     assert ev["location_area"] == "HODGSON"
+
+
+def test_source_links_to_the_specific_row():
+    # A shared batch query URL returns every permit in the scan, not the one
+    # named in the lead — source must be scoped to that record's row_id.
+    raw = (FIX / "permits_raw.json").read_text()
+    out = permits_to_signals(raw, "ev_chargers", SRC, NOW)
+    ev = next(s for s in out if "EV Charger" in s["job_summary"])
+    assert ev["source"] == "https://data.edmonton.ca/resource/24uj-dj8v.json?row_id=1-100002"
+
+
+def test_source_falls_back_to_batch_url_without_row_id():
+    raw = '=== u ===\n```json\n[{"issue_date":"2026-07-20T00:00:00.000","job_category":"Home Improvement","job_description":"To install an EV Charger.","address":"1 MAIN ST NW","neighbourhood":"DOWNTOWN"}]\n```'
+    out = permits_to_signals(raw, "ev_chargers", SRC, NOW)
+    assert out[0]["source"] == SRC
 
 
 def test_urgency_buckets_by_permit_age():
