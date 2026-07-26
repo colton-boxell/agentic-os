@@ -1,0 +1,103 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Agentic OS Starter Kit — cover</title>
+<style>
+/* Brand colors copied from workspace/research_synthesis/tools/template/style.css
+   (that file is the source of truth — locked 2026-06-14). Terminal layout is
+   this product's own thing; no "AI + Society Series" marker here, that's the
+   paper series' mark, not the kit's. */
+@font-face {
+  font-family: "Source Serif 4";
+  font-weight: bold;
+  font-style: normal;
+  src: url("../../research_synthesis/tools/template/fonts/SourceSerif4-Bold.ttf") format("truetype");
+}
+
+:root {
+  --tarrytown-green: #415752;
+  --swiss-coffee: #EEECE1;
+  --oak: #D0A67D;
+  --brass: #B5A642;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 1400px;
+  height: 1400px;
+  background: var(--tarrytown-green);
+  font-family: "Source Serif 4", Georgia, serif;
+}
+
+.frame {
+  width: 1400px;
+  height: 1400px;
+  display: flex;
+  flex-direction: column;
+  padding: 90px 100px;
+}
+
+.terminal {
+  background: var(--swiss-coffee);
+  border-radius: 10px;
+  padding: 40px 50px;
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: 26px;
+  line-height: 1.9;
+  color: var(--tarrytown-green);
+}
+
+.terminal .prompt { color: var(--brass); }
+.terminal .ok { color: var(--oak); font-weight: bold; }
+
+.oak-bar {
+  width: 100%;
+  height: 8px;
+  background: var(--oak);
+  margin: 60px 0;
+  flex-shrink: 0;
+}
+
+.title-block {
+  margin-top: auto;
+}
+
+.title {
+  font-size: 84px;
+  font-weight: bold;
+  color: var(--swiss-coffee);
+  text-transform: uppercase;
+  line-height: 1.05;
+  margin: 0 0 20px 0;
+}
+
+.footer {
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: 30px;
+  color: var(--oak);
+  letter-spacing: 0.02em;
+}
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="terminal">
+    <div><span class="prompt">$</span> agentic-os run</div>
+    <div>&nbsp;&#9656; vera&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ok">scheduled</span></div>
+    <div>&nbsp;&#9656; bus&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ok">ok</span></div>
+    <div>&nbsp;&#9656; guardrails&nbsp;<span class="ok">enforced</span></div>
+  </div>
+
+  <div class="oak-bar"></div>
+
+  <div class="title-block">
+    <div class="title">Agentic OS<br>Starter Kit</div>
+    <div class="footer">$79 &middot; MIT &middot; self-hosted</div>
+  </div>
+</div>
+</body>
+</html>
