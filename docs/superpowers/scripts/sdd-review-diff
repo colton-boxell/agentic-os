@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# sdd-review-diff — generate an SDD task-review diff package, always
+# re-deriving the commit's TRUE parent from git instead of a remembered base.
+#
+# Why this exists: this repo's SDD work commits directly to `master`, a
+# shared branch other concurrent agents commit to in the same checked-out
+# tree. Their unrelated commits routinely land as the DIRECT PARENT of your
+# own next commit — not just somewhere in a long range. Diffing from a
+# previously-recorded "base" silently includes their changes in your review
+# package. This script always resolves `git log --pretty='%P' -1 <head>` at
+# call time, so it's correct even if unrelated commits landed since your last
+# check. See memory: project_shared_branch_concurrent_commits,
+# feedback_sdd_final_review_empirical_contracts.
+#
+# Limitation: uses first-parent only (correct for this repo's linear,
+# no-merge-commit history). Does not handle the rarer case where ONE path
+# in a multi-path review needs a different base (e.g. a file another agent
+# git-tracked for the first time mid-session) — do that diff by hand.
+#
+# Usage: sdd-review-diff <head-sha> [outfile]
+# Default outfile: <repo-root>/.superpowers/sdd/review-<base7>..<head7>.diff
+set -euo pipefail
+
+if [ $# -lt 1 ] || [ $# -gt 2 ]; then
+  echo "usage: sdd-review-diff <head-sha> [outfile]" >&2
+  exit 2
+fi
+
+head=$1
+git rev-parse --verify --quiet "$head" >/dev/null || { echo "bad commit: $head" >&2; exit 2; }
+
+base=$(git log --pretty='%P' -1 "$head" | awk '{print $1}')
+[ -n "$base" ] || { echo "commit $head has no parent (root commit?)" >&2; exit 2; }
+
+if [ $# -eq 2 ]; then
+  out=$2
+else
+  root=$(git rev-parse --show-toplevel)
+  dir="$root/.superpowers/sdd"
+  mkdir -p "$dir"
+  out="$dir/review-$(git rev-parse --short "$base")..$(git rev-parse --short "$head").diff"
+fi
+
+{
+  echo "# Review package: ${base}..${head}"
+  echo "# (parent auto-resolved from git at generation time, not assumed)"
+  echo
+  echo "## Commits"
+  git log --oneline "${base}..${head}"
+  echo
+  echo "## Files changed"
+  git diff --stat "${base}..${head}"
+  echo
+  echo "## Diff"
+  git diff -U10 "${base}..${head}"
+} > "$out"
+
+commits=$(git rev-list --count "${base}..${head}")
+echo "wrote ${out}: base=$(git rev-parse --short "$base") (auto), ${commits} commit(s), $(wc -c < "$out" | tr -d ' ') bytes"
