@@ -21,23 +21,20 @@ Ship a deployable Agentic OS Starter Kit on cto.new at $79 CAD. The kit packages
 
 ## NEXT ACTIONS (ordered path to end-to-end autonomy)
 
-1. Create `workspace/cto_new/kit/` scaffold with orchestrator, bus, guardrails, gen_org, sync_workspace, board_gateway, example agent
-2. Add `hermes_lite.py` (≤60 lines, OpenRouter direct) to kit as inference layer for example agent
-3. Write `kit/README.md` (setup <10 steps), `kit/ARCHITECTURE.md` (agent model), `kit/CONTRIBUTING.md` (SOUL.md + guardrails)
-4. Verify kit runs end-to-end on clean Python 3.10 env
-5. Create `workspace/cto_new/agent.py` as executable agent script; register agent `cto_new` in Agentic OS
-6. Write `workspace/cto_new/cto_new.SOUL.md` (agent soul)
-4. Configure agent output directory and schedule (or mark intentionally null)
-5. Run agent once; verify clean log output and fresh output artifact
-6. Create `copy/listing_draft.md` and `copy/linkedin_post.md`; route to Board for approval (human action)
-7. Publish listing on cto.new and LinkedIn post (human action)
-8. Log first sale to `data/finance/stream_ledger.csv` (stream: cto_new)
+1. [x] Create `workspace/cto_new/kit/` scaffold with orchestrator, bus, guardrails, gen_org, sync_workspace, board_gateway, example agent
+2. [x] Add `hermes_lite.py` (OpenRouter direct) to kit as inference layer for example agent
+3. [x] Write `kit/README.md` (setup in 10 steps), `kit/ARCHITECTURE.md` (agent model), `kit/CONTRIBUTING.md` (SOUL.md + guardrails)
+4. [x] Verify kit runs end-to-end on clean Python 3.10+ env (2026-07-26) — found and fixed a real bug: `sync_workspace.py` crashed with `NameError: Path` when `OS_ROOT` was unset (missing `from pathlib import Path`); same bug fixed in the production copy too. Also documented the 5-minute `bus_routing` throttle in README step 9 so buyers don't mistake a throttled no-op for a broken install. Full README walkthrough (steps 1–10) now passes clean, including the missing-`OPENROUTER_API_KEY` path failing gracefully as advertised.
+5. [x] Create `copy/listing_draft.md` and `copy/linkedin_post.md`
+6. [x] Package kit as `workspace/cto_new/dist/agentic-os-starter-kit.zip` (72K, zip-integrity verified) — ready to upload to Payhip
+7. [ ] **Board/human approval to publish** — every prior approval request (cto-new-listing-001, cto-new-linkedin-001) timed out and was auto-denied by the reply-loop bug (fixed 2026-07-24, see `memory/reference_bus_reply_loop.md`); neither the listing nor the LinkedIn post has ever actually been reviewed and approved by a human. Needs a real yes/no before publishing.
+8. [ ] Publish listing on cto.new/Payhip and LinkedIn post (human action — no Payhip credentials or browser tool available to this agent)
+9. [ ] Log first sale to `data/finance/stream_ledger.csv` (stream: cto_new)
 
 ---
 
 ## BLOCKERS
 
-- No agent script, no schedule, no output dir, no SOUL.md — agent cannot run autonomously
-- Kit directory `workspace/cto_new/kit/` does not exist per audit (no output_dir, no output_fresh)
-- `copy/` directory and listing assets not yet created (human-action items)
+- Publishing requires an actual human decision on the listing copy/price (§1 policy: no external publish without Board/human approval) — nothing has cleared this gate yet, all prior attempts were bugged auto-denials, not real reviews.
+- No Payhip API/browser access available to this agent — the zip and copy are staged in `dist/` and `copy/` for the human to upload directly.
 - First sale not yet logged (revenue gate)
