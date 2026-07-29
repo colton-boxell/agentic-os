@@ -50,6 +50,11 @@
       "description": "Target kanban board id for type=task_proposal (a workspace/<project> dirname, or omitted/ignored on other message types)",
       "minLength": 1
     },
+    "run_id": {
+      "type": "string",
+      "description": "Optional tool-call correlation id (AOS_RUN_ID) of the agent run that sent this message",
+      "minLength": 1
+    },
     "action": {
       "type": "object",
       "description": "Optional: present only on type=request messages that require an external action gate. Absent on all other message types.",

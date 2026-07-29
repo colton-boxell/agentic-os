@@ -61,6 +61,9 @@ def _log(action: str, outcome: str, detail: str = "") -> None:
     line = f"{ts}\tagent=bus\taction={action}\toutcome={outcome}"
     if detail:
         line += f"\tdetail={detail}"
+    run_id = os.environ.get("AOS_RUN_ID", "")
+    if run_id:
+        line += f"\trun_id={run_id}"
     with _LOG_PATH.open("a") as f:
         f.write(line + "\n")
 

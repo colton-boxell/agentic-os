@@ -1056,6 +1056,43 @@ class TestActionField(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
+# run_id threading (Task 2)
+# ---------------------------------------------------------------------------
+
+def test_log_line_includes_run_id_from_env(tmp_path, monkeypatch):
+    """bus.py._log appends run_id=<AOS_RUN_ID> when the env var is set."""
+    monkeypatch.setenv("OS_ROOT", str(tmp_path))
+    monkeypatch.setenv("AOS_RUN_ID", "test-run-abc123")
+    import importlib
+    import bus
+    importlib.reload(bus)
+    bus._reload_paths()
+
+    bus._log("send", "ok", "id=msg1 from=a to=b")
+
+    log_path = tmp_path / "system" / "logs" / "bus.log"
+    line = log_path.read_text().strip()
+    assert "run_id=test-run-abc123" in line
+    assert line.endswith("run_id=test-run-abc123")
+
+
+def test_log_line_omits_run_id_when_env_unset(tmp_path, monkeypatch):
+    """No AOS_RUN_ID set -> no run_id field at all (no bare 'run_id=' either)."""
+    monkeypatch.setenv("OS_ROOT", str(tmp_path))
+    monkeypatch.delenv("AOS_RUN_ID", raising=False)
+    import importlib
+    import bus
+    importlib.reload(bus)
+    bus._reload_paths()
+
+    bus._log("send", "ok", "id=msg1")
+
+    log_path = tmp_path / "system" / "logs" / "bus.log"
+    line = log_path.read_text().strip()
+    assert "run_id=" not in line
+
+
+# ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
 
