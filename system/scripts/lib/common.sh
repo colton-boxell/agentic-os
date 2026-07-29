@@ -7,6 +7,59 @@ OS_ROOT="${OS_ROOT:-/opt/data/agentic-os-root}"
 WORKSPACE="${WORKSPACE:-$OS_ROOT/workspace}"
 export OS_ROOT WORKSPACE
 
+# ── Tool-call event stream (run id + emit_event) ────────────────────────────
+# Every sourcing script gets a run id (Vera pre-sets AOS_RUN_ID/AOS_AGENT_ID via
+# Popen env for launched agents; cron-launched scripts self-mint here) and an
+# emit_event() helper that appends one JSON line per tool-call primitive to
+# system/logs/events.jsonl. run_start/run_end bracket the whole script via an
+# EXIT trap — scripts that set their own EXIT trap MUST chain _aos_emit_run_end
+# (see header comment below on with_lock/hermes_call_with_retry for the pattern).
+AOS_RUN_ID="${AOS_RUN_ID:-$(cat /proc/sys/kernel/random/uuid 2>/dev/null || python3 -c 'import uuid; print(uuid.uuid4())')}"
+AOS_AGENT_ID="${AOS_AGENT_ID:-$(basename "${0%.sh}")}"
+export AOS_RUN_ID AOS_AGENT_ID
+
+_AOS_EVENTS_LOG="${OS_ROOT}/system/logs/events.jsonl"
+_AOS_SEQ=0
+
+# emit_event <op> <outcome> [detail]
+#   op:      run_start | run_end | fetch | infer | emit | write | exec
+#   outcome: ok | error | skip
+#   detail:  free-form "key=value key2=value2" string (optional)
+emit_event() {
+  local op="$1" outcome="$2" detail="${3:-}"
+  _AOS_SEQ=$((_AOS_SEQ + 1))
+  mkdir -p "$(dirname "$_AOS_EVENTS_LOG")"
+  AOS_RUN_ID="$AOS_RUN_ID" AOS_AGENT_ID="$AOS_AGENT_ID" AOS_OP="$op" \
+    AOS_OUTCOME="$outcome" AOS_DETAIL="$detail" AOS_SEQ="$_AOS_SEQ" \
+    python3 -c '
+import json, os, sys
+from datetime import datetime
+from zoneinfo import ZoneInfo
+sys.stdout.write(json.dumps({
+    "ts": datetime.now(ZoneInfo("America/Edmonton")).isoformat(),
+    "run_id": os.environ["AOS_RUN_ID"],
+    "agent": os.environ["AOS_AGENT_ID"],
+    "op": os.environ["AOS_OP"],
+    "outcome": os.environ["AOS_OUTCOME"],
+    "detail": os.environ.get("AOS_DETAIL", ""),
+    "seq": int(os.environ["AOS_SEQ"]),
+}) + "\n")
+' >> "$_AOS_EVENTS_LOG" 2>/dev/null
+  # ponytail: python3 fork per event is fine at agent-script call volumes (a
+  # few dozen events/run); switch to a persistent writer if that ever changes.
+}
+
+# _aos_emit_run_end <exit_code> — called by the EXIT trap below. Scripts that
+# register their own EXIT trap must chain this explicitly:
+#   trap '_aos_emit_run_end $?; <your cleanup>' EXIT
+_aos_emit_run_end() {
+  local rc="${1:-0}"
+  emit_event run_end "$([[ "$rc" == "0" ]] && echo ok || echo error)" "exit_code=$rc"
+}
+
+emit_event run_start ok
+trap '_aos_emit_run_end $?' EXIT
+
 # load_env [file] — export every var in an env file (default /opt/data/.env)
 load_env() {
   local file="${1:-/opt/data/.env}"
