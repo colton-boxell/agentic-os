@@ -2,7 +2,7 @@
 """Vera — Agentic OS Orchestrator. Stateless sense→decide→act loop."""
 
 from __future__ import annotations
-import json, os, shlex, subprocess, sys, tempfile, time, logging, yaml
+import json, os, shlex, subprocess, sys, tempfile, time, logging, uuid, yaml
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -536,7 +536,8 @@ def act(actions: list[Action], state: SystemState, os_root: str) -> None:
         elif action.action_type == "trigger_script":
             script = action.params["script"]
             agent_id = action.params.get("agent", "unknown")
-            log.info(f"{LOG_TAG} Triggering {agent_id} via {script}")
+            run_id = str(uuid.uuid4())
+            log.info(f"{LOG_TAG} Triggering {agent_id} via {script} (run_id={run_id})")
             argv = shlex.split(script)
             if not os.path.isabs(argv[0]):
                 # rules.yaml/PROJECT.yaml paths may be OS_ROOT-relative
@@ -544,11 +545,17 @@ def act(actions: list[Action], state: SystemState, os_root: str) -> None:
             try:
                 proc = subprocess.Popen(
                     argv,
-                    env={**os.environ, "HERMES_HOME": "/opt/data", "OS_ROOT": os_root},
+                    env={
+                        **os.environ,
+                        "HERMES_HOME": "/opt/data",
+                        "OS_ROOT": os_root,
+                        "AOS_RUN_ID": run_id,
+                        "AOS_AGENT_ID": agent_id,
+                    },
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                 )
-                log.info(f"{LOG_TAG} {agent_id} launched in background (pid={proc.pid})")
+                log.info(f"{LOG_TAG} {agent_id} launched in background (pid={proc.pid}, run_id={run_id})")
             except OSError as e:
                 log.error(f"{LOG_TAG} trigger_script {agent_id} failed: {e}")
                 continue
