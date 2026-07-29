@@ -217,7 +217,7 @@ def read_message(msg_path: Path) -> dict:
         return None
 
 
-def send_reply(originator_id: str, request_msg: dict, response_body: str):
+def send_reply(originator_id: str, request_msg: dict, response_body: str, run_id: str = ""):
     """Send a reply back to the originating agent."""
     reply = {
         "id": f"re-{request_msg['id']}-{int(time.time())}",
@@ -229,13 +229,15 @@ def send_reply(originator_id: str, request_msg: dict, response_body: str):
         "type": "memo",
         "ts": datetime.now().isoformat(),
     }
+    if run_id:
+        reply["run_id"] = run_id
 
     # Write to originating agent's inbox
     agent_inbox = BUS_DIR / originator_id / "inbox"
     agent_inbox.mkdir(parents=True, exist_ok=True)
     reply_path = agent_inbox / f"{reply['id']}.json"
     reply_path.write_text(json.dumps(reply, indent=2))
-    log.info(f"Reply sent to {originator_id}: {reply['id']}")
+    log.info(f"Reply sent to {originator_id}: {reply['id']} run_id={run_id or '-'}")
 
 
 def move_to_processed(msg_path: Path):
@@ -416,7 +418,7 @@ def firecrawl_scrape(url: str) -> str:
         return crawl4ai_scrape(url)
 
 
-def deterministic_fetch(request_body: str) -> str:
+def deterministic_fetch(request_body: str, run_id: str = "", msg_id: str = "") -> str:
     """Deterministic lane: the requester pins exact queries/URLs; no LLM anywhere.
 
     Body convention (either or both sections, one item per line):
@@ -441,13 +443,25 @@ def deterministic_fetch(request_body: str) -> str:
             section.append(line)
     urls = [u for u in urls if u.startswith("https://") or u.startswith("http://")]
 
+    rid = run_id or "-"
     blocks = []
     for query in queries[:MAX_SEARCH_QUERIES]:
-        for src in firecrawl_search(query):
+        results = firecrawl_search(query)
+        n_with_content = sum(1 for src in results if src["markdown"])
+        log.info(
+            f"fetch run_id={rid} msg_id={msg_id or '-'} op=search "
+            f"outcome={'ok' if n_with_content else 'empty'} "
+            f"query={query[:80]!r} results={n_with_content}"
+        )
+        for src in results:
             if src["markdown"]:
                 blocks.append(f"=== {src['url']} ===\n{src['markdown'][:CHARS_PER_SOURCE]}")
     for url in urls[:MAX_SCRAPE_URLS]:
         markdown = firecrawl_scrape(url)
+        log.info(
+            f"fetch run_id={rid} msg_id={msg_id or '-'} op=scrape "
+            f"outcome={'ok' if markdown else 'empty'} url={url}"
+        )
         if markdown:
             blocks.append(f"=== {url} ===\n{markdown[:CHARS_PER_SCRAPE]}")
     if not blocks:
@@ -715,8 +729,9 @@ def process_message(msg_path: Path, rate_limiter: RateLimiter) -> bool:
         return True
 
     request_body = msg.get("body", "")
+    run_id = msg.get("run_id", "")
 
-    log.info(f"Processing request from {from_agent} ({msg_id}): {request_body[:80]}")
+    log.info(f"Processing request from {from_agent} ({msg_id}) run_id={run_id or '-'}: {request_body[:80]}")
 
     # External action lane — requires a SecOps verdict token (WP6)
     action = msg.get("action")
@@ -734,11 +749,11 @@ def process_message(msg_path: Path, rate_limiter: RateLimiter) -> bool:
         # Deterministic-fetch lane: requester pinned exact queries/URLs.
         # No model fallback here — a hallucinated "scrape" is worse than none.
         if FIRECRAWL_API_KEY and ("SEARCH_QUERIES:" in request_body or "SCRAPE_URLS:" in request_body):
-            result = deterministic_fetch(request_body)
+            result = deterministic_fetch(request_body, run_id=run_id, msg_id=msg_id)
             if result is None:
                 log.warning(f"Deterministic fetch got no pages for {msg_id}")
                 result = "FETCH_FAILED: no pages retrieved for the pinned queries/URLs."
-            send_reply(from_agent, msg, result)
+            send_reply(from_agent, msg, result, run_id=run_id)
             move_to_processed(msg_path)
             return True
 
@@ -759,7 +774,7 @@ def process_message(msg_path: Path, rate_limiter: RateLimiter) -> bool:
                 )
 
         if result:
-            send_reply(from_agent, msg, result)
+            send_reply(from_agent, msg, result, run_id=run_id)
         else:
             log.error(f"API call failed for {msg_id}; leaving in inbox for retry")
             return False
