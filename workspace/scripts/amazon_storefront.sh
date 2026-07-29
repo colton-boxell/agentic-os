@@ -10,6 +10,7 @@ export HERMES_HOME="/opt/data"
 OS_ROOT="${OS_ROOT:-${HERMES_HOME}/agentic-os-root}"
 WORKSPACE="${WORKSPACE:-$OS_ROOT/workspace}"
 HERMES_BIN="${HERMES_BIN:-/opt/hermes/.venv/bin/hermes}"
+source "${OS_ROOT}/system/scripts/lib/common.sh"
 PROJECT_DIR="${WORKSPACE}/amazon_storefront"
 BRAND_FILE="$PROJECT_DIR/brand/brand.md"
 STRATEGY_FILE="$PROJECT_DIR/brand/strategy.md"
@@ -21,7 +22,7 @@ LOG_TAG="[amazon_storefront]"
 TODAY=$(TZ=America/Edmonton date +%Y-%m-%d)
 WEEK=$(TZ=America/Edmonton date +%G-W%V)
 SCRATCH=$(mktemp -d)
-trap 'rm -rf "$SCRATCH"' EXIT
+trap '_aos_emit_run_end $?; rm -rf "$SCRATCH"' EXIT
 
 echo "$LOG_TAG Starting run — $TODAY (week $WEEK)"
 
@@ -32,11 +33,17 @@ mkdir -p "$DATA_DIR" "$SHORT_TERM_DIR" "$PRODUCTS_DIR" "$PROJECT_DIR/brand"
 # ── Hermes runner ─────────────────────────────────────────────────────────────
 hermes_query() {
     local mode="$1" prompt="$2"
+    local start rc out
+    start=$(date +%s)
     if [[ "$mode" == "web" ]]; then
-        HERMES_HOME=/opt/data "$HERMES_BIN" -t web -m openrouter/google/gemini-2.5-flash -z "$prompt"
+        out=$(HERMES_HOME=/opt/data "$HERMES_BIN" -t web -m openrouter/google/gemini-2.5-flash -z "$prompt") && rc=0 || rc=$?
     else
-        HERMES_HOME=/opt/data "$HERMES_BIN" -m openrouter/google/gemini-2.5-flash -z "$prompt"
+        out=$(HERMES_HOME=/opt/data "$HERMES_BIN" -m openrouter/google/gemini-2.5-flash -z "$prompt") && rc=0 || rc=$?
     fi
+    emit_event infer "$([[ $rc -eq 0 ]] && echo ok || echo error)" \
+      "mode=$mode duration_s=$(( $(date +%s) - start )) chars=${#out}"
+    printf '%s\n' "$out"
+    return "$rc"
 }
 
 # ── Slug generator ────────────────────────────────────────────────────────────
