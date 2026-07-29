@@ -158,6 +158,7 @@ print(json.dumps({
     mv "$tmp" "$dest"
     _log "verdict_written" "ok" "id=${verdict_id} req_id=${req_id} decision=${decision} recipient=${requester}"
     echo "VERDICT: ${decision} → ${requester} inbox (${dest})"
+    _notify_verdict "$req_id" "$decision" "$requester"
   else
     # Write to verdicts dir as fallback when requester is unknown
     mkdir -p "$VERDICTS_DIR"
@@ -168,6 +169,29 @@ print(json.dumps({
     mv "$tmp" "$dest"
     _log "verdict_written" "warn" "id=${verdict_id} requester=unknown dest=${dest}"
     echo "VERDICT (no known requester): written to ${dest}"
+    _notify_verdict "$req_id" "$decision" "unknown"
+  fi
+}
+
+# ---------------------------------------------------------------------------
+# Verdict notifier — confirms to Colton's Telegram that a verdict was recorded.
+# _write_verdict runs on every path (reply, timeout sweep), so this is the
+# single place a confirmation can be sent regardless of how the verdict happened.
+# ---------------------------------------------------------------------------
+
+_notify_verdict() {
+  local req_id="$1" decision="$2" requester="$3"
+  if [[ -x "$SEND_TELEGRAM" ]]; then
+    if "$SEND_TELEGRAM" "BOARD VERDICT RECORDED
+ID: ${req_id}
+Decision: ${decision}
+Notified: ${requester}"; then
+      _log "verdict_notified" "ok" "req_id=${req_id} decision=${decision}"
+    else
+      _log "verdict_notified" "error" "req_id=${req_id} send_telegram_failed"
+    fi
+  else
+    _log "verdict_notified" "error" "send_telegram_not_found=${SEND_TELEGRAM}"
   fi
 }
 
