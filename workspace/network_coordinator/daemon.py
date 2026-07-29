@@ -237,7 +237,7 @@ def send_reply(originator_id: str, request_msg: dict, response_body: str, run_id
     agent_inbox.mkdir(parents=True, exist_ok=True)
     reply_path = agent_inbox / f"{reply['id']}.json"
     reply_path.write_text(json.dumps(reply, indent=2))
-    log.info(f"Reply sent to {originator_id}: {reply['id']} run_id={run_id or '-'}")
+    log.info(f"Reply sent to {originator_id}: {reply['id']} run_id={run_id or '-'!r}")
 
 
 def move_to_processed(msg_path: Path):
@@ -449,7 +449,7 @@ def deterministic_fetch(request_body: str, run_id: str = "", msg_id: str = "") -
         results = firecrawl_search(query)
         n_with_content = sum(1 for src in results if src["markdown"])
         log.info(
-            f"fetch run_id={rid} msg_id={msg_id or '-'} op=search "
+            f"fetch run_id={rid!r} msg_id={msg_id or '-'!r} op=search "
             f"outcome={'ok' if n_with_content else 'empty'} "
             f"query={query[:80]!r} results={n_with_content}"
         )
@@ -459,7 +459,7 @@ def deterministic_fetch(request_body: str, run_id: str = "", msg_id: str = "") -
     for url in urls[:MAX_SCRAPE_URLS]:
         markdown = firecrawl_scrape(url)
         log.info(
-            f"fetch run_id={rid} msg_id={msg_id or '-'} op=scrape "
+            f"fetch run_id={rid!r} msg_id={msg_id or '-'!r} op=scrape "
             f"outcome={'ok' if markdown else 'empty'} url={url}"
         )
         if markdown:
@@ -646,7 +646,7 @@ def _execute_external_action(msg: dict, action: dict, from_agent: str, msg_id: s
         log.warning(f"SecOps enforcement denied {req_id}: {reason}")
         send_reply(from_agent, {"id": msg_id, "subject": f"External action denied"}, (
             f"SecOps enforcement denied external action for {req_id}:\n{reason}"
-        ))
+        ), run_id=msg.get("run_id", ""))
         return True  # handled (denied), not deferred
 
     # Recompute payload digest before consuming token
@@ -684,7 +684,7 @@ def _execute_external_action(msg: dict, action: dict, from_agent: str, msg_id: s
             f"External action executed for {req_id}.\n"
             f"Platform: {platform}\nClass: {action_class}\nHTTP status: {status}\n\n"
             f"Response (truncated):\n{body[:2000]}"
-        ))
+        ), run_id=msg.get("run_id", ""))
     except urllib.error.HTTPError as e:
         body = e.read(2048).decode("utf-8", errors="replace") if e.fp else ""
         _secops_log("secops_enforcement", "http_error",
@@ -692,13 +692,13 @@ def _execute_external_action(msg: dict, action: dict, from_agent: str, msg_id: s
         log.error(f"External action {req_id} HTTP error {e.code}: {body[:200]}")
         send_reply(from_agent, {"id": msg_id, "subject": "External action failed"}, (
             f"External action {req_id} failed: HTTP {e.code}\n\n{body[:1500]}"
-        ))
+        ), run_id=msg.get("run_id", ""))
     except Exception as e:
         _secops_log("secops_enforcement", "error", f"req_id={req_id} err={e}")
         log.error(f"External action {req_id} error: {e}")
         send_reply(from_agent, {"id": msg_id, "subject": "External action error"}, (
             f"External action {req_id} encountered an error: {e}"
-        ))
+        ), run_id=msg.get("run_id", ""))
 
     return True
 
@@ -731,7 +731,7 @@ def process_message(msg_path: Path, rate_limiter: RateLimiter) -> bool:
     request_body = msg.get("body", "")
     run_id = msg.get("run_id", "")
 
-    log.info(f"Processing request from {from_agent} ({msg_id}) run_id={run_id or '-'}: {request_body[:80]}")
+    log.info(f"Processing request from {from_agent} ({msg_id}) run_id={run_id or '-'!r}: {request_body[:80]}")
 
     # External action lane — requires a SecOps verdict token (WP6)
     action = msg.get("action")
