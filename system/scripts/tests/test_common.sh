@@ -74,6 +74,26 @@ assert_true "chained trap's own cleanup still ran" "$([[ -f "$TMP_ROOT/chained" 
 CHAIN_LAST=$(tail -n1 "$EVENTS")
 assert_eq "chained trap still emits run_end" "run_end" "$(read_field "$CHAIN_LAST" op)"
 
+# --- Test 4: a child subprocess that inherits AOS_RUN_ID/AOS_RUN_STARTED does
+# NOT re-emit run_start and does NOT re-own run_end — while the parent's own
+# run_end still fires correctly on the parent's exit (Finding 1 regression test).
+: > "$EVENTS"
+CHILD_MARKER="$TMP_ROOT/child_done"
+OS_ROOT="$TMP_ROOT" bash -c "
+  source '$HERE/../lib/common.sh'
+  # child subprocess inherits AOS_RUN_ID/AOS_AGENT_ID/AOS_RUN_STARTED via export
+  bash -c \"source '$HERE/../lib/common.sh'; touch '$CHILD_MARKER'\"
+"
+assert_true "child subprocess ran" "$([[ -f "$CHILD_MARKER" ]] && echo 1 || echo 0)"
+LINE_COUNT_NESTED=$(wc -l < "$EVENTS")
+assert_eq "only 2 lines total: parent run_start + parent run_end (child emits neither)" "2" "$LINE_COUNT_NESTED"
+NL1=$(sed -n '1p' "$EVENTS"); NL2=$(sed -n '2p' "$EVENTS")
+assert_eq "line 1 op=run_start (parent only)" "run_start" "$(read_field "$NL1" op)"
+assert_eq "line 2 op=run_end (parent only, child didn't re-own it)" "run_end" "$(read_field "$NL2" op)"
+NESTED_RUN_ID_1=$(read_field "$NL1" run_id)
+NESTED_RUN_ID_2=$(read_field "$NL2" run_id)
+assert_eq "run_id is the same for parent's run_start and run_end" "$NESTED_RUN_ID_1" "$NESTED_RUN_ID_2"
+
 echo "----"
 echo "pass=$pass fail=$fail"
 [[ $fail -eq 0 ]]

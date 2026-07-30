@@ -57,8 +57,20 @@ _aos_emit_run_end() {
   emit_event run_end "$([[ "$rc" == "0" ]] && echo ok || echo error)" "exit_code=$rc"
 }
 
-emit_event run_start ok
-trap '_aos_emit_run_end $?' EXIT
+# AOS_RUN_STARTED — ownership sentinel. export makes it inherited by any child
+# process that sources common.sh again (e.g. send_telegram.sh invoked as a
+# subprocess by an alert path while AOS_RUN_ID/AOS_AGENT_ID are still in the
+# env from the parent). Only the process that does NOT already have this set
+# owns run_start/run_end for the run_id — an inherited run_id in a child must
+# not re-emit run_start or re-install the run_end trap, or it will emit a
+# second nested run_start/run_end pair (with its own seq starting at 1) and,
+# worse, its run_end will prematurely close the parent's still-open run in
+# the bridge's RunTracker (keyed by run_id alone).
+if [[ -z "${AOS_RUN_STARTED:-}" ]]; then
+  export AOS_RUN_STARTED=1
+  emit_event run_start ok
+  trap '_aos_emit_run_end $?' EXIT
+fi
 
 # load_env [file] — export every var in an env file (default /opt/data/.env)
 load_env() {

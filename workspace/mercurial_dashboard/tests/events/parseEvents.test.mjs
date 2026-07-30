@@ -49,3 +49,35 @@ test('RunTracker picks the most recently started run when multiple are open for 
   const active = tracker.activeRunFor('career.priya', Date.parse('2026-07-26T10:00:06-06:00'));
   assert.equal(active, 'r2');
 });
+
+// ── Finding 2: write-attribution agent-id namespace reconciliation ──────────
+
+test('RunTracker.activeRunFor matches exact project-name self-mint (e.g. amazon_storefront)', () => {
+  const tracker = new RunTracker();
+  tracker.onEvent({ ts: '2026-07-26T10:00:00-06:00', run_id: 'r1', agent: 'amazon_storefront', op: 'run_start', outcome: 'ok', seq: 1 });
+  const active = tracker.activeRunFor('amazon_storefront', Date.parse('2026-07-26T10:00:05-06:00'));
+  assert.equal(active, 'r1');
+});
+
+test('RunTracker.activeRunFor matches a Vera-launched dotted manifest id via the agentProjectMap', () => {
+  const tracker = new RunTracker();
+  tracker.onEvent({ ts: '2026-07-26T10:00:00-06:00', run_id: 'r1', agent: 'career.priya', op: 'run_start', outcome: 'ok', seq: 1 });
+  const agentProjectMap = { 'career.priya': 'career' };
+  const active = tracker.activeRunFor('career', Date.parse('2026-07-26T10:00:05-06:00'), agentProjectMap);
+  assert.equal(active, 'r1');
+});
+
+test('RunTracker.activeRunFor matches a cron self-minted basename via the <project>_ prefix convention', () => {
+  const tracker = new RunTracker();
+  tracker.onEvent({ ts: '2026-07-26T10:00:00-06:00', run_id: 'r1', agent: 'career_market_search', op: 'run_start', outcome: 'ok', seq: 1 });
+  const active = tracker.activeRunFor('career', Date.parse('2026-07-26T10:00:05-06:00'));
+  assert.equal(active, 'r1');
+});
+
+test('RunTracker.activeRunFor returns null for a genuinely unrelated agent/project pair (never fabricate)', () => {
+  const tracker = new RunTracker();
+  tracker.onEvent({ ts: '2026-07-26T10:00:00-06:00', run_id: 'r1', agent: 'grocery_weekly_plan', op: 'run_start', outcome: 'ok', seq: 1 });
+  const agentProjectMap = { 'career.priya': 'career' };
+  const active = tracker.activeRunFor('career', Date.parse('2026-07-26T10:00:05-06:00'), agentProjectMap);
+  assert.equal(active, null);
+});

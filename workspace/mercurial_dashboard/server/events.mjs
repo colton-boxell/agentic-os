@@ -58,11 +58,25 @@ export class RunTracker {
     }
   }
 
-  // Most recently started still-open run for this agent, or null.
-  activeRunFor(agent, atMs) {
+  // Most recently started still-open run attributable to `project`, or null.
+  // A run's info.agent (raw AOS_AGENT_ID) matches `project` (a data/workspace
+  // directory name) via any of three namespaces:
+  //   - exact match (self-minted script basename == project dir, e.g. amazon_storefront)
+  //   - agentProjectMap[info.agent] === project (Vera-launched dotted manifest
+  //     id, e.g. "career.priya" -> project "career", per system/manifest.json)
+  //   - info.agent starts with `project + '_'` (cron self-minted basename
+  //     following the <project>_<description>.sh convention, e.g.
+  //     "career_market_search" -> project "career")
+  // agentProjectMap is caller-supplied (built from manifest.json) so this
+  // module stays pure/testable — it does no disk I/O of its own.
+  activeRunFor(project, atMs, agentProjectMap = {}) {
     let best = null;
     for (const [runId, info] of this._open) {
-      if (info.agent !== agent) continue;
+      const matches =
+        info.agent === project ||
+        agentProjectMap[info.agent] === project ||
+        info.agent.startsWith(`${project}_`);
+      if (!matches) continue;
       if (info.startedAtMs > atMs) continue; // started after the query time
       if (!best || info.startedAtMs > best.startedAtMs) best = { runId, startedAtMs: info.startedAtMs };
     }

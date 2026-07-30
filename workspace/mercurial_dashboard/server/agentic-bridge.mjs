@@ -264,16 +264,34 @@ async function emitBusLogAsToolCalls() {
   } catch { /* bus.log may not exist yet */ }
 }
 
+// agent id (manifest dotted id, e.g. "career.priya") -> project dir name
+// (e.g. "career"). Built fresh per call from manifest.json, matching this
+// file's existing pattern of re-reading small JSON state files per event
+// (getRenQuota, emitVeraState) rather than caching.
+async function getAgentProjectMap() {
+  try {
+    const m = await readJSON(MANIFEST);
+    const map = {};
+    for (const [id, a] of Object.entries(m.agents ?? {})) {
+      if (a?.project) map[id] = a.project;
+    }
+    return map;
+  } catch {
+    return {};
+  }
+}
+
 // ── data/ + workspace/ writes → synthetic 'write' tool_call events ──────────
 // Ceiling (accepted): attribution is a best-effort time-window match via
 // RunTracker, not exact — see events.mjs's RunTracker doc comment.
-function emitProductWrite(relPath) {
-  const manifestAgent = relPath.split(path.sep)[1] ?? 'unknown'; // data/<project>/... or workspace/<project>/...
-  const runId = runTracker.activeRunFor(manifestAgent, Date.now());
+async function emitProductWrite(relPath) {
+  const project = relPath.split(path.sep)[1] ?? 'unknown'; // data/<project>/... or workspace/<project>/...
+  const agentProjectMap = await getAgentProjectMap();
+  const runId = runTracker.activeRunFor(project, Date.now(), agentProjectMap);
   const event = {
     ts: new Date().toISOString(),
     run_id: runId ?? '',
-    agent: manifestAgent,
+    agent: project,
     op: 'write',
     outcome: 'ok',
     detail: `path=${relPath}`,
