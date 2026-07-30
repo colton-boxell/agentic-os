@@ -709,7 +709,31 @@ def _invoke_agent(agent_id: str, entry: dict, msg: dict,
     the message is quarantined (returns True so the caller moves it out of the
     inbox) and an ERROR is logged.  Counters are cleared on success.
     """
-    invoke = entry.get("invoke") or {}
+    # memo/verdict messages are already replies — acking them with another
+    # reply-memo is what causes the reply-to-a-reply ping-pong (each hop
+    # re-wraps the id as re-<id>-<ts>, growing without bound). Only
+    # request-shaped messages (rfc, request, task_proposal, ...) get a
+    # drafted response; anything else is terminal. Checked here (before the
+    # invoke-shape dispatch below) so it applies to script/automation/no-invoke
+    # recipients too, not just prompt-invoked ones.
+    #
+    # Age-gated: an agent's own invoke script may still be polling its inbox
+    # for this exact reply (e.g. contracting.scanner's _await_reply loop), so
+    # only sweep memo/verdict messages older than an hour — comfortably past
+    # any in-process poll window and no faster than Vera's own bus cadence.
+    if msg.get("type") in ("memo", "verdict"):
+        msg_id = msg.get("id", "unknown")
+        try:
+            age = (datetime.now(EDMONTON) - datetime.fromisoformat(msg["ts"])).total_seconds()
+        except (KeyError, ValueError):
+            age = float("inf")   # unparseable/missing ts — don't strand it forever
+        if age < 3600:
+            return False
+        log.info(f"{LOG_TAG} bus: {agent_id} received {msg.get('type')} {msg_id} "
+                  "— delivered, no reply (terminal message type)")
+        return True
+
+    invoke = entry.get("invoke") or entry.get("automation") or {}
     if invoke.get("script"):
         # PROJECT.yaml invoke paths may be OS_ROOT-relative (e.g. sales agents)
         script = invoke["script"]
@@ -725,16 +749,6 @@ def _invoke_agent(agent_id: str, entry: dict, msg: dict,
         return res.returncode == 0
     if invoke.get("prompt"):
         msg_id = msg.get("id", "unknown")
-
-        # memo/verdict messages are already replies — acking them with another
-        # reply-memo is what causes the reply-to-a-reply ping-pong (each hop
-        # re-wraps the id as re-<id>-<ts>, growing without bound). Only
-        # request-shaped messages (rfc, request, task_proposal, ...) get a
-        # drafted response; anything else is delivered with no further action.
-        if msg.get("type") in ("memo", "verdict"):
-            log.info(f"{LOG_TAG} bus: {agent_id} received {msg.get('type')} {msg_id} "
-                      "— delivered, no reply (terminal message type)")
-            return True
 
         # Initialise retry-count store if absent (additive, backward-compatible).
         if vera_state is None:

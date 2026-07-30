@@ -72,6 +72,26 @@ _ts_to_epoch() {
   result=$(date -d "$1" +%s 2>/dev/null) && echo "$result" || echo "-1"
 }
 
+_find_by_id() {
+  # Locate a message file in a directory whose "id" field matches req_id.
+  # Filenames normally end in "-<id>.json" (fast glob path), but a producer
+  # can write a request whose filename doesn't carry its id (has happened —
+  # see reference_bus_reply_loop memory). When that happens the glob finds
+  # nothing and the request gets stuck in the inbox forever, resending on
+  # every pass. Fall back to scanning file contents by id so a filename
+  # mismatch can't jam the queue.
+  local dir="$1" req_id="$2" f
+  [[ -d "$dir" ]] || return 1
+  for f in "$dir"/*-"${req_id}".json; do
+    [[ -f "$f" ]] && { echo "$f"; return 0; }
+  done
+  for f in "$dir"/*.json; do
+    [[ -f "$f" ]] || continue
+    [[ "$(_msg_field "$f" "id")" == "$req_id" ]] && { echo "$f"; return 0; }
+  done
+  return 1
+}
+
 _msg_field() {
   # Extract a field from a JSON message file using Python (no jq dependency).
   # Passes file and field via environment variables — never interpolated into
@@ -104,18 +124,8 @@ _write_verdict() {
   # Determine requester from board inbox (already moved to processed, or check verdicts_dir)
   local requester="unknown"
   local req_file
-  # Search processed for the original request
-  if [[ -d "$BOARD_PROCESSED" ]]; then
-    for req_file in "$BOARD_PROCESSED"/*-"${req_id}".json; do
-      [[ -f "$req_file" ]] && requester=$(_msg_field "$req_file" "from") && break
-    done
-  fi
-  # Fallback: scan inbox (not yet processed)
-  if [[ "$requester" == "unknown" && -d "$BOARD_INBOX" ]]; then
-    for req_file in "$BOARD_INBOX"/*-"${req_id}".json; do
-      [[ -f "$req_file" ]] && requester=$(_msg_field "$req_file" "from") && break
-    done
-  fi
+  req_file=$(_find_by_id "$BOARD_PROCESSED" "$req_id") || req_file=$(_find_by_id "$BOARD_INBOX" "$req_id") || true
+  [[ -n "${req_file:-}" ]] && requester=$(_msg_field "$req_file" "from")
 
   # Build verdict JSON via Python json.dumps so that any special characters
   # (quotes, newlines, backslashes) in requester, note, or req_id cannot produce
@@ -237,14 +247,13 @@ _process_reply() {
   _write_verdict "$req_id" "$decision" "board"
 
   # Move original request to processed
-  if [[ -d "$BOARD_INBOX" ]]; then
-    for req_file in "$BOARD_INBOX"/*-"${req_id}".json; do
-      if [[ -f "$req_file" ]]; then
-        mkdir -p "$BOARD_PROCESSED"
-        mv "$req_file" "$BOARD_PROCESSED/"
-        _log "request_processed" "ok" "req_id=${req_id} file=$(basename "$req_file")"
-      fi
-    done
+  local req_file
+  if req_file=$(_find_by_id "$BOARD_INBOX" "$req_id"); then
+    mkdir -p "$BOARD_PROCESSED"
+    mv "$req_file" "$BOARD_PROCESSED/"
+    _log "request_processed" "ok" "req_id=${req_id} file=$(basename "$req_file")"
+  else
+    _log "request_processed" "warn" "req_id=${req_id} reason=no_matching_inbox_file"
   fi
   return 0
 }
