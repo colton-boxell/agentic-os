@@ -1,4 +1,5 @@
 import json, os, time, yaml, pytest
+from datetime import timedelta
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 import sys
@@ -287,6 +288,34 @@ def test_invoke_agent_missing_script_skips_without_raising(tmp_path, monkeypatch
     entry = {"invoke": {"script": "workspace/nope/invoke.sh"}}
     msg = {"id": "m2", "from": "sales.lead", "subject": "test"}
     assert wf._invoke_agent("sales.ghost", entry, msg) is False
+
+
+def test_invoke_agent_falls_back_to_automation_script(tmp_path, monkeypatch):
+    script = tmp_path / "workspace" / "contracting" / "agents" / "scanner" / "invoke.sh"
+    script.parent.mkdir(parents=True)
+    script.write_text("#!/bin/sh\nexit 0\n")
+    script.chmod(0o755)
+    monkeypatch.setattr(wf, "OS_ROOT", str(tmp_path))
+    entry = {"automation": {"script": "workspace/contracting/agents/scanner/invoke.sh"}}
+    msg = {"id": "m3", "from": "sales.lead", "subject": "test", "type": "request"}
+    assert wf._invoke_agent("contracting.scanner", entry, msg) is True
+
+
+def test_invoke_agent_sweeps_old_memo_to_automation_only_entry(tmp_path, monkeypatch):
+    monkeypatch.setattr(wf, "OS_ROOT", str(tmp_path))
+    entry = {"automation": {"script": "workspace/contracting/agents/scanner/invoke.sh"}}
+    old_ts = (wf.datetime.now(wf.EDMONTON) - timedelta(hours=2)).isoformat()
+    msg = {"id": "m4", "from": "system.network_coordinator", "subject": "Re: demand signals",
+           "type": "memo", "ts": old_ts}
+    assert wf._invoke_agent("contracting.scanner", entry, msg) is True
+
+
+def test_invoke_agent_leaves_fresh_memo_in_place(tmp_path, monkeypatch):
+    monkeypatch.setattr(wf, "OS_ROOT", str(tmp_path))
+    entry = {"automation": {"script": "workspace/contracting/agents/scanner/invoke.sh"}}
+    msg = {"id": "m5", "from": "system.network_coordinator", "subject": "Re: demand signals",
+           "type": "memo", "ts": wf.datetime.now(wf.EDMONTON).isoformat()}
+    assert wf._invoke_agent("contracting.scanner", entry, msg) is False
 
 
 # ──────────────────────────────────────────────
