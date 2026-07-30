@@ -49,3 +49,36 @@ def test_send_reply_includes_run_id_in_reply_and_log(tmp_path, caplog):
         assert reply["run_id"] == "run-xyz"
 
     assert any("run_id='run-xyz'" in r.message for r in caplog.records)
+
+
+def test_deterministic_fetch_appends_to_events_jsonl_when_run_id_present(tmp_path):
+    events_path = tmp_path / "events.jsonl"
+    with patch.object(daemon, "EVENTS_JSONL_PATH", events_path), \
+         patch.object(daemon, "firecrawl_search", return_value=[
+             {"url": "https://a.example", "title": "A", "markdown": "content-a"},
+         ]), \
+         patch.object(daemon, "firecrawl_scrape", return_value="content-b"):
+        body = "SEARCH_QUERIES:\nsite:example.com widgets\nSCRAPE_URLS:\nhttps://b.example\n"
+        daemon.deterministic_fetch(body, run_id="run-xyz", msg_id="msg-1", agent="contracting.scanner")
+
+    import json
+    lines = [json.loads(l) for l in events_path.read_text().splitlines()]
+    assert len(lines) == 2  # one search line + one scrape line
+    for line in lines:
+        assert line["run_id"] == "run-xyz"
+        assert line["agent"] == "contracting.scanner"
+        assert line["op"] == "fetch"
+        assert line["outcome"] == "ok"
+    assert any("op=search" in l["detail"] for l in lines)
+    assert any("op=scrape" in l["detail"] and "https://b.example" in l["detail"] for l in lines)
+
+
+def test_deterministic_fetch_writes_nothing_to_events_jsonl_when_run_id_absent(tmp_path):
+    events_path = tmp_path / "events.jsonl"
+    with patch.object(daemon, "EVENTS_JSONL_PATH", events_path), \
+         patch.object(daemon, "firecrawl_search", return_value=[]), \
+         patch.object(daemon, "firecrawl_scrape", return_value=None):
+        body = "SCRAPE_URLS:\nhttps://c.example\n"
+        daemon.deterministic_fetch(body)  # no run_id -> nothing attributable
+
+    assert not events_path.exists()
