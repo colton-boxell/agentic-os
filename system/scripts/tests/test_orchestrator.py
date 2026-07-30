@@ -433,6 +433,19 @@ def test_act_proposes_kanban_task_at_recurrence_threshold(tmp_path):
         assert state.vera_state["proposed"]["career_priya_failed_alert"]
 
 
+def test_act_propose_passes_os_root_env_to_subprocess(tmp_path):
+    root = make_os_root(tmp_path)
+    state = make_state(tmp_path, vera_state={
+        **orch.DEFAULT_VERA_STATE,
+        "triggers_issued": [{"id": "career_priya_failed_alert", "at": time.time(), "reason": "x"}],
+    })
+    with patch("orchestrator.subprocess") as mock_sub, patch.dict(os.environ, {"OS_ROOT": "/some/other/root"}):
+        mock_sub.run.return_value = type("R", (), {"returncode": 0, "stderr": b""})()
+        orch.act([_recurring_action(propose_after=2)], state, root)
+        propose_calls = [c for c in mock_sub.run.call_args_list if "propose" in c.args[0]]
+        assert propose_calls[0].kwargs["env"]["OS_ROOT"] == root
+
+
 def test_act_does_not_reprop_within_cooldown(tmp_path):
     root = make_os_root(tmp_path)
     state = make_state(tmp_path, vera_state={

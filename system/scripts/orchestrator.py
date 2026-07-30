@@ -299,6 +299,7 @@ def _maybe_propose_recurring(action: Action, vera_state: dict, os_root: str) -> 
              "--subject", subject[:200],
              "--body", action.params.get("message", action.reason)],
             capture_output=True, timeout=15, cwd=os_root,
+            env={**os.environ, "OS_ROOT": os_root},
         )
         if result.returncode == 0:
             proposed[action.id] = time.time()
