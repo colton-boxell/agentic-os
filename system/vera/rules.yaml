@@ -21,6 +21,7 @@ rules:
       message: "⚠️ Vera: Priya (career_market_search) has failed 2 consecutive runs — career section will be stale in tomorrow's brief."
     reason: "Priya repeated failure — real-time alert"
     throttle_minutes: 120
+    propose_after_recurrences: 3
 
   - id: career_jordan_failed_alert
     priority: 3
@@ -33,6 +34,7 @@ rules:
       message: "⚠️ Vera: Jordan (jordan_market_review) has failed 2 consecutive runs — career brief will be stale."
     reason: "Jordan repeated failure — real-time alert"
     throttle_minutes: 120
+    propose_after_recurrences: 3
 
   - id: budget_exceeded_alert
     priority: 3
@@ -46,6 +48,7 @@ rules:
       message: "🚨 Vera: API budget exceeded — OpenRouter 403 detected by Ren (network_coordinator). All Hermes calls are failing. Check openrouter.ai → Settings → Limits."
     reason: "OpenRouter budget cap hit — immediate action required"
     throttle_minutes: 360
+    propose_after_recurrences: 3
 
   - id: audit_learnings
     priority: 4
@@ -183,6 +186,7 @@ rules:
     reason: "Unresolved CRITICAL audit findings — queuing human follow-up"
     throttle_minutes: 1440
     max_daily_triggers: 1
+    propose_after_recurrences: 3
 
   - id: bus_routing
     priority: 7
@@ -311,10 +315,12 @@ rules:
       max_age_hours: 48
     action:
       type: telegram_alert
+      agent: contracting.scanner
       message: "contracting: signals/ unwritten >48h — scanner silently failing"
     reason: "Silent failure is a policy violation; surface it"
     throttle_minutes: 1440
     max_daily_triggers: 1
+    propose_after_recurrences: 3
 
   # ── SecOps Gate ──────────────────────────────────────────────────────────
   - id: secops_inbox_pending
@@ -353,10 +359,12 @@ rules:
       pattern: "Heartbeat:|daemon started"
     action:
       type: telegram_alert
+      agent: system.network_coordinator
       message: "🚨 Vera: Ren (network_coordinator) daemon is stale — last log > 5 min ago. Check: systemctl status network-coordinator"
     reason: "Network coordinator daemon health check"
     throttle_minutes: 60
     max_daily_triggers: 3
+    propose_after_recurrences: 3
 
   - id: credential_completed
     priority: 5
