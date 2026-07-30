@@ -12,6 +12,9 @@ OS_ROOT = Path(os.environ.get("OS_ROOT", "/opt/data/agentic-os-root"))
 CHAT_ID_KEYS = ("TELEGRAM_HOME_CHANNEL", "TELEGRAM_CHAT_ID", "TELEGRAM_ALLOWED_USERS")
 
 _BUILD_RE = re.compile(r"^\s*build:\s*(.+)$", re.IGNORECASE | re.DOTALL)
+# Checked before _REPLY_RE: "approve outreach <name>" would otherwise match
+# _REPLY_RE as kind="approve", payload="outreach" and silently drop <name>.
+_OUTREACH_RE = re.compile(r"\bapprove\s+outreach\s+([\w-]+)\b", re.IGNORECASE)
 _REPLY_RE = re.compile(r"\b(approve|no)\s+([\w-]+)\b", re.IGNORECASE)
 
 
@@ -45,10 +48,13 @@ def allowed_user_ids():
 
 
 def classify(text):
-    """Return (kind, payload). kind in {build, approve, no, chat}."""
+    """Return (kind, payload). kind in {build, approve_outreach, approve, no, chat}."""
     m = _BUILD_RE.match(text)
     if m:
         return ("build", m.group(1).strip())
+    m = _OUTREACH_RE.search(text)
+    if m:
+        return ("approve_outreach", m.group(1))
     m = _REPLY_RE.search(text)
     if m:
         return (m.group(1).lower(), m.group(2))
