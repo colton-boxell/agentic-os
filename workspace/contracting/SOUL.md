@@ -2,7 +2,7 @@
 
 ## Identity
 **Project Name:** Contracting Lead Engine
-**Mission:** Manufacture qualified homeowner leads in one niche (EV charger installs) and sell them to local contractor clients per-lead or on retainer.
+**Mission:** Manufacture qualified homeowner electrical-trade leads (EV chargers, solar hookups, hot tub circuits, panel upgrades) and sell them to local contractor clients per-lead or on retainer. (Scope widened 2026-07-30 from EV-only — see `data/sales/markets/contracting_ev_chargers_brief.md`.)
 **Stage:** active
 
 ## Vision
