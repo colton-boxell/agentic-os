@@ -9,11 +9,12 @@
  * WP8 implements the apply + prompt endpoints.
  *
  * Endpoints:
- *   GET  /events                    SSE: vera_state, agent_activity, log_line, system_load
+ *   GET  /events                    SSE: vera_state, agent_activity, log_line, system_load, tool_call
  *   GET  /api/health                bridge health + live counters
  *   GET  /api/manifest              agents from system/manifest.json (source of truth)
  *   GET  /api/projects              PROJECT.yaml scan (same contract as sync_workspace.py)
  *   GET  /api/rules                 vera rules.yaml as JSON
+ *   GET  /api/runs                  open/recent runs (RunTracker) + recent tool_call events
  *   GET  /api/todos/proposals       pending agent task_proposal bus messages (auth: x-mercurial-token)
  *   POST /api/todos/proposals/decide  approve/reject a proposal (writes TODO.md on approve) (auth: x-mercurial-token)
  *   POST /api/agents/:id/prompt     Hermes-routed inference, SSE-streamed tokens
@@ -38,6 +39,7 @@ import {
 import { listProposals, decideProposal } from './proposals.mjs';
 import { patchMilestoneStatus } from './career.mjs';
 import { countUsage } from './usage.mjs';
+import { parseEventLine, parseBusLogLine, RunTracker } from './events.mjs';
 
 const execPromise     = promisify(exec);
 const execFilePromise = promisify(execFile);
@@ -50,6 +52,8 @@ const VERA_LOG      = path.join(OS_ROOT, 'system/logs/vera.log');
 const MANIFEST      = path.join(OS_ROOT, 'system/manifest.json');
 const RULES         = path.join(OS_ROOT, 'system/vera/rules.yaml');
 const REN_STATE     = path.join(PROJECTS_ROOT, 'network_coordinator/state.json');
+const EVENTS_JSONL = path.join(OS_ROOT, 'system/logs/events.jsonl');
+const BUS_LOG      = path.join(OS_ROOT, 'system/logs/bus.log');
 const STAGED_DIR    = path.join(OS_ROOT, 'data/vera/staged_workflows');
 const DRIFT_CHECKER = path.join(OS_ROOT, 'system/scripts/check_scheduler_consistency.py');
 const HERMES_BIN    = '/opt/data/home/.local/bin/hermes';
@@ -105,8 +109,15 @@ const clients = new Set();       // Set<{ res, lastEventId }>
 let watcherCount    = 0;
 let lastHermesCallMs = 0;
 const logRingBuffer = [];        // [{ id, data }] — last MAX_RING_BUFFER log_line events
-let logLineId       = 0;         // monotonic counter for SSE id field
+let logLineId       = 0;         // monotonic counter shared by log_line + tool_call SSE ids
+                                  // (must share one number space: Last-Event-ID on reconnect
+                                  // is a single value across both event types, per SSE spec)
 let logOffset       = 0;         // byte offset into vera.log
+
+const toolCallRingBuffer = [];   // [{ id, data }] — last MAX_RING_BUFFER tool_call events
+let eventsOffset     = 0;        // byte offset into events.jsonl
+let busLogOffset     = 0;        // byte offset into bus.log
+const runTracker     = new RunTracker();
 
 // ── helpers ────────────────────────────────────────────────────────────────────
 const readJSON = async (p) => JSON.parse(await fsp.readFile(p, 'utf8'));
@@ -208,6 +219,90 @@ async function emitNewLogLines() {
   } catch { /* log may not exist yet */ }
 }
 
+// ── events.jsonl tail → tool_call events (run_start/run_end/fetch/infer/write/exec) ──
+async function emitToolCallEvents() {
+  try {
+    const { size } = await fsp.stat(EVENTS_JSONL);
+    if (size < eventsOffset) eventsOffset = 0; // rotated
+    if (size === eventsOffset) return;
+    const fh = await fsp.open(EVENTS_JSONL, 'r');
+    const buf = Buffer.alloc(Math.min(size - eventsOffset, 64 * 1024));
+    await fh.read(buf, 0, buf.length, eventsOffset);
+    await fh.close();
+    eventsOffset += buf.length;
+    for (const line of buf.toString('utf8').split('\n')) {
+      const event = parseEventLine(line);
+      if (!event) continue;
+      runTracker.onEvent(event);
+      const id = ++logLineId;
+      toolCallRingBuffer.push({ id, data: event });
+      if (toolCallRingBuffer.length > MAX_RING_BUFFER) toolCallRingBuffer.shift();
+      broadcastWithId('tool_call', event, id);
+    }
+  } catch { /* events.jsonl may not exist yet */ }
+}
+
+// ── bus.log tail → tool_call 'emit' events (only lines carrying run_id) ─────
+async function emitBusLogAsToolCalls() {
+  try {
+    const { size } = await fsp.stat(BUS_LOG);
+    if (size < busLogOffset) busLogOffset = 0; // rotated
+    if (size === busLogOffset) return;
+    const fh = await fsp.open(BUS_LOG, 'r');
+    const buf = Buffer.alloc(Math.min(size - busLogOffset, 64 * 1024));
+    await fh.read(buf, 0, buf.length, busLogOffset);
+    await fh.close();
+    busLogOffset += buf.length;
+    for (const line of buf.toString('utf8').split('\n')) {
+      const event = parseBusLogLine(line);
+      if (!event) continue;
+      const id = ++logLineId;
+      toolCallRingBuffer.push({ id, data: event });
+      if (toolCallRingBuffer.length > MAX_RING_BUFFER) toolCallRingBuffer.shift();
+      broadcastWithId('tool_call', event, id);
+    }
+  } catch { /* bus.log may not exist yet */ }
+}
+
+// agent id (manifest dotted id, e.g. "career.priya") -> project dir name
+// (e.g. "career"). Built fresh per call from manifest.json, matching this
+// file's existing pattern of re-reading small JSON state files per event
+// (getRenQuota, emitVeraState) rather than caching.
+async function getAgentProjectMap() {
+  try {
+    const m = await readJSON(MANIFEST);
+    const map = {};
+    for (const [id, a] of Object.entries(m.agents ?? {})) {
+      if (a?.project) map[id] = a.project;
+    }
+    return map;
+  } catch {
+    return {};
+  }
+}
+
+// ── data/ + workspace/ writes → synthetic 'write' tool_call events ──────────
+// Ceiling (accepted): attribution is a best-effort time-window match via
+// RunTracker, not exact — see events.mjs's RunTracker doc comment.
+async function emitProductWrite(relPath) {
+  const project = relPath.split(path.sep)[1] ?? 'unknown'; // data/<project>/... or workspace/<project>/...
+  const agentProjectMap = await getAgentProjectMap();
+  const runId = runTracker.activeRunFor(project, Date.now(), agentProjectMap);
+  const event = {
+    ts: new Date().toISOString(),
+    run_id: runId ?? '',
+    agent: project,
+    op: 'write',
+    outcome: 'ok',
+    detail: `path=${relPath}`,
+  };
+  if (!event.run_id) return; // no attributable run — don't fabricate a data point
+  const id = ++logLineId;
+  toolCallRingBuffer.push({ id, data: event });
+  if (toolCallRingBuffer.length > MAX_RING_BUFFER) toolCallRingBuffer.shift();
+  broadcastWithId('tool_call', event, id);
+}
+
 // ── Ren quota + staged count → system_load events ────────────────────────────
 async function emitSystemLoad() {
   const quota_remaining = await getRenQuota();
@@ -295,6 +390,10 @@ async function getRules() {
     throttle_minutes: r.throttle_minutes,
   }));
   return { rules };
+}
+
+async function getRuns() {
+  return { runs: runTracker.toJSON(), recent_events: toolCallRingBuffer.map((e) => e.data) };
 }
 
 async function getCareerRoadmap() {
@@ -668,6 +767,11 @@ const server = http.createServer(async (req, res) => {
             res.write(`id: ${entry.id}\nevent: log_line\ndata: ${JSON.stringify(entry.data)}\n\n`);
           }
         }
+        for (const entry of toolCallRingBuffer) {
+          if (entry.id > lastEventId) {
+            res.write(`id: ${entry.id}\nevent: tool_call\ndata: ${JSON.stringify(entry.data)}\n\n`);
+          }
+        }
       }
       const clientState = { res, lastEventId };
       clients.add(clientState);
@@ -682,6 +786,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/manifest') return send(res, 200, await getManifest());
     if (req.method === 'GET' && url.pathname === '/api/projects') return send(res, 200, await getProjects());
     if (req.method === 'GET' && url.pathname === '/api/rules')    return send(res, 200, await getRules());
+    if (req.method === 'GET' && url.pathname === '/api/runs')     return send(res, 200, await getRuns());
     if (req.method === 'GET' && url.pathname === '/api/usage') {
       const manifest = await readJSON(MANIFEST);
       return handleUsage(res, manifest, OS_ROOT);
@@ -1013,9 +1118,9 @@ const server = http.createServer(async (req, res) => {
 });
 
 // ── watchers ──────────────────────────────────────────────────────────────────
-function addWatcher(dirPath, fn) {
+function addWatcher(dirPath, fn, options = {}) {
   try {
-    const w = fs.watch(dirPath, fn);
+    const w = fs.watch(dirPath, options, fn);
     watcherCount++;
     w.on('close', () => { watcherCount--; });
   } catch { /* dir missing — watcherCount stays at 0 for that watcher */ }
@@ -1023,15 +1128,23 @@ function addWatcher(dirPath, fn) {
 
 const debouncedState = debounce(emitVeraState, 250);
 const debouncedLog   = debounce(emitNewLogLines, 250);
+const debouncedEvents = debounce(emitToolCallEvents, 250);
+const debouncedBusLog = debounce(emitBusLogAsToolCalls, 250);
 
 addWatcher(path.dirname(VERA_STATE), (_, f) => f === 'state.json' && debouncedState());
 addWatcher(path.dirname(VERA_LOG),   (_, f) => f === 'vera.log'   && debouncedLog());
+addWatcher(path.dirname(EVENTS_JSONL), (_, f) => f === 'events.jsonl' && debouncedEvents());
+addWatcher(path.dirname(BUS_LOG),      (_, f) => f === 'bus.log'      && debouncedBusLog());
+addWatcher(path.join(OS_ROOT, 'data'),      (_, f) => f && emitProductWrite(path.join('data', f)), { recursive: true });
+addWatcher(path.join(OS_ROOT, 'workspace'), (_, f) => f && emitProductWrite(path.join('workspace', f)), { recursive: true });
 
 setInterval(emitSystemLoad, 30_000);
 setInterval(emitVeraState,  60_000); // heartbeat so "last pass Xm ago" stays fresh
 
-// Initialize log offset to EOF — only stream new lines, not history.
+// Initialize log/events offsets to EOF — only stream new lines, not history.
 try { logOffset = fs.statSync(VERA_LOG).size; } catch { logOffset = 0; }
+try { eventsOffset = fs.statSync(EVENTS_JSONL).size; } catch { eventsOffset = 0; }
+try { busLogOffset = fs.statSync(BUS_LOG).size; } catch { busLogOffset = 0; }
 
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`[agentic-bridge] listening on 127.0.0.1:${PORT} (localhost only)`);

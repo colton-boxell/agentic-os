@@ -395,3 +395,58 @@ def test_log_stale_fires_when_no_match_or_missing(tmp_path):
     (Path(root) / "system" / "logs" / "ren.log").unlink()
     fires, _ = orch.evaluate_trigger(_log_stale_trigger(), None, root)
     assert fires
+
+
+def test_trigger_script_passes_run_id_and_agent_id_in_env(tmp_path):
+    root = make_os_root(tmp_path)
+    action = orch.Action(
+        id="test_rule", action_type="trigger_script",
+        params={"script": "system/scripts/does_not_run.sh", "agent": "career.priya"},
+        reason="test",
+    )
+    state = orch.SystemState(
+        agents={}, vector_index_age_hours=None, pending_registration_nonempty=False,
+        audit_last_run=None, current_time=0, vera_state={},
+    )
+    captured_env = {}
+
+    class FakeProc:
+        pid = 4242
+
+    def fake_popen(argv, env=None, **kwargs):
+        captured_env.update(env or {})
+        return FakeProc()
+
+    with patch("orchestrator.subprocess.Popen", side_effect=fake_popen):
+        orch.act([action], state, root)
+
+    assert "AOS_RUN_ID" in captured_env and len(captured_env["AOS_RUN_ID"]) > 0
+    assert captured_env["AOS_AGENT_ID"] == "career.priya"
+
+
+def test_trigger_script_mints_a_fresh_run_id_each_call(tmp_path):
+    root = make_os_root(tmp_path)
+    action = orch.Action(
+        id="test_rule", action_type="trigger_script",
+        params={"script": "system/scripts/does_not_run.sh", "agent": "career.priya"},
+        reason="test",
+    )
+    state = orch.SystemState(
+        agents={}, vector_index_age_hours=None, pending_registration_nonempty=False,
+        audit_last_run=None, current_time=0, vera_state={},
+    )
+    seen_run_ids = []
+
+    class FakeProc:
+        pid = 1
+
+    def fake_popen(argv, env=None, **kwargs):
+        seen_run_ids.append(env["AOS_RUN_ID"])
+        return FakeProc()
+
+    with patch("orchestrator.subprocess.Popen", side_effect=fake_popen):
+        orch.act([action], state, root)
+        orch.act([action], state, root)
+
+    assert len(seen_run_ids) == 2
+    assert seen_run_ids[0] != seen_run_ids[1]
