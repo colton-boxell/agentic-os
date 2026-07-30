@@ -109,11 +109,12 @@ const clients = new Set();       // Set<{ res, lastEventId }>
 let watcherCount    = 0;
 let lastHermesCallMs = 0;
 const logRingBuffer = [];        // [{ id, data }] — last MAX_RING_BUFFER log_line events
-let logLineId       = 0;         // monotonic counter for SSE id field
+let logLineId       = 0;         // monotonic counter shared by log_line + tool_call SSE ids
+                                  // (must share one number space: Last-Event-ID on reconnect
+                                  // is a single value across both event types, per SSE spec)
 let logOffset       = 0;         // byte offset into vera.log
 
 const toolCallRingBuffer = [];   // [{ id, data }] — last MAX_RING_BUFFER tool_call events
-let toolCallId       = 0;
 let eventsOffset     = 0;        // byte offset into events.jsonl
 let busLogOffset     = 0;        // byte offset into bus.log
 const runTracker     = new RunTracker();
@@ -233,7 +234,7 @@ async function emitToolCallEvents() {
       const event = parseEventLine(line);
       if (!event) continue;
       runTracker.onEvent(event);
-      const id = ++toolCallId;
+      const id = ++logLineId;
       toolCallRingBuffer.push({ id, data: event });
       if (toolCallRingBuffer.length > MAX_RING_BUFFER) toolCallRingBuffer.shift();
       broadcastWithId('tool_call', event, id);
@@ -255,7 +256,7 @@ async function emitBusLogAsToolCalls() {
     for (const line of buf.toString('utf8').split('\n')) {
       const event = parseBusLogLine(line);
       if (!event) continue;
-      const id = ++toolCallId;
+      const id = ++logLineId;
       toolCallRingBuffer.push({ id, data: event });
       if (toolCallRingBuffer.length > MAX_RING_BUFFER) toolCallRingBuffer.shift();
       broadcastWithId('tool_call', event, id);
@@ -278,7 +279,7 @@ function emitProductWrite(relPath) {
     detail: `path=${relPath}`,
   };
   if (!event.run_id) return; // no attributable run — don't fabricate a data point
-  const id = ++toolCallId;
+  const id = ++logLineId;
   toolCallRingBuffer.push({ id, data: event });
   if (toolCallRingBuffer.length > MAX_RING_BUFFER) toolCallRingBuffer.shift();
   broadcastWithId('tool_call', event, id);
@@ -1099,9 +1100,9 @@ const server = http.createServer(async (req, res) => {
 });
 
 // ── watchers ──────────────────────────────────────────────────────────────────
-function addWatcher(dirPath, fn) {
+function addWatcher(dirPath, fn, options = {}) {
   try {
-    const w = fs.watch(dirPath, fn);
+    const w = fs.watch(dirPath, options, fn);
     watcherCount++;
     w.on('close', () => { watcherCount--; });
   } catch { /* dir missing — watcherCount stays at 0 for that watcher */ }
@@ -1116,8 +1117,8 @@ addWatcher(path.dirname(VERA_STATE), (_, f) => f === 'state.json' && debouncedSt
 addWatcher(path.dirname(VERA_LOG),   (_, f) => f === 'vera.log'   && debouncedLog());
 addWatcher(path.dirname(EVENTS_JSONL), (_, f) => f === 'events.jsonl' && debouncedEvents());
 addWatcher(path.dirname(BUS_LOG),      (_, f) => f === 'bus.log'      && debouncedBusLog());
-addWatcher(path.join(OS_ROOT, 'data'),      (_, f) => f && emitProductWrite(path.join('data', f)));
-addWatcher(path.join(OS_ROOT, 'workspace'), (_, f) => f && emitProductWrite(path.join('workspace', f)));
+addWatcher(path.join(OS_ROOT, 'data'),      (_, f) => f && emitProductWrite(path.join('data', f)), { recursive: true });
+addWatcher(path.join(OS_ROOT, 'workspace'), (_, f) => f && emitProductWrite(path.join('workspace', f)), { recursive: true });
 
 setInterval(emitSystemLoad, 30_000);
 setInterval(emitVeraState,  60_000); // heartbeat so "last pass Xm ago" stays fresh
