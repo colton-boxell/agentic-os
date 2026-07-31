@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""send_weekly.py — deliver the current week's grocery plan to Telegram.
+"""send_weekly.py — deliver next week's grocery plan to Telegram.
 
-Resolves this ISO week's plan file (generating it via generate_plan.py if
-missing), splits the markdown into Telegram-sized chunks, and sends each via
-system/scripts/send_telegram.sh. Intended to run from cron Saturday 10:00.
+Resolves the plan file generate_meal_plan.sh just wrote for next ISO week
+(generating it via generate_plan.py if missing), splits the markdown into
+Telegram-sized chunks, and sends each via system/scripts/send_telegram.sh.
+Intended to run from cron Saturday 10:00, one hour after generate_meal_plan.sh
+(Saturday 09:00) — must resolve the SAME week generate_meal_plan.sh targets
+(today + 7 days), not the current week, or this sends last week's stale plan.
 """
 
 import os
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 OS_ROOT = Path(os.environ.get("OS_ROOT", "/opt/data/agentic-os-root"))
@@ -18,7 +21,7 @@ MAX_LEN = 3900
 
 def resolve_week_path(base_dir, today=None):
     today = today or date.today()
-    year, week_num, _ = today.isocalendar()
+    year, week_num, _ = (today + timedelta(days=7)).isocalendar()
     week_label = f"{year}-W{week_num:02d}"
     path = Path(base_dir) / "weekly" / f"week_{week_label.replace('-', '_')}.md"
     return week_label, path
