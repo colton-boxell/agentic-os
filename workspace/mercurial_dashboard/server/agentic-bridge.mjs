@@ -39,7 +39,7 @@ import {
 import { listProposals, decideProposal } from './proposals.mjs';
 import { patchMilestoneStatus } from './career.mjs';
 import { countUsage } from './usage.mjs';
-import { parseEventLine, parseBusLogLine, RunTracker } from './events.mjs';
+import { parseEventLine, parseBusLogLine, RunTracker, buildChainsFromEvents } from './events.mjs';
 
 const execPromise     = promisify(exec);
 const execFilePromise = promisify(execFile);
@@ -393,7 +393,19 @@ async function getRules() {
 }
 
 async function getRuns() {
-  return { runs: runTracker.toJSON(), recent_events: toolCallRingBuffer.map((e) => e.data) };
+  const recentEvents = toolCallRingBuffer.map((e) => e.data);
+  let rosterAgentIds = [];
+  try {
+    const m = await readJSON(MANIFEST);
+    rosterAgentIds = Object.keys(m.agents ?? {});
+  } catch { /* manifest unreadable — chains will be empty, not fabricated */ }
+  const agentProjectMap = await getAgentProjectMap();
+  const chains = buildChainsFromEvents(recentEvents, rosterAgentIds, agentProjectMap);
+  return {
+    runs: runTracker.toJSON(),
+    recent_events: recentEvents,
+    chains: Object.fromEntries(chains),
+  };
 }
 
 async function getCareerRoadmap() {
@@ -1143,7 +1155,33 @@ setInterval(emitVeraState,  60_000); // heartbeat so "last pass Xm ago" stays fr
 
 // Initialize log/events offsets to EOF — only stream new lines, not history.
 try { logOffset = fs.statSync(VERA_LOG).size; } catch { logOffset = 0; }
-try { eventsOffset = fs.statSync(EVENTS_JSONL).size; } catch { eventsOffset = 0; }
+
+// Backfill toolCallRingBuffer/runTracker from the tail of events.jsonl before
+// pinning eventsOffset to EOF, so a freshly (re)started bridge shows recent
+// chains immediately instead of an empty signal-chain view until new events
+// happen to arrive. Historical, not live — no broadcast (no SSE clients are
+// connected yet at process startup). Reads at most the last 64KB, matching
+// this file's existing tail-reading convention (emitToolCallEvents et al).
+try {
+  const size = fs.statSync(EVENTS_JSONL).size;
+  const start = Math.max(0, size - 64 * 1024);
+  if (size > start) {
+    const fd = fs.openSync(EVENTS_JSONL, 'r');
+    const buf = Buffer.alloc(size - start);
+    fs.readSync(fd, buf, 0, buf.length, start);
+    fs.closeSync(fd);
+    for (const line of buf.toString('utf8').split('\n')) {
+      const event = parseEventLine(line);
+      if (!event) continue;
+      runTracker.onEvent(event);
+      const id = ++logLineId;
+      toolCallRingBuffer.push({ id, data: event });
+      if (toolCallRingBuffer.length > MAX_RING_BUFFER) toolCallRingBuffer.shift();
+    }
+  }
+  eventsOffset = size; // live tailer picks up only genuinely new lines from here
+} catch { eventsOffset = 0; }
+
 try { busLogOffset = fs.statSync(BUS_LOG).size; } catch { busLogOffset = 0; }
 
 server.listen(PORT, '127.0.0.1', () => {

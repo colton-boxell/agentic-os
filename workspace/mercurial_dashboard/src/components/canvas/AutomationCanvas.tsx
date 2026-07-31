@@ -12,6 +12,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import { AnimatePresence, motion } from 'framer-motion';
 import { GlassNode } from './GlassNode';
+import { SignalChainCanvas } from './SignalChainCanvas';
 import { palette, springs } from '../../theme/tokens';
 
 // abyss-600 (#232330) is defined in tailwind.config but not in tokens.ts;
@@ -138,6 +139,7 @@ export const AutomationCanvas = memo(function AutomationCanvas() {
   const [stageModalOpen, setStageModalOpen] = useState(false);
   const [yamlPreview, setYamlPreview]       = useState('');
   const [hasStagedChanges, setHasStagedChanges] = useState(false);
+  const [mode, setMode] = useState<'signal-chain' | 'rules'>('signal-chain');
 
   // ReactFlow instance ref — used for screenToFlowPosition in onDrop
   const rfRef = useRef<FlowHandle | null>(null);
@@ -298,14 +300,32 @@ export const AutomationCanvas = memo(function AutomationCanvas() {
       <div className="absolute left-0 right-0 top-0 z-10 flex items-center justify-between border-b border-white/[0.06] bg-abyss-900/40 px-5 py-3 backdrop-blur-xl">
         <div className="flex items-center gap-2">
           <span className="label-mercurial">automation canvas</span>
-          {hasStagedChanges && (
+          <div className="ml-2 flex items-center gap-1 rounded-lg border border-white/[0.06] p-0.5">
+            <button
+              onClick={() => setMode('signal-chain')}
+              className={`rounded-md px-2 py-0.5 text-[10px] font-light tracking-mercurial ${
+                mode === 'signal-chain' ? 'bg-arc-500/20 text-arc-300' : 'text-mercury-600'
+              }`}
+            >
+              signal chain
+            </button>
+            <button
+              onClick={() => setMode('rules')}
+              className={`rounded-md px-2 py-0.5 text-[10px] font-light tracking-mercurial ${
+                mode === 'rules' ? 'bg-arc-500/20 text-arc-300' : 'text-mercury-600'
+              }`}
+            >
+              rules
+            </button>
+          </div>
+          {mode === 'rules' && hasStagedChanges && (
             <span
               className="h-2 w-2 rounded-full bg-volt-500 shadow-glow-volt"
               title="staged changes pending"
             />
           )}
           <span className="ml-1 text-[10px] font-light text-mercury-600">
-            vera rules.yaml · staged edits only
+            {mode === 'signal-chain' ? 'live tool-call stream · read-only' : 'vera rules.yaml · staged edits only'}
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -324,6 +344,10 @@ export const AutomationCanvas = memo(function AutomationCanvas() {
         </div>
       </div>
 
+      {mode === 'signal-chain' && <SignalChainCanvas />}
+
+      {mode === 'rules' && (
+        <>
       {/* ── Canvas drop target ──────────────────────────────────────────────── */}
       <div
         className="absolute inset-0 top-[52px]"
@@ -580,6 +604,8 @@ export const AutomationCanvas = memo(function AutomationCanvas() {
           </motion.div>
         )}
       </AnimatePresence>
+        </>
+      )}
     </div>
   );
 });

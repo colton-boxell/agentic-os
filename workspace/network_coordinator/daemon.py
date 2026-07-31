@@ -43,6 +43,7 @@ EDMONTON = ZoneInfo("America/Edmonton")
 OS_ROOT = Path(os.environ.get("OS_ROOT", "/opt/data/agentic-os-root"))
 BUS_DIR = OS_ROOT / "system" / "bus"
 LOGS_DIR = OS_ROOT / "system" / "logs"
+EVENTS_JSONL_PATH = OS_ROOT / "system" / "logs" / "events.jsonl"
 STATE_PATH = OS_ROOT / "workspace" / "network_coordinator" / "state.json"
 
 API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
@@ -418,7 +419,30 @@ def firecrawl_scrape(url: str) -> str:
         return crawl4ai_scrape(url)
 
 
-def deterministic_fetch(request_body: str, run_id: str = "", msg_id: str = "") -> str:
+def _append_events_jsonl(run_id: str, agent: str, op: str, outcome: str, detail: str = "") -> None:
+    """Append one events.jsonl-shaped line, matching common.sh's emit_event shape
+    (Phase 1). Never called when run_id is empty — an unattributed event is not
+    written; never fabricate a run attribution."""
+    if not run_id:
+        return
+    line = json.dumps({
+        "ts": datetime.now(EDMONTON).isoformat(),
+        "run_id": run_id,
+        "agent": agent,
+        "op": op,
+        "outcome": outcome,
+        "detail": detail,
+        # ponytail: Ren serves many concurrent requests, not a single run, so no
+        # per-run sequence counter applies here — the bridge orders by ts/arrival,
+        # not seq (confirmed in Phase 1's final review), so seq=0 is safe.
+        "seq": 0,
+    })
+    EVENTS_JSONL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with EVENTS_JSONL_PATH.open("a") as f:
+        f.write(line + "\n")
+
+
+def deterministic_fetch(request_body: str, run_id: str = "", msg_id: str = "", agent: str = "") -> str:
     """Deterministic lane: the requester pins exact queries/URLs; no LLM anywhere.
 
     Body convention (either or both sections, one item per line):
@@ -448,20 +472,24 @@ def deterministic_fetch(request_body: str, run_id: str = "", msg_id: str = "") -
     for query in queries[:MAX_SEARCH_QUERIES]:
         results = firecrawl_search(query)
         n_with_content = sum(1 for src in results if src["markdown"])
+        outcome = "ok" if n_with_content else "empty"
         log.info(
             f"fetch run_id={rid!r} msg_id={msg_id or '-'!r} op=search "
-            f"outcome={'ok' if n_with_content else 'empty'} "
+            f"outcome={outcome} "
             f"query={query[:80]!r} results={n_with_content}"
         )
+        _append_events_jsonl(run_id, agent, "fetch", outcome, f"op=search query={query[:80]!r} results={n_with_content}")
         for src in results:
             if src["markdown"]:
                 blocks.append(f"=== {src['url']} ===\n{src['markdown'][:CHARS_PER_SOURCE]}")
     for url in urls[:MAX_SCRAPE_URLS]:
         markdown = firecrawl_scrape(url)
+        outcome = "ok" if markdown else "empty"
         log.info(
             f"fetch run_id={rid!r} msg_id={msg_id or '-'!r} op=scrape "
-            f"outcome={'ok' if markdown else 'empty'} url={url}"
+            f"outcome={outcome} url={url}"
         )
+        _append_events_jsonl(run_id, agent, "fetch", outcome, f"op=scrape url={url}")
         if markdown:
             blocks.append(f"=== {url} ===\n{markdown[:CHARS_PER_SCRAPE]}")
     if not blocks:
@@ -749,7 +777,7 @@ def process_message(msg_path: Path, rate_limiter: RateLimiter) -> bool:
         # Deterministic-fetch lane: requester pinned exact queries/URLs.
         # No model fallback here — a hallucinated "scrape" is worse than none.
         if FIRECRAWL_API_KEY and ("SEARCH_QUERIES:" in request_body or "SCRAPE_URLS:" in request_body):
-            result = deterministic_fetch(request_body, run_id=run_id, msg_id=msg_id)
+            result = deterministic_fetch(request_body, run_id=run_id, msg_id=msg_id, agent=from_agent)
             if result is None:
                 log.warning(f"Deterministic fetch got no pages for {msg_id}")
                 result = "FETCH_FAILED: no pages retrieved for the pinned queries/URLs."

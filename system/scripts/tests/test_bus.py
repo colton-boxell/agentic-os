@@ -313,6 +313,34 @@ class TestBusSend(unittest.TestCase):
         self.assertEqual(saved["id"], "roundtrip-001")
         self.assertEqual(saved["to"], "storefront.scout")
 
+    # --- run_id populated from AOS_RUN_ID env var ---
+    def test_send_populates_run_id_from_env(self):
+        os.environ["AOS_RUN_ID"] = "test-run-abc123"
+        try:
+            import importlib
+            importlib.reload(self.bus)
+            self.bus._reload_paths()
+            msg = _valid_msg(id="run-id-001", to="storefront.scout")
+            rc, inbox = self._send(msg)
+        finally:
+            os.environ.pop("AOS_RUN_ID", None)
+        self.assertEqual(rc, 0)
+        files = list(inbox.glob("*.json"))
+        saved = json.loads(files[0].read_text())
+        self.assertEqual(saved["run_id"], "test-run-abc123")
+
+    def test_send_omits_run_id_when_env_unset(self):
+        os.environ.pop("AOS_RUN_ID", None)
+        import importlib
+        importlib.reload(self.bus)
+        self.bus._reload_paths()
+        msg = _valid_msg(id="run-id-002", to="storefront.scout")
+        rc, inbox = self._send(msg)
+        self.assertEqual(rc, 0)
+        files = list(inbox.glob("*.json"))
+        saved = json.loads(files[0].read_text())
+        self.assertNotIn("run_id", saved)
+
     # --- Unknown recipient rejected ---
     def test_unknown_recipient_rejected(self):
         msg = _valid_msg(to="nonexistent.agent")
