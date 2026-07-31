@@ -83,7 +83,7 @@ export const SignalChainCanvas = memo(function SignalChainCanvas() {
   }, [lastToolCall]);
 
   return (
-    <div className="glass relative flex-1 overflow-hidden">
+    <div className="absolute inset-0 top-[52px]">
       <ReactFlow
         nodes={nodes}
         edges={edges}

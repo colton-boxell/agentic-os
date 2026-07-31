@@ -303,6 +303,10 @@ def cmd_send(args) -> int:
         _log("send", "rejected", f"schema_errors={'; '.join(errors)} id={msg.get('id', '?')}")
         return 1
 
+    msg.setdefault("run_id", os.environ.get("AOS_RUN_ID", ""))
+    if not msg["run_id"]:
+        del msg["run_id"]
+
     # Validate recipient
     known = _get_known_agent_ids()
     recipient = msg.get("to", "")

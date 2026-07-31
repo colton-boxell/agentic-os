@@ -2,8 +2,15 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
 import daemon
+
+
+@pytest.fixture(autouse=True)
+def _isolate_events_jsonl(tmp_path, monkeypatch):
+    monkeypatch.setattr(daemon, "EVENTS_JSONL_PATH", tmp_path / "events.jsonl")
 
 
 def test_deterministic_fetch_logs_per_query_and_per_url(caplog):

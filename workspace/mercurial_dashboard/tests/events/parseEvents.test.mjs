@@ -124,3 +124,16 @@ test('buildChainsFromEvents does not duplicate a repeated op', () => {
   const chains = buildChainsFromEvents(events, ['career.priya']);
   assert.deepEqual(chains.get('career.priya').ops, ['infer']);
 });
+
+test('buildChainsFromEvents attributes a project-dir-name write event to its roster agent via agentProjectMap', () => {
+  const events = [{ ts: '2026-07-30T10:00:00-06:00', agent: 'career', op: 'write' }];
+  const agentProjectMap = { 'career.priya': 'career' };
+  const chains = buildChainsFromEvents(events, ['career.priya'], agentProjectMap);
+  assert.deepEqual(chains.get('career.priya').ops, ['write']);
+});
+
+test('buildChainsFromEvents does not attribute a project-dir-name event when agentProjectMap is omitted (backward compatible)', () => {
+  const events = [{ ts: '2026-07-30T10:00:00-06:00', agent: 'career', op: 'write' }];
+  const chains = buildChainsFromEvents(events, ['career.priya']);
+  assert.deepEqual(chains.get('career.priya'), { ops: [], lastEventAt: null });
+});
