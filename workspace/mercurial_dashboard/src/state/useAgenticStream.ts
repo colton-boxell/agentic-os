@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useMercurial } from './store';
-import type { TaskEvent } from './store';
+import type { TaskEvent, ToolCallEvent } from './store';
 import { throttle } from '../lib/throttle';
 
 /**
@@ -19,6 +19,8 @@ export function useAgenticStream() {
   const setQuota = useMercurial((s) => s.setQuota);
   const appendPromptToken = useMercurial((s) => s.appendPromptToken);
   const markStreamDone = useMercurial((s) => s.markStreamDone);
+  const setInitialChains = useMercurial((s) => s.setInitialChains);
+  const pushToolCall = useMercurial((s) => s.pushToolCall);
 
   useEffect(() => {
     let closed = false;
@@ -32,6 +34,10 @@ export function useAgenticStream() {
     fetch('/api/projects')
       .then((r) => r.json())
       .then((d) => !closed && setProjects(d.projects ?? []))
+      .catch(() => undefined);
+    fetch('/api/runs')
+      .then((r) => r.json())
+      .then((d) => !closed && setInitialChains(d.chains ?? {}))
       .catch(() => undefined);
 
     const throttledActivity = throttle(setActivity, 250);
@@ -74,10 +80,15 @@ export function useAgenticStream() {
       appendPromptToken(d.request_id, d.token);
     });
 
+    es.addEventListener('tool_call', (e) => {
+      const d = JSON.parse((e as MessageEvent).data) as ToolCallEvent;
+      pushToolCall(d);
+    });
+
     return () => {
       closed = true;
       es.close();
       setConnected(false);
     };
-  }, [setVera, setAgents, setProjects, pushTask, setActivity, setConnected, setQuota, appendPromptToken, markStreamDone]);
+  }, [setVera, setAgents, setProjects, pushTask, setActivity, setConnected, setQuota, appendPromptToken, markStreamDone, setInitialChains, pushToolCall]);
 }

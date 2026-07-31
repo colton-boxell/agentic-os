@@ -32,6 +32,23 @@ export interface TaskEvent {
   text: string;
 }
 
+/** One tool-call primitive event, from Phase 1's events.jsonl/bus.log/write stream. */
+export interface ToolCallEvent {
+  ts: string;
+  run_id: string;
+  agent: string;
+  op: string;
+  outcome: string;
+  detail?: string;
+  seq?: number;
+}
+
+/** One agent's observed tool-call chain — ops it has actually emitted, in first-seen order. */
+export interface AgentChain {
+  ops: string[];
+  lastEventAt: string | null;
+}
+
 interface VeraSlice {
   veraState: SystemState;
   lastPass: string | null;
@@ -50,6 +67,13 @@ interface TasksSlice {
   /** Ring buffer — capped at LOG_RING_MAX so an old session never leaks memory. */
   tasks: TaskEvent[];
   pushTask: (t: TaskEvent) => void;
+}
+
+interface ToolCallsSlice {
+  chains: Record<string, AgentChain>;
+  lastToolCall: ToolCallEvent | null;
+  setInitialChains: (chains: Record<string, AgentChain>) => void;
+  pushToolCall: (event: ToolCallEvent) => void;
 }
 
 interface ProjectsSlice {
@@ -115,7 +139,8 @@ export type MercurialStore = VeraSlice &
   SystemSlice &
   UISlice &
   PromptStreamSlice &
-  ChatSlice;
+  ChatSlice &
+  ToolCallsSlice;
 
 export const LOG_RING_MAX = 500;
 
@@ -141,6 +166,21 @@ export const useMercurial = create<MercurialStore>((set) => ({
           ? [...st.tasks.slice(-(LOG_RING_MAX - 1)), t]
           : [...st.tasks, t],
     })),
+
+  // tool calls (Phase 2 signal chain)
+  chains: {},
+  lastToolCall: null,
+  setInitialChains: (chains) => set({ chains }),
+  pushToolCall: (event) =>
+    set((st) => {
+      const existing = st.chains[event.agent];
+      if (!existing) return { lastToolCall: event }; // unknown agent — still record for debugging, but don't fabricate a chain entry
+      const ops = existing.ops.includes(event.op) ? existing.ops : [...existing.ops, event.op];
+      return {
+        chains: { ...st.chains, [event.agent]: { ops, lastEventAt: event.ts } },
+        lastToolCall: event,
+      };
+    }),
 
   // projects
   projects: [],
