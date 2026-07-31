@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseEventLine, parseBusLogLine, RunTracker } from '../../server/events.mjs';
+import { parseEventLine, parseBusLogLine, RunTracker, buildChainsFromEvents } from '../../server/events.mjs';
 
 test('parseEventLine parses a valid JSONL line', () => {
   const line = JSON.stringify({
@@ -80,4 +80,47 @@ test('RunTracker.activeRunFor returns null for a genuinely unrelated agent/proje
   const agentProjectMap = { 'career.priya': 'career' };
   const active = tracker.activeRunFor('career', Date.parse('2026-07-26T10:00:05-06:00'), agentProjectMap);
   assert.equal(active, null);
+});
+
+test('buildChainsFromEvents gives every roster agent an entry, even with no events', () => {
+  const chains = buildChainsFromEvents([], ['career.priya', 'storefront.scout']);
+  assert.deepEqual(chains.get('career.priya'), { ops: [], lastEventAt: null });
+  assert.deepEqual(chains.get('storefront.scout'), { ops: [], lastEventAt: null });
+});
+
+test('buildChainsFromEvents builds an agent\'s ops in first-seen order', () => {
+  const events = [
+    { ts: '2026-07-30T10:00:00-06:00', agent: 'career.priya', op: 'run_start' },
+    { ts: '2026-07-30T10:00:01-06:00', agent: 'career.priya', op: 'infer' },
+    { ts: '2026-07-30T10:00:02-06:00', agent: 'career.priya', op: 'write' },
+  ];
+  const chains = buildChainsFromEvents(events, ['career.priya']);
+  assert.deepEqual(chains.get('career.priya').ops, ['run_start', 'infer', 'write']);
+  assert.equal(chains.get('career.priya').lastEventAt, '2026-07-30T10:00:02-06:00');
+});
+
+test('buildChainsFromEvents orders by ts, not input array order', () => {
+  const events = [
+    { ts: '2026-07-30T10:00:02-06:00', agent: 'career.priya', op: 'write' },
+    { ts: '2026-07-30T10:00:00-06:00', agent: 'career.priya', op: 'run_start' },
+    { ts: '2026-07-30T10:00:01-06:00', agent: 'career.priya', op: 'infer' },
+  ];
+  const chains = buildChainsFromEvents(events, ['career.priya']);
+  assert.deepEqual(chains.get('career.priya').ops, ['run_start', 'infer', 'write']);
+});
+
+test('buildChainsFromEvents drops events for agents outside the roster', () => {
+  const events = [{ ts: '2026-07-30T10:00:00-06:00', agent: 'unknown.ghost', op: 'infer' }];
+  const chains = buildChainsFromEvents(events, ['career.priya']);
+  assert.equal(chains.has('unknown.ghost'), false);
+  assert.deepEqual(chains.get('career.priya'), { ops: [], lastEventAt: null });
+});
+
+test('buildChainsFromEvents does not duplicate a repeated op', () => {
+  const events = [
+    { ts: '2026-07-30T10:00:00-06:00', agent: 'career.priya', op: 'infer' },
+    { ts: '2026-07-30T10:00:01-06:00', agent: 'career.priya', op: 'infer' },
+  ];
+  const chains = buildChainsFromEvents(events, ['career.priya']);
+  assert.deepEqual(chains.get('career.priya').ops, ['infer']);
 });

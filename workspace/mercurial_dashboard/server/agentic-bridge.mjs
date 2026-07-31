@@ -39,7 +39,7 @@ import {
 import { listProposals, decideProposal } from './proposals.mjs';
 import { patchMilestoneStatus } from './career.mjs';
 import { countUsage } from './usage.mjs';
-import { parseEventLine, parseBusLogLine, RunTracker } from './events.mjs';
+import { parseEventLine, parseBusLogLine, RunTracker, buildChainsFromEvents } from './events.mjs';
 
 const execPromise     = promisify(exec);
 const execFilePromise = promisify(execFile);
@@ -393,7 +393,18 @@ async function getRules() {
 }
 
 async function getRuns() {
-  return { runs: runTracker.toJSON(), recent_events: toolCallRingBuffer.map((e) => e.data) };
+  const recentEvents = toolCallRingBuffer.map((e) => e.data);
+  let rosterAgentIds = [];
+  try {
+    const m = await readJSON(MANIFEST);
+    rosterAgentIds = Object.keys(m.agents ?? {});
+  } catch { /* manifest unreadable — chains will be empty, not fabricated */ }
+  const chains = buildChainsFromEvents(recentEvents, rosterAgentIds);
+  return {
+    runs: runTracker.toJSON(),
+    recent_events: recentEvents,
+    chains: Object.fromEntries(chains),
+  };
 }
 
 async function getCareerRoadmap() {

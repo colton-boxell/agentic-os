@@ -87,3 +87,24 @@ export class RunTracker {
     return [...this._open.entries()].map(([runId, info]) => ({ run_id: runId, ...info }));
   }
 }
+
+// Builds each roster agent's observed tool-call chain from a flat event
+// history, in first-seen (by ts) op order. Only ops an agent has actually
+// emitted appear — topology is observed, never a guessed template (never
+// fabricate). Every id in `rosterAgentIds` gets an entry, even with zero
+// events, so the caller can render a complete roster with idle agents as
+// bare/empty chains rather than omitting them.
+export function buildChainsFromEvents(events, rosterAgentIds) {
+  const chains = new Map();
+  for (const id of rosterAgentIds) chains.set(id, { ops: [], lastEventAt: null });
+
+  const sorted = [...events].sort((a, b) => String(a?.ts ?? '').localeCompare(String(b?.ts ?? '')));
+  for (const event of sorted) {
+    if (!event || typeof event.agent !== 'string' || typeof event.op !== 'string') continue;
+    const chain = chains.get(event.agent);
+    if (!chain) continue; // roster is the source of truth for who exists
+    if (!chain.ops.includes(event.op)) chain.ops.push(event.op);
+    if (!chain.lastEventAt || event.ts > chain.lastEventAt) chain.lastEventAt = event.ts;
+  }
+  return chains;
+}
