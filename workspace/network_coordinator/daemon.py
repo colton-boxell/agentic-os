@@ -227,7 +227,7 @@ def send_reply(originator_id: str, request_msg: dict, response_body: str):
         "body": response_body,
         "thread": request_msg.get("id"),
         "type": "memo",
-        "ts": datetime.now().isoformat(),
+        "ts": datetime.now(EDMONTON).isoformat(),
     }
 
     # Write to originating agent's inbox
