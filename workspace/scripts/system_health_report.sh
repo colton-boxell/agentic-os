@@ -97,7 +97,23 @@ else
     TRADING_HEALTH="SKIP: no trading .env"
 fi
 
-# 5. Telegram Delivery Test (send a silent test, or just verify token format)
+# 5. Telegram Daemon Process (Hermes poller)
+if ps -eo pid,cmd | grep 'telegram_daemon.py' | grep 'hermes/venv/bin/python' | grep -qv grep; then
+    TG_DAEMON="OK: daemon running"
+else
+    TG_DAEMON="CRITICAL: daemon not running"
+fi
+
+# 6. OmniRoute Proxy Health
+OMNIROUTE_RESP=$(curl -s --max-time 5 http://127.0.0.1:20128/api/monitoring/health 2>/dev/null || true)
+if echo "$OMNIROUTE_RESP" | grep -q '"status":"healthy"'; then
+    OMNIROUTE_ACTIVE=$(echo "$OMNIROUTE_RESP" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('providerSummary',{}).get('activeCount','?'))" 2>/dev/null || echo '?')
+    OMNIROUTE_HEALTH="OK: healthy, ${OMNIROUTE_ACTIVE} active providers"
+else
+    OMNIROUTE_HEALTH="CRITICAL: proxy unreachable or unhealthy"
+fi
+
+# 7. Telegram Delivery Test (send a silent test, or just verify token format)
 TG_DELIVERY="OK: token format valid"
 if [[ -z "$TELEGRAM_BOT_TOKEN" || ${#TELEGRAM_BOT_TOKEN} -lt 30 ]]; then
     TG_DELIVERY="CRITICAL: bot token missing/invalid"
@@ -106,7 +122,7 @@ elif ! echo "$TELEGRAM_BOT_TOKEN" | grep -qE '^[0-9]+:[A-Za-z0-9_-]{30,}$'; then
 fi
 
 # Export all variables for Python scripts
-export API_KEYS DISK_FREE_MB DISK_USE_PCT VECTOR_AGE_DAYS TRADING_HEALTH TG_DELIVERY TARGET_DATE OS_ROOT
+export API_KEYS DISK_FREE_MB DISK_USE_PCT VECTOR_AGE_DAYS TRADING_HEALTH TG_DELIVERY TARGET_DATE OS_ROOT TG_DAEMON OMNIROUTE_HEALTH
 
 # ── Build Report ───────────────────────────────────────────────────────────
 python3 - <<'PYEOF' > "$TMPDIR/report_body.txt"
@@ -120,6 +136,8 @@ disk_use_pct = int(os.environ.get('DISK_USE_PCT', '0'))
 vector_age_days = int(os.environ.get('VECTOR_AGE_DAYS', '0'))
 trading_health = os.environ.get('TRADING_HEALTH', '')
 tg_delivery = os.environ.get('TG_DELIVERY', '')
+tg_daemon = os.environ.get('TG_DAEMON', '')
+omniroute_health = os.environ.get('OMNIROUTE_HEALTH', '')
 target_date = os.environ.get('TARGET_DATE', '')
 
 # Classify each check
@@ -137,12 +155,6 @@ def classify_keys(keys):
     missing = [k for k,v in keys.items() if v != "SET"]
     if not missing: return "🟢 HEALTHY"
     elif len(missing) == 1: return "🟡 DEGRADED"
-    return "🔴 CRITICAL"
-
-def classify_trading(health):
-    if health.startswith("OK"): return "🟢 HEALTHY"
-    elif health.startswith("DEGRADED"): return "🟡 DEGRADED"
-    elif health.startswith("SKIP"): return "⚪ SKIPPED"
     return "🔴 CRITICAL"
 
 def classify_tg(delivery):
@@ -195,18 +207,17 @@ errors_status = ("🟢 HEALTHY" if not vera_errors
 disk_status = classify_disk(disk_free_mb)
 vector_status = classify_vector(vector_age_days)
 keys_status = classify_keys(api_keys)
-trading_status = classify_trading(trading_health)
 tg_status = classify_tg(tg_delivery)
+tg_daemon_status = classify_tg(tg_daemon)
+omniroute_status = classify_tg(omniroute_health)
 
-# Overall status
-statuses = [disk_status, vector_status, keys_status, trading_status, tg_status,
-            vera_status, ren_status, errors_status]
+# Overall status — trading is mothballed, excluded from health scoring
+statuses = [disk_status, vector_status, keys_status, tg_status,
+            tg_daemon_status, omniroute_status, vera_status, ren_status, errors_status]
 if "🔴 CRITICAL" in statuses:
     overall = "🔴 CRITICAL"
 elif "🟡 DEGRADED" in statuses:
     overall = "🟡 DEGRADED"
-elif "⚪ SKIPPED" in statuses:
-    overall = "🟢 HEALTHY (trading skipped)"
 else:
     overall = "🟢 HEALTHY"
 
@@ -228,11 +239,14 @@ for k, v in api_keys.items():
     lines.append(f"  {emoji} {k}: {v}")
 lines.append(f"  {keys_status}")
 lines.append("")
-lines.append("📈 Trading System (Alpaca Paper)")
-lines.append(f"  {trading_health} — {trading_status}")
+lines.append(f"📈 Trading: mothballed 2026-07-22, not counted in health ({trading_health})")
 lines.append("")
-lines.append("📱 Telegram Delivery")
-lines.append(f"  {tg_delivery} — {tg_status}")
+lines.append("📱 Telegram")
+lines.append(f"  Delivery: {tg_delivery} — {tg_status}")
+lines.append(f"  Daemon: {tg_daemon} — {tg_daemon_status}")
+lines.append("")
+lines.append("🔀 OmniRoute Proxy")
+lines.append(f"  {omniroute_health} — {omniroute_status}")
 lines.append("")
 lines.append("🤖 Orchestration")
 fmt_age = lambda m: "never" if m is None else f"{m:.0f} min ago"
@@ -250,10 +264,12 @@ if vector_age_days > 7:
 missing_keys = [k for k,v in api_keys.items() if v != "SET"]
 if missing_keys:
     actions.append(f"- API keys missing: {', '.join(missing_keys)}")
-if trading_health.startswith("CRITICAL") or trading_health.startswith("DEGRADED"):
-    actions.append(f"- Trading API: {trading_health}")
 if tg_delivery.startswith("CRITICAL"):
     actions.append(f"- Telegram delivery: {tg_delivery}")
+if tg_daemon.startswith("CRITICAL"):
+    actions.append(f"- Telegram daemon: {tg_daemon} — check telegram-daemon-ops skill")
+if omniroute_health.startswith("CRITICAL"):
+    actions.append(f"- OmniRoute proxy: {omniroute_health} — check omniroute_health.sh")
 if "HEALTHY" not in vera_status:
     actions.append(f"- Vera last pass {fmt_age(vera_age_min)} — check cron / orchestrator.sh")
 if "HEALTHY" not in ren_status:
