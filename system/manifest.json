@@ -1507,7 +1507,7 @@
       "capabilities": [
         "demand_signal_scraping"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "home",
       "reports_to": "board",
       "persona": "Nadia",
@@ -1526,7 +1526,7 @@
         "lead_qualification",
         "digest_delivery"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "home",
       "reports_to": "board",
       "persona": "Theo"
@@ -1540,7 +1540,7 @@
         "contractor_prospecting",
         "outreach_drafting"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "home",
       "reports_to": "board",
       "persona": "Grace",
@@ -1570,6 +1570,120 @@
       "invoke": {
         "prompt": "SOUL.md"
       }
+    },
+    "drafting_gigs.scout": {
+      "name": "Simone Achebe",
+      "project": "drafting_gigs",
+      "soul": "/opt/data/agentic-os-root/workspace/drafting_gigs/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/drafting_gigs.scout.md",
+      "capabilities": [
+        "portfolio_drafting",
+        "proposal_drafting",
+        "listing_copy"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "freelance",
+      "reports_to": "board",
+      "persona": "Simone Achebe",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "leadgen_platform.scout": {
+      "name": "Nadia Ferro",
+      "project": "leadgen_platform",
+      "soul": "/opt/data/agentic-os-root/workspace/leadgen_platform/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/leadgen_platform.scout.md",
+      "capabilities": [
+        "pipeline_generalization",
+        "multi_vertical_lead_scoring",
+        "tenant_call_list_assembly"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "leadgen",
+      "reports_to": "board",
+      "persona": "Nadia Ferro",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "micro_saas.scout": {
+      "name": "Theo Reyes",
+      "project": "micro_saas",
+      "soul": "/opt/data/agentic-os-root/workspace/micro_saas/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/micro_saas.scout.md",
+      "capabilities": [
+        "tool_scoping",
+        "rapid_prototyping",
+        "landing_page_copy"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "products-rnd",
+      "reports_to": "board",
+      "persona": "Theo Reyes",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "permit_data.scout": {
+      "name": "Rosa Delgado",
+      "project": "permit_data",
+      "soul": "/opt/data/agentic-os-root/workspace/permit_data/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/permit_data.scout.md",
+      "capabilities": [
+        "permit_dataset_fetch",
+        "permit_normalization",
+        "buyer_segment_routing",
+        "sample_report_generation"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "data-products",
+      "reports_to": "board",
+      "persona": "Rosa Delgado",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "redseal_course.scout": {
+      "name": "Felix Amara",
+      "project": "redseal_course",
+      "soul": "/opt/data/agentic-os-root/workspace/redseal_course/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/redseal_course.scout.md",
+      "capabilities": [
+        "question_bank_export",
+        "landing_page_copy"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "education",
+      "reports_to": "board",
+      "persona": "Felix Amara",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
+    },
+    "trade_consulting.scout": {
+      "name": "Owen Baptiste",
+      "project": "trade_consulting",
+      "soul": "/opt/data/agentic-os-root/workspace/trade_consulting/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/trade_consulting.scout.md",
+      "capabilities": [
+        "rebate_report_drafting",
+        "followup_drafting",
+        "booking_page_copy"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "trade-services",
+      "reports_to": "board",
+      "persona": "Owen Baptiste",
+      "invoke": {
+        "prompt": "SOUL.md"
+      }
     }
   },
   "data_domains": {
@@ -1595,7 +1709,13 @@
     "data/secops/": "/opt/data/agentic-os-root/data/data/secops//",
     "contracting": "/opt/data/agentic-os-root/data/contracting/",
     "calendar": "/opt/data/agentic-os-root/data/calendar/",
-    "website_leads": "/opt/data/agentic-os-root/data/website_leads/"
+    "website_leads": "/opt/data/agentic-os-root/data/website_leads/",
+    "drafting_gigs": "/opt/data/agentic-os-root/data/drafting_gigs/",
+    "leadgen_platform": "/opt/data/agentic-os-root/data/leadgen_platform/",
+    "micro_saas": "/opt/data/agentic-os-root/data/micro_saas/",
+    "permit_data": "/opt/data/agentic-os-root/data/permit_data/",
+    "redseal_course": "/opt/data/agentic-os-root/data/redseal_course/",
+    "trade_consulting": "/opt/data/agentic-os-root/data/trade_consulting/"
   },
   "memory": {
     "vectors": "/opt/data/agentic-os-root/memory/vectors/",
