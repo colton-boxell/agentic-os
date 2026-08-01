@@ -16,9 +16,11 @@ import send_weekly as sw  # noqa: E402
 
 class TestResolveWeekPath(unittest.TestCase):
     def test_known_date(self):
-        label, path = sw.resolve_week_path("/base", today=date(2026, 7, 20))
-        self.assertEqual(label, "2026-W30")
-        self.assertEqual(path, Path("/base/weekly/week_2026_W30.md"))
+        # Saturday of W30 (2026-07-25) should resolve to next week (W31),
+        # matching generate_meal_plan.sh's "today + 7 days" target.
+        label, path = sw.resolve_week_path("/base", today=date(2026, 7, 25))
+        self.assertEqual(label, "2026-W31")
+        self.assertEqual(path, Path("/base/weekly/week_2026_W31.md"))
 
 
 class TestSplitMarkdown(unittest.TestCase):
