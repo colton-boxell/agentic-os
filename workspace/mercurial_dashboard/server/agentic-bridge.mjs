@@ -14,6 +14,7 @@
  *   GET  /api/manifest              agents from system/manifest.json (source of truth)
  *   GET  /api/projects              PROJECT.yaml scan (same contract as sync_workspace.py)
  *   GET  /api/rules                 vera rules.yaml as JSON
+ *   GET  /api/graph                 graphify-out/graph.json, projected + gzipped (graph-lab prototype)
  *   GET  /api/runs                  open/recent runs (RunTracker) + recent tool_call events
  *   GET  /api/todos/proposals       pending agent task_proposal bus messages (auth: x-mercurial-token)
  *   POST /api/todos/proposals/decide  approve/reject a proposal (writes TODO.md on approve) (auth: x-mercurial-token)
@@ -29,6 +30,7 @@ import path from 'node:path';
 import { exec, execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
+import zlib from 'node:zlib';
 import YAML from 'yaml';
 import {
   buildBoards,
@@ -60,6 +62,7 @@ const HERMES_BIN    = '/opt/data/home/.local/bin/hermes';
 
 const EDU_ROOT   = path.join(OS_ROOT, 'workspace/education');
 const EDU_SR_DIR = path.join(EDU_ROOT, 'results');
+const GRAPH_JSON = path.join(OS_ROOT, 'graphify-out/graph.json');
 
 // Excluded from PROJECT.yaml scan — mirrors sync_workspace.py's exclusion list.
 const SCAN_EXCLUDE = new Set([
@@ -311,6 +314,46 @@ async function emitSystemLoad() {
 }
 
 // ── REST handlers ─────────────────────────────────────────────────────────────
+
+// graph.json is a graphify build artifact (~3MB, mostly fields the graph-lab
+// view never touches). Cache the projected/gzipped result keyed on mtime so
+// `graphify update .` is picked up without a bridge restart, without
+// re-parsing on every request.
+let graphCache = null; // { mtimeMs, payload, gz }
+
+async function getGraph() {
+  const stat = await fsp.stat(GRAPH_JSON);
+  if (graphCache && graphCache.mtimeMs === stat.mtimeMs) return graphCache;
+
+  const raw = await readJSON(GRAPH_JSON);
+  const nodeIds = new Set(raw.nodes.map((n) => n.id));
+  const nodes = raw.nodes.map((n) => {
+    const out = {
+      id: n.id, label: n.label ?? n.id, type: n.type,
+      community: n.community ?? 0, source_file: n.source_file,
+    };
+    if (n.type === 'agent' && n.properties) out.properties = n.properties;
+    return out;
+  });
+
+  const edges = [];
+  for (const e of raw.links ?? []) {
+    const s = e.source ?? e.from;
+    const t = e.target ?? e.to;
+    if (!s || !t || !nodeIds.has(s) || !nodeIds.has(t)) continue;
+    edges.push({ s, t, w: e.weight ?? e.confidence_score ?? 1 });
+  }
+
+  const payload = {
+    nodes, edges,
+    builtAtCommit: raw.built_at_commit ?? null,
+    generatedAt: stat.mtime.toISOString(),
+  };
+  const gz = zlib.gzipSync(Buffer.from(JSON.stringify(payload)));
+  graphCache = { mtimeMs: stat.mtimeMs, payload, gz };
+  return graphCache;
+}
+
 async function getHealth() {
   return {
     ok:              true,
@@ -802,6 +845,18 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/usage') {
       const manifest = await readJSON(MANIFEST);
       return handleUsage(res, manifest, OS_ROOT);
+    }
+    if (req.method === 'GET' && url.pathname === '/api/graph') {
+      try {
+        const { payload, gz } = await getGraph();
+        if ((req.headers['accept-encoding'] ?? '').includes('gzip')) {
+          res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Encoding': 'gzip' });
+          return res.end(gz);
+        }
+        return send(res, 200, payload);
+      } catch (err) {
+        return send(res, 500, { error: String(err) });
+      }
     }
     if (req.method === 'GET' && url.pathname === '/api/career/roadmap') {
       try {

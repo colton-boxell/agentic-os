@@ -36,3 +36,13 @@ Provide at-a-glance observability into the agentic OS — agent state, output fr
       (B) Hostinger reverse proxy (nginx/Apache vhost on the domain → this container's port).
       Goal: permanent URL that survives ngrok restarts. Once live, remove ngrok from cron and
       kill the watchdog.
+- [ ] **Neural Hub: graphify agent IDs don't map to manifest agent IDs** — 2026-08-01. The
+      new graph-constellation hub (`src/components/hub/GraphHub/`, merged from the graphify
+      prototype) can't wire node selection into the dashboard's `selectedAgentId` store field.
+      graphify's semantic extraction invents its own per-script agent IDs (e.g.
+      `workspace_scripts_career_market_search_sh_priya_agent`), which only matched the
+      manifest's canonical IDs (e.g. `career.priya`) on 3 of 106 nodes when checked by
+      automation-script basename. Real-time activity pulses have the same gap — they fall
+      back to a synthetic ticker almost all the time instead of lighting up on actual log
+      activity. Fix needs either an ID-mapping annotation on graphify's side or a join key
+      added to `system/manifest.json`; until then, hub selection stays local UI state only.
