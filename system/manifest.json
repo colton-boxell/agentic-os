@@ -1507,7 +1507,7 @@
       "capabilities": [
         "demand_signal_scraping"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "home",
       "reports_to": "board",
       "persona": "Nadia",
@@ -1526,7 +1526,7 @@
         "lead_qualification",
         "digest_delivery"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "home",
       "reports_to": "board",
       "persona": "Theo"
@@ -1540,7 +1540,7 @@
         "contractor_prospecting",
         "outreach_drafting"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "home",
       "reports_to": "board",
       "persona": "Grace",
