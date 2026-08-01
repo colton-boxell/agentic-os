@@ -1,3 +1,5 @@
+import logging
+import logging.handlers
 import sys
 from pathlib import Path
 from unittest.mock import patch
@@ -6,6 +8,21 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 import daemon
+
+# daemon.py configures a RotatingFileHandler on the root logger at IMPORT
+# TIME (module-level logging.basicConfig), pointed at OS_ROOT's real
+# system/logs/network_coordinator.log by default. Every test in this file
+# runs daemon.log.info/.warning calls, so without this, every pytest
+# invocation writes real lines into the live production log — the same
+# class of bug fixed for EVENTS_JSONL_PATH below, but for stdlib logging.
+# By the time a test runs, the handler is already bound; only swapping the
+# handler instance (not an OS_ROOT env var, which is too late to affect an
+# already-executed module-level statement) actually stops the writes.
+for _h in list(logging.getLogger().handlers):
+    if isinstance(_h, logging.handlers.RotatingFileHandler):
+        logging.getLogger().removeHandler(_h)
+        _h.close()
+        logging.getLogger().addHandler(logging.NullHandler())
 
 
 @pytest.fixture(autouse=True)
