@@ -404,7 +404,12 @@ def decide(state: SystemState, rules: list[dict], os_root: str) -> list[Action]:
 def sense(os_root: str) -> SystemState:
     """Build SystemState from file reads. No Hermes calls."""
     manifest_path = Path(os_root) / "system" / "manifest.json"
-    manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    manifest = {}
+    if manifest_path.exists():
+        try:
+            manifest = json.loads(manifest_path.read_text())
+        except json.JSONDecodeError as e:
+            log.error(f"Failed to parse manifest.json: {e}; proceeding with empty manifest")
     manifest_agents = manifest.get("agents", {})
 
     vera_state = load_vera_state(os_root)

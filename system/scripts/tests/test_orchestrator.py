@@ -72,6 +72,13 @@ def test_sense_detects_pending_registration(tmp_path):
     assert state.pending_registration_nonempty is True
 
 
+def test_sense_survives_malformed_manifest(tmp_path):
+    root = make_os_root(tmp_path)
+    (Path(root) / "system" / "manifest.json").write_text("{not valid json")
+    state = orch.sense(root)
+    assert state.agents == {}
+
+
 def test_sense_no_pending_registration(tmp_path):
     root = make_os_root(tmp_path)
     state = orch.sense(root)
