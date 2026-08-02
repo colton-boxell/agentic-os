@@ -35,3 +35,24 @@ def test_no_overlap_keeps_both():
     ]
     out = es.expand(cfg, date(2026, 7, 20), date(2026, 7, 21), TZ)  # Mon only
     assert {e.key for e in out} == {"a:2026-07-20", "b:2026-07-20"}
+
+def test_one_off_date_entry_fires_once_in_window():
+    cfg = [
+        {"key_prefix": "call:validation", "title": "Call block", "category": "business",
+         "date": "2026-08-03", "start": "12:00", "duration_min": 30, "priority": 5,
+         "description": "Sherwood Park Auto Repair — 780-467-9961"},
+    ]
+    out = es.expand(cfg, date(2026, 7, 27), date(2026, 8, 10), TZ)
+    assert len(out) == 1
+    ev = out[0]
+    assert ev.key == "call:validation:2026-08-03"
+    assert ev.description == "Sherwood Park Auto Repair — 780-467-9961"
+    assert ev.start.hour == 12
+
+def test_one_off_date_outside_window_is_dropped():
+    cfg = [
+        {"key_prefix": "call:validation", "title": "Call block", "category": "business",
+         "date": "2026-08-03", "start": "12:00", "duration_min": 30, "priority": 5},
+    ]
+    out = es.expand(cfg, date(2026, 7, 20), date(2026, 7, 27), TZ)
+    assert out == []
