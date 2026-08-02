@@ -107,6 +107,15 @@ function loadEnvToken() {
 }
 const MERCURIAL_TOKEN = loadEnvToken();
 
+function loadEnvKey(name) {
+  try {
+    const raw = fs.readFileSync('/opt/data/.env', 'utf8');
+    return raw.match(new RegExp(`^${name}=(.+)$`, 'm'))?.[1]?.trim() || null;
+  } catch { return null; }
+}
+const N8N_API_KEY = loadEnvKey('N8N_API_KEY');
+const N8N_BASE_URL = 'http://127.0.0.1:5678';
+
 // ── runtime state ──────────────────────────────────────────────────────────────
 const clients = new Set();       // Set<{ res, lastEventId }>
 let watcherCount    = 0;
@@ -362,6 +371,72 @@ async function getHealth() {
     quota_remaining: await getRenQuota(),
     staged_count:    await countStagedFiles(),
   };
+}
+
+// ── n8n (read-only) ──────────────────────────────────────────────────────────
+// Bridge never writes to n8n and never passes its responses through raw —
+// node parameters can carry credential-shaped data, so every response is
+// projected down to the fields the dashboard panel actually renders.
+async function n8nFetch(path) {
+  if (!N8N_API_KEY) return null; // owner setup / API key not configured yet
+  const res = await fetch(`${N8N_BASE_URL}${path}`, {
+    headers: { 'X-N8N-API-KEY': N8N_API_KEY },
+    signal: AbortSignal.timeout(3000),
+  });
+  if (!res.ok) throw new Error(`n8n ${path} -> ${res.status}`);
+  return res.json();
+}
+
+async function getN8nStatus() {
+  try {
+    const health = await fetch(`${N8N_BASE_URL}/healthz`, { signal: AbortSignal.timeout(2000) });
+    if (!health.ok) return { status: 'offline' };
+  } catch {
+    return { status: 'offline' };
+  }
+  let tunnelUrl = null;
+  try { tunnelUrl = (await fsp.readFile(path.join(OS_ROOT, 'data/n8n/tunnel_url'), 'utf8')).trim(); } catch {}
+  if (!N8N_API_KEY) return { status: 'needs_api_key', tunnel_url: tunnelUrl };
+  return { status: 'online', tunnel_url: tunnelUrl };
+}
+
+async function getN8nWorkflows() {
+  try {
+    const data = await n8nFetch('/api/v1/workflows?limit=100');
+    if (!data) return { status: 'needs_api_key', workflows: [] };
+    return {
+      status: 'online',
+      workflows: (data.data ?? []).map(w => ({
+        id:         w.id,
+        name:       w.name,
+        active:     w.active,
+        updatedAt:  w.updatedAt,
+        webhookPath: (w.nodes ?? []).find(n => n.type === 'n8n-nodes-base.webhook')?.parameters?.path ?? null,
+      })),
+    };
+  } catch {
+    return { status: 'offline', workflows: [] };
+  }
+}
+
+async function getN8nExecutions() {
+  try {
+    const data = await n8nFetch('/api/v1/executions?limit=20');
+    if (!data) return { status: 'needs_api_key', executions: [] };
+    return {
+      status: 'online',
+      executions: (data.data ?? []).map(e => ({
+        id:          e.id,
+        workflowId:  e.workflowId,
+        status:      e.status,
+        mode:        e.mode,
+        startedAt:   e.startedAt,
+        stoppedAt:   e.stoppedAt,
+      })),
+    };
+  } catch {
+    return { status: 'offline', executions: [] };
+  }
 }
 
 async function getManifest() {
@@ -842,6 +917,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/projects') return send(res, 200, await getProjects());
     if (req.method === 'GET' && url.pathname === '/api/rules')    return send(res, 200, await getRules());
     if (req.method === 'GET' && url.pathname === '/api/runs')     return send(res, 200, await getRuns());
+    if (req.method === 'GET' && url.pathname === '/api/n8n/status')     return send(res, 200, await getN8nStatus());
+    if (req.method === 'GET' && url.pathname === '/api/n8n/workflows')  return send(res, 200, await getN8nWorkflows());
+    if (req.method === 'GET' && url.pathname === '/api/n8n/executions') return send(res, 200, await getN8nExecutions());
     if (req.method === 'GET' && url.pathname === '/api/usage') {
       const manifest = await readJSON(MANIFEST);
       return handleUsage(res, manifest, OS_ROOT);
