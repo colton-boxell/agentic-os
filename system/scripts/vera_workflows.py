@@ -725,8 +725,8 @@ def _invoke_agent(agent_id: str, entry: dict, msg: dict,
         msg_id = msg.get("id", "unknown")
         try:
             age = (datetime.now(EDMONTON) - datetime.fromisoformat(msg["ts"])).total_seconds()
-        except (KeyError, ValueError):
-            age = float("inf")   # unparseable/missing ts — don't strand it forever
+        except (KeyError, ValueError, TypeError):
+            age = float("inf")   # unparseable/missing/naive ts — don't strand it forever
         if age < 3600:
             return False
         log.info(f"{LOG_TAG} bus: {agent_id} received {msg.get('type')} {msg_id} "

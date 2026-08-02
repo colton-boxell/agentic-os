@@ -16,6 +16,7 @@ class DesiredEvent:
     start: datetime
     end: datetime
     category: str
+    description: str = ""
 
 
 def load_config(path):
@@ -30,16 +31,22 @@ def expand(config, window_start: date, window_end: date, tz):
     raw = []  # (priority, DesiredEvent)
     days = (window_end - window_start).days
     for entry in config:
-        wd = _WD[entry["weekday"].lower()]
         hh, mm = map(int, entry["start"].split(":"))
-        for i in range(days):
-            d = window_start + timedelta(days=i)
-            if d.weekday() != wd:
+        if "date" in entry:
+            # One-off: single occurrence on an explicit date, not a weekly recurrence.
+            dates = [date.fromisoformat(entry["date"])]
+        else:
+            wd = _WD[entry["weekday"].lower()]
+            dates = [window_start + timedelta(days=i) for i in range(days)
+                     if (window_start + timedelta(days=i)).weekday() == wd]
+        for d in dates:
+            if not (window_start <= d < window_end):
                 continue
             start = datetime(d.year, d.month, d.day, hh, mm, tzinfo=tz)
             end = start + timedelta(minutes=entry["duration_min"])
             ev = DesiredEvent(f"{entry['key_prefix']}:{d.isoformat()}",
-                              entry["title"], start, end, entry["category"])
+                              entry["title"], start, end, entry["category"],
+                              entry.get("description", ""))
             raw.append((entry.get("priority", 1), ev))
     # precedence: drop a lower-priority event that overlaps a higher-priority one
     kept = []

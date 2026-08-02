@@ -45,13 +45,16 @@ class CalendarClient:
         return owned
 
     def to_google_event(self, d):
-        return {
+        event = {
             "summary": d.title,
             "start": {"dateTime": d.start.isoformat(), "timeZone": str(self.tz)},
             "end": {"dateTime": d.end.isoformat(), "timeZone": str(self.tz)},
             "transparency": "opaque",
             "extendedProperties": {"private": {self.OWNER_PROP: d.key}},
         }
+        if getattr(d, "description", ""):
+            event["description"] = d.description
+        return event
 
     def create(self, d):
         self.service.events().insert(

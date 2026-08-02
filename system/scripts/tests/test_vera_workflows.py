@@ -318,6 +318,14 @@ def test_invoke_agent_leaves_fresh_memo_in_place(tmp_path, monkeypatch):
     assert wf._invoke_agent("contracting.scanner", entry, msg) is False
 
 
+def test_invoke_agent_sweeps_memo_with_naive_ts_instead_of_raising(tmp_path, monkeypatch):
+    monkeypatch.setattr(wf, "OS_ROOT", str(tmp_path))
+    entry = {"automation": {"script": "workspace/contracting/agents/scanner/invoke.sh"}}
+    msg = {"id": "m6", "from": "system.network_coordinator", "subject": "Re: demand signals",
+           "type": "memo", "ts": wf.datetime.now().isoformat()}  # no tzinfo
+    assert wf._invoke_agent("contracting.scanner", entry, msg) is True
+
+
 # ──────────────────────────────────────────────
 # credential_completed workflow tests
 # ──────────────────────────────────────────────

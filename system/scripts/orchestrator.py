@@ -185,6 +185,7 @@ class Action:
     params: dict
     reason: str
     throttle_minutes: int = 0
+    propose_after_recurrences: int = 0
 
 
 def load_rules(os_root: str) -> list[dict]:
@@ -252,6 +253,61 @@ def _increment_daily_trigger(rule_id: str, vera_state: dict) -> None:
 
     rule_entry["count"] = rule_entry.get("count", 0) + 1
     daily_triggers[rule_id] = rule_entry
+
+
+def _recurrence_count(rule_id: str, vera_state: dict, window_hours: float = 168) -> int:
+    """How many times this rule has already fired within the trailing window."""
+    cutoff = time.time() - window_hours * 3600
+    return sum(
+        1 for t in vera_state.get("triggers_issued", [])
+        if t.get("id") == rule_id and t.get("at", 0) >= cutoff
+    )
+
+
+def _project_for_agent(agent_id: str, os_root: str) -> str:
+    """Manifest project for an agent id, so a proposal lands on the right kanban board."""
+    manifest_path = Path(os_root) / "system" / "manifest.json"
+    if not manifest_path.exists():
+        return "system"
+    try:
+        manifest = json.loads(manifest_path.read_text())
+    except Exception:
+        return "system"
+    return manifest.get("agents", {}).get(agent_id, {}).get("project", "system")
+
+
+def _maybe_propose_recurring(action: Action, vera_state: dict, os_root: str) -> None:
+    """If an alert keeps firing without the underlying issue clearing, turn the
+    noise into a reviewable kanban task instead of repeating the alert forever."""
+    if action.propose_after_recurrences <= 0:
+        return
+    occurrences = _recurrence_count(action.id, vera_state) + 1  # +1: this fire, not yet recorded
+    if occurrences < action.propose_after_recurrences:
+        return
+    proposed = vera_state.setdefault("proposed", {})
+    last_proposed = proposed.get(action.id)
+    if last_proposed and (time.time() - last_proposed) < 24 * 3600:
+        return  # already raised a card for this recurring issue in the last day
+
+    agent_id = action.params.get("agent") or action.params.get("agent_id") or "system.vera"
+    project = _project_for_agent(agent_id, os_root)
+    subject = f"Recurring alert '{action.id}' fired {occurrences}x — {action.reason}"
+    try:
+        result = subprocess.run(
+            [sys.executable, str(Path(os_root) / "system" / "scripts" / "bus.py"), "propose",
+             "--from", "system.vera", "--project", project,
+             "--subject", subject[:200],
+             "--body", action.params.get("message", action.reason)],
+            capture_output=True, timeout=15, cwd=os_root,
+            env={**os.environ, "OS_ROOT": os_root},
+        )
+        if result.returncode == 0:
+            proposed[action.id] = time.time()
+            log.info(f"{LOG_TAG} [{action.id}] proposed kanban task (occurrences={occurrences})")
+        else:
+            log.error(f"{LOG_TAG} [{action.id}] propose failed: {result.stderr.decode(errors='replace')[:200]}")
+    except Exception as e:
+        log.error(f"{LOG_TAG} [{action.id}] propose exception: {e}")
 
 
 def evaluate_trigger(trigger: dict, state: SystemState, os_root: str) -> tuple[bool, dict]:
@@ -397,6 +453,7 @@ def decide(state: SystemState, rules: list[dict], os_root: str) -> list[Action]:
             params=params,
             reason=rule.get("reason", ""),
             throttle_minutes=rule.get("throttle_minutes", 0),
+            propose_after_recurrences=rule.get("propose_after_recurrences", 0),
         ))
     return actions
 
@@ -595,6 +652,7 @@ def act(actions: list[Action], state: SystemState, os_root: str) -> None:
             if action.throttle_minutes > 0:
                 vera_state.setdefault("throttle", {})[action.params.get("agent", action.id)] = time.time()
             _increment_daily_trigger(action.id, vera_state)
+            _maybe_propose_recurring(action, vera_state, os_root)
 
         vera_state.setdefault("triggers_issued", []).append({
             "id": action.id,

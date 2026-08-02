@@ -188,6 +188,39 @@ else
   echo "$LOG_TAG No storefront opportunity file yet — omitting section"
 fi
 
+# ── website-leads validation call counter (deterministic — no inference) ────
+WEBSITE_LEADS_CONTENT=""
+CALL_LIST_FILE="${WORKSPACE}/website-leads/leads/call_list_2026-07-23.md"
+if [[ -f "$CALL_LIST_FILE" ]]; then
+  WEBSITE_LEADS_CONTENT=$(CALL_LIST_FILE="$CALL_LIST_FILE" python3 - <<'PYEOF'
+import os
+path = os.environ["CALL_LIST_FILE"]
+lines = open(path).read().splitlines()
+try:
+    start = next(i for i, l in enumerate(lines) if l.strip() == "| Business | Called | Outcome |")
+except StopIteration:
+    start = None
+called = 0
+yes = 0
+if start is not None:
+    for l in lines[start + 2:]:
+        if not l.strip().startswith("|"):
+            break
+        cells = [c.strip() for c in l.strip().strip("|").split("|")]
+        if len(cells) >= 2 and cells[1]:
+            called += 1
+            if len(cells) >= 3 and "yes" in cells[2].lower():
+                yes += 1
+if yes >= 1:
+    print("Validation PASSED — automation build unblocked, see GOALS.md.")
+elif called >= 5:
+    print(f"{called}/5 calls made, 0 yes — validation failed, revisit the list.")
+else:
+    print(f"{called}/5 validation calls made. Lunch call block on calendar — auto shops only.")
+PYEOF
+  )
+fi
+
 # ── Social media post (every-other-day pipeline output) ─────────────────────
 SOCIAL_POST_CONTENT=""
 SOCIAL_POST_FILE="${RS_ROOT}/marketing/social_media/latest_queued_post.md"
@@ -222,6 +255,7 @@ fi
 [[ -z "${TRADING_CONTENT// /}" ]] && TRADING_CONTENT="Trading data unavailable."
 [[ -z "${STOREFRONT_CONTENT// /}" ]] && STOREFRONT_CONTENT="No new product opportunity this week."
 [[ -z "${SOCIAL_POST_CONTENT// /}" ]] && SOCIAL_POST_CONTENT="No post scheduled for today."
+[[ -z "${WEBSITE_LEADS_CONTENT// /}" ]] && WEBSITE_LEADS_CONTENT="0/5 validation calls made."
 SYSTEM_FLAGS="${AUDIT_FLAG}${VERA_FLAGS}"
 [[ -z "${SYSTEM_FLAGS// /}" ]] && SYSTEM_FLAGS="All systems nominal."
 
@@ -262,6 +296,9 @@ $STOREFRONT_CONTENT
 --- SOCIAL MEDIA (LinkedIn post ready for today — copy-paste when you're ready to post) ---
 $SOCIAL_POST_CONTENT
 
+--- WEBSITE LEADS (validation call progress) ---
+$WEBSITE_LEADS_CONTENT
+
 --- SYSTEM FLAGS ---
 $SYSTEM_FLAGS
 
@@ -274,6 +311,7 @@ Instructions:
 - Trading: show equity, day P&L, and open positions exactly as given. If unavailable, say so.
 - Storefront: show the opportunity summary or stub.
 - Social Media: if a post is provided, show full text ready to copy-paste. If stub, say so.
+- Website Leads: show the call progress line exactly as given.
 - System: always show — list flags as bullets, or stub if none.
 - Output ONLY the final message — no preamble, no explanation.
 
@@ -306,6 +344,9 @@ Apply: [URL]
 
 📱 Social Media
 [Full post text ready to copy-paste, or stub]
+
+📞 Website Leads
+[Call progress line exactly as given]
 
 ⚙️ System
 [Bullet flags, or "All systems nominal."]
