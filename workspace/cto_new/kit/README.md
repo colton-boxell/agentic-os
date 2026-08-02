@@ -97,6 +97,8 @@ python3 system/scripts/bus.py send /tmp/test_msg.json
 
 **9. Run Vera again to route the message**
 
+`bus_routing` throttles to once every 5 minutes (see `system/vera/rules.yaml`), so if you ran step 7 less than 5 minutes ago, wait for the throttle window to clear before rerunning — otherwise this pass is a silent no-op.
+
 ```bash
 python3 system/scripts/orchestrator.py
 ```
