@@ -13,6 +13,7 @@ import '@xyflow/react/dist/style.css';
 import { AnimatePresence, motion } from 'framer-motion';
 import { GlassNode } from './GlassNode';
 import { SignalChainCanvas } from './SignalChainCanvas';
+import { N8nPanel } from './N8nPanel';
 import { palette, springs } from '../../theme/tokens';
 
 // abyss-600 (#232330) is defined in tailwind.config but not in tokens.ts;
@@ -139,7 +140,7 @@ export const AutomationCanvas = memo(function AutomationCanvas() {
   const [stageModalOpen, setStageModalOpen] = useState(false);
   const [yamlPreview, setYamlPreview]       = useState('');
   const [hasStagedChanges, setHasStagedChanges] = useState(false);
-  const [mode, setMode] = useState<'signal-chain' | 'rules'>('signal-chain');
+  const [mode, setMode] = useState<'signal-chain' | 'rules' | 'n8n'>('signal-chain');
 
   // ReactFlow instance ref — used for screenToFlowPosition in onDrop
   const rfRef = useRef<FlowHandle | null>(null);
@@ -317,6 +318,14 @@ export const AutomationCanvas = memo(function AutomationCanvas() {
             >
               rules
             </button>
+            <button
+              onClick={() => setMode('n8n')}
+              className={`rounded-md px-2 py-0.5 text-[10px] font-light tracking-mercurial ${
+                mode === 'n8n' ? 'bg-arc-500/20 text-arc-300' : 'text-mercury-600'
+              }`}
+            >
+              n8n
+            </button>
           </div>
           {mode === 'rules' && hasStagedChanges && (
             <span
@@ -325,26 +334,38 @@ export const AutomationCanvas = memo(function AutomationCanvas() {
             />
           )}
           <span className="ml-1 text-[10px] font-light text-mercury-600">
-            {mode === 'signal-chain' ? 'live tool-call stream · read-only' : 'vera rules.yaml · staged edits only'}
+            {mode === 'signal-chain'
+              ? 'live tool-call stream · read-only'
+              : mode === 'rules'
+                ? 'vera rules.yaml · staged edits only'
+                : 'webhooks & third-party integrations · human-authored, read-only here'}
           </span>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setDrawerOpen((o) => !o)}
-            className="rounded-lg border border-arc-500/30 bg-arc-500/10 px-3 py-1 text-[10px] font-light tracking-mercurial text-arc-400 hover:bg-arc-500/20"
-          >
-            +
-          </button>
-          <button
-            onClick={openStageModal}
-            className="rounded-lg border border-volt-500/30 bg-volt-500/10 px-3 py-1 text-[10px] font-light tracking-mercurial text-volt-400 hover:bg-volt-500/20"
-          >
-            stage changes
-          </button>
-        </div>
+        {mode === 'rules' && (
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setDrawerOpen((o) => !o)}
+              className="rounded-lg border border-arc-500/30 bg-arc-500/10 px-3 py-1 text-[10px] font-light tracking-mercurial text-arc-400 hover:bg-arc-500/20"
+            >
+              +
+            </button>
+            <button
+              onClick={openStageModal}
+              className="rounded-lg border border-volt-500/30 bg-volt-500/10 px-3 py-1 text-[10px] font-light tracking-mercurial text-volt-400 hover:bg-volt-500/20"
+            >
+              stage changes
+            </button>
+          </div>
+        )}
       </div>
 
       {mode === 'signal-chain' && <SignalChainCanvas />}
+
+      {mode === 'n8n' && (
+        <div className="absolute inset-0 top-[52px] p-3">
+          <N8nPanel />
+        </div>
+      )}
 
       {mode === 'rules' && (
         <>
