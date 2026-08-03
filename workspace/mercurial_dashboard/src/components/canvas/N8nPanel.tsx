@@ -15,13 +15,13 @@ type N8nStatus = { status: 'online' | 'offline' | 'needs_api_key'; tunnel_url: s
 type Workflow = { id: string; name: string; active: boolean; updatedAt: string; webhookPath: string | null };
 type Execution = { id: string; workflowId: string; status: string; mode: string; startedAt: string; stoppedAt: string | null };
 
-const N8N_EDITOR_URL = 'http://127.0.0.1:5678';
 const POLL_MS = 15000;
 
 export const N8nPanel = memo(function N8nPanel() {
   const [status, setStatus] = useState<N8nStatus | null>(null);
   const [workflows, setWorkflows] = useState<Workflow[]>([]);
   const [executions, setExecutions] = useState<Execution[]>([]);
+  const [showEditorAccess, setShowEditorAccess] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,20 +60,31 @@ export const N8nPanel = memo(function N8nPanel() {
           <StatusDot color={dotColor} glow={status?.status === 'online'} title={statusLabel} />
           <span className="text-[10px] text-mercury-500">{statusLabel}</span>
         </div>
-        <a
-          href={N8N_EDITOR_URL}
-          target="_blank"
-          rel="noreferrer"
+        <button
+          type="button"
+          onClick={() => setShowEditorAccess((v) => !v)}
           className="rounded-lg bg-white/[0.06] px-3 py-1 text-[11px] font-light tracking-mercurial text-mercury-300 hover:text-mercury-100"
         >
-          open editor ↗
-        </a>
+          editor access
+        </button>
       </div>
+
+      {showEditorAccess && (
+        <div className="border-b border-white/[0.06] px-6 py-3 text-xs text-mercury-500">
+          n8n's editor has no standing public URL — the public tunnel only forwards{' '}
+          <code className="text-mercury-300">/webhook/*</code>, on purpose, so the editor
+          and login stay private. To open it, run on the VPS:
+          <pre className="mt-2 overflow-x-auto rounded-lg bg-white/[0.03] px-3 py-2 text-[10px] text-mercury-300">
+            /usr/local/bin/cloudflared tunnel --url http://127.0.0.1:5678
+          </pre>
+          then use the printed *.trycloudflare.com URL. Ctrl-C it when you're done.
+        </div>
+      )}
 
       {status?.status === 'needs_api_key' && (
         <div className="px-6 py-4 text-xs text-mercury-500">
-          n8n is running but the bridge has no API key yet. Open the editor, finish the
-          owner setup, mint a key under Settings → API, then add it as{' '}
+          n8n is running but the bridge has no API key yet. Use "editor access" above to
+          reach it, finish the owner setup, mint a key under Settings → API, then add it as{' '}
           <code className="text-mercury-300">N8N_API_KEY</code> in <code>/opt/data/.env</code>{' '}
           and restart the bridge.
         </div>
