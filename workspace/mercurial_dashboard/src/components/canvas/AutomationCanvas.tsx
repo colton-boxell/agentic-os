@@ -12,7 +12,6 @@ import {
 import '@xyflow/react/dist/style.css';
 import { AnimatePresence, motion } from 'framer-motion';
 import { GlassNode } from './GlassNode';
-import { SignalChainCanvas } from './SignalChainCanvas';
 import { N8nPanel } from './N8nPanel';
 import { palette, springs } from '../../theme/tokens';
 
@@ -140,7 +139,7 @@ export const AutomationCanvas = memo(function AutomationCanvas() {
   const [stageModalOpen, setStageModalOpen] = useState(false);
   const [yamlPreview, setYamlPreview]       = useState('');
   const [hasStagedChanges, setHasStagedChanges] = useState(false);
-  const [mode, setMode] = useState<'signal-chain' | 'rules' | 'n8n'>('signal-chain');
+  const [mode, setMode] = useState<'pipeline' | 'rules' | 'n8n'>('pipeline');
 
   // ReactFlow instance ref — used for screenToFlowPosition in onDrop
   const rfRef = useRef<FlowHandle | null>(null);
@@ -303,12 +302,12 @@ export const AutomationCanvas = memo(function AutomationCanvas() {
           <span className="label-mercurial">automation canvas</span>
           <div className="ml-2 flex items-center gap-1 rounded-lg border border-white/[0.06] p-0.5">
             <button
-              onClick={() => setMode('signal-chain')}
+              onClick={() => setMode('pipeline')}
               className={`rounded-md px-2 py-0.5 text-[10px] font-light tracking-mercurial ${
-                mode === 'signal-chain' ? 'bg-arc-500/20 text-arc-300' : 'text-mercury-600'
+                mode === 'pipeline' ? 'bg-arc-500/20 text-arc-300' : 'text-mercury-600'
               }`}
             >
-              signal chain
+              pipeline
             </button>
             <button
               onClick={() => setMode('rules')}
@@ -334,8 +333,8 @@ export const AutomationCanvas = memo(function AutomationCanvas() {
             />
           )}
           <span className="ml-1 text-[10px] font-light text-mercury-600">
-            {mode === 'signal-chain'
-              ? 'live tool-call stream · read-only'
+            {mode === 'pipeline'
+              ? 'streams · pipeline stages · agent substrate — read-only'
               : mode === 'rules'
                 ? 'vera rules.yaml · staged edits only'
                 : 'webhooks & third-party integrations · human-authored, read-only here'}
@@ -359,7 +358,7 @@ export const AutomationCanvas = memo(function AutomationCanvas() {
         )}
       </div>
 
-      {mode === 'signal-chain' && <SignalChainCanvas />}
+      {mode === 'pipeline' && null /* Task 5 fills this in */}
 
       {mode === 'n8n' && (
         <div className="absolute inset-0 top-[52px] p-3">
