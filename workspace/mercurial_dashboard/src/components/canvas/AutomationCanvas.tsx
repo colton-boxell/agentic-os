@@ -13,6 +13,7 @@ import '@xyflow/react/dist/style.css';
 import { AnimatePresence, motion } from 'framer-motion';
 import { GlassNode } from './GlassNode';
 import { N8nPanel } from './N8nPanel';
+import { PipelineCanvas } from './PipelineCanvas';
 import { palette, springs } from '../../theme/tokens';
 
 // abyss-600 (#232330) is defined in tailwind.config but not in tokens.ts;
@@ -358,7 +359,7 @@ export const AutomationCanvas = memo(function AutomationCanvas() {
         )}
       </div>
 
-      {mode === 'pipeline' && null /* Task 5 fills this in */}
+      {mode === 'pipeline' && <PipelineCanvas />}
 
       {mode === 'n8n' && (
         <div className="absolute inset-0 top-[52px] p-3">
