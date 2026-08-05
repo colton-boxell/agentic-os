@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""
+Self-check for ledger.py. Run: python3 test_ledger.py
+Uses a tmp dir (AOS_FINANCE_DIR) so it never touches the real ledgers.
+"""
+import importlib
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+tmp = Path(tempfile.mkdtemp(prefix="ledger_test_"))
+os.environ["AOS_FINANCE_DIR"] = str(tmp)
+
+sys.path.insert(0, str(Path(__file__).parent))
+import ledger  # noqa: E402
+importlib.reload(ledger)  # pick up AOS_FINANCE_DIR set above
+
+
+def run():
+    # round-trip: one revenue row (received), one expected, one cost row
+    ledger.record_revenue("products", 10, "payhip", status="received",
+                           date="2026-08-01", note="sale")
+    ledger.record_revenue("contracting", 500, "acme co", status="expected",
+                           date="2026-08-02", note="invoiced, unpaid")
+    ledger.record_cost("products", 2.50, "payhip_fee", date="2026-08-01")
+
+    # old-dated row: outside the 30d window relative to "today" but should
+    # still land in ytd/lifetime — use a date safely in the past year.
+    ledger.record_revenue("trading", 1, "paper", status="received",
+                           date="2020-01-01", note="ancient")
+
+    report = ledger.build_report()
+
+    products = report["streams"]["products"]
+    assert products["lifetime"]["revenue"] == 10.0, products
+    assert products["lifetime"]["cost"] == 2.5, products
+    assert products["lifetime"]["net"] == 7.5, products
+
+    contracting = report["streams"]["contracting"]
+    assert contracting["lifetime"]["revenue"] == 0.0, contracting  # expected excluded from net
+    assert contracting["lifetime"]["expected"] == 500.0, contracting
+    assert contracting["lifetime"]["net"] == 0.0, contracting
+
+    trading = report["streams"]["trading"]
+    assert trading["lifetime"]["revenue"] == 1.0, trading
+    assert trading["30d"]["revenue"] == 0.0, "old row must not count in 30d window"
+
+    # empty stream renders at $0, not an error
+    other = report["streams"]["other"]
+    assert other["lifetime"]["net"] == 0.0, other
+
+    # total row sums correctly (products 7.5 net + trading 1.0 ancient revenue)
+    assert report["total"]["lifetime"]["net"] == 8.5, report["total"]
+
+    # markdown renders without raising and mentions every stream
+    md = ledger.render_markdown(report)
+    for s in ledger.STREAMS:
+        assert s in md
+
+    # validation: bad stream, bad amount, bad date all reject and append nothing
+    before = len(ledger._read_csv(ledger.REVENUE_FILE))
+    for kwargs in (
+        dict(stream="not_a_stream", amount=1, source="x"),
+        dict(stream="products", amount=-5, source="x"),
+        dict(stream="products", amount="nan", source="x"),
+        dict(stream="products", amount=1, source="x", date="not-a-date"),
+    ):
+        try:
+            ledger.record_revenue(**kwargs)
+            raise AssertionError(f"expected LedgerError for {kwargs}")
+        except ledger.LedgerError:
+            pass
+    after = len(ledger._read_csv(ledger.REVENUE_FILE))
+    assert before == after, "rejected rows must not be appended"
+
+    print("OK — all ledger self-checks passed")
+
+
+try:
+    run()
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
