@@ -1,0 +1,20 @@
+id: leadgen_platform.scout
+name: Nadia Ferro
+version: '1.0'
+project: leadgen_platform
+soul: /opt/data/agentic-os-root/workspace/leadgen_platform/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/leadgen_platform.scout.md
+learnings: /opt/data/agentic-os-root/memory/agents/leadgen_platform.scout.learnings.md
+schedule: null
+script: null
+output_dir: /opt/data/agentic-os-root/data/leadgen_platform
+log: /opt/data/agentic-os-root/system/logs/leadgen_platform.scout.log
+capabilities:
+- pipeline_generalization
+- multi_vertical_lead_scoring
+- tenant_call_list_assembly
+boundaries:
+- advisory_only
+- no_contact_with_buyers
+- no_autonomous_outreach
+- blocked_on_contracting_validation

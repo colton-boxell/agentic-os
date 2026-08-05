@@ -1,0 +1,30 @@
+# redseal_course — single-agent project (Variant 1)
+# Idea stage: advisory only, no schedule/script until Colton's own exam-prep
+# question bank is large enough to package.
+
+name: redseal_course
+data_domain: redseal_course
+
+agent_id: redseal_course.scout
+name: Felix Amara
+
+soul: SOUL.md
+
+capabilities:
+  - question_bank_export
+  - landing_page_copy
+
+boundaries:
+  - advisory_only
+  - no_new_content_creation
+  - no_contact_with_customers
+  - coltons_own_exam_prep_takes_priority
+
+status: active
+
+category: business
+division: education
+reports_to: board
+persona: Felix Amara
+invoke:
+  prompt: SOUL.md

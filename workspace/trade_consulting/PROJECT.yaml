@@ -1,0 +1,30 @@
+# trade_consulting — single-agent project (Variant 1)
+# Idea stage: advisory only, no schedule/script until one paid session closes.
+
+name: trade_consulting
+data_domain: trade_consulting
+
+agent_id: trade_consulting.scout
+name: Owen Baptiste
+
+soul: SOUL.md
+
+capabilities:
+  - rebate_report_drafting
+  - followup_drafting
+  - booking_page_copy
+
+boundaries:
+  - advisory_only
+  - no_contact_with_customers
+  - no_autonomous_outreach
+  - paid_before_delivered
+
+status: active
+
+category: business
+division: trade-services
+reports_to: board
+persona: Owen Baptiste
+invoke:
+  prompt: SOUL.md

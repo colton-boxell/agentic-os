@@ -1,0 +1,33 @@
+# permit_data — single-agent project (Variant 1)
+# Idea stage: advisory only. Fetch pipeline can build early (shared benefit
+# with contracting); subscription/billing layer waits for a paying non-
+# electrical buyer.
+
+name: permit_data
+data_domain: permit_data
+
+agent_id: permit_data.scout
+name: Rosa Delgado
+
+soul: SOUL.md
+
+capabilities:
+  - permit_dataset_fetch
+  - permit_normalization
+  - buyer_segment_routing
+  - sample_report_generation
+
+boundaries:
+  - advisory_only
+  - no_contact_with_buyers
+  - no_autonomous_outreach
+  - free_public_sources_only
+
+status: active
+
+category: business
+division: data-products
+reports_to: board
+persona: Rosa Delgado
+invoke:
+  prompt: SOUL.md

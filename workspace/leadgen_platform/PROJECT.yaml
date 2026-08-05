@@ -1,0 +1,31 @@
+# leadgen_platform — single-agent project (Variant 1)
+# Idea stage: advisory only, no schedule/script until contracting validates
+# (one paying electrical contractor) and a second vertical is pitched.
+
+name: leadgen_platform
+data_domain: leadgen_platform
+
+agent_id: leadgen_platform.scout
+name: Nadia Ferro
+
+soul: SOUL.md
+
+capabilities:
+  - pipeline_generalization
+  - multi_vertical_lead_scoring
+  - tenant_call_list_assembly
+
+boundaries:
+  - advisory_only
+  - no_contact_with_buyers
+  - no_autonomous_outreach
+  - blocked_on_contracting_validation
+
+status: active
+
+category: business
+division: leadgen
+reports_to: board
+persona: Nadia Ferro
+invoke:
+  prompt: SOUL.md

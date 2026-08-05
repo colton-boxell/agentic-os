@@ -1,0 +1,20 @@
+id: micro_saas.scout
+name: Theo Reyes
+version: '1.0'
+project: micro_saas
+soul: /opt/data/agentic-os-root/workspace/micro_saas/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/micro_saas.scout.md
+learnings: /opt/data/agentic-os-root/memory/agents/micro_saas.scout.learnings.md
+schedule: null
+script: null
+output_dir: /opt/data/agentic-os-root/data/micro_saas
+log: /opt/data/agentic-os-root/system/logs/micro_saas.scout.log
+capabilities:
+- tool_scoping
+- rapid_prototyping
+- landing_page_copy
+boundaries:
+- advisory_only
+- no_contact_with_customers
+- no_autonomous_billing_or_support
+- two_week_ship_or_kill_cadence
