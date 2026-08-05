@@ -84,6 +84,40 @@ PYEOF
   exit 1
 fi
 
+# Per-stream revenue/cost ledger (data/finance/{revenue,cost}_ledger.csv) —
+# the number GOAL.md's "harvest or park" gates and the docs/TODO.md monthly
+# re-derive need. Fails soft: a broken ledger must not block the higher-value
+# net-worth message above.
+if python3 "${OS_ROOT}/workspace/accounting_and_forecast_new/scripts/ledger.py" report >/dev/null 2>&1; then
+  LEDGER_BLOCK=$(OS_ROOT="$OS_ROOT" /usr/bin/python3 - <<'PYEOF2'
+import json
+import os
+from pathlib import Path
+
+p = Path(os.environ["OS_ROOT"]) / "data" / "finance" / "streams_pnl.json"
+d = json.loads(p.read_text())
+lines = ["", "📊 Stream P&L (net)"]
+for s, v in d["streams"].items():
+    lines.append(
+        f"  {s}: 30d ${v['30d']['net']:,.2f} | YTD ${v['ytd']['net']:,.2f} "
+        f"| life ${v['lifetime']['net']:,.2f}"
+    )
+t = d["total"]
+lines.append(
+    f"  total: 30d ${t['30d']['net']:,.2f} | YTD ${t['ytd']['net']:,.2f} "
+    f"| life ${t['lifetime']['net']:,.2f}"
+)
+print("\n".join(lines))
+PYEOF2
+)
+  MSG="$MSG"$'\n'"$LEDGER_BLOCK"
+  emit_event write ok "streams_pnl"
+else
+  echo "$LOG_TAG WARNING: stream P&L rollup failed, sending snapshot without it" >&2
+  MSG="$MSG"$'\n\n⚠️ Stream P&L unavailable — check ledger.py'
+  emit_event write error "streams_pnl"
+fi
+
 if telegram_send "$MSG"; then
   echo "$LOG_TAG Done — snapshot sent (${#MSG} chars)"
 else
