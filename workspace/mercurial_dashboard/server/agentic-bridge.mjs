@@ -42,6 +42,7 @@ import { listProposals, decideProposal } from './proposals.mjs';
 import { patchMilestoneStatus } from './career.mjs';
 import { countUsage } from './usage.mjs';
 import { parseEventLine, parseBusLogLine, RunTracker, buildChainsFromEvents } from './events.mjs';
+import { getFinanceStreams, getProductAnalytics } from './finance.mjs';
 
 const execPromise     = promisify(exec);
 const execFilePromise = promisify(execFile);
@@ -63,6 +64,11 @@ const HERMES_BIN    = '/opt/data/home/.local/bin/hermes';
 const EDU_ROOT   = path.join(OS_ROOT, 'workspace/education');
 const EDU_SR_DIR = path.join(EDU_ROOT, 'results');
 const GRAPH_JSON = path.join(OS_ROOT, 'graphify-out/graph.json');
+
+const LEDGER_SCRIPT   = path.join(PROJECTS_ROOT, 'accounting_and_forecast_new/scripts/ledger.py');
+const STREAMS_JSON    = path.join(OS_ROOT, 'data/finance/streams_pnl.json');
+const ANALYTICS_DIR   = path.join(PROJECTS_ROOT, 'research_synthesis/marketing/analytics');
+const TODO_MD         = path.join(OS_ROOT, 'docs/TODO.md');
 
 // Excluded from PROJECT.yaml scan — mirrors sync_workspace.py's exclusion list.
 const SCAN_EXCLUDE = new Set([
@@ -364,12 +370,15 @@ async function getGraph() {
 }
 
 async function getHealth() {
+  let todoUpdatedAt = null;
+  try { todoUpdatedAt = (await fsp.stat(TODO_MD)).mtime.toISOString(); } catch { /* docs/TODO.md not present in this checkout */ }
   return {
     ok:              true,
     clients:         clients.size,
     watchers:        watcherCount,
     quota_remaining: await getRenQuota(),
     staged_count:    await countStagedFiles(),
+    todo_updated_at: todoUpdatedAt,
   };
 }
 
@@ -920,6 +929,12 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/n8n/status')     return send(res, 200, await getN8nStatus());
     if (req.method === 'GET' && url.pathname === '/api/n8n/workflows')  return send(res, 200, await getN8nWorkflows());
     if (req.method === 'GET' && url.pathname === '/api/n8n/executions') return send(res, 200, await getN8nExecutions());
+    if (req.method === 'GET' && url.pathname === '/api/finance/streams') {
+      return send(res, 200, await getFinanceStreams(STREAMS_JSON, LEDGER_SCRIPT));
+    }
+    if (req.method === 'GET' && url.pathname === '/api/finance/product-analytics') {
+      return send(res, 200, await getProductAnalytics(ANALYTICS_DIR));
+    }
     if (req.method === 'GET' && url.pathname === '/api/usage') {
       const manifest = await readJSON(MANIFEST);
       return handleUsage(res, manifest, OS_ROOT);
