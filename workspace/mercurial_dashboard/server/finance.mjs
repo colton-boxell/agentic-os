@@ -29,3 +29,27 @@ export async function getFinanceStreams(streamsJsonPath, ledgerScriptPath) {
     }
   }
 }
+
+const GA4_FILE_RE = /^ga4_\d{4}-\d{2}-\d{2}\.json$/;
+
+/**
+ * Latest weekly GA4 snapshot + accumulated Payhip webhook sales, both from
+ * research_synthesis/marketing/analytics/. Missing files are the expected
+ * steady state until the first real snapshot/sale lands, not an error.
+ */
+export async function getProductAnalytics(analyticsDir) {
+  let ga4 = null;
+  try {
+    const files = (await fsp.readdir(analyticsDir)).filter((f) => GA4_FILE_RE.test(f)).sort();
+    if (files.length > 0) {
+      ga4 = JSON.parse(await fsp.readFile(path.join(analyticsDir, files[files.length - 1]), 'utf8'));
+    }
+  } catch { /* directory doesn't exist yet */ }
+
+  let sales = [];
+  try {
+    sales = JSON.parse(await fsp.readFile(path.join(analyticsDir, 'sales.json'), 'utf8'));
+  } catch { /* no sales recorded yet */ }
+
+  return { ga4, sales };
+}
