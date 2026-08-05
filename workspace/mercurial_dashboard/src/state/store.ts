@@ -167,8 +167,10 @@ export const useMercurial = create<MercurialStore>((set) => ({
           : [...st.tasks, t],
     })),
 
-  // tool calls (Phase 2 signal chain)
+  // tool calls (Phase 2 tool-call stream; chains feeds PipelineCanvas's Substrate band)
   chains: {},
+  // No current consumer — SignalChainCanvas (the only reader) was removed;
+  // kept for a future feature that wants the most recent raw tool_call event.
   lastToolCall: null,
   setInitialChains: (chains) => set({ chains }),
   pushToolCall: (event) =>

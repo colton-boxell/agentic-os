@@ -4,7 +4,7 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { getFinanceStreams, getProductAnalytics } from '../../server/finance.mjs';
+import { getFinanceStreams, getProductAnalytics, resetFinanceRegenerationLatch } from '../../server/finance.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LEDGER_SCRIPT = path.resolve(
@@ -25,6 +25,7 @@ test('getFinanceStreams reads an existing streams_pnl.json verbatim', async () =
 });
 
 test('getFinanceStreams regenerates via ledger.py when the file is missing', async () => {
+  resetFinanceRegenerationLatch();
   const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'finance-test-'));
   const result = await getFinanceStreams(path.join(dir, 'streams_pnl.json'), LEDGER_SCRIPT);
   assert.equal(typeof result.generated, 'string');
@@ -33,6 +34,7 @@ test('getFinanceStreams regenerates via ledger.py when the file is missing', asy
 });
 
 test('getFinanceStreams never throws when ledger.py itself is unreachable', async () => {
+  resetFinanceRegenerationLatch();
   const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'finance-test-'));
   const result = await getFinanceStreams(
     path.join(dir, 'streams_pnl.json'),

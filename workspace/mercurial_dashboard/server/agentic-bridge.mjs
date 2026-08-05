@@ -1306,7 +1306,7 @@ try { logOffset = fs.statSync(VERA_LOG).size; } catch { logOffset = 0; }
 
 // Backfill toolCallRingBuffer/runTracker from the tail of events.jsonl before
 // pinning eventsOffset to EOF, so a freshly (re)started bridge shows recent
-// chains immediately instead of an empty signal-chain view until new events
+// chains immediately instead of an empty pipeline view until new events
 // happen to arrive. Historical, not live — no broadcast (no SSE clients are
 // connected yet at process startup). Reads at most the last 64KB, matching
 // this file's existing tail-reading convention (emitToolCallEvents et al).

@@ -52,13 +52,13 @@ export const PipelineCanvas = memo(function PipelineCanvas() {
         const [s, p, h] = await Promise.all([
           fetch('/api/finance/streams').then((r) => r.json()),
           fetch('/api/todos/proposals', { headers: { 'x-mercurial-token': mercurialToken() } })
-            .then((r) => r.json()).catch(() => ({ proposals: [] })),
+            .then((r) => (r.ok ? r.json() : null)).catch(() => null),
           fetch('/api/health').then((r) => r.json()),
         ]);
         if (cancelled) return;
         setStreams(s);
         setStreamsError(false);
-        setPendingCount(Array.isArray(p.proposals) ? p.proposals.length : 0);
+        setPendingCount(p && Array.isArray(p.proposals) ? p.proposals.length : null);
         setTodoUpdatedAt(h.todo_updated_at ?? null);
       } catch {
         if (!cancelled) setStreamsError(true);

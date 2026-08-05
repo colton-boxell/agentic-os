@@ -7,6 +7,17 @@ const execFilePromise = promisify(execFile);
 
 const EMPTY_REPORT = { generated: null, streams: {}, total: null };
 
+// ponytail: module-level latch, not per-call retry/backoff — once a
+// regeneration attempt fails, every subsequent call (e.g. PipelineCanvas's
+// 30s poll) skips straight to EMPTY_REPORT instead of re-spawning python3
+// forever. Upgrade to a timed retry if the ledger becomes self-healing.
+let regenerationFailed = false;
+
+/** Test-only: clear the regeneration latch so each test starts clean. */
+export function resetFinanceRegenerationLatch() {
+  regenerationFailed = false;
+}
+
 /**
  * Read the ledger's streams_pnl.json, regenerating it once via `ledger.py
  * report` if it doesn't exist yet (fresh deployment, cron hasn't run). Never
@@ -16,6 +27,7 @@ export async function getFinanceStreams(streamsJsonPath, ledgerScriptPath) {
   try {
     return JSON.parse(await fsp.readFile(streamsJsonPath, 'utf8'));
   } catch {
+    if (regenerationFailed) return EMPTY_REPORT;
     // Missing or unreadable — try regenerating once via the ledger CLI,
     // pointed at this file's own directory (ledger.py's AOS_FINANCE_DIR
     // override) so tests never touch the real data/finance/.
@@ -25,6 +37,7 @@ export async function getFinanceStreams(streamsJsonPath, ledgerScriptPath) {
       });
       return JSON.parse(await fsp.readFile(streamsJsonPath, 'utf8'));
     } catch {
+      regenerationFailed = true;
       return EMPTY_REPORT;
     }
   }
