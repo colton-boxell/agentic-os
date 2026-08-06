@@ -16,14 +16,16 @@ const kindColor: Record<string, string> = {
 };
 
 /** Liquid-glass React Flow node — Mercurial rendering of a Vera rule element
- * or (Phase 2) a signal-chain tool-call block. `pulsing` briefly highlights
- * the node when a live tool_call event lands on it. */
+ * for the Pipeline canvas. `pulsing` briefly highlights the node when a live
+ * tool_call event lands on it. */
 export const GlassNode = memo(function GlassNode({ data }: NodeProps) {
   const d = data as {
     label: string;
     kind: string;
     rule?: string;
     throttle?: number;
+    // No current consumer — driven by the same tool_call stream as
+    // lastToolCall in store.ts, unused since SignalChainCanvas was removed.
     pulsing?: boolean;
   };
   const tone = kindColor[d.kind] ?? kindColor.schedule;
