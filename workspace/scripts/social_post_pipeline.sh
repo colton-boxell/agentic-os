@@ -30,17 +30,17 @@ trap 'rm -f "${PROMPT_FILE}"; rm -rf "${DEBUG_DIR}"' EXIT
 echo "$LOG_TAG Starting for $TODAY"
 
 # ── Retry wrapper ─────────────────────────────────────────────────────────────
-# Invokes Hermes with max output filtering. Use -z flag with PROMPT to avoid
-# stdin/stdout pollution from Hermes UI rendering.
+# Invokes Hermes with max output filtering. Use -Q -q to pass PROMPT as an
+# argument and suppress banner/spinner/tool-preview noise.
 # Max 3 attempts with 5s / 15s backoff.
 call_hermes_with_retry() {
   local prompt_file="$1" prompt attempt=0 out
   prompt=$(cat "$prompt_file")
 
   while [[ $attempt -lt 3 ]]; do
-    # Use -z to pass prompt as argument (avoids some UI rendering)
+    # -Q: quiet mode (no banner/spinner/tool previews); -q: single query as argument
     # Redirect all stderr to /dev/null, only capture stdout
-    out=$(timeout 120 "$HERMES_BIN" chat -m claude-opus -z "$prompt" 2>/dev/null) || {
+    out=$(timeout 120 "$HERMES_BIN" chat -m claude-opus -Q -q "$prompt" 2>/dev/null) || {
       attempt=$((attempt + 1))
       sleep $((attempt * 5))
       continue
