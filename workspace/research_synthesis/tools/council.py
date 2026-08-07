@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-import anthropic
+import openai
 
 _OS_ROOT = Path(os.environ.get('OS_ROOT', os.environ.get('HERMES_HOME', '/opt/data') + '/agentic-os-root'))
 _RESEARCH_ROOT = _OS_ROOT / 'workspace' / 'research_synthesis'
@@ -31,14 +31,21 @@ MANIFEST_PATH = _OS_ROOT / 'system' / 'manifest.json'
 CONTENT_STRATEGY_PATH = _RESEARCH_ROOT / 'content_strategy.md'
 OUTPUT_ROOT = _RESEARCH_ROOT / 'product'
 
+# Routed through the loopback OmniRoute proxy, not a direct/paid API — see
+# system/scripts/hermes_route.sh and reference_omniroute memory. os-precision
+# is used for the synthesis call since it needs to return valid structured JSON.
+OMNIROUTE_BASE_URL = os.environ.get('OMNIROUTE_BASE_URL', 'http://127.0.0.1:20128/v1')
+OMNIROUTE_API_KEY = os.environ.get('OMNIROUTE_API_KEY', 'omniroute-local')
+
 MODEL_ASSIGNMENTS = {
-    'research.victoria': 'claude-opus-4-8',
-    'research.marcus':   'claude-opus-4-8',
-    'research.james':    'claude-opus-4-8',
-    'research.sophia':   'claude-sonnet-4-6',
-    'research.alex':     'claude-sonnet-4-6',
-    'research.dana':     'claude-sonnet-4-6',
+    'research.victoria': 'os-standard',
+    'research.marcus':   'os-standard',
+    'research.james':    'os-standard',
+    'research.sophia':   'os-standard',
+    'research.alex':     'os-standard',
+    'research.dana':     'os-standard',
 }
+SYNTHESIS_MODEL = 'os-precision'
 
 COUNCIL_ORDER = [
     'research.victoria',
@@ -110,19 +117,14 @@ def _call_api(client, agent: CouncilAgent, system: str,
     """Single API call with one retry on timeout/overload."""
     for attempt in range(retry + 1):
         try:
-            response = client.messages.create(
+            response = client.chat.completions.create(
                 model=agent.model,
                 max_tokens=max_tokens,
-                thinking={'type': 'adaptive'},
-                system=system,
-                messages=messages,
+                messages=[{'role': 'system', 'content': system}, *messages],
             )
-            for block in response.content:
-                if block.type == 'text':
-                    return block.text.strip()
-            return ''
-        except (anthropic.APITimeoutError, anthropic.APIStatusError) as exc:
-            is_retryable = isinstance(exc, anthropic.APITimeoutError) or (
+            return (response.choices[0].message.content or '').strip()
+        except (openai.APITimeoutError, openai.APIStatusError) as exc:
+            is_retryable = isinstance(exc, openai.APITimeoutError) or (
                 hasattr(exc, 'status_code') and exc.status_code >= 500
             )
             if is_retryable and attempt < retry:
@@ -257,33 +259,30 @@ def synthesize(client, transcript: str, dry_run: bool = False,
                output_dir: Optional[Path] = None) -> Optional[dict]:
     """Synthesize the full transcript into a partial content.json."""
     if dry_run:
-        print("\n[DRY RUN] Synthesis — would call Opus 4.8 with full transcript")
+        print(f"\n[DRY RUN] Synthesis — would call {SYNTHESIS_MODEL} with full transcript")
         return None
 
     strategy = CONTENT_STRATEGY_PATH.read_text(encoding='utf-8')
     system = f"{_SYNTHESIS_SYSTEM}\n\nContent strategy (voice authority):\n\n{strategy}"
 
-    print("  [Synthesis] calling Opus 4.8...", end='', flush=True)
+    print(f"  [Synthesis] calling {SYNTHESIS_MODEL}...", end='', flush=True)
     raw = ''
     last_exc = None
     for attempt in range(2):
         try:
-            response = client.messages.create(
-                model='claude-opus-4-8',
+            response = client.chat.completions.create(
+                model=SYNTHESIS_MODEL,
                 max_tokens=4096,
-                thinking={'type': 'adaptive'},
-                system=system,
-                messages=[{'role': 'user', 'content': transcript}],
+                messages=[
+                    {'role': 'system', 'content': system},
+                    {'role': 'user', 'content': transcript},
+                ],
             )
-            raw = ''
-            for block in response.content:
-                if block.type == 'text':
-                    raw = block.text.strip()
-                    break
+            raw = (response.choices[0].message.content or '').strip()
             print(' done')
             break
-        except (anthropic.APITimeoutError, anthropic.APIStatusError) as exc:
-            is_retryable = isinstance(exc, anthropic.APITimeoutError) or (
+        except (openai.APITimeoutError, openai.APIStatusError) as exc:
+            is_retryable = isinstance(exc, openai.APITimeoutError) or (
                 hasattr(exc, 'status_code') and exc.status_code >= 500
             )
             if is_retryable and attempt == 0:
@@ -382,7 +381,9 @@ def main() -> None:
     print(f"Topic: {topic}\n")
 
     agents = load_agents()
-    client = None if args.dry_run else anthropic.Anthropic()
+    client = None if args.dry_run else openai.OpenAI(
+        base_url=OMNIROUTE_BASE_URL, api_key=OMNIROUTE_API_KEY,
+    )
 
     print("── Round 1: Questions ──────────────────────────────")
     round1_turns = run_round1(client, agents, topic, dry_run=args.dry_run)
