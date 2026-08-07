@@ -39,8 +39,10 @@ call_hermes_with_retry() {
 
   while [[ $attempt -lt 3 ]]; do
     # -Q: quiet mode (no banner/spinner/tool previews); -q: single query as argument
+    # -m os-standard: free-tier combo via the OmniRoute loopback proxy — "claude-opus"
+    # resolves to a direct paid Anthropic call and bypasses OmniRoute entirely.
     # Redirect all stderr to /dev/null, only capture stdout
-    out=$(timeout 120 "$HERMES_BIN" chat -m claude-opus -Q -q "$prompt" 2>/dev/null) || {
+    out=$(timeout 120 "$HERMES_BIN" chat -m os-standard -Q -q "$prompt" 2>/dev/null) || {
       attempt=$((attempt + 1))
       sleep $((attempt * 5))
       continue
