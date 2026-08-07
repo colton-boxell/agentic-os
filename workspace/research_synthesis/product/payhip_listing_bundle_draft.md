@@ -28,6 +28,8 @@ From *The Algorithmic Deployment Guide*:
 - The surplus-flow chapter: the compensation and bargaining mechanisms — gainsharing, contractual voice, career-ladder design — that determine whether productivity gains reach your workforce or stay with the organization by default.
 - A direct, disclosed account of where the evidence is thin (vendor contracts, sector-specific Alberta data) and where it's solid (role redesign, surplus flow) — no chapter is dressed up as more certain than it is.
 
+Delivered as PDF. Instant download. Personal-use license. 30-day refund if not as described.
+
 
 A NOTE ON HOW THIS WAS MADE
 
