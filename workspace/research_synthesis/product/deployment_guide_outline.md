@@ -46,9 +46,10 @@ Two of six sections rest on thin or zero peer-reviewed evidence (§3 vendor cont
 ### §0 — How to Read This Guide (~200w)
 - One-time framing note: this guide mixes evidence-led sections (2, 5) with practitioner-synthesis and structural-inference sections (3, 6) — flagged inline, not hidden.
 - Sets expectation: this is execution detail for organizations that already ran Paper 2's diagnostic and landed on "augmentation."
+- **Bundled distribution (decided 2026-08-06):** ships as a Paper 2 + Guide bundle on Payhip, not a standalone product. §0 can assume the reader has just finished Paper 2 rather than re-pitching the diagnostic cold — shorter, more direct opening than a standalone product would need.
 
 ### §1 — Reading Your Diagnostic Output (~500w)
-- Recap Paper 2 Ch6's 3-question diagnostic (routing frame? role destination? surplus flow?) and 4-quadrant map (Q1–Q4).
+- Recap Paper 2 Ch6's 3-question diagnostic (routing frame? role destination? surplus flow?) and 4-quadrant map (Q1–Q4) — a recap, not a re-pitch, since the bundle guarantees the reader has already read Ch6.
 - This guide assumes the reader landed in or is aiming for **Q4** (augmentation + adjacent — leverage accumulation). Brief note on Q2 (augmentation + displaced) readers: §2 and §5 still apply, §1 orientation differs slightly.
 - No new evidence needed — pure recap/bridge from Paper 2.
 
@@ -88,13 +89,13 @@ Two of six sections rest on thin or zero peer-reviewed evidence (§3 vendor cont
 ### §7 — Closing: The Diagnostic Was the Easy Part (~300w)
 - Callback to Paper 2 Ch6's forward hook ("the diagnostic surfaces the choice; implementation is a distinct discipline").
 - Restate: role redesign (§2) and surplus-flow design (§5) are where the real organizational work happens; §3 and §4 are supporting infrastructure; §6 shows what it looks like applied.
-- No new call-to-action beyond the series' existing funnel — this is a companion product to Paper 2, not a standalone pitch.
+- No new call-to-action beyond the series' existing funnel — this is a bundled companion to Paper 2, not a standalone pitch, so the close doesn't need to sell the guide on its own merits.
 
 ---
 
 ## Open questions for human review before drafting begins
 
-1. **Pricing/bundling:** does this ship as a standalone Payhip product, or bundled with Paper 2 (per `FUTURE_TOPICS.md`'s note that catalogue-bundle logic is still a Dana/operations open question)? Affects whether §0/§7 need to sell the guide independently or can assume the reader already owns Paper 2.
+1. ~~**Pricing/bundling**~~ — **Resolved 2026-08-06: bundled with Paper 2 on Payhip.** §0/§1/§7 updated to assume the reader already owns Paper 2. Flows to Dana (Operations) as the first concrete case for the Payhip bundle-automation question already open in `TODO.md`.
 2. **LegalClarity NLRA claim (§5):** needs primary-source verification (NLRA text or law-review citation) before it can be stated as fact in a paid product — currently unverified-against-primary-source per the research base.
 3. **Fügener, Walzner & Gupta (2026) citation status:** currently "accepted, forthcoming." Re-check publication status at draft-finalization time in case it's in print by then (citation format would change from "forthcoming" to full volume/issue).
 4. **Target format:** does this stay a written PDF guide (WeasyPrint pipeline, matching Paper 1/2's production path), or does the "task-portfolio worksheet" mentioned in §2 warrant a companion downloadable template (worksheet/spreadsheet) as a bonus asset? Note for James (Product & Content Advisor) / Sophia (Marketing) if so — no decision made here.
