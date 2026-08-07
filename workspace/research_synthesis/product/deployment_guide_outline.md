@@ -36,7 +36,7 @@ Two of six sections rest on thin or zero peer-reviewed evidence (§3 vendor cont
 | 2 | Role Redesign: Where the AI Gets Delegation Authority | 900 | Strong | Fügener et al. (2022, 2026); Raisch & Krakowski (2021); Wilson & Daugherty (2018) |
 | 3 | Vendor Contracts: Buying Augmentation, Not Headcount Reduction | 600 | Weak — labeled practitioner synthesis | Georgia GTA procurement standard; Patel (2026); AnyReach (2026) |
 | 4 | Measuring What Matters: Capability Expansion vs. Throughput | 700 | Moderate — one strong anchor | Brynjolfsson, Li & Raymond (2023); Iceberg Index preprint (caveated); Worklytics (caveated) |
-| 5 | Where the Surplus Goes: Compensation and Bargaining Design | 900 | Strong — best-supported chapter | Kellogg, Valentine & Christin (2020); EPI (caveated multiplier); Dube (2019); CAP; LegalClarity (flag: verify NLRA claim against primary source before publication) |
+| 5 | Where the Surplus Goes: Compensation and Bargaining Design | 900 | Strong — best-supported chapter | Kellogg, Valentine & Christin (2020); EPI (caveated multiplier); Dube (2019); CAP; LegalClarity (verified 2026-08-06 — see below) |
 | 6 | Alberta in Practice: Logistics and the Trades | 500 | Weak — labeled structural inference | Paper 2 Ch3 institutional framing; no new sector data |
 | 7 | Closing: The Diagnostic Was the Easy Part | 300 | Synthesis | — |
 | **Total** | | **~4,600** | | |
@@ -54,7 +54,7 @@ Two of six sections rest on thin or zero peer-reviewed evidence (§3 vendor cont
 - No new evidence needed — pure recap/bridge from Paper 2.
 
 ### §2 — Role Redesign: Where the AI Gets Delegation Authority (~900w)
-- Core design rule from Fügener, Walzner & Gupta (2026): automate where *between-task* complementarity is high (task is fully replaceable); augment where *within-task* complementarity is high (human and AI performance converge on the same task); leave humans alone where AI performance lags badly.
+- Core design rule from Fügener, Walzner & Gupta (2026, *Management Science* 72(1), 538–557 — now published, no longer forthcoming): automate where *between-task* complementarity is high (task is fully replaceable); augment where *within-task* complementarity is high (human and AI performance converge on the same task); leave humans alone where AI performance lags badly.
 - Caution from Fügener et al. (2022): AI should hold delegation authority, not the human — workers have poor metaknowledge of their own capability relative to the AI's and delegate badly when left to call it task-by-task.
 - Raisch & Krakowski (2021) tempering point: automation and augmentation aren't a one-time either/or choice — they interact over time. Over-automating erodes future augmentation options; over-augmenting under-captures efficiency. Frame as ongoing portfolio balance, not a one-shot design decision.
 - "Missing middle" (Wilson & Daugherty 2018) as an accessible framing device for where Q4 value concentrates — with the causal caveat stated explicitly (correlational, self-selected sample).
@@ -78,7 +78,7 @@ Two of six sections rest on thin or zero peer-reviewed evidence (§3 vendor cont
 - Kellogg, Valentine & Christin (2020) "6 Rs" of algorithmic control (restrict, recommend, record, rate, replace, reward) as the structural frame — surplus flows through *designed and contested* mechanisms, not automatically.
 - EPI's productivity-pay gap: cite direction and structural claim (persistent gap since 1979), disclose CEPR's dispute over the specific multiplier — do not present the number as uncontested.
 - Dube (2019) monopsony point: in concentrated local labor markets (a documented Alberta middle-skill feature per Paper 2 Ch3), individual worker exit is a weak surplus-flow mechanism on its own — don't let the guide imply "workers will just negotiate for their share."
-- Concrete mechanisms catalog: gainsharing formulas (LegalClarity — **flag for pre-publication verification against primary NLRA text**, not yet independently confirmed), union contract clauses (CAP: advance-notice-of-deployment, joint labor-management AI committees) as non-hypothetical existing examples.
+- Concrete mechanisms catalog: gainsharing formulas (LegalClarity — verified 2026-08-06 against *NLRB v. Borg-Warner Corp.*, 356 U.S. 342 (1958): gainsharing is accurately described as a mandatory bargaining subject by analogy to the settled "wages" category, though no gainsharing-specific NLRB ruling was found — the guide must state it as "a compensation mechanism under mandatory-bargaining wages," not cite a gainsharing-specific case that doesn't exist), union contract clauses (CAP: advance-notice-of-deployment, joint labor-management AI committees) as non-hypothetical existing examples.
 - This is the guide's most normatively loaded and best-evidenced chapter — should carry the most weight in eventual marketing framing.
 
 ### §6 — Alberta in Practice: Logistics and the Trades (~500w)
@@ -96,12 +96,12 @@ Two of six sections rest on thin or zero peer-reviewed evidence (§3 vendor cont
 ## Open questions for human review before drafting begins
 
 1. ~~**Pricing/bundling**~~ — **Resolved 2026-08-06: bundled with Paper 2 on Payhip.** §0/§1/§7 updated to assume the reader already owns Paper 2. Flows to Dana (Operations) as the first concrete case for the Payhip bundle-automation question already open in `TODO.md`.
-2. **LegalClarity NLRA claim (§5):** needs primary-source verification (NLRA text or law-review citation) before it can be stated as fact in a paid product — currently unverified-against-primary-source per the research base.
-3. **Fügener, Walzner & Gupta (2026) citation status:** currently "accepted, forthcoming." Re-check publication status at draft-finalization time in case it's in print by then (citation format would change from "forthcoming" to full volume/issue).
-4. **Target format:** does this stay a written PDF guide (WeasyPrint pipeline, matching Paper 1/2's production path), or does the "task-portfolio worksheet" mentioned in §2 warrant a companion downloadable template (worksheet/spreadsheet) as a bonus asset? Note for James (Product & Content Advisor) / Sophia (Marketing) if so — no decision made here.
+2. ~~**LegalClarity NLRA claim (§5)**~~ — **Resolved 2026-08-06.** Verified against *NLRB v. Borg-Warner Corp.*, 356 U.S. 342 (1958) and the settled "wages" mandatory-bargaining category. Verdict: accurate but by analogy, not a gainsharing-specific ruling — no NLRB case naming gainsharing was found. Guide must frame it as "a compensation mechanism under mandatory-bargaining wages," not imply a gainsharing-specific holding exists. Both source files updated.
+3. ~~**Fügener, Walzner & Gupta (2026) citation status**~~ — **Resolved 2026-08-06.** No longer forthcoming — published in *Management Science* 72(1), 538–557. https://doi.org/10.1287/mnsc.2024.05684. Both source files updated to full citation.
+4. ~~**Target format**~~ — **Resolved 2026-08-06.** Built as a standalone companion asset: `deployment_guide_worksheet_task_portfolio.md` — a fill-in-yourself Markdown table (task | AI performance vs. human | delegation category | rationale) with plain-English sorting instructions. Ready for James (Product) / Sophia (Marketing) to review as a bundle bonus asset — main guide can stay the WeasyPrint PDF pipeline, worksheet ships alongside it.
 
 ---
 
 ## Next Steps
 
-Outline only — no chapter prose drafted. Recommended next step: human review of this outline (particularly the four open questions above), then proceed to drafting under manual/non-ARS-template process, since `academic-paper`'s default APA mode doesn't fit a practitioner-guide format. `academic-paper`'s `plan`/`outline` modes could still assist chapter-level content development if the owner wants Socratic-style planning support per chapter, even though the paper mode itself is a mismatch for final output format.
+Outline only — no chapter prose drafted. All four open questions above are now resolved (2026-08-06). Recommended next step: proceed to drafting under manual/non-ARS-template process, since `academic-paper`'s default APA mode doesn't fit a practitioner-guide format. `academic-paper`'s `plan`/`outline` modes could still assist chapter-level content development if the owner wants Socratic-style planning support per chapter, even though the paper mode itself is a mismatch for final output format.
