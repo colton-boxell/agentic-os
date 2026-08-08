@@ -13,3 +13,4 @@ system/vera/telegram_poll_offset
 system/locks/telegram_daemon.lock
 .claude/settings.json
 .playwright-mcp/
+.claude/worktrees/

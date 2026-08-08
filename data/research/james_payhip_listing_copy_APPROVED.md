@@ -1,1 +1,0 @@
-/opt/data/projects/research_synthesis/product/payhip_listing_copy_APPROVED.md

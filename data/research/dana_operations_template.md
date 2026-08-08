@@ -1,1 +1,0 @@
-/opt/data/projects/research_synthesis/operations/TEMPLATE.md
