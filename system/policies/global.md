@@ -18,6 +18,10 @@
   may write OS-derived events to Colton's personal primary Google Calendar autonomously.
   Scope: Colton's own calendar only — it integrates OS schedules with his personal life/goals;
   it reaches no other person or platform. Writes beyond his own calendar remain gated.
+- Exception (approved 2026-08-07): `code_audit.cass` (workspace/scripts/code_audit.sh, biweekly
+  Friday cron) may send its audit summary PDF via Telegram to Colton only. The PDF is a report,
+  not an action — any `[Task]` findings it lists are filed as kanban proposals via `bus.py propose`
+  and still require human approval on the board before anything changes.
 
 ## 2. Capital Protection
 

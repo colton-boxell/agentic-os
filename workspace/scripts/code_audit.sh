@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
-# code_audit.sh — Biweekly agentic code audit (code_audit.cass)
+# code_audit.sh — Biweekly (every other Friday) agentic code audit (code_audit.cass)
 # Audits key project scripts for agentic friction, token waste, and financial safety.
-# Cron: 0 3 1,15 * * TZ=America/Edmonton ${WORKSPACE}/scripts/code_audit.sh >> /opt/data/agentic-os-root/system/logs/code_audit.log 2>&1
+# Files [Task] findings as kanban proposals, packages a PDF summary, sends it to Telegram.
+# Cron: 0 8 * * 5 TZ=America/Edmonton ${WORKSPACE}/scripts/code_audit.sh >> /opt/data/agentic-os-root/system/logs/code_audit.log 2>&1
+# ponytail: cron has no native "every other week" — fires every Friday, script gates on
+# ISO-week parity below. Upgrade to a persistent scheduler if the parity ever needs to shift.
 
 set -euo pipefail
 
 export HERMES_HOME="/opt/data"
 OS_ROOT="${OS_ROOT:-${HERMES_HOME}/agentic-os-root}"
 WORKSPACE="${WORKSPACE:-$OS_ROOT/workspace}"
+# shellcheck source=/opt/data/agentic-os-root/system/scripts/lib/common.sh
+source "$OS_ROOT/system/scripts/lib/common.sh"
 HERMES_BIN="${HERMES_BIN:-/opt/hermes/.venv/bin/hermes}"
 TODAY=$(TZ=America/Edmonton date +%Y-%m-%d)
 AUDIT_DIR="${OS_ROOT}/data/audit"
@@ -17,9 +22,15 @@ SUGGESTIONS_FILE="${AUDIT_DIR}/SUGGESTIONS.md"
 FLAG_FILE="${AUDIT_DIR}/.last_run"
 LOG_TAG="[code_audit]"
 SCRATCH=$(mktemp -d)
-trap 'rm -rf "$SCRATCH"' EXIT
+trap '_aos_emit_run_end $?; rm -rf "$SCRATCH"' EXIT
 
 echo "$LOG_TAG Starting audit — $TODAY"
+
+ISO_WEEK=$(TZ=America/Edmonton date +%V)
+if (( 10#$ISO_WEEK % 2 != 0 )); then
+    echo "$LOG_TAG Off week (ISO week $ISO_WEEK) — biweekly cadence, skipping"
+    exit 0
+fi
 
 "$OS_ROOT/system/scripts/preflight.sh" code_audit || exit 1
 
@@ -182,5 +193,57 @@ echo "$LOG_TAG SUGGESTIONS.md written ($(wc -l < "$SUGGESTIONS_FILE") lines)"
 # ── Write flag file for daily brief ──────────────────────────────────────────
 echo "$TODAY" > "$FLAG_FILE"
 echo "$LOG_TAG Flag written: $FLAG_FILE"
+
+# ── File [Task] findings as kanban proposals (bus.py propose = the tracking) ──
+PROPOSALS_FILED=0
+PROPOSAL_LINES=""
+while IFS= read -r line; do
+    TASK_TEXT=$(sed -E 's/^[[:space:]]*[-*]?[[:space:]]*\[Task\][[:space:]]*//' <<< "$line")
+    [[ -z "${TASK_TEXT// /}" ]] && continue
+    if python3 "$OS_ROOT/system/scripts/bus.py" propose \
+        --from code_audit.cass --project code_audit \
+        --subject "${TASK_TEXT:0:200}" \
+        --body "Filed from code audit ${TODAY}. Full report: data/audit/SUGGESTIONS.md" \
+        >> "${AUDIT_DIR}/.propose.log" 2>&1; then
+        PROPOSALS_FILED=$((PROPOSALS_FILED + 1))
+        PROPOSAL_LINES+=$'\n'"- ${TASK_TEXT}"
+    else
+        echo "$LOG_TAG WARNING: propose failed for: ${TASK_TEXT:0:80}" >&2
+    fi
+done < <(grep -E '^[[:space:]]*[-*]?[[:space:]]*\[Task\]' <<< "$REPORT" || true)
+echo "$LOG_TAG Filed $PROPOSALS_FILED proposal(s) to code_audit board"
+
+# ── Package PDF summary and send to Telegram ──────────────────────────────────
+PDF_MD="${SCRATCH}/audit_summary_${TODAY}.md"
+PDF_FILE="${AUDIT_DIR}/audit_summary_${TODAY}.pdf"
+
+cat > "$PDF_MD" << MDEOF
+---
+title: "Code Audit Summary — ${TODAY}"
+---
+
+**Agent:** Cass (code_audit.cass)
+**Files audited:** ${FILE_COUNT}
+**Proposals filed this cycle:** ${PROPOSALS_FILED}
+
+## Proposals filed
+
+${PROPOSAL_LINES:-(none this cycle)}
+
+---
+
+${REPORT}
+MDEOF
+
+if pandoc "$PDF_MD" -o "$PDF_FILE" --pdf-engine=weasyprint 2>>"${AUDIT_DIR}/.pandoc_err.log"; then
+    echo "$LOG_TAG PDF summary written: $PDF_FILE"
+    if telegram_send_document "$PDF_FILE" "Code Audit Summary — ${TODAY} (${PROPOSALS_FILED} proposals filed)"; then
+        echo "$LOG_TAG Telegram delivery OK"
+    else
+        echo "$LOG_TAG ERROR: Telegram delivery failed" >&2
+    fi
+else
+    echo "$LOG_TAG ERROR: pandoc PDF generation failed (see .pandoc_err.log)" >&2
+fi
 
 echo "$LOG_TAG Audit complete — $TODAY"

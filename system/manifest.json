@@ -400,7 +400,9 @@
         "schema_consistency_review",
         "error_handling_review",
         "token_efficiency_analysis",
-        "financial_validation_check"
+        "financial_validation_check",
+        "task_proposal_generation",
+        "pdf_summary_delivery"
       ],
       "authority": "advisory",
       "data_reads": [
@@ -409,17 +411,21 @@
         "workspace/amazon_storefront/"
       ],
       "data_writes": [
-        "data/audit/SUGGESTIONS.md"
+        "data/audit/SUGGESTIONS.md",
+        "data/audit/audit_summary_*.pdf",
+        "system/bus/board/inbox/ (via bus.py propose)"
       ],
       "automation": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/code_audit.sh",
-        "schedule": "0 3 1,15 * *",
+        "schedule": "0 8 * * 5",
+        "schedule_note": "fires every Friday; script gates on ISO-week parity for true biweekly cadence",
         "log": "system/logs/code_audit.log"
       },
       "constraints": [
         "advisory_only",
         "no_code_modification",
-        "suggestions_require_human_review"
+        "suggestions_require_human_review",
+        "proposals_require_human_review_on_board"
       ],
       "status": "active",
       "category": "business",
@@ -1807,7 +1813,7 @@
       {
         "id": "code_audit",
         "agent": "code_audit.cass",
-        "schedule": "0 3 1,15 * *",
+        "schedule": "0 8 * * 5",
         "script": "/opt/data/agentic-os-root/workspace/scripts/code_audit.sh"
       },
       {
