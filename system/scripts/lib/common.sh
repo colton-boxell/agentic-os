@@ -121,6 +121,30 @@ telegram_send() {
   return 1
 }
 
+# telegram_send_document <file_path> [caption] — send a file (e.g. PDF); retries once
+telegram_send_document() {
+  local file="${1:-}" caption="${2:-}" chat_id="${TELEGRAM_CHAT_ID:-6642482228}"
+  [[ -n "$file" && -r "$file" ]] || { echo "[common] telegram_send_document: unreadable file: $file" >&2; return 1; }
+  local token
+  token=$(_telegram_token) || { echo "[common] telegram_send_document: no bot token found" >&2; return 1; }
+  local resp attempt http_code
+  resp=$(umask 077 && mktemp -t telegram_send_doc_resp.XXXXXX) || return 1
+  for attempt in 1 2; do
+    http_code=$(curl -s -o "$resp" -w "%{http_code}" --max-time 60 \
+      -X POST "https://api.telegram.org/bot${token}/sendDocument" \
+      -F "chat_id=${chat_id}" -F "caption=${caption}" -F "document=@${file}") || http_code="000"
+    if [[ "$http_code" == "200" ]]; then
+      rm -f "$resp"
+      return 0
+    fi
+    echo "[common] telegram_send_document: HTTP $http_code (attempt $attempt/2)" >&2
+    [[ $attempt -lt 2 ]] && sleep 10
+  done
+  cat "$resp" >&2 2>/dev/null
+  rm -f "$resp"
+  return 1
+}
+
 # hermes_call_with_retry <max_attempts> <timeout_s> <sleep_s> -- <cmd...>
 # Runs <cmd> up to max_attempts times under timeout. Echoes stdout ONLY on a
 # zero exit — partial output from failed attempts is discarded, never returned.
