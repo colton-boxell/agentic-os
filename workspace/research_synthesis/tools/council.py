@@ -16,6 +16,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 from dataclasses import dataclass
@@ -23,19 +24,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-import openai
-
 _OS_ROOT = Path(os.environ.get('OS_ROOT', os.environ.get('HERMES_HOME', '/opt/data') + '/agentic-os-root'))
 _RESEARCH_ROOT = _OS_ROOT / 'workspace' / 'research_synthesis'
 MANIFEST_PATH = _OS_ROOT / 'system' / 'manifest.json'
 CONTENT_STRATEGY_PATH = _RESEARCH_ROOT / 'content_strategy.md'
 OUTPUT_ROOT = _RESEARCH_ROOT / 'product'
 
-# Routed through the loopback OmniRoute proxy, not a direct/paid API — see
-# system/scripts/hermes_route.sh and reference_omniroute memory. os-precision
-# is used for the synthesis call since it needs to return valid structured JSON.
-OMNIROUTE_BASE_URL = os.environ.get('OMNIROUTE_BASE_URL', 'http://127.0.0.1:20128/v1')
-OMNIROUTE_API_KEY = os.environ.get('OMNIROUTE_API_KEY', 'omniroute-local')
+# Routed through the Hermes CLI (-z one-shot query), same as every other
+# agent script in this OS (code_audit.sh, daily_brief.sh, run_deployment_guide_review.sh,
+# etc.) — Hermes itself fans out through the loopback OmniRoute proxy per
+# system/scripts/hermes_route.sh. No direct/paid API client here.
+HERMES_BIN = os.environ.get('HERMES_BIN', '/opt/hermes/.venv/bin/hermes')
+HERMES_TIMEOUT_S = 300
 
 MODEL_ASSIGNMENTS = {
     'research.victoria': 'os-standard',
@@ -112,28 +112,36 @@ def build_round1_messages(agent: CouncilAgent, topic: str) -> tuple[str, list[di
     return system, messages
 
 
-def _call_api(client, agent: CouncilAgent, system: str,
-              messages: list[dict], retry: int = 1, max_tokens: int = 512) -> str:
-    """Single API call with one retry on timeout/overload."""
+def _call_hermes(model: str, system: str, user: str, retry: int = 1) -> str:
+    """Single Hermes CLI call (-z one-shot query) with one retry on failure/timeout."""
+    prompt = f"{system}\n\n{user}"
+    last_exc: Optional[Exception] = None
     for attempt in range(retry + 1):
         try:
-            response = client.chat.completions.create(
-                model=agent.model,
-                max_tokens=max_tokens,
-                messages=[{'role': 'system', 'content': system}, *messages],
+            result = subprocess.run(
+                [HERMES_BIN, '-m', model, '-z', prompt],
+                capture_output=True, text=True, timeout=HERMES_TIMEOUT_S, check=True,
             )
-            return (response.choices[0].message.content or '').strip()
-        except (openai.APITimeoutError, openai.APIStatusError) as exc:
-            is_retryable = isinstance(exc, openai.APITimeoutError) or (
-                hasattr(exc, 'status_code') and exc.status_code >= 500
-            )
-            if is_retryable and attempt < retry:
+            output = result.stdout.strip()
+            if not output:
+                raise RuntimeError(f"empty response from hermes (stderr: {result.stderr.strip()})")
+            return output
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired, RuntimeError) as exc:
+            last_exc = exc
+            if attempt < retry:
                 time.sleep(5)
                 continue
-            raise
+            raise last_exc
 
 
-def run_round1(client, agents: list[CouncilAgent], topic: str,
+def _call_api(agent: CouncilAgent, system: str,
+              messages: list[dict], retry: int = 1, max_tokens: int = 512) -> str:
+    """Single agent turn via Hermes. max_tokens kept for call-site compatibility (unused: Hermes CLI has no per-call token cap)."""
+    user = messages[-1]['content']
+    return _call_hermes(agent.model, system, user, retry=retry)
+
+
+def run_round1(agents: list[CouncilAgent], topic: str,
                dry_run: bool = False) -> list[AgentTurn]:
     """Round 1: each agent raises 1-2 domain questions."""
     turns = []
@@ -147,7 +155,7 @@ def run_round1(client, agents: list[CouncilAgent], topic: str,
         print(f"  [{agent.name}] asking questions...", end='', flush=True)
         system, messages = build_round1_messages(agent, topic)
         try:
-            content = _call_api(client, agent, system, messages, max_tokens=512)
+            content = _call_api(agent, system, messages, max_tokens=512)
             print(' done')
             turns.append(AgentTurn(agent_id=agent.id, agent_name=agent.name,
                                    round=1, content=content))
@@ -195,7 +203,7 @@ def build_round2_messages(agent: CouncilAgent, topic: str,
     return system, messages
 
 
-def run_round2(client, agents: list[CouncilAgent], topic: str,
+def run_round2(agents: list[CouncilAgent], topic: str,
                round1_turns: list[AgentTurn],
                dry_run: bool = False) -> list[AgentTurn]:
     """Round 2: each agent delivers their domain brief."""
@@ -211,7 +219,7 @@ def run_round2(client, agents: list[CouncilAgent], topic: str,
         print(f"  [{agent.name}] writing brief...", end='', flush=True)
         system, messages = build_round2_messages(agent, topic, questions_block)
         try:
-            content = _call_api(client, agent, system, messages, retry=1, max_tokens=1536)
+            content = _call_api(agent, system, messages, retry=1, max_tokens=1536)
             print(' done')
             turns.append(AgentTurn(agent_id=agent.id, agent_name=agent.name,
                                    round=2, content=content))
@@ -255,7 +263,7 @@ _SYNTHESIS_SYSTEM = (
 )
 
 
-def synthesize(client, transcript: str, dry_run: bool = False,
+def synthesize(transcript: str, dry_run: bool = False,
                output_dir: Optional[Path] = None) -> Optional[dict]:
     """Synthesize the full transcript into a partial content.json."""
     if dry_run:
@@ -266,36 +274,11 @@ def synthesize(client, transcript: str, dry_run: bool = False,
     system = f"{_SYNTHESIS_SYSTEM}\n\nContent strategy (voice authority):\n\n{strategy}"
 
     print(f"  [Synthesis] calling {SYNTHESIS_MODEL}...", end='', flush=True)
-    raw = ''
-    last_exc = None
-    for attempt in range(2):
-        try:
-            response = client.chat.completions.create(
-                model=SYNTHESIS_MODEL,
-                max_tokens=4096,
-                messages=[
-                    {'role': 'system', 'content': system},
-                    {'role': 'user', 'content': transcript},
-                ],
-            )
-            raw = (response.choices[0].message.content or '').strip()
-            print(' done')
-            break
-        except (openai.APITimeoutError, openai.APIStatusError) as exc:
-            is_retryable = isinstance(exc, openai.APITimeoutError) or (
-                hasattr(exc, 'status_code') and exc.status_code >= 500
-            )
-            if is_retryable and attempt == 0:
-                time.sleep(5)
-                last_exc = exc
-                continue
-            print(f' ERROR: {exc}')
-            return None
-        except Exception as exc:
-            print(f' ERROR: {exc}')
-            return None
-    else:
-        print(f' ERROR (retries exhausted): {last_exc}')
+    try:
+        raw = _call_hermes(SYNTHESIS_MODEL, system, transcript, retry=1)
+        print(' done')
+    except Exception as exc:
+        print(f' ERROR: {exc}')
         return None
 
     # Strip markdown code fences if model wraps the JSON
@@ -381,15 +364,12 @@ def main() -> None:
     print(f"Topic: {topic}\n")
 
     agents = load_agents()
-    client = None if args.dry_run else openai.OpenAI(
-        base_url=OMNIROUTE_BASE_URL, api_key=OMNIROUTE_API_KEY,
-    )
 
     print("── Round 1: Questions ──────────────────────────────")
-    round1_turns = run_round1(client, agents, topic, dry_run=args.dry_run)
+    round1_turns = run_round1(agents, topic, dry_run=args.dry_run)
 
     print("\n── Round 2: Briefs ─────────────────────────────────")
-    round2_turns = run_round2(client, agents, topic, round1_turns, dry_run=args.dry_run)
+    round2_turns = run_round2(agents, topic, round1_turns, dry_run=args.dry_run)
 
     print("\n── Synthesis ───────────────────────────────────────")
     transcript = render_transcript(round1_turns, round2_turns)
@@ -399,7 +379,7 @@ def main() -> None:
     out_dir = OUTPUT_ROOT / f"council_{date_str}_{slug}"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    brief = synthesize(client, transcript, dry_run=args.dry_run, output_dir=out_dir)
+    brief = synthesize(transcript, dry_run=args.dry_run, output_dir=out_dir)
 
     metadata = {
         'topic': topic,
