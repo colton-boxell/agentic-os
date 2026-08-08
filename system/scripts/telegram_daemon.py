@@ -5,6 +5,7 @@ Long-polls getUpdates, enforces the allowlist, and routes each message:
   approve outreach <name> -> move data/contracting/outreach/pending -> approved
   approve/no <id>         -> board_gateway.sh   (unchanged board behavior)
   build: <req>            -> headless claude -p on a review branch (BuildManager)
+  merge/discard <branch>  -> merge or drop a tg-build/* branch into master
   <free text>              -> Hermes reply, with rolling conversational memory
 Replies via the Bot API. Logs to system/logs/telegram_daemon.log.
 Single-instance via flock. Supervised by telegram_watchdog.sh.
@@ -13,6 +14,7 @@ Single-instance via flock. Supervised by telegram_watchdog.sh.
 import fcntl
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -101,6 +103,40 @@ def approve_outreach(name):
     return False, None
 
 
+# tg-build/<YYYYMMDDTHHMMSS> exactly, matching tl.build_branch_name() — refuses
+# any other branch so a chat message can never merge/delete an arbitrary ref.
+_BUILD_BRANCH_RE = re.compile(r"^tg-build/\d{8}T\d{6}$")
+
+
+def merge_branch(branch):
+    """Merge a tg-build/* branch into the checked-out branch (master) and
+    delete it on success. Returns (ok, detail)."""
+    if not _BUILD_BRANCH_RE.match(branch):
+        return False, f"refusing to merge non-build branch {branch!r}"
+    verify = subprocess.run(["git", "-C", str(OS_ROOT), "rev-parse", "--verify", branch],
+                            capture_output=True, text=True)
+    if verify.returncode != 0:
+        return False, f"branch not found: {branch}"
+    r = subprocess.run(["git", "-C", str(OS_ROOT), "merge", "--no-edit", branch],
+                       capture_output=True, text=True, timeout=60)
+    if r.returncode == 0:
+        subprocess.run(["git", "-C", str(OS_ROOT), "branch", "-d", branch],
+                       capture_output=True, text=True)
+        return True, (r.stdout or "merged").strip()
+    subprocess.run(["git", "-C", str(OS_ROOT), "merge", "--abort"],
+                   capture_output=True, text=True)
+    return False, (r.stderr or r.stdout or "merge failed").strip()
+
+
+def discard_branch(branch):
+    """Delete a tg-build/* branch without merging. Returns (ok, detail)."""
+    if not _BUILD_BRANCH_RE.match(branch):
+        return False, f"refusing to discard non-build branch {branch!r}"
+    r = subprocess.run(["git", "-C", str(OS_ROOT), "branch", "-D", branch],
+                       capture_output=True, text=True)
+    return (r.returncode == 0, (r.stdout or r.stderr).strip())
+
+
 def run_hermes(prompt):
     try:
         r = subprocess.run([sys.executable, str(HERMES), "-q", prompt],
@@ -143,6 +179,18 @@ def handle_message(msg, ctx):
         log(f"board '{cmd}' -> ok={ok}")
         send_message(ctx["token"], chat_id,
                      f"✅ {cmd}" if ok else f"⚠️ '{cmd}' failed: {detail[:200]}")
+        return
+    if kind == "merge":
+        ok, detail = merge_branch(payload)
+        log(f"merge '{payload}' -> ok={ok}")
+        send_message(ctx["token"], chat_id,
+                     f"✅ merged {payload}" if ok else f"⚠️ merge failed: {detail[:300]}")
+        return
+    if kind == "discard":
+        ok, detail = discard_branch(payload)
+        log(f"discard '{payload}' -> ok={ok}")
+        send_message(ctx["token"], chat_id,
+                     f"🗑️ discarded {payload}" if ok else f"⚠️ discard failed: {detail[:300]}")
         return
 
     # chat -> Hermes, with memory
@@ -294,7 +342,9 @@ class BuildManager:
             tail = out[-500:] if out else "(no output)"
             if rc == 0:
                 send_message(token, chat_id,
-                             f"✅ Build done on branch `{branch}` — review & merge.\n\n{tail}")
+                             f"✅ Build done on branch `{branch}`.\n\n{tail}\n\n"
+                             f"Reply \"merge {branch}\" to merge into master, "
+                             f"or \"discard {branch}\" to drop it.")
             else:
                 send_message(token, chat_id,
                              f"⚠️ Build exited {rc} on branch `{branch}`.\n\n{tail}")

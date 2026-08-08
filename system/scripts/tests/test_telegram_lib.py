@@ -47,6 +47,18 @@ class TestClassify(unittest.TestCase):
         self.assertEqual(tl.classify("what's the weather tomorrow?"),
                          ("chat", "what's the weather tomorrow?"))
 
+    def test_merge_build_branch(self):
+        self.assertEqual(tl.classify("merge tg-build/20260807T213000"),
+                         ("merge", "tg-build/20260807T213000"))
+
+    def test_discard_build_branch(self):
+        self.assertEqual(tl.classify("discard tg-build/20260807T213000"),
+                         ("discard", "tg-build/20260807T213000"))
+
+    def test_merge_non_build_branch_falls_through_to_chat(self):
+        # only tg-build/* is a recognized merge target; anything else is just chat
+        self.assertEqual(tl.classify("merge main")[0], "chat")
+
 
 class TestAllowlist(unittest.TestCase):
     def setUp(self):

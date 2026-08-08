@@ -22,6 +22,13 @@
   Friday cron) may send its audit summary PDF via Telegram to Colton only. The PDF is a report,
   not an action — any `[Task]` findings it lists are filed as kanban proposals via `bus.py propose`
   and still require human approval on the board before anything changes.
+- Exception (approved 2026-08-07): `telegram_daemon.py`'s `BuildManager` may merge a `tg-build/*`
+  branch into `master` (local repo only — no push) when Colton replies "merge `<branch>`", or
+  delete it on "discard `<branch>`". Both ends of this loop are Colton-initiated: `build: <req>`
+  starts the work, `merge`/`discard` decides its fate — no proposal is ever merged without that
+  second, explicit reply. Branch names are validated against the daemon's own
+  `tg-build/<timestamp>` format, so a chat message can never target `main`/`master` or an
+  unrelated ref.
 
 ## 2. Capital Protection
 

@@ -1,8 +1,10 @@
 """test_telegram_daemon.py — dispatch routing for the Telegram Hermes daemon."""
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 _SCRIPTS = os.path.join(
@@ -51,6 +53,22 @@ class TestDispatch(unittest.TestCase):
     def test_build_routes_to_builder(self):
         td.handle_message(_msg("build: add a toggle"), self.ctx)
         self.assertEqual(self.builds, ["add a toggle"])
+
+    def test_merge_routes_to_merge_branch(self):
+        calls = []
+        with unittest.mock.patch.object(td, "merge_branch",
+                                        lambda branch: calls.append(branch) or (True, "ok")):
+            td.handle_message(_msg("merge tg-build/20260807T213000"), self.ctx)
+        self.assertEqual(calls, ["tg-build/20260807T213000"])
+        self.assertIn("merged", self.sent[-1][1])
+
+    def test_discard_routes_to_discard_branch(self):
+        calls = []
+        with unittest.mock.patch.object(td, "discard_branch",
+                                        lambda branch: calls.append(branch) or (True, "ok")):
+            td.handle_message(_msg("discard tg-build/20260807T213000"), self.ctx)
+        self.assertEqual(calls, ["tg-build/20260807T213000"])
+        self.assertIn("discarded", self.sent[-1][1])
 
     def test_chat_is_remembered(self):
         td.handle_message(_msg("hello"), self.ctx)
@@ -158,6 +176,58 @@ class TestBuildManager(unittest.TestCase):
             threading.Event().wait(0.1)
         joined = "\n".join(self.sent)
         self.assertIn("tg-build/", joined)
+
+
+class TestMergeDiscardBranch(unittest.TestCase):
+    def setUp(self):
+        self._os_root = td.OS_ROOT
+        root = Path(tempfile.mkdtemp())
+        td.OS_ROOT = root
+        subprocess.run(["git", "init", "-q", "-b", "master", str(root)], check=True)
+        subprocess.run(["git", "-C", str(root), "config", "user.email", "t@t.com"], check=True)
+        subprocess.run(["git", "-C", str(root), "config", "user.name", "t"], check=True)
+        (root / "f.txt").write_text("base\n")
+        subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+        subprocess.run(["git", "-C", str(root), "commit", "-q", "-m", "base"], check=True)
+
+    def tearDown(self):
+        td.OS_ROOT = self._os_root
+
+    def _make_branch(self, name, content):
+        subprocess.run(["git", "-C", str(td.OS_ROOT), "checkout", "-q", "-b", name], check=True)
+        (td.OS_ROOT / "f.txt").write_text(content)
+        subprocess.run(["git", "-C", str(td.OS_ROOT), "commit", "-q", "-am", "change"], check=True)
+        subprocess.run(["git", "-C", str(td.OS_ROOT), "checkout", "-q", "master"], check=True)
+
+    def test_rejects_non_build_branch_name(self):
+        ok, detail = td.merge_branch("main")
+        self.assertFalse(ok)
+        self.assertIn("refusing", detail)
+
+    def test_merge_missing_branch_fails(self):
+        ok, detail = td.merge_branch("tg-build/20260807T213000")
+        self.assertFalse(ok)
+        self.assertIn("not found", detail)
+
+    def test_merge_applies_and_deletes_branch(self):
+        self._make_branch("tg-build/20260807T213000", "changed\n")
+        ok, _ = td.merge_branch("tg-build/20260807T213000")
+        self.assertTrue(ok)
+        self.assertEqual((td.OS_ROOT / "f.txt").read_text(), "changed\n")
+        branches = subprocess.run(["git", "-C", str(td.OS_ROOT), "branch"],
+                                  capture_output=True, text=True).stdout
+        self.assertNotIn("tg-build/20260807T213000", branches)
+
+    def test_discard_rejects_non_build_branch_name(self):
+        ok, detail = td.discard_branch("main")
+        self.assertFalse(ok)
+        self.assertIn("refusing", detail)
+
+    def test_discard_deletes_without_merging(self):
+        self._make_branch("tg-build/20260807T213000", "changed\n")
+        ok, _ = td.discard_branch("tg-build/20260807T213000")
+        self.assertTrue(ok)
+        self.assertEqual((td.OS_ROOT / "f.txt").read_text(), "base\n")
 
 
 if __name__ == "__main__":
