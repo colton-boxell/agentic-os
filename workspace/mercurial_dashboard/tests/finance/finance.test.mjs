@@ -9,7 +9,7 @@ import { getFinanceStreams, getProductAnalytics, resetFinanceRegenerationLatch }
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LEDGER_SCRIPT = path.resolve(
   __dirname,
-  '../../../accounting_and_forecast_new/scripts/ledger.py',
+  '../../../platform_accounting/scripts/ledger.py',
 );
 
 test('getFinanceStreams reads an existing streams_pnl.json verbatim', async () => {

@@ -51,8 +51,18 @@ def run():
     other = report["streams"]["other"]
     assert other["lifetime"]["net"] == 0.0, other
 
-    # total row sums correctly (products 7.5 net + trading 1.0 ancient revenue)
-    assert report["total"]["lifetime"]["net"] == 8.5, report["total"]
+    # platform stream: cost-only overhead (VPS/domains/APIs), no matching
+    # revenue — should net negative and still roll into the total.
+    ledger.record_cost("platform", 15, "hostinger", date="2026-08-03", note="VPS")
+    report = ledger.build_report()
+    platform = report["streams"]["platform"]
+    assert platform["lifetime"]["revenue"] == 0.0, platform
+    assert platform["lifetime"]["cost"] == 15.0, platform
+    assert platform["lifetime"]["net"] == -15.0, platform
+
+    # total row sums correctly (products 7.5 net + trading 1.0 ancient revenue
+    # - platform 15.0 overhead)
+    assert report["total"]["lifetime"]["net"] == -6.5, report["total"]
 
     # markdown renders without raising and mentions every stream
     md = ledger.render_markdown(report)
