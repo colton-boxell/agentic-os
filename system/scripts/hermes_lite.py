@@ -33,6 +33,7 @@ def main() -> int:
     args = parser.parse_args()
 
     hermes_bin = os.environ.get("HERMES_BIN", "/opt/hermes/.venv/bin/hermes")
+    os_root = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
     argv = [hermes_bin, "chat", "-Q", "-q", args.prompt]
     if args.tier == "precision":
         argv += ["-m", "os-precision"]
@@ -44,6 +45,7 @@ def main() -> int:
     result = subprocess.run(
         argv,
         capture_output=True, text=True, timeout=300,
+        cwd=os_root,
         env={**os.environ, "HERMES_HOME": "/opt/data"},
     )
     if result.returncode != 0:
