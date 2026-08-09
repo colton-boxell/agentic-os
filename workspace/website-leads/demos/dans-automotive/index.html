@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dan's Automotive — Honest Repair, Straight Talk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1a18;
+    --ink-soft:#26251f;
+    --paper:#ece4d3;
+    --paper-dim:#ddd2b8;
+    --yellow:#f4b400;
+    --yellow-dim:#c99000;
+    --red:#a6332b;
+    --steel:#7c8480;
+    --line: rgba(26,26,24,0.18);
+    --line-on-dark: rgba(236,228,211,0.18);
+    --display: 'Oswald', 'Arial Narrow', sans-serif;
+    --body: 'IBM Plex Sans', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--body);
+    line-height:1.5;
+  }
+  img{max-width:100%;display:block;}
+  a{color:inherit;}
+  ::selection{background:var(--yellow); color:var(--ink);}
+
+  :focus-visible{
+    outline:3px solid var(--red);
+    outline-offset:2px;
+  }
+
+  .wrap{
+    max-width:1120px;
+    margin:0 auto;
+    padding:0 28px;
+  }
+
+  /* ---------- Ticket header band ---------- */
+  .ticket-band{
+    background:var(--ink);
+    color:var(--paper);
+    border-bottom:6px solid var(--yellow);
+  }
+  .ticket-band .wrap{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding-top:16px;
+    padding-bottom:16px;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .brand-mark{
+    width:40px;height:40px;flex:none;
+  }
+  .brand-name{
+    font-family:var(--display);
+    font-weight:700;
+    letter-spacing:0.03em;
+    font-size:1.25rem;
+    text-transform:uppercase;
+  }
+  .brand-sub{
+    font-family:var(--mono);
+    font-size:0.7rem;
+    color:var(--yellow);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+  }
+  .band-cta{
+    font-family:var(--mono);
+    font-size:0.85rem;
+    display:flex;
+    gap:22px;
+    flex-wrap:wrap;
+  }
+  .band-cta a{ text-decoration:none; }
+  .band-cta .phone{
+    color:var(--yellow);
+    font-weight:600;
+  }
+
+  /* ---------- Hero: the work order ---------- */
+  .hero{
+    padding:64px 0 56px;
+    position:relative;
+  }
+  .order-sheet{
+    background:#f6f1e4;
+    border:1px solid var(--line);
+    box-shadow: 0 1px 0 var(--paper-dim), 0 18px 40px -24px rgba(26,26,24,0.5);
+    padding:36px 40px 40px;
+    position:relative;
+  }
+  .order-sheet::before{
+    content:"";
+    position:absolute;
+    inset:10px;
+    border:1px dashed var(--line);
+    pointer-events:none;
+  }
+  .order-meta{
+    display:flex;
+    justify-content:space-between;
+    font-family:var(--mono);
+    font-size:0.78rem;
+    color:var(--steel);
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .order-meta strong{ color:var(--ink); }
+
+  .hero h1{
+    font-family:var(--display);
+    font-weight:700;
+    text-transform:uppercase;
+    font-size:clamp(2.4rem, 6vw, 4.6rem);
+    line-height:0.98;
+    letter-spacing:0.01em;
+    margin:0 0 22px;
+  }
+  .hero h1 .diagnosed{ color:var(--ink); }
+  .hero h1 .fixed{ color:var(--red); }
+  .hero h1 .driven{ color:var(--ink); }
+
+  .hero p.lede{
+    font-size:1.08rem;
+    max-width:46ch;
+    color:#3a382f;
+    margin:0 0 30px;
+  }
+
+  .hero-actions{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  .btn{
+    font-family:var(--mono);
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    font-size:0.85rem;
+    padding:15px 26px;
+    border:2px solid var(--ink);
+    background:var(--yellow);
+    color:var(--ink);
+    text-decoration:none;
+    cursor:pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    display:inline-block;
+  }
+  .btn:hover{
+    transform:translate(-2px,-2px);
+    box-shadow:4px 4px 0 var(--ink);
+  }
+  .btn-ghost{
+    background:transparent;
+    border-color:var(--ink);
+    color:var(--ink);
+  }
+  .btn-ghost:hover{
+    box-shadow:4px 4px 0 var(--red);
+    border-color:var(--red);
+  }
+
+  /* stamp signature element */
+  .stamp{
+    position:absolute;
+    top:28px;
+    right:34px;
+    width:132px;
+    height:132px;
+    border:3px solid var(--red);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    color:var(--red);
+    font-family:var(--display);
+    text-transform:uppercase;
+    font-weight:700;
+    font-size:0.72rem;
+    letter-spacing:0.06em;
+    line-height:1.25;
+    transform:rotate(-11deg) scale(0.85);
+    opacity:0;
+    mix-blend-mode:multiply;
+    transition: transform 0.6s cubic-bezier(.2,1.4,.4,1), opacity 0.4s ease;
+    pointer-events:none;
+  }
+  .stamp.stamped{
+    transform:rotate(-11deg) scale(1);
+    opacity:0.9;
+  }
+  .stamp::before{
+    content:"";
+    position:absolute;
+    inset:8px;
+    border:1px solid var(--red);
+    border-radius:50%;
+  }
+  @media (max-width: 640px){
+    .stamp{ position:static; margin:20px 0 0; transform:rotate(-6deg) scale(0.9); }
+    .stamp.stamped{ transform:rotate(-6deg) scale(1); }
+  }
+
+  /* ---------- Stat strip ---------- */
+  .stat-strip{
+    background:var(--ink);
+    color:var(--paper);
+    border-top:1px solid var(--line-on-dark);
+    border-bottom:1px solid var(--line-on-dark);
+  }
+  .stat-strip .wrap{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:0;
+  }
+  .stat{
+    padding:26px 20px;
+    border-left:1px solid var(--line-on-dark);
+    text-align:center;
+  }
+  .stat:first-child{ border-left:none; }
+  .stat .num{
+    font-family:var(--mono);
+    font-size:1.9rem;
+    font-weight:600;
+    color:var(--yellow);
+  }
+  .stat .label{
+    font-family:var(--mono);
+    font-size:0.7rem;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--steel);
+    margin-top:6px;
+  }
+  @media (max-width: 720px){
+    .stat-strip .wrap{ grid-template-columns:repeat(2,1fr); }
+    .stat:nth-child(3){ border-left:none; }
+  }
+
+  /* ---------- Section scaffolding ---------- */
+  section{ padding:72px 0; }
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:14px;
+    margin-bottom:36px;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .section-head h2{
+    font-family:var(--display);
+    text-transform:uppercase;
+    font-weight:700;
+    font-size:1.9rem;
+    margin:0;
+    letter-spacing:0.01em;
+  }
+  .section-head .tag{
+    font-family:var(--mono);
+    font-size:0.75rem;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--steel);
+  }
+
+  /* ---------- Services as invoice line items ---------- */
+  .line-item{
+    display:grid;
+    grid-template-columns:64px 1fr auto;
+    gap:20px;
+    align-items:start;
+    padding:20px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .line-item:first-of-type{ border-top:1px solid var(--line); }
+  .line-item .qty{
+    font-family:var(--mono);
+    font-size:0.78rem;
+    color:var(--steel);
+    padding-top:4px;
+  }
+  .line-item h3{
+    font-family:var(--display);
+    text-transform:uppercase;
+    font-size:1.2rem;
+    margin:0 0 6px;
+    font-weight:600;
+  }
+  .line-item p{
+    margin:0;
+    color:#48453a;
+    font-size:0.95rem;
+    max-width:56ch;
+  }
+  .line-item .price{
+    font-family:var(--mono);
+    font-weight:600;
+    font-size:1.05rem;
+    white-space:nowrap;
+    padding-top:4px;
+  }
+  .line-item .price small{
+    display:block;
+    font-weight:400;
+    font-size:0.68rem;
+    color:var(--steel);
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    margin-top:2px;
+  }
+  .line-item:hover{ background:rgba(244,180,0,0.14); }
+
+  .invoice-total{
+    display:flex;
+    justify-content:flex-end;
+    gap:24px;
+    padding-top:18px;
+    font-family:var(--mono);
+    font-size:0.9rem;
+    color:var(--steel);
+  }
+  .invoice-total strong{ color:var(--ink); }
+
+  /* ---------- About Dan ---------- */
+  .about{
+    background:var(--paper-dim);
+  }
+  .about-grid{
+    display:grid;
+    grid-template-columns: 260px 1fr;
+    gap:44px;
+    align-items:start;
+  }
+  .dan-photo{
+    aspect-ratio: 4/5;
+    background:
+      repeating-linear-gradient(135deg, #2b2a25, #2b2a25 10px, #232219 10px, #232219 20px);
+    border:1px solid var(--ink);
+    position:relative;
+    overflow:hidden;
+  }
+  .dan-photo .badge{
+    position:absolute;
+    left:14px; bottom:14px;
+    background:var(--paper);
+    padding:8px 12px;
+    font-family:var(--mono);
+    font-size:0.68rem;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--ink);
+    border:1px solid var(--ink);
+  }
+  .about-copy h2{
+    font-family:var(--display);
+    text-transform:uppercase;
+    font-size:2rem;
+    margin:0 0 18px;
+  }
+  .about-copy p{
+    margin:0 0 16px;
+    max-width:62ch;
+    color:#3a382f;
+  }
+  .about-copy .quote{
+    font-family:var(--display);
+    font-size:1.3rem;
+    color:var(--red);
+    border-left:4px solid var(--red);
+    padding-left:16px;
+    margin:24px 0;
+  }
+  @media (max-width: 720px){
+    .about-grid{ grid-template-columns:1fr; }
+    .dan-photo{ max-width:260px; }
+  }
+
+  /* ---------- Reviews as carbon-copy slips ---------- */
+  .reviews-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:24px;
+  }
+  .review-slip{
+    background:#f6f1e4;
+    border:1px solid var(--line);
+    padding:22px;
+    position:relative;
+  }
+  .review-slip::after{
+    content:"COPY";
+    position:absolute;
+    top:10px; right:12px;
+    font-family:var(--mono);
+    font-size:0.6rem;
+    letter-spacing:0.1em;
+    color:var(--paper-dim);
+  }
+  .review-slip .stars{
+    color:var(--yellow-dim);
+    font-family:var(--mono);
+    letter-spacing:2px;
+    margin-bottom:10px;
+  }
+  .review-slip p{
+    margin:0 0 14px;
+    font-size:0.94rem;
+    color:#3a382f;
+  }
+  .review-slip .who{
+    font-family:var(--mono);
+    font-size:0.72rem;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--steel);
+    border-top:1px dashed var(--line);
+    padding-top:10px;
+  }
+  @media (max-width: 860px){
+    .reviews-grid{ grid-template-columns:1fr; }
+  }
+
+  /* ---------- Footer / bottom of ticket ---------- */
+  footer{
+    background:var(--ink);
+    color:var(--paper);
+    padding:56px 0 32px;
+  }
+  .foot-grid{
+    display:grid;
+    grid-template-columns:1.4fr 1fr 1fr;
+    gap:36px;
+    padding-bottom:36px;
+    border-bottom:1px solid var(--line-on-dark);
+  }
+  footer h3{
+    font-family:var(--display);
+    text-transform:uppercase;
+    font-size:1rem;
+    letter-spacing:0.05em;
+    color:var(--yellow);
+    margin:0 0 14px;
+  }
+  footer p, footer li{
+    font-size:0.9rem;
+    color:#cdc6b3;
+  }
+  footer ul{ list-style:none; padding:0; margin:0; }
+  footer li{ padding:4px 0; }
+  .total-due{
+    font-family:var(--mono);
+    display:flex;
+    justify-content:space-between;
+    padding-top:24px;
+    font-size:0.85rem;
+    color:var(--steel);
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .total-due strong{
+    color:var(--paper);
+    font-size:1rem;
+  }
+  @media (max-width: 720px){
+    .foot-grid{ grid-template-columns:1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="ticket-band">
+    <div class="wrap">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" stroke="#f4b400" stroke-width="2"/>
+          <path d="M20 8v6M20 26v6M8 20h6M26 20h6M12.9 12.9l4.2 4.2M22.9 22.9l4.2 4.2M27.1 12.9l-4.2 4.2M17.1 22.9l-4.2 4.2" stroke="#ece4d3" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="5" fill="#ece4d3"/>
+        </svg>
+        <div>
+          <div class="brand-name">Dan's Automotive</div>
+          <div class="brand-sub">Independent Repair &amp; Diagnostics</div>
+        </div>
+      </div>
+      <div class="band-cta">
+        <a href="#services">Services</a>
+        <a href="#about">About Dan</a>
+        <a href="#reviews">Reviews</a>
+        <a class="phone" href="tel:15875550142">(587) 555-0142</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <div class="order-sheet">
+        <div class="stamp" id="stamp">honest work<br>since 2001</div>
+        <div class="order-meta">
+          <span>Work Order <strong>#0001</strong></span>
+          <span>Bay Status: <strong>Open</strong></span>
+          <span>Est. Wait: <strong>Same Day</strong></span>
+        </div>
+        <h1>
+          <span class="diagnosed">Diagnosed.</span>
+          <span class="fixed">Fixed.</span>
+          <span class="driven">Driven.</span>
+        </h1>
+        <p class="lede">No upsells, no guessing games. Dan walks you through exactly what's wrong, what it costs, and what happens if you wait — before a single bolt turns.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#book">Book a Bay</a>
+          <a class="btn btn-ghost" href="tel:15875550142">Call the Shop</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stat-strip">
+    <div class="wrap">
+      <div class="stat">
+        <div class="num">23</div>
+        <div class="label">Years Turning Wrenches</div>
+      </div>
+      <div class="stat">
+        <div class="num">4,800+</div>
+        <div class="label">Vehicles Fixed Right</div>
+      </div>
+      <div class="stat">
+        <div class="num">0</div>
+        <div class="label">Parts You Didn't Need</div>
+      </div>
+      <div class="stat">
+        <div class="num">4.9★</div>
+        <div class="label">Average Rating, 310 Reviews</div>
+      </div>
+    </div>
+  </div>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Service Menu</h2>
+        <span class="tag">Itemized · No Surprises</span>
+      </div>
+
+      <div class="line-item">
+        <span class="qty">01</span>
+        <div>
+          <h3>Full Diagnostic Scan</h3>
+          <p>OBD-II read, live data trace, and a plain-English writeup of what your check-engine light actually means.</p>
+        </div>
+        <div class="price">$89<small>flat rate</small></div>
+      </div>
+
+      <div class="line-item">
+        <span class="qty">02</span>
+        <div>
+          <h3>Brake Service</h3>
+          <p>Pads, rotors, or full caliper rebuild — inspected free with any other service, no pressure to replace early.</p>
+        </div>
+        <div class="price">from $220<small>per axle</small></div>
+      </div>
+
+      <div class="line-item">
+        <span class="qty">03</span>
+        <div>
+          <h3>Oil &amp; Fluid Service</h3>
+          <p>Full synthetic, filter, and a 12-point fluid check — done in the time it takes you to grab coffee next door.</p>
+        </div>
+        <div class="price">$74<small>most vehicles</small></div>
+      </div>
+
+      <div class="line-item">
+        <span class="qty">04</span>
+        <div>
+          <h3>Suspension &amp; Alignment</h3>
+          <p>Struts, control arms, and a laser alignment so your tires wear even and your steering stops pulling.</p>
+        </div>
+        <div class="price">from $310<small>parts extra</small></div>
+      </div>
+
+      <div class="line-item">
+        <span class="qty">05</span>
+        <div>
+          <h3>Pre-Purchase Inspection</h3>
+          <p>Buying used? 60-point inspection and honest verdict before you hand over a cheque.</p>
+        </div>
+        <div class="price">$95<small>flat rate</small></div>
+      </div>
+
+      <div class="invoice-total">
+        <span>Estimates are always free —</span>
+        <strong>you approve every line before we start.</strong>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="wrap about-grid">
+      <div class="dan-photo">
+        <span class="badge">Dan · Owner &amp; Head Mechanic</span>
+      </div>
+      <div class="about-copy">
+        <h2>Dan opened this shop so people could trust their mechanic again.</h2>
+        <p>After 14 years working the floor at dealership service centers, Dan got tired of watching quotas drive repair recommendations. In 2001 he opened a two-bay garage on 9th Street with one rule: never sell a repair he wouldn't approve for his own truck.</p>
+        <p class="quote">"You'll always know what's wrong, what it costs, and why — before we touch the car."</p>
+        <p>Today it's a five-bay shop with three ASE-certified techs, but the rule hasn't changed. Every estimate is itemized, every part is shown to you, and every job is guaranteed for 12 months or 20,000 km.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>What Rolls Off the Lot</h2>
+        <span class="tag">Verified Customers</span>
+      </div>
+      <div class="reviews-grid">
+        <div class="review-slip">
+          <div class="stars">★★★★★</div>
+          <p>"Told me straight up my brakes had another 5,000 km left instead of pushing a service I didn't need yet. That's why I keep coming back."</p>
+          <div class="who">Marisol T. — 2019 CR-V</div>
+        </div>
+        <div class="review-slip">
+          <div class="stars">★★★★★</div>
+          <p>"Diagnosed a check-engine light two other shops couldn't figure out. Showed me the sensor on the lift before replacing it. $40 fix, not $600."</p>
+          <div class="who">Greg P. — 2016 F-150</div>
+        </div>
+        <div class="review-slip">
+          <div class="stars">★★★★★</div>
+          <p>"Pre-purchase inspection saved me from buying a car with a cracked subframe. Fifteen minutes that saved me thousands."</p>
+          <div class="who">Aiden K. — Buyer's Inspection</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="book">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <h3>Dan's Automotive</h3>
+          <p>1142 9th Street SE<br>Riverbend, AB T2A 3K7</p>
+          <p>Mon–Fri 7:30am–6:00pm<br>Sat 8:00am–2:00pm · Closed Sunday</p>
+        </div>
+        <div>
+          <h3>Reach the Shop</h3>
+          <ul>
+            <li><a href="tel:15875550142">(587) 555-0142</a></li>
+            <li><a href="mailto:service@dansautomotive.example">service@dansautomotive.example</a></li>
+            <li>Walk-ins welcome for diagnostics</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Book a Bay</h3>
+          <ul>
+            <li>Same-day slots most weekdays</li>
+            <li>Free shuttle within Riverbend</li>
+            <li>Loaner vehicles for multi-day jobs</li>
+          </ul>
+        </div>
+      </div>
+      <div class="total-due">
+        <span>Total due for peace of mind:</span>
+        <strong>$0.00 — that part's on us.</strong>
+      </div>
+    </div>
+  </footer>
+
+<script>
+  (function(){
+    var stamp = document.getElementById('stamp');
+    var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(prefersReduced){
+      stamp.classList.add('stamped');
+      return;
+    }
+    setTimeout(function(){ stamp.classList.add('stamped'); }, 500);
+  })();
+</script>
+
+</body>
+</html>
