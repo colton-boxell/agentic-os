@@ -11,7 +11,10 @@ since other streams' agents write here too):
 
 Wage/career income is deliberately excluded — this ledger covers only the
 streams GOAL.md is trying to grow. amount_cad is always positive; sign is
-implied by which file the row is in.
+implied by which file the row is in. The "platform" stream is pure overhead
+(VPS, domains, API subscriptions) not attributable to a single revenue
+stream — it carries costs only, so it always nets negative and the ledger
+total is the platform's true profit net of what it costs to run.
 
 Usage:
   ledger.py record-revenue --stream products --amount 10 --source payhip [--status received|expected] [--date YYYY-MM-DD] [--note ...]
@@ -42,7 +45,7 @@ TZ = ZoneInfo("America/Edmonton")
 # under-report, so this is a hard validation boundary, not a suggestion.
 STREAMS = [
     "contracting", "products", "services", "research_synthesis",
-    "trading", "amazon", "petty_cash", "other",
+    "trading", "amazon", "petty_cash", "platform", "other",
 ]
 
 REVENUE_HEADER = ["date", "stream", "source", "amount_cad", "status", "note"]

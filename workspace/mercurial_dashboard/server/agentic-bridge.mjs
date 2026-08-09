@@ -65,7 +65,7 @@ const EDU_ROOT   = path.join(OS_ROOT, 'workspace/education');
 const EDU_SR_DIR = path.join(EDU_ROOT, 'results');
 const GRAPH_JSON = path.join(OS_ROOT, 'graphify-out/graph.json');
 
-const LEDGER_SCRIPT   = path.join(PROJECTS_ROOT, 'accounting_and_forecast_new/scripts/ledger.py');
+const LEDGER_SCRIPT   = path.join(PROJECTS_ROOT, 'platform_accounting/scripts/ledger.py');
 const STREAMS_JSON    = path.join(OS_ROOT, 'data/finance/streams_pnl.json');
 const ANALYTICS_DIR   = path.join(PROJECTS_ROOT, 'research_synthesis/marketing/analytics');
 const TODO_MD         = path.join(OS_ROOT, 'docs/TODO.md');
