@@ -26,6 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import telegram_lib as tl
+from proc_isolation import ProcTimeout, run_isolated
 
 OS_ROOT = Path(os.environ.get("OS_ROOT", "/opt/data/agentic-os-root"))
 OFFSET_FILE = OS_ROOT / "system" / "vera" / "telegram_poll_offset"
@@ -139,19 +140,40 @@ def discard_branch(branch):
 
 def run_hermes(prompt):
     try:
-        r = subprocess.run([sys.executable, str(HERMES), "-q", prompt],
-                           capture_output=True, text=True, timeout=300,
-                           env={**os.environ, "OS_ROOT": str(OS_ROOT)})
-        out = r.stdout.strip()
-        if r.returncode == 0 and out:
+        # run_isolated (not subprocess.run) so a hung hermes_lite.py/hermes
+        # chat call can't leave orphaned grandchildren running forever past
+        # this timeout — see proc_isolation.py.
+        rc, out, err = run_isolated(
+            [sys.executable, str(HERMES), "-q", prompt],
+            timeout=300, env={**os.environ, "OS_ROOT": str(OS_ROOT)},
+        )
+        out = out.strip()
+        if rc == 0 and out:
             return out
-        log(f"hermes failed rc={r.returncode}: {r.stderr.strip()[:300]}", "ERROR")
+        log(f"hermes failed rc={rc}: {err.strip()[:300]}", "ERROR")
+    except ProcTimeout as e:
+        log(f"hermes call {e}", "ERROR")
     except Exception as e:
         log(f"hermes call failed: {e}", "ERROR")
     return "Sorry — I couldn't reach my brain just now. Try again shortly."
 
 
-def handle_message(msg, ctx):
+def _reply(ctx, chat_id, text, offset):
+    """Send a reply and immediately persist the offset past this update.
+
+    Offset is normally committed by the caller after handle_message()
+    returns, but a kill/crash between a successful send and that commit
+    would redeliver the same update_id on restart and send a second reply
+    for it. Persisting right after the send closes that window (down to a
+    single local disk write) instead of leaving it open for the rest of
+    handle_message's work (memory writes, etc).
+    """
+    ok = send_message(ctx["token"], chat_id, text)
+    _write_offset(offset)
+    return ok
+
+
+def handle_message(msg, ctx, offset):
     sender = msg.get("from", {}).get("id")
     chat_id = msg.get("chat", {}).get("id")
     if sender not in ctx["allowed"]:
@@ -164,39 +186,39 @@ def handle_message(msg, ctx):
 
     if kind == "build":
         status = ctx["builder"].start(payload, chat_id, ctx["token"])
-        send_message(ctx["token"], chat_id, status)
+        _reply(ctx, chat_id, status, offset)
         return
     if kind == "approve_outreach":
         ok, detail = approve_outreach(payload)
         log(f"outreach approve '{payload}' -> ok={ok} detail={detail}")
-        send_message(ctx["token"], chat_id,
-                     f"✅ approved outreach: {detail}" if ok
-                     else f"⚠️ no pending outreach draft matching '{payload}'")
+        _reply(ctx, chat_id,
+               f"✅ approved outreach: {detail}" if ok
+               else f"⚠️ no pending outreach draft matching '{payload}'", offset)
         return
     if kind in ("approve", "no"):
         cmd = f"{kind} {payload}"
         ok, detail = run_board_command(cmd)
         log(f"board '{cmd}' -> ok={ok}")
-        send_message(ctx["token"], chat_id,
-                     f"✅ {cmd}" if ok else f"⚠️ '{cmd}' failed: {detail[:200]}")
+        _reply(ctx, chat_id,
+               f"✅ {cmd}" if ok else f"⚠️ '{cmd}' failed: {detail[:200]}", offset)
         return
     if kind == "merge":
         ok, detail = merge_branch(payload)
         log(f"merge '{payload}' -> ok={ok}")
-        send_message(ctx["token"], chat_id,
-                     f"✅ merged {payload}" if ok else f"⚠️ merge failed: {detail[:300]}")
+        _reply(ctx, chat_id,
+               f"✅ merged {payload}" if ok else f"⚠️ merge failed: {detail[:300]}", offset)
         return
     if kind == "discard":
         ok, detail = discard_branch(payload)
         log(f"discard '{payload}' -> ok={ok}")
-        send_message(ctx["token"], chat_id,
-                     f"🗑️ discarded {payload}" if ok else f"⚠️ discard failed: {detail[:300]}")
+        _reply(ctx, chat_id,
+               f"🗑️ discarded {payload}" if ok else f"⚠️ discard failed: {detail[:300]}", offset)
         return
 
     # chat -> Hermes, with memory
     transcript = ctx["memory"].render(chat_id)
     reply = run_hermes(tl.build_hermes_prompt(transcript, text))
-    send_message(ctx["token"], chat_id, reply)
+    _reply(ctx, chat_id, reply, offset)
     ctx["memory"].append(chat_id, "user", text)
     ctx["memory"].append(chat_id, "bot", reply)
 
@@ -277,7 +299,7 @@ def main():
                 continue
             try:
                 if configured:
-                    handle_message(msg, ctx)
+                    handle_message(msg, ctx, offset)
             except Exception as e:
                 log(f"handle_message error: {e}", "ERROR")
             _write_offset(offset)
@@ -308,11 +330,15 @@ class BuildManager:
 
     def _invoke_claude(self, request, cwd):
         try:
-            r = subprocess.run(["claude", "-p", request], cwd=cwd,
-                               capture_output=True, text=True, timeout=BUILD_TIMEOUT,
-                               env={**os.environ, "HOME": "/opt/data/home"})
-            return (r.returncode, (r.stdout or r.stderr).strip())
-        except subprocess.TimeoutExpired:
+            # run_isolated so a headless `claude -p` build that hangs mid
+            # tool-call doesn't leave an orphaned subprocess running past
+            # BUILD_TIMEOUT — see proc_isolation.py.
+            rc, out, err = run_isolated(
+                ["claude", "-p", request], cwd=cwd, timeout=BUILD_TIMEOUT,
+                env={**os.environ, "HOME": "/opt/data/home"},
+            )
+            return (rc, (out or err).strip())
+        except ProcTimeout:
             return (124, "timed out after 30 minutes")
 
     def _create_worktree(self, branch, wt):

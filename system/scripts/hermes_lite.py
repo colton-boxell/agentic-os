@@ -7,8 +7,11 @@ Exits non-zero on Hermes failure or empty response.
 """
 import argparse
 import os
-import subprocess
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from proc_isolation import ProcTimeout, run_isolated
 
 
 def strip_fences(raw: str) -> str:
@@ -34,6 +37,16 @@ def main() -> int:
 
     hermes_bin = os.environ.get("HERMES_BIN", "/opt/hermes/.venv/bin/hermes")
     os_root = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
+    # Dedicated HERMES_HOME for one-shot CLI replies: same model/provider
+    # routing (OmniRoute) and credentials (.env symlinked from /opt/data) as
+    # the main HERMES_HOME=/opt/data config, but WITHOUT its mcp_servers
+    # (playwright, firecrawl). Those spin up a headless Chromium + npx
+    # installs on every single invocation since each call is a fresh
+    # session with no MCP connection reuse — that was hanging every call
+    # here past the 300s timeout. See hermes_lite_home/config.yaml.
+    hermes_home = os.environ.get(
+        "HERMES_LITE_HOME", str(Path(os_root) / "system" / "hermes_lite_home")
+    )
     argv = [hermes_bin, "chat", "-Q", "-q", args.prompt]
     if args.tier == "precision":
         argv += ["-m", "os-precision"]
@@ -42,16 +55,21 @@ def main() -> int:
         print(" ".join(argv))
         return 0
 
-    result = subprocess.run(
-        argv,
-        capture_output=True, text=True, timeout=300,
-        cwd=os_root,
-        env={**os.environ, "HERMES_HOME": "/opt/data"},
-    )
-    if result.returncode != 0:
-        print(f"hermes exited {result.returncode}: {result.stderr[:2000]}", file=sys.stderr)
+    try:
+        returncode, stdout, stderr = run_isolated(
+            argv, timeout=300, cwd=os_root,
+            env={**os.environ, "HERMES_HOME": hermes_home},
+        )
+    except ProcTimeout as e:
+        # run_isolated has already killed hermes chat's entire process
+        # group (including any tool-call subprocess it started) — nothing
+        # is left running. See proc_isolation.py.
+        print(f"hermes call {e}", file=sys.stderr)
         return 1
-    output = strip_fences(result.stdout)
+    if returncode != 0:
+        print(f"hermes exited {returncode}: {stderr[:2000]}", file=sys.stderr)
+        return 1
+    output = strip_fences(stdout)
     if not output:
         print("hermes returned empty response", file=sys.stderr)
         return 1

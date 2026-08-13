@@ -22,6 +22,7 @@ def _msg(text, uid=123, chat=123):
 
 class TestDispatch(unittest.TestCase):
     def setUp(self):
+        self._write_offset_orig = td._write_offset
         self.sent = []
         self.hermes_calls = []
         self.board_calls = []
@@ -37,28 +38,31 @@ class TestDispatch(unittest.TestCase):
             "builder": type("B2", (), {"start": lambda s, req, chat, token: self.builds.append(req) or "on it"})(),
         }
 
+    def tearDown(self):
+        td._write_offset = self._write_offset_orig
+
     def test_unknown_sender_ignored(self):
-        td.handle_message(_msg("hi", uid=999), self.ctx)
+        td.handle_message(_msg("hi", uid=999), self.ctx, 1)
         self.assertEqual(self.sent, [])
 
     def test_chat_routes_to_hermes(self):
-        td.handle_message(_msg("hello"), self.ctx)
+        td.handle_message(_msg("hello"), self.ctx, 1)
         self.assertEqual(len(self.hermes_calls), 1)
         self.assertEqual(self.sent[-1], (123, "hermes says hi"))
 
     def test_approve_routes_to_board(self):
-        td.handle_message(_msg("approve listing-001"), self.ctx)
+        td.handle_message(_msg("approve listing-001"), self.ctx, 1)
         self.assertEqual(self.board_calls, ["approve listing-001"])
 
     def test_build_routes_to_builder(self):
-        td.handle_message(_msg("build: add a toggle"), self.ctx)
+        td.handle_message(_msg("build: add a toggle"), self.ctx, 1)
         self.assertEqual(self.builds, ["add a toggle"])
 
     def test_merge_routes_to_merge_branch(self):
         calls = []
         with unittest.mock.patch.object(td, "merge_branch",
                                         lambda branch: calls.append(branch) or (True, "ok")):
-            td.handle_message(_msg("merge tg-build/20260807T213000"), self.ctx)
+            td.handle_message(_msg("merge tg-build/20260807T213000"), self.ctx, 1)
         self.assertEqual(calls, ["tg-build/20260807T213000"])
         self.assertIn("merged", self.sent[-1][1])
 
@@ -66,14 +70,41 @@ class TestDispatch(unittest.TestCase):
         calls = []
         with unittest.mock.patch.object(td, "discard_branch",
                                         lambda branch: calls.append(branch) or (True, "ok")):
-            td.handle_message(_msg("discard tg-build/20260807T213000"), self.ctx)
+            td.handle_message(_msg("discard tg-build/20260807T213000"), self.ctx, 1)
         self.assertEqual(calls, ["tg-build/20260807T213000"])
         self.assertIn("discarded", self.sent[-1][1])
 
     def test_chat_is_remembered(self):
-        td.handle_message(_msg("hello"), self.ctx)
+        td.handle_message(_msg("hello"), self.ctx, 1)
         self.assertIn("hello", self.ctx["memory"].render(123))
         self.assertIn("hermes says hi", self.ctx["memory"].render(123))
+
+    def test_offset_persisted_immediately_after_send_not_after_full_handling(self):
+        """Idempotency: if the process dies right after send_message succeeds
+        but before handle_message finishes (e.g. during the memory writes),
+        the offset must already be on disk — otherwise a restart redelivers
+        the update and sends a duplicate reply."""
+        offsets_written = []
+        td._write_offset = lambda o: offsets_written.append(o)
+
+        # Simulate a crash the instant memory.append is invoked, i.e. AFTER
+        # send_message but before handle_message would normally return.
+        def boom(*a, **kw):
+            raise RuntimeError("simulated crash after send")
+        self.ctx["memory"].append = boom
+
+        with self.assertRaises(RuntimeError):
+            td.handle_message(_msg("hello"), self.ctx, 42)
+
+        self.assertEqual(self.sent[-1], (123, "hermes says hi"))
+        self.assertIn(42, offsets_written,
+                       "offset must be committed before the post-send work runs")
+
+    def test_offset_not_advanced_for_ignored_sender(self):
+        offsets_written = []
+        td._write_offset = lambda o: offsets_written.append(o)
+        td.handle_message(_msg("hi", uid=999), self.ctx, 7)
+        self.assertEqual(offsets_written, [])
 
 
 class TestApproveOutreach(unittest.TestCase):
@@ -99,18 +130,18 @@ class TestApproveOutreach(unittest.TestCase):
 
     def test_approve_outreach_moves_file(self):
         (td.OUTREACH_PENDING / "outreach_sparks_ltd.md").write_text("draft body")
-        td.handle_message(_msg("approve outreach sparks_ltd"), self.ctx)
+        td.handle_message(_msg("approve outreach sparks_ltd"), self.ctx, 1)
         self.assertFalse((td.OUTREACH_PENDING / "outreach_sparks_ltd.md").exists())
         self.assertTrue((td.OUTREACH_APPROVED / "outreach_sparks_ltd.md").exists())
         self.assertIn("approved outreach", self.sent[-1][1])
 
     def test_approve_outreach_matches_stem_without_prefix(self):
         (td.OUTREACH_PENDING / "outreach_sparks_ltd.md").write_text("draft body")
-        td.handle_message(_msg("approve outreach outreach_sparks_ltd"), self.ctx)
+        td.handle_message(_msg("approve outreach outreach_sparks_ltd"), self.ctx, 1)
         self.assertTrue((td.OUTREACH_APPROVED / "outreach_sparks_ltd.md").exists())
 
     def test_approve_outreach_missing_file_reports_failure(self):
-        td.handle_message(_msg("approve outreach nonexistent"), self.ctx)
+        td.handle_message(_msg("approve outreach nonexistent"), self.ctx, 1)
         self.assertIn("no pending outreach draft", self.sent[-1][1])
 
 

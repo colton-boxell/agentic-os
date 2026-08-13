@@ -1,0 +1,13 @@
+model:
+  default: os-standard
+  provider: openrouter
+  base_url: http://127.0.0.1:20128/v1
+  api_mode: chat_completions
+providers: {}
+fallback_providers: []
+credential_pool_strategies:
+  openrouter: fill_first
+toolsets: []
+agent:
+  max_turns: 90
+  disabled_toolsets: []

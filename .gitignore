@@ -14,3 +14,8 @@ system/locks/telegram_daemon.lock
 .claude/settings.json
 .playwright-mcp/
 .claude/worktrees/
+# hermes_lite.py's dedicated HERMES_HOME self-initializes real runtime
+# state on first run (auth.json credential pool, sessions, caches, .env
+# symlink to real secrets) — only the trimmed config.yaml is intentional.
+system/hermes_lite_home/*
+!system/hermes_lite_home/config.yaml
