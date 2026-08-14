@@ -40,13 +40,13 @@ def test_one_off_date_entry_fires_once_in_window():
     cfg = [
         {"key_prefix": "call:validation", "title": "Call block", "category": "business",
          "date": "2026-08-03", "start": "12:00", "duration_min": 30, "priority": 5,
-         "description": "Sherwood Park Auto Repair — 780-467-9961"},
+         "description": "Test Auto Repair — 780-555-0199"},
     ]
     out = es.expand(cfg, date(2026, 7, 27), date(2026, 8, 10), TZ)
     assert len(out) == 1
     ev = out[0]
     assert ev.key == "call:validation:2026-08-03"
-    assert ev.description == "Sherwood Park Auto Repair — 780-467-9961"
+    assert ev.description == "Test Auto Repair — 780-555-0199"
     assert ev.start.hour == 12
 
 def test_one_off_date_outside_window_is_dropped():
