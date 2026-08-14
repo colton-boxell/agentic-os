@@ -1,4 +1,3 @@
-<!-- human-locked -->
 # TODO — Portfolio priorities (rewritten 2026-07-11)
 
 Goal of this deployment: wealth creation and lifestyle optimization. This file

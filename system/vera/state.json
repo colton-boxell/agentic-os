@@ -1,5 +1,5 @@
 {
-  "last_pass": 1786683601.9944677,
+  "last_pass": 1786687201.300466,
   "audit_last_processed": 1785992524.6860583,
   "last_synthesis": 1786150923.2327251,
   "last_health_report": 1784880166.0550032,
@@ -7,7 +7,7 @@
   "throttle": {
     "system.iris": 1786658401.4186482,
     "sales.prospector": 1786683601.9944377,
-    "secops.lead": 1786683601.9918144,
+    "secops.lead": 1786687201.3004336,
     "system.sync": 1784326333.2880468,
     "contracting.dispatcher": 1785542513.052887,
     "contracting.scanner": 1785502801.7042284,
@@ -34,7 +34,7 @@
     },
     "bus_routing": {
       "date": "2026-08-14",
-      "count": 6
+      "count": 7
     },
     "iris_replan": {
       "date": "2026-08-13",
@@ -50,7 +50,7 @@
     },
     "secops_timeout_sweep": {
       "date": "2026-08-14",
-      "count": 6
+      "count": 7
     },
     "sync_stale": {
       "date": "2026-07-17",
@@ -98,16 +98,6 @@
     }
   },
   "triggers_issued": [
-    {
-      "id": "bus_routing",
-      "at": 1786643401.9150252,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786644001.340596,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
     {
       "id": "secops_timeout_sweep",
       "at": 1786644001.3413277,
@@ -347,9 +337,19 @@
       "id": "sales_lead_gen",
       "at": 1786683601.9944506,
       "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786687201.297562,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_timeout_sweep",
+      "at": 1786687201.3004446,
+      "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
     }
   ],
   "iris_last_plan": 1784823258.233414,
-  "bus_last_route": 1786683601.9895353,
+  "bus_last_route": 1786687201.297341,
   "bus_retry_counts": {}
 }
