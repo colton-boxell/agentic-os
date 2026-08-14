@@ -5,138 +5,6 @@
   "description": "Agentic OS \u2014 portable, self-contained agentic environment for Colton Boxell. Serves as the single source of truth across all projects on this VPS. Designed so that copying this directory alone to a live-boot USB provides full access to the complete agentic structure on any machine with computing power.",
   "goal": "/opt/data/agentic-os-root/GOAL.md",
   "agents": {
-    "career.jordan": {
-      "name": "Jordan Walsh",
-      "role": "Career Strategist",
-      "project": "career",
-      "soul": "/opt/data/agentic-os-root/workspace/career/strategy/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/career.jordan.md",
-      "capabilities": [
-        "role_selection",
-        "application_sequencing",
-        "strategic_prioritization"
-      ],
-      "authority": "advisory",
-      "data_reads": [
-        "data/career/top_roles_*.md"
-      ],
-      "data_writes": [],
-      "status": "active",
-      "automation": {
-        "script": "/opt/data/agentic-os-root/workspace/scripts/jordan_market_review.sh",
-        "schedule": "30 10 * * *",
-        "log": "system/logs/jordan_market_review.log"
-      },
-      "category": "home",
-      "reports_to": "board",
-      "persona": "Jordan Walsh",
-      "invoke": {
-        "prompt": "strategy/SOUL.md"
-      },
-      "division": "home"
-    },
-    "career.priya": {
-      "name": "Priya Sharma",
-      "role": "Market Intelligence",
-      "project": "career",
-      "soul": "/opt/data/agentic-os-root/workspace/career/market/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/career.priya.md",
-      "capabilities": [
-        "job_board_search",
-        "employer_research",
-        "keyword_intelligence",
-        "role_scoring"
-      ],
-      "authority": "advisory",
-      "data_reads": [],
-      "data_writes": [
-        "data/career/top_roles_*.md"
-      ],
-      "automation": {
-        "script": "/opt/data/agentic-os-root/workspace/scripts/career_market_search.sh",
-        "schedule": "0 10 * * *",
-        "log": "system/logs/career_market_search.log"
-      },
-      "status": "active",
-      "category": "home",
-      "reports_to": "board",
-      "persona": "Priya Sharma",
-      "invoke": {
-        "script": "/opt/data/agentic-os-root/workspace/scripts/career_market_search.sh"
-      },
-      "division": "home"
-    },
-    "career.marcus": {
-      "name": "Marcus Lee",
-      "role": "Resume & Brand Coach",
-      "project": "career",
-      "soul": "/opt/data/agentic-os-root/workspace/career/brand/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/career.marcus.md",
-      "capabilities": [
-        "resume_tailoring",
-        "ats_optimization",
-        "brand_positioning"
-      ],
-      "authority": "advisory",
-      "data_reads": [
-        "data/career/top_roles_*.md"
-      ],
-      "data_writes": [],
-      "status": "active",
-      "category": "home",
-      "reports_to": "board",
-      "persona": "Marcus Lee",
-      "invoke": {
-        "prompt": "brand/SOUL.md"
-      },
-      "division": "home"
-    },
-    "career.dana": {
-      "name": "Dana Hill",
-      "role": "Credentials & Training Advisor",
-      "project": "career",
-      "soul": "/opt/data/agentic-os-root/workspace/career/credentials/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/career.dana.md",
-      "capabilities": [
-        "credential_tracking",
-        "apprenticeship_guidance",
-        "training_planning"
-      ],
-      "authority": "advisory",
-      "data_reads": [],
-      "data_writes": [],
-      "status": "active",
-      "category": "home",
-      "reports_to": "board",
-      "persona": "Dana Hill",
-      "invoke": {
-        "prompt": "credentials/SOUL.md"
-      },
-      "division": "home"
-    },
-    "career.sam": {
-      "name": "Sam Reyes",
-      "role": "Compensation Coach",
-      "project": "career",
-      "soul": "/opt/data/agentic-os-root/workspace/career/compensation/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/career.sam.md",
-      "capabilities": [
-        "salary_benchmarking",
-        "negotiation_strategy",
-        "offer_evaluation"
-      ],
-      "authority": "advisory",
-      "data_reads": [],
-      "data_writes": [],
-      "status": "active",
-      "category": "home",
-      "reports_to": "board",
-      "persona": "Sam Reyes",
-      "invoke": {
-        "prompt": "compensation/SOUL.md"
-      },
-      "division": "home"
-    },
     "trading.counsel": {
       "name": "Trading Counsel",
       "role": "Statistical Arbitrage System",
@@ -493,18 +361,11 @@
       "soul": null,
       "memory": null,
       "capabilities": [
-        "meal_plan_retrieval",
-        "training_schedule_retrieval",
-        "career_brief_retrieval",
         "trading_snapshot",
         "telegram_delivery"
       ],
       "authority": "read_only",
-      "data_reads": [
-        "data/career/top_roles_*.md",
-        "workspace/grocery_planning/weekly/",
-        "workspace/martial_arts/strength_and_conditioning/"
-      ],
+      "data_reads": [],
       "data_writes": [],
       "automation": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/daily_brief.sh",
@@ -1448,29 +1309,6 @@
         "prompt": "SOUL.md"
       }
     },
-    "education.drill": {
-      "name": "Exam Drill Generator",
-      "project": "education",
-      "soul": null,
-      "memory": "/opt/data/agentic-os-root/memory/agents/education.drill.md",
-      "capabilities": [
-        "weighted_exam_generation",
-        "adaptive_weakness_weighting",
-        "answer_key_and_manifest_output"
-      ],
-      "status": "active",
-      "category": "home",
-      "reports_to": "board",
-      "persona": "Exam Drill Generator",
-      "invoke": {
-        "script": "/opt/data/agentic-os-root/workspace/scripts/exam_drill.sh"
-      },
-      "automation": {
-        "script": "/opt/data/agentic-os-root/workspace/scripts/exam_drill.sh",
-        "schedule": "0 8 * * 6",
-        "log": "system/logs/education.drill.log"
-      }
-    },
     "contracting.scanner": {
       "name": "Nadia",
       "project": "contracting",
@@ -1620,24 +1458,6 @@
         "prompt": "SOUL.md"
       }
     },
-    "redseal_course.scout": {
-      "name": "Felix Amara",
-      "project": "redseal_course",
-      "soul": "/opt/data/agentic-os-root/workspace/redseal_course/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/redseal_course.scout.md",
-      "capabilities": [
-        "question_bank_export",
-        "landing_page_copy"
-      ],
-      "status": "active",
-      "category": "business",
-      "division": "education",
-      "reports_to": "board",
-      "persona": "Felix Amara",
-      "invoke": {
-        "prompt": "SOUL.md"
-      }
-    },
     "trade_consulting.scout": {
       "name": "Owen Baptiste",
       "project": "trade_consulting",
@@ -1683,10 +1503,8 @@
     }
   },
   "data_domains": {
-    "career": "/opt/data/agentic-os-root/data/career/",
     "trading": "/opt/data/agentic-os-root/data/trading/",
     "finance": "/opt/data/agentic-os-root/data/finance/",
-    "grocery": "/opt/data/agentic-os-root/data/grocery/",
     "research": "/opt/data/agentic-os-root/data/research/",
     "amazon_storefront": "/opt/data/agentic-os-root/data/amazon_storefront/",
     "petty_cash": "/opt/data/agentic-os-root/data/petty_cash/",
@@ -1710,7 +1528,6 @@
     "leadgen_platform": "/opt/data/agentic-os-root/data/leadgen_platform/",
     "micro_saas": "/opt/data/agentic-os-root/data/micro_saas/",
     "permit_data": "/opt/data/agentic-os-root/data/permit_data/",
-    "redseal_course": "/opt/data/agentic-os-root/data/redseal_course/",
     "trade_consulting": "/opt/data/agentic-os-root/data/trade_consulting/"
   },
   "memory": {
@@ -1729,34 +1546,10 @@
         "script": "/opt/data/agentic-os-root/workspace/scripts/daily_brief.sh"
       },
       {
-        "id": "compile_context",
-        "agent": "career.priya",
-        "schedule": "0 8 * * *",
-        "script": "/opt/data/agentic-os-root/workspace/career/scripts/compile_context.sh"
-      },
-      {
-        "id": "career_market_search",
-        "agent": "career.priya",
-        "schedule": "0 10 * * *",
-        "script": "/opt/data/agentic-os-root/workspace/scripts/career_market_search.sh"
-      },
-      {
-        "id": "jordan_market_review",
-        "agent": "career.jordan",
-        "schedule": "30 10 * * *",
-        "script": "/opt/data/agentic-os-root/workspace/scripts/jordan_market_review.sh"
-      },
-      {
         "id": "amazon_storefront",
         "agent": "storefront.scout",
         "schedule": "0 8 * * 0",
         "script": "/opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh"
-      },
-      {
-        "id": "generate_meal_plan",
-        "agent": "system.daily_brief",
-        "schedule": "0 9 * * 6",
-        "script": "/opt/data/agentic-os-root/workspace/scripts/generate_meal_plan.sh"
       },
       {
         "id": "social_post_pipeline",

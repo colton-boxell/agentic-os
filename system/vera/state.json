@@ -5,11 +5,9 @@
   "last_health_report": 1784880166.0550032,
   "last_learnings_review": 1786281602.2730212,
   "throttle": {
-    "career.priya": 1784325601.7043545,
     "system.iris": 1786658401.4186482,
     "sales.prospector": 1786683601.9944377,
     "secops.lead": 1786683601.9918144,
-    "career.jordan": 1786611602.104584,
     "system.sync": 1784326333.2880468,
     "contracting.dispatcher": 1785542513.052887,
     "contracting.scanner": 1785502801.7042284,
@@ -22,10 +20,6 @@
     "sales.seo": 1786370401.8067842
   },
   "daily_triggers": {
-    "career_priya_stale": {
-      "date": "2026-07-17",
-      "count": 1
-    },
     "audit_learnings": {
       "date": "2026-08-06",
       "count": 1
@@ -57,10 +51,6 @@
     "secops_timeout_sweep": {
       "date": "2026-08-14",
       "count": 6
-    },
-    "career_jordan_ready": {
-      "date": "2026-08-13",
-      "count": 1
     },
     "sync_stale": {
       "date": "2026-07-17",

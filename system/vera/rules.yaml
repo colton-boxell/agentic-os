@@ -10,32 +10,6 @@ rules:
     reason: "Agent has failed 3 consecutive times — diagnosing"
     throttle_minutes: 60
 
-  - id: career_priya_failed_alert
-    priority: 2
-    trigger:
-      type: log_failure
-      consecutive: 2
-      agent_filter: career.priya
-    action:
-      type: telegram_alert
-      message: "⚠️ Vera: Priya (career_market_search) has failed 2 consecutive runs — career section will be stale in tomorrow's brief."
-    reason: "Priya repeated failure — real-time alert"
-    throttle_minutes: 120
-    propose_after_recurrences: 3
-
-  - id: career_jordan_failed_alert
-    priority: 3
-    trigger:
-      type: log_failure
-      consecutive: 2
-      agent_filter: career.jordan
-    action:
-      type: telegram_alert
-      message: "⚠️ Vera: Jordan (jordan_market_review) has failed 2 consecutive runs — career brief will be stale."
-    reason: "Jordan repeated failure — real-time alert"
-    throttle_minutes: 120
-    propose_after_recurrences: 3
-
   - id: budget_exceeded_alert
     priority: 3
     trigger:
@@ -60,37 +34,6 @@ rules:
       type: hermes_workflow
       workflow: learnings_routing
     reason: "Audit findings unprocessed — routing to agent LEARNINGS"
-
-  - id: career_priya_stale
-    priority: 5
-    trigger:
-      type: data_stale
-      path: data/career/top_roles_today.md
-      max_age_hours: 36
-      time_window: "10:00-23:59"
-      timezone: America/Edmonton
-    action:
-      type: trigger_script
-      script: /opt/data/agentic-os-root/workspace/scripts/career_market_search.sh
-      agent: career.priya
-    reason: "Priya output stale past search window"
-    throttle_minutes: 120
-    max_daily_triggers: 1
-
-  - id: career_jordan_ready
-    priority: 6
-    trigger:
-      type: dependency_ready
-      depends_on: career.priya
-      target_path: data/career/jordan_brief_today.md
-      target_stale_hours: 20
-    action:
-      type: trigger_script
-      script: /opt/data/agentic-os-root/workspace/scripts/jordan_market_review.sh
-      agent: career.jordan
-    reason: "Priya succeeded and Jordan brief is missing"
-    throttle_minutes: 30
-    max_daily_triggers: 9
 
   - id: vectors_stale
     priority: 7
@@ -370,14 +313,3 @@ rules:
     throttle_minutes: 60
     max_daily_triggers: 3
     propose_after_recurrences: 3
-
-  - id: credential_completed
-    priority: 5
-    trigger:
-      type: file_nonempty
-      path: data/career/milestone_completed.json
-    action:
-      type: hermes_workflow
-      workflow: credential_completed
-    reason: "Credential marked done — cascade to STRATEGY.md, career memory, Telegram"
-    throttle_minutes: 5

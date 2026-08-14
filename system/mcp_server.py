@@ -56,7 +56,7 @@ def _get_db() -> sqlite3.Connection:
 def list_agents(project: str = '') -> str:
     """
     List all registered agents in the Agentic OS.
-    Optionally filter by project name (career, trading, finance, research, system).
+    Optionally filter by project name (trading, finance, research, system).
     """
     manifest = _load_manifest()
     agents = manifest.get('agents', {})
@@ -74,7 +74,7 @@ def list_agents(project: str = '') -> str:
 def get_agent(agent_id: str) -> str:
     """
     Get full configuration for a specific agent by id.
-    Example ids: career.jordan, career.priya, trading.counsel, system.daily_brief
+    Example ids: trading.counsel, research.victoria, system.daily_brief
     """
     manifest = _load_manifest()
     agent = manifest.get('agents', {}).get(agent_id)
@@ -93,8 +93,8 @@ def get_agent(agent_id: str) -> str:
 @mcp.tool()
 def query_memory(query: str, collection: str = '', n_results: int = 5) -> str:
     """
-    Full-text keyword search across all agent memory, souls, and career postings.
-    Collections: agent_souls, agent_memory, career_postings, research (leave blank for all).
+    Full-text keyword search across all agent memory, souls, and research.
+    Collections: agent_souls, agent_memory, research (leave blank for all).
     Returns ranked excerpts with source attribution.
     """
     if not DB_PATH.exists():
@@ -125,7 +125,7 @@ def query_memory(query: str, collection: str = '', n_results: int = 5) -> str:
 def get_logs(job: str = 'daily_brief', lines: int = 50) -> str:
     """
     Tail a system log file.
-    Jobs: daily_brief, career_market_search, trading, trading_close, ingest_vectors
+    Jobs: daily_brief, trading, trading_close, ingest_vectors
     """
     log_file = LOGS_DIR / f'{job}.log'
     if not log_file.exists():
@@ -171,10 +171,10 @@ def get_system_status() -> str:
 # ── Data Layer ────────────────────────────────────────────────────────────────
 
 @mcp.tool()
-def list_data_files(domain: str = 'career') -> str:
+def list_data_files(domain: str = 'finance') -> str:
     """
     List files in a data domain.
-    Domains: career, trading, finance, grocery, research
+    Domains: trading, finance, research, sales, contracting
     """
     domain_path = DATA_DIR / domain
     if not domain_path.exists():
@@ -192,7 +192,7 @@ def list_data_files(domain: str = 'career') -> str:
 def read_data_file(domain: str, filename: str, max_chars: int = 4000) -> str:
     """
     Read a file from the data layer.
-    Example: domain='career', filename='top_roles_today.md'
+    Example: domain='finance', filename='stream_ledger.csv'
     """
     file_path = DATA_DIR / domain / filename
     if not file_path.exists():

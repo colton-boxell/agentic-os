@@ -10,7 +10,7 @@
 #
 # Examples:
 #   /opt/data/agentic-os-root/system/scripts/preflight.sh daily_brief
-#   /opt/data/agentic-os-root/system/scripts/preflight.sh career_market_search
+#   /opt/data/agentic-os-root/system/scripts/preflight.sh trading_close
 
 set -euo pipefail
 
@@ -46,40 +46,6 @@ fi
 
 # ── 2. Job-specific precondition checks ──────────────────────────────────────
 case "$JOB_ID" in
-
-  daily_brief)
-    # Requires: career data exists (yesterday's or fallback)
-    YESTERDAY=$(TZ=America/Edmonton date -d "yesterday" +%Y-%m-%d)
-    CAREER_DIR="$OS_ROOT/data/career"
-    if [[ -f "$CAREER_DIR/top_roles_${YESTERDAY}.md" ]]; then
-      pass "Career data for $YESTERDAY found"
-    elif [[ -f "$CAREER_DIR/top_roles_today.md" ]]; then
-      echo "$LOG_TAG WARN: No dated career file for $YESTERDAY — will use top_roles_today.md fallback"
-    else
-      echo "$LOG_TAG WARN: No career data found — career section will be omitted"
-    fi
-    # Requires: meal plan exists for this week
-    YEAR=$(TZ=America/Edmonton date +%Y)
-    WEEK=$(TZ=America/Edmonton date +%V)
-    MEAL_FILE="$WORKSPACE/grocery_planning/weekly/week_${YEAR}_W${WEEK}.md"
-    if [[ -f "$MEAL_FILE" ]]; then
-      pass "Meal plan for W$WEEK found"
-    else
-      echo "$LOG_TAG WARN: No meal plan for $YEAR-W$WEEK — meal section will be empty"
-    fi
-    ;;
-
-  career_market_search)
-    # Requires: hermes is reachable
-    HERMES_BIN="/opt/hermes/.venv/bin/hermes"
-    if [[ ! -x "$HERMES_BIN" ]]; then
-      fail "Hermes binary not found at $HERMES_BIN"
-    fi
-    if [[ -z "$(grep -m1 OPENROUTER_API_KEY /opt/data/.env | cut -d= -f2 | tr -d '[:space:]')" ]]; then
-      fail "OPENROUTER_API_KEY not set in /opt/data/.env"
-    fi
-    pass "Hermes and API key available"
-    ;;
 
   trading_close)
     # Requires: trading state files exist

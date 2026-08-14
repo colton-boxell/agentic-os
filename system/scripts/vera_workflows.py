@@ -872,82 +872,6 @@ def bus_routing(state: Any, vera_state: dict, os_root: str, params: dict) -> str
     return summary
 
 
-def credential_completed(state: Any, vera_state: dict, os_root: str, params: dict) -> str:
-    root = Path(os_root)
-    flag_path = root / "data" / "career" / "milestone_completed.json"
-
-    try:
-        flag = json.loads(flag_path.read_text())
-    except FileNotFoundError:
-        log.warning("[vera] credential_completed: flag file missing — already processed?")
-        return "credential_completed: flag already gone, nothing to do"
-
-    milestone_id = flag.get("id", "unknown")
-    milestone_name = flag.get("name", milestone_id)
-    completed_at = flag.get("at", _today())
-
-    # Check if the entire phase is now done.
-    roadmap_path = root / "workspace" / "career" / "credentials" / "ROADMAP.yaml"
-    phase_complete = False
-    completed_phase = None
-    if roadmap_path.exists():
-        try:
-            roadmap = yaml.safe_load(roadmap_path.read_text()) or {}
-            milestones = roadmap.get("milestones", [])
-            this_phase = next(
-                (m.get("phase") for m in milestones if m.get("id") == milestone_id), None
-            )
-            if this_phase:
-                completed_phase = this_phase
-                phase_milestones = [m for m in milestones if m.get("phase") == this_phase]
-                phase_complete = all(m.get("status") == "done" for m in phase_milestones)
-        except Exception as e:
-            log.warning(f"[vera] credential_completed: ROADMAP parse error — {e}")
-
-    # Cascade 1: STRATEGY.md — append phase-complete note if phase unlocked.
-    if phase_complete and completed_phase:
-        strategy_path = str(root / "workspace" / "career" / "STRATEGY.md")
-        _append_to_md(
-            strategy_path,
-            f"## Phase Completed: {completed_phase} ({_today()})",
-            f"All milestones in the `{completed_phase}` phase are marked done.\n"
-            f"Credential that sealed the phase: **{milestone_name}** (completed {completed_at[:10]}).",
-        )
-        log.info(f"[vera] credential_completed: phase '{completed_phase}' complete — STRATEGY.md updated")
-
-    # Cascade 2: career long-term memory.
-    career_memory_path = str(root / "memory" / "long-term" / "career.md")
-    _append_to_md(
-        career_memory_path,
-        f"### {_today()} — Credential completed",
-        f"**{milestone_name}** (id: `{milestone_id}`, at: {completed_at[:10]})"
-        + (f"\nPhase `{completed_phase}` now fully complete." if phase_complete else ""),
-    )
-
-    # Cascade 3: Telegram notification.
-    msg = f"✅ Credential earned: {milestone_name}"
-    if phase_complete and completed_phase:
-        msg += f" — phase '{completed_phase}' complete!"
-    telegram_sh = os.path.join(os_root, "system", "scripts", "send_telegram.sh")
-    try:
-        subprocess.run([telegram_sh, msg], capture_output=True, text=True, timeout=30)
-        log.info(f"[vera] credential_completed: Telegram sent — {msg}")
-    except Exception as e:
-        log.warning(f"[vera] credential_completed: Telegram failed — {e}")
-
-    # Clear the Vera trigger so the rule can fire again next completion.
-    try:
-        flag_path.unlink()
-    except FileNotFoundError:
-        pass
-
-    summary = f"credential_completed: '{milestone_name}' processed"
-    if phase_complete and completed_phase:
-        summary += f", phase '{completed_phase}' sealed"
-    log.info(f"[vera] {summary}")
-    return summary
-
-
 WORKFLOW_HANDLERS: dict = {
     "learnings_routing": learnings_routing,
     "failure_diagnosis": failure_diagnosis,
@@ -955,5 +879,4 @@ WORKFLOW_HANDLERS: dict = {
     "learnings_implementation": learnings_implementation,
     "agent_health_report": agent_health_report,
     "bus_routing": bus_routing,
-    "credential_completed": credential_completed,
 }

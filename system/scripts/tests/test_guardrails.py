@@ -294,9 +294,9 @@ def test_killswitch_comments_business_cron_and_memos_csuite(tmp_path):
                 "automation": {"script": "/opt/biz/trade.sh",
                                "schedule": "0 9 * * 1-5"},
             },
-            "career.jordan": {
+            "home.chores": {
                 "category": "home",
-                "automation": {"script": "/opt/home/career.sh",
+                "automation": {"script": "/opt/home/chores.sh",
                                "schedule": "30 10 * * *"},
             },
         }
@@ -308,7 +308,7 @@ def test_killswitch_comments_business_cron_and_memos_csuite(tmp_path):
     crontab.write_text(
         "TZ=America/Edmonton\n"
         "0 9 * * 1-5 /opt/biz/trade.sh >> /tmp/t.log 2>&1\n"
-        "30 10 * * * /opt/home/career.sh >> /tmp/c.log 2>&1\n"
+        "30 10 * * * /opt/home/chores.sh >> /tmp/c.log 2>&1\n"
     )
     bus = os_root / "bus"
 
@@ -326,7 +326,7 @@ def test_killswitch_comments_business_cron_and_memos_csuite(tmp_path):
     assert "/opt/biz/trade.sh" in ct  # still present, but commented
     biz_line = [ln for ln in ct.splitlines() if "/opt/biz/trade.sh" in ln][0]
     assert biz_line.startswith("# KILLSWITCH")
-    home_line = [ln for ln in ct.splitlines() if "/opt/home/career.sh" in ln][0]
+    home_line = [ln for ln in ct.splitlines() if "/opt/home/chores.sh" in ln][0]
     assert not home_line.startswith("#")
 
     # memo delivered to every C-suite inbox with valid schema

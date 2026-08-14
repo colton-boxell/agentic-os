@@ -149,15 +149,15 @@ def test_cross_agent_synthesis_writes_report(tmp_path):
     trading_memory.parent.mkdir(parents=True)
     trading_memory.write_text("# Memory\nDrawdown week 1, 2, 3 all low-signal.\n")
 
-    career_memory = tmp_path / "projects" / "career" / "market" / "MEMORY.md"
-    career_memory.parent.mkdir(parents=True)
-    career_memory.write_text("# Memory\nJob postings thin in weeks 1, 2, 3.\n")
+    sales_memory = tmp_path / "projects" / "sales" / "scout" / "MEMORY.md"
+    sales_memory.parent.mkdir(parents=True)
+    sales_memory.write_text("# Memory\nProspect signals thin in weeks 1, 2, 3.\n")
 
     hermes_response = json.dumps([
         {
-            "finding": "Drawdown weeks align with thin job posting weeks",
-            "agents_implicated": ["trading.counsel", "career.priya"],
-            "recommended_action": "Jordan to note market-week correlation"
+            "finding": "Drawdown weeks align with thin prospect-signal weeks",
+            "agents_implicated": ["trading.counsel", "sales.scout"],
+            "recommended_action": "Scout to note market-week correlation"
         }
     ])
 
@@ -166,7 +166,7 @@ def test_cross_agent_synthesis_writes_report(tmp_path):
 
     agent_memories = {
         "trading.counsel": str(trading_memory),
-        "career.priya": str(career_memory),
+        "sales.scout": str(sales_memory),
     }
 
     with patch("vera_workflows.call_hermes", return_value=hermes_response), \
@@ -324,143 +324,6 @@ def test_invoke_agent_sweeps_memo_with_naive_ts_instead_of_raising(tmp_path, mon
     msg = {"id": "m6", "from": "system.network_coordinator", "subject": "Re: demand signals",
            "type": "memo", "ts": wf.datetime.now().isoformat()}  # no tzinfo
     assert wf._invoke_agent("contracting.scanner", entry, msg) is True
-
-
-# ──────────────────────────────────────────────
-# credential_completed workflow tests
-# ──────────────────────────────────────────────
-
-ROADMAP_TWO_PHASES = {
-    "milestones": [
-        {"id": "network_plus", "name": "CompTIA Network+", "phase": "apprentice", "status": "done"},
-        {"id": "red_seal_309a", "name": "Red Seal 309A", "phase": "red_seal_prep", "status": "in_progress"},
-    ]
-}
-
-ROADMAP_PHASE_COMPLETE = {
-    "milestones": [
-        {"id": "network_plus", "name": "CompTIA Network+", "phase": "apprentice", "status": "done"},
-        {"id": "osha30", "name": "OSHA 30", "phase": "apprentice", "status": "done"},
-        {"id": "red_seal_309a", "name": "Red Seal 309A", "phase": "red_seal_prep", "status": "in_progress"},
-    ]
-}
-
-
-def _make_credential_root(tmp_path, roadmap=None):
-    root = tmp_path / "os-root"
-    (root / "data" / "career").mkdir(parents=True)
-    (root / "memory" / "long-term").mkdir(parents=True)
-    (root / "workspace" / "career" / "credentials").mkdir(parents=True)
-    (root / "workspace" / "career").mkdir(parents=True, exist_ok=True)
-    (root / "system" / "scripts").mkdir(parents=True)
-    (root / "system" / "scripts" / "send_telegram.sh").write_text("#!/bin/bash\n")
-    os.chmod(root / "system" / "scripts" / "send_telegram.sh", 0o755)
-    if roadmap:
-        (root / "workspace" / "career" / "credentials" / "ROADMAP.yaml").write_text(
-            yaml.dump(roadmap)
-        )
-    return root
-
-
-def _write_flag(root, milestone_id="network_plus", name="CompTIA Network+"):
-    flag = {"id": milestone_id, "name": name, "at": "2026-07-18T10:00:00"}
-    (root / "data" / "career" / "milestone_completed.json").write_text(json.dumps(flag))
-
-
-@patch("vera_workflows.subprocess.run")
-def test_credential_completed_appends_to_career_memory(mock_run, tmp_path):
-    mock_run.return_value = MagicMock(returncode=0, stdout="", stderr="")
-    root = _make_credential_root(tmp_path, roadmap=ROADMAP_TWO_PHASES)
-    _write_flag(root)
-
-    result = wf.credential_completed(None, {}, str(root), {})
-
-    career_md = (root / "memory" / "long-term" / "career.md").read_text()
-    assert "CompTIA Network+" in career_md
-    assert "Credential completed" in career_md
-    assert "CompTIA Network+" in result
-
-
-@patch("vera_workflows.subprocess.run")
-def test_credential_completed_deletes_flag_file(mock_run, tmp_path):
-    mock_run.return_value = MagicMock(returncode=0, stdout="", stderr="")
-    root = _make_credential_root(tmp_path, roadmap=ROADMAP_TWO_PHASES)
-    _write_flag(root)
-    flag_path = root / "data" / "career" / "milestone_completed.json"
-    assert flag_path.exists()
-
-    wf.credential_completed(None, {}, str(root), {})
-
-    assert not flag_path.exists()
-
-
-@patch("vera_workflows.subprocess.run")
-def test_credential_completed_sends_telegram(mock_run, tmp_path):
-    mock_run.return_value = MagicMock(returncode=0, stdout="", stderr="")
-    root = _make_credential_root(tmp_path, roadmap=ROADMAP_TWO_PHASES)
-    _write_flag(root)
-
-    wf.credential_completed(None, {}, str(root), {})
-
-    calls = mock_run.call_args_list
-    telegram_calls = [c for c in calls if "send_telegram.sh" in str(c)]
-    assert telegram_calls, "send_telegram.sh was not called"
-    msg_arg = telegram_calls[0].args[0][1]
-    assert "CompTIA Network+" in msg_arg
-
-
-@patch("vera_workflows.subprocess.run")
-def test_credential_completed_no_phase_update_when_phase_incomplete(mock_run, tmp_path):
-    mock_run.return_value = MagicMock(returncode=0, stdout="", stderr="")
-    root = _make_credential_root(tmp_path, roadmap=ROADMAP_TWO_PHASES)
-    _write_flag(root, "network_plus")  # apprentice phase: only one milestone, done
-
-    wf.credential_completed(None, {}, str(root), {})
-
-    # STRATEGY.md shouldn't exist because ROADMAP has only one apprentice milestone
-    # but it IS done → phase IS complete here. Use ROADMAP_TWO_PHASES which has
-    # apprentice=done and red_seal_prep=in_progress: apprentice phase IS sealed.
-    # This test verifies red_seal_prep is NOT marked complete.
-    strategy = (root / "workspace" / "career" / "STRATEGY.md")
-    if strategy.exists():
-        assert "red_seal_prep" not in strategy.read_text()
-
-
-@patch("vera_workflows.subprocess.run")
-def test_credential_completed_updates_strategy_when_phase_complete(mock_run, tmp_path):
-    mock_run.return_value = MagicMock(returncode=0, stdout="", stderr="")
-    root = _make_credential_root(tmp_path, roadmap=ROADMAP_PHASE_COMPLETE)
-    _write_flag(root, "osha30", "OSHA 30")  # osha30 in apprentice; both apprentice milestones done
-
-    result = wf.credential_completed(None, {}, str(root), {})
-
-    strategy = (root / "workspace" / "career" / "STRATEGY.md").read_text()
-    assert "apprentice" in strategy
-    assert "Phase Completed" in strategy
-    assert "apprentice" in result
-
-
-@patch("vera_workflows.subprocess.run")
-def test_credential_completed_missing_flag_is_noop(mock_run, tmp_path):
-    mock_run.return_value = MagicMock(returncode=0, stdout="", stderr="")
-    root = _make_credential_root(tmp_path)
-
-    result = wf.credential_completed(None, {}, str(root), {})
-
-    assert "already gone" in result or "already processed" in result
-    mock_run.assert_not_called()
-
-
-@patch("vera_workflows.subprocess.run")
-def test_credential_completed_no_roadmap_still_appends_memory(mock_run, tmp_path):
-    mock_run.return_value = MagicMock(returncode=0, stdout="", stderr="")
-    root = _make_credential_root(tmp_path, roadmap=None)
-    _write_flag(root)
-
-    wf.credential_completed(None, {}, str(root), {})
-
-    career_md = (root / "memory" / "long-term" / "career.md").read_text()
-    assert "CompTIA Network+" in career_md
 
 
 def test_learnings_routing_parse_failure_does_not_stamp_state(tmp_path):

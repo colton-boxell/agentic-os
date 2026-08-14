@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Daily brief: synthesizes meal prep + workout of the day → Telegram
+# Daily brief: synthesizes trading, storefront, social, and lead-gen status → Telegram
 # Uses Hermes (OpenRouter/free) for inference; Telegram via Bot API curl.
 # Usage:    ./daily_brief.sh
 # Testing:  DATE_OVERRIDE=2026-06-15 ./daily_brief.sh
@@ -14,9 +14,6 @@ HERMES_BIN="${HERMES_BIN:-/opt/hermes/.venv/bin/hermes}"
 ENV_FILE="/opt/data/home/.claude/channels/telegram/.env"
 TELEGRAM_BOT_TOKEN="$(grep -m1 TELEGRAM_BOT_TOKEN "$ENV_FILE" | cut -d= -f2 | tr -d '[:space:]')"
 TELEGRAM_CHAT_ID="6642482228"
-GROCERY_DIR="${WORKSPACE}/grocery_planning/weekly"
-TRAINING_SCRIPT="${WORKSPACE}/scripts/training_today.py"
-CAREER_MARKET_DIR="${OS_ROOT}/data/career"
 LOG_TAG="[daily_brief]"
 
 # ── Date resolution ─────────────────────────────────────────────────────────
@@ -35,53 +32,16 @@ fi
 # ── Pre-flight ───────────────────────────────────────────────────────────────
 "${OS_ROOT}/system/scripts/preflight.sh" daily_brief || exit 1
 
-echo "$LOG_TAG Running for $TARGET_DATE ($DOW_LONG), career data from $YESTERDAY"
-
-# ── Meal plan file ──────────────────────────────────────────────────────────
-WEEK_FILE="$GROCERY_DIR/week_${YEAR}_W${WEEK}.md"
-if [[ -f "$WEEK_FILE" ]]; then
-  MEAL_CONTENT=$(cat "$WEEK_FILE")
-else
-  MEAL_CONTENT="No meal plan file found for week $YEAR-W$WEEK."
-  echo "$LOG_TAG WARNING: $WEEK_FILE not found" >&2
-fi
-
-# ── Martial arts schedule ───────────────────────────────────────────────────
-MA_CONTENT=$(python3 "$TRAINING_SCRIPT" "$TARGET_DATE")
-echo "$LOG_TAG Training resolved: $(echo "$MA_CONTENT" | head -1)"
+echo "$LOG_TAG Running for $TARGET_DATE ($DOW_LONG)"
 
 # ── Cross-agent context (vector index query) ─────────────────────────────────
 VECTOR_CONTEXT=""
 INGEST_SCRIPT="${OS_ROOT}/system/scripts/ingest_vectors.py"
 if [[ -f "${OS_ROOT}/memory/vectors/index.db" ]]; then
   VECTOR_CONTEXT=$(/usr/bin/python3 "$INGEST_SCRIPT" \
-    --query "Jordan priority role credential stack" \
+    --query "priority business signal this week" \
     --collection agent_memory --results 2 2>/dev/null | head -20) || true
   echo "$LOG_TAG Cross-agent context: $(echo "$VECTOR_CONTEXT" | wc -l) lines from vector index"
-fi
-
-# ── Career opportunities: prefer Jordan's strategic brief, fall back to Priya's raw output ──
-# Jordan runs at 10:30 AM (after Priya at 10 AM) and writes the strategic layer.
-JORDAN_DATED="$CAREER_MARKET_DIR/jordan_brief_${YESTERDAY}.md"
-JORDAN_TODAY="$CAREER_MARKET_DIR/jordan_brief_today.md"
-PRIYA_DATED="$CAREER_MARKET_DIR/top_roles_${YESTERDAY}.md"
-PRIYA_TODAY="$CAREER_MARKET_DIR/top_roles_today.md"
-
-if [[ -f "$JORDAN_DATED" ]]; then
-  CAREER_CONTENT=$(cat "$JORDAN_DATED")
-  echo "$LOG_TAG Career: Jordan brief for $YESTERDAY ($(wc -l < "$JORDAN_DATED") lines)"
-elif [[ -f "$JORDAN_TODAY" ]]; then
-  CAREER_CONTENT=$(cat "$JORDAN_TODAY")
-  echo "$LOG_TAG Career: Jordan brief (today fallback, $(wc -l < "$JORDAN_TODAY") lines)"
-elif [[ -f "$PRIYA_DATED" ]]; then
-  CAREER_CONTENT=$(cat "$PRIYA_DATED")
-  echo "$LOG_TAG Career: Priya raw output for $YESTERDAY — Jordan brief not found"
-elif [[ -f "$PRIYA_TODAY" ]]; then
-  CAREER_CONTENT=$(cat "$PRIYA_TODAY")
-  echo "$LOG_TAG Career: Priya raw fallback — no Jordan brief available"
-else
-  CAREER_CONTENT=""
-  echo "$LOG_TAG No career content found — skipping career section"
 fi
 
 # ── Trading opening snapshot ────────────────────────────────────────────────
@@ -250,8 +210,6 @@ PYEOF
 fi
 
 # ── Stubs for missing content ────────────────────────────────────────────────
-[[ -z "${MEAL_CONTENT// /}" ]] && MEAL_CONTENT="No meal plan on file for this week."
-[[ -z "${CAREER_CONTENT// /}" ]] && CAREER_CONTENT="No career brief available — agents may be running late."
 [[ -z "${TRADING_CONTENT// /}" ]] && TRADING_CONTENT="Trading data unavailable."
 [[ -z "${STOREFRONT_CONTENT// /}" ]] && STOREFRONT_CONTENT="No new product opportunity this week."
 [[ -z "${SOCIAL_POST_CONTENT// /}" ]] && SOCIAL_POST_CONTENT="No post scheduled for today."
@@ -259,30 +217,9 @@ fi
 SYSTEM_FLAGS="${AUDIT_FLAG}${VERA_FLAGS}"
 [[ -z "${SYSTEM_FLAGS// /}" ]] && SYSTEM_FLAGS="All systems nominal."
 
-# ── Credential roadmap (deterministic — no inference) ───────────────────────
-ROADMAP_SCRIPT="${WORKSPACE}/career/scripts/roadmap_status.py"
-if ! CRED_CONTENT=$(python3 "$ROADMAP_SCRIPT" --date "$TARGET_DATE" --format text --mark-nudged 2>&1); then
-  echo "$LOG_TAG roadmap_status failed: ${CRED_CONTENT}"
-  CRED_CONTENT="Credential roadmap unavailable."
-else
-  echo "$LOG_TAG Credential roadmap section generated"
-fi
-
 # ── Build prompt ────────────────────────────────────────────────────────────
 read -r -d '' PROMPT << ENDPROMPT || true
 Today is $TARGET_DATE ($DOW_LONG). Write a short daily brief for Telegram.
-
---- MEAL PLAN (this week) ---
-$MEAL_CONTENT
-
---- TRAINING (today's sessions — already resolved for $TARGET_DATE) ---
-$MA_CONTENT
-
---- CAREER BRIEF (Jordan Walsh's strategic review of yesterday's market search, $YESTERDAY) ---
-$CAREER_CONTENT
-
---- CREDENTIALS (roadmap status — deterministic, show as-is) ---
-$CRED_CONTENT
 
 --- STRATEGIC CONTEXT (from agent memory) ---
 $VECTOR_CONTEXT
@@ -305,9 +242,6 @@ $SYSTEM_FLAGS
 ---
 Instructions:
 - ALL sections must appear — never omit any section. Use stub text when content is missing.
-- The TRAINING section is already resolved — list each session exactly as given (time · venue · intent). Do not invent or omit sessions.
-- Career: if content starts with "JORDAN'S STRATEGIC BRIEF" or "TOP 3 CAREER OPPORTUNITIES", show top pick + action. Otherwise show the stub.
-- Credentials: reproduce the CREDENTIALS block exactly as given (it is pre-formatted). Do not summarize or reword it.
 - Trading: show equity, day P&L, and open positions exactly as given. If unavailable, say so.
 - Storefront: show the opportunity summary or stub.
 - Social Media: if a post is provided, show full text ready to copy-paste. If stub, say so.
@@ -317,24 +251,6 @@ Instructions:
 
 Format (plain text, Telegram-friendly):
 📅 [Full date, e.g. Sunday Jun 14]
-
-🍽 Meals
-[Today's meals from the schedule + brief note on carb strategy if present]
-Daily staples: 3 eggs, 200g yogurt, oats
-
-🏋 Training
-[List each session: time · venue · intent]
-[If rest day, say so]
-
-💼 Career
-Top Pick: [Job Title] — [Employer]
-[Jordan's strategic reasoning — 1–2 sentences]
-Action: [Today's action item]
-Apply: [URL]
-(or stub text if no career brief)
-
-🎓 Credentials
-[CREDENTIALS block verbatim]
 
 💰 Trading
 [Equity + day P&L + open positions, or "Trading data unavailable."]

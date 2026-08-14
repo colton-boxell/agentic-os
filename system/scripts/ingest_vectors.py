@@ -155,21 +155,6 @@ def ingest_agent_memory(conn, dry_run=False):
     return count
 
 
-def ingest_career_postings(conn, dry_run=False):
-    print("\n[career_postings] Ingesting top_roles_*.md files...")
-    count = 0
-    for f in sorted((DATA_DIR / 'career').glob('top_roles_*.md')):
-        if 'today' in f.name:
-            continue
-        date_str = f.stem.replace('top_roles_', '')
-        count += ingest_file(conn, 'career_postings', f, {
-            'agent': 'career.priya', 'project': 'career',
-            'doc_type': 'job_postings', 'search_date': date_str,
-        }, dry_run)
-    print(f"[career_postings] Done — {count} chunks")
-    return count
-
-
 def _agent_id_from_filename(name: str) -> str:
     """Infer agent_id from filename prefix (e.g. 'james_foo.md' -> 'research.james')."""
     stem = Path(name).stem.split('.')[0]  # strip .abstract suffix too
@@ -217,7 +202,6 @@ def ingest_research(conn, dry_run=False):
 COLLECTIONS = {
     'agent_souls':     ingest_agent_souls,
     'agent_memory':    ingest_agent_memory,
-    'career_postings': ingest_career_postings,
     'research':        ingest_research,
 }
 

@@ -3,17 +3,9 @@ TZ=America/Edmonton
 # ── Fixed: must run before all agents produce output ──────────────────────────
 0 6 * * * /opt/data/agentic-os-root/workspace/scripts/daily_brief.sh >> /opt/data/agentic-os-root/system/logs/daily_brief.log 2>&1
 
-# ── Career context: compile static files before Priya runs ─────────────────
-0 8 * * * /opt/data/agentic-os-root/workspace/career/scripts/compile_context.sh >> /opt/data/agentic-os-root/system/logs/compile_context.log 2>&1
-
-# ── Career pipeline: Priya → Jordan (Jordan reads Priya's output) ─────────────
-0 10 * * * /opt/data/agentic-os-root/workspace/scripts/career_market_search.sh >> /opt/data/agentic-os-root/system/logs/career_market_search.log 2>&1
-30 10 * * * /opt/data/agentic-os-root/workspace/scripts/jordan_market_review.sh >> /opt/data/agentic-os-root/system/logs/jordan_market_review.log 2>&1
-
 # ── Trading: Mon–Fri market hours ────────────────────────────────────────────
 
-# ── Weekly: Saturday meal plan, Sunday storefront ────────────────────────────
-0 9 * * 6 /opt/data/agentic-os-root/workspace/scripts/generate_meal_plan.sh >> /opt/data/agentic-os-root/system/logs/meal_plan.log 2>&1
+# ── Weekly: Sunday storefront ────────────────────────────────────────────────
 0 8 * * 0 /bin/bash /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh >> /opt/data/agentic-os-root/system/logs/amazon_storefront.log 2>&1
 
 # ── Continuous: product watchdog ─────────────────────────────────────────────
@@ -33,7 +25,6 @@ TZ=America/Edmonton
 
 # ── Bi-monthly: code audit (3 AM, maintenance window clear) ──────────────────
 0 3 1,15 * * /opt/data/agentic-os-root/workspace/scripts/code_audit.sh >> /opt/data/agentic-os-root/system/logs/code_audit.log 2>&1
-
 
 # ── Petty cash: User Interviews watcher (weekday business hours) ──────────────
 0 9 * * 1-5 /opt/data/agentic-os-root/workspace/scripts/ui_watcher.sh >> /opt/data/agentic-os-root/system/logs/ui_watcher.log 2>&1
@@ -72,8 +63,6 @@ TZ=America/Edmonton
 # ── Telegram Hermes daemon: start on boot, watchdog every 10 min ─────────────
 @reboot sleep 40 && /opt/data/agentic-os-root/workspace/scripts/telegram_watchdog.sh >> /opt/data/agentic-os-root/system/logs/telegram_daemon.log 2>&1
 */10 * * * * /opt/data/agentic-os-root/workspace/scripts/telegram_watchdog.sh >> /opt/data/agentic-os-root/system/logs/telegram_daemon.log 2>&1
-# ── Grocery plan: full weekly list to Telegram every Saturday 10:00 ──────────
-0 10 * * 6 /opt/hermes/venv/bin/python /opt/data/agentic-os-root/workspace/grocery_planning/scripts/send_weekly.py >> /opt/data/agentic-os-root/system/logs/grocery_weekly.log 2>&1
 @reboot sleep 10 && DATA_DIR=/opt/data/.omniroute PORT=20128 REQUIRE_API_KEY=false omniroute >> /opt/data/agentic-os-root/system/logs/omniroute.log 2>&1
 @reboot sleep 10 && DATA_DIR=/opt/data/.omniroute PORT=20128 REQUIRE_API_KEY=false omniroute >> /opt/data/agentic-os-root/system/logs/omniroute.log 2>&1
 # ── Calendar sync: OS events -> primary Google Calendar, daily 05:00 ─────────
