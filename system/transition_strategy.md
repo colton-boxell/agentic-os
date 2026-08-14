@@ -9,7 +9,7 @@
 
 ## Current Stage — 2026-06-25
 
-Phases 1, 2, and 3 are complete. The OS has full agent orchestration: `mcp_server.py` is live and registered with Hermes as the `agentic-os` MCP server (12 tools covering agent registry, memory search, data layer, session buffers, and system status). The FTS5 vector index is populated (55 chunks across agent_souls, agent_memory, career_postings) and maintained nightly at 02:00 MT. Vera's rule set covers cross-agent dependency scheduling, vector freshness, and weekly synthesis. Short-term session buffers are operational.
+Phases 1, 2, and 3 are complete. The OS has full agent orchestration: `mcp_server.py` is live and registered with Hermes as the `agentic-os` MCP server (12 tools covering agent registry, memory search, data layer, session buffers, and system status). The FTS5 vector index is populated (chunks across agent_souls, agent_memory, research) and maintained nightly at 02:00 MT. Vera's rule set covers cross-agent dependency scheduling, vector freshness, and weekly synthesis. Short-term session buffers are operational.
 
 **Project goal:** agentic-os-root is a portable, self-contained environment — copying this directory to a live-boot USB provides full access to the agentic structure on any machine with computing power.
 
@@ -40,7 +40,6 @@ until a safe replacement is in place.
 | Write `system/manifest.json` — all 8 agents registered | ✅ |
 | Write `system/policies/global.md` — 7 system guardrails | ✅ |
 | Redirect all cron log outputs to `system/logs/` | ✅ |
-| Copy career data to `data/career/`; update read/write paths in scripts | ✅ |
 | Copy trading state snapshots to `data/trading/` | ✅ |
 | Symlink all projects into `workspace/` | ✅ |
 | Remove `/life/` ghost directory and 3 dead cron entries | ✅ |
@@ -78,7 +77,6 @@ Stand up a ChromaDB instance for shared semantic search across all agent memory.
 **Collections to build:**
 - `agent_souls` — all SOUL.md files (agent identity + principles)
 - `agent_memory` — all MEMORY.md files (accumulated knowledge)
-- `career_postings` — top_roles_*.md files (job intelligence)
 - `research` — research_synthesis outputs
 
 **Tooling:** ChromaDB + local sentence-transformer embeddings (no API cost).
@@ -105,14 +103,14 @@ Copy accounting pipeline outputs and weekly meal plans into `data/finance/` and
 | MCP server for manifest.json | ✅ | `system/mcp_server.py` — 12 tools, registered with Hermes as `agentic-os` |
 | Short-term session buffers | ✅ | session_create/write/read/list tools live; `memory/short-term/` in use |
 | Cross-agent memory reads | ✅ | `query_memory` FTS5 tool — 55 chunks indexed, nightly refresh at 02:00 MT |
-| Scheduler aware of agent state | ✅ | Vera rules: `vectors_stale`, `career_priya_stale`, `career_jordan_ready` dependency chain |
+| Scheduler aware of agent state | ✅ | Vera rules: `vectors_stale` and other dependency-chain triggers |
 | Hermes gateway as OS bus | ✅ | `agentic-os` registered in Hermes MCP server list |
 
 ---
 
 ## Phase 3b — Research Council Registration ✅ Complete (2026-06-25)
 
-**Objective:** Decompose the monolithic `research.synthesis` entry into individually registered agents, matching the career project's multi-agent structure.
+**Objective:** Decompose the monolithic `research.synthesis` entry into individually registered agents, matching the sales project's multi-agent structure.
 
 | Task | Status | Notes |
 |---|---|---|
@@ -132,7 +130,7 @@ Copy accounting pipeline outputs and weekly meal plans into `data/finance/` and
 |---|---|
 | Semantic embeddings | Replace FTS5 keyword search with sentence-transformer vectors for concept-level memory retrieval |
 | Research collection ingestion | Pipe `research_synthesis` outputs into `data/research/` + ingest into index |
-| Cross-domain synthesis triggers | Vera rule: when trading sentiment shifts significantly, brief career.jordan on timeline pressure |
+| Cross-domain synthesis triggers | Vera rule: when trading sentiment shifts significantly, brief the relevant business agent on timeline pressure |
 | Amazon storefront ↔ finance linkage | Route storefront revenue into `data/finance/` for unified cash-flow view |
 | USB portability test | Full cold-start drill: copy agentic-os-root to USB, boot on clean machine, verify all agent scripts resolve |
 

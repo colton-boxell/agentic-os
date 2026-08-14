@@ -162,14 +162,14 @@ invoke:                            # OPTIONAL. How Vera wakes the agent — exac
 # name / soul / memory / etc. Per-agent automation is allowed — only the agents
 # that need a schedule carry one.
 #
-# This mirrors the real career project (career.jordan / .priya / .marcus /
-# .dana / .sam): see /opt/data/agentic-os-root/workspace/career/PROJECT.yaml.
+# This mirrors a real multi-agent business project structure — several agents
+# under one project directory, one with a schedule, the rest advisory-only.
 #
 # Delete Variants 1 and 3 if you use this one.
 
-name: career                       # REQUIRED. Project name.
-data_domain: career                # OPTIONAL, project-level. Shared by ALL agents
-                                   # below -> data/career/. Define it ONCE here,
+name: leadgen                      # REQUIRED. Project name.
+data_domain: leadgen                # OPTIONAL, project-level. Shared by ALL agents
+                                   # below -> data/leadgen/. Define it ONCE here,
                                    # not per-agent.
 
 agents:                            # REQUIRED for the multi-agent form: a LIST.
@@ -179,35 +179,35 @@ agents:                            # REQUIRED for the multi-agent form: a LIST.
                                    # per-item EXCEPT data_domain (inherited).
 
   # --- Agent A: advisory, no automation ------------------------------------
-  - agent_id: career.jordan
-    name: Jordan Walsh
+  - agent_id: leadgen.strategist
+    name: Strategist
     soul: strategy/SOUL.md         # Relative paths can point into subdirs.
     memory: strategy/MEMORY.md
     learnings: strategy/LEARNINGS.md   # include only because the file exists
-    capabilities: [role_selection, application_sequencing, strategic_prioritization]
+    capabilities: [channel_selection, sequencing, strategic_prioritization]
     boundaries: [advisory]
     # no schedule/script  -> this agent has no automation.
     # status omitted       -> defaults to "active".
 
   # --- Agent B: scheduled automation ---------------------------------------
-  - agent_id: career.priya
-    name: Priya Sharma
+  - agent_id: leadgen.scout
+    name: Scout
     soul: market/SOUL.md
     memory: market/MEMORY.md
     learnings: market/LEARNINGS.md
-    capabilities: [job_board_search, employer_research, keyword_intelligence, role_scoring]
+    capabilities: [market_search, prospect_research, keyword_intelligence, lead_scoring]
     boundaries: [advisory]
     schedule: "0 10 * * *"         # Only THIS agent runs on cron (10:00 daily).
-    script: /opt/data/agentic-os-root/workspace/scripts/career_market_search.sh
+    script: /opt/data/agentic-os-root/workspace/scripts/leadgen_market_search.sh
     tools: [hermes_web, hermes_plain]
 
   # --- Agent C: advisory, minimal ------------------------------------------
-  - agent_id: career.marcus
-    name: Marcus Lee
-    soul: brand/SOUL.md
-    memory: brand/MEMORY.md
-    learnings: brand/LEARNINGS.md
-    capabilities: [resume_tailoring, ats_optimization, brand_positioning]
+  - agent_id: leadgen.copywriter
+    name: Copywriter
+    soul: copy/SOUL.md
+    memory: copy/MEMORY.md
+    learnings: copy/LEARNINGS.md
+    capabilities: [outreach_copy, positioning, tone_matching]
     boundaries: [advisory]
 
   # ... add as many agents as the project needs, same pattern ...

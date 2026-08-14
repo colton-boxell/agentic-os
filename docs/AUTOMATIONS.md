@@ -17,15 +17,11 @@
 
 | Job | Schedule | Agent | Script | Workflow |
 |---|---|---|---|---|
-| `daily_brief` | 0 6 * * * | system.daily_brief | scripts/daily_brief.sh | Meal plan + training + Jordan's career brief + trading snapshot + Vera flags **+ Vera workflow proposals (<7 d old)** → Telegram |
-| `compile_context` | 0 8 * * * | career.priya | career/scripts/compile_context.sh | Pre-compile static context for career agents |
-| `career_market_search` | 0 10 * * * | career.priya | scripts/career_market_search.sh | Job-board search → validated `top_roles_*.md` (header + ≥500 chars required; fails loudly, never writes garbage) |
-| `jordan_market_review` | 30 10 * * * | career.jordan | scripts/jordan_market_review.sh | Strategic review of Priya's output → `jordan_brief_*.md` (same validation contract) |
+| `daily_brief` | 0 6 * * * | system.daily_brief | scripts/daily_brief.sh | Trading snapshot + Vera flags **+ Vera workflow proposals (<7 d old)** → Telegram |
 | `trading_cycle` | */5 7-13 * * 1-5 | trading.counsel | trading/run_cycle.sh | Stat-arb paper trading cycle (quant signals, risk limits, sentiment veto) |
 | `trading_close` | 5 14 * * 1-5 | trading.counsel | scripts/trading_close.sh | EOD position handling + equity snapshot |
 | `trading_scanner` | 0 6 * * 0 | trading.scanner | trading/scanner/scanner.py | Weekly cointegrated-pair discovery → `discovered_pairs.json` |
 | `amazon_storefront` | 0 8 * * 0 | storefront.scout | scripts/amazon_storefront.sh | Weekly FBA opportunity pipeline |
-| `generate_meal_plan` | 0 9 * * 6 | system.daily_brief | scripts/generate_meal_plan.sh | Next-ISO-week meal plan (alerts on failure) |
 | `social_post_pipeline` | 0 4 */2 * * | research.alex | scripts/social_post_pipeline.sh | Alex selects draft → 5-agent review → queued post → Telegram (send failure now fatal) |
 | `product_watchdog` | 0 */2 * * * | research.alex | scripts/product_watchdog.sh | New `*_APPROVED*` product → fresh 5-draft pool (core shared with generate_social_drafts via `lib/social_drafts_core.sh`) |
 | `ui_watcher` | 0 8,11,14,17,20 * * 1-5 | petty_cash.scout | scripts/ui_watcher.sh | User Interviews study alerts → Telegram |
@@ -48,7 +44,7 @@
 
 ## On-demand agents (no schedule)
 
-career.jordan*/marcus/dana/sam, trading.quant/risk*/intel/strategies, finance.pipeline*, research.victoria/marcus/sophia/alex*/james/dana, research.synthesis, petty_cash.scout*, code_audit.cass*, system.network_coordinator (Ren) — invoked by Vera triggers, pipeline handoffs (Priya→Jordan, Scanner→Counsel), or user sessions. Asterisked agents also own a scheduled job above.
+trading.quant/risk*/intel/strategies, finance.pipeline*, research.victoria/marcus/sophia/alex*/james/dana, research.synthesis, petty_cash.scout*, code_audit.cass*, system.network_coordinator (Ren) — invoked by Vera triggers, pipeline handoffs (Scanner→Counsel), or user sessions. Asterisked agents also own a scheduled job above.
 
 ## Reliability contract (added 2026-07-03)
 
