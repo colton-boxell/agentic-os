@@ -69,13 +69,15 @@ def run():
     for s in ledger.STREAMS:
         assert s in md
 
-    # validation: bad stream, bad amount, bad date all reject and append nothing
+    # validation: bad stream, bad amount, bad date, bad allocation all reject
+    # and append nothing
     before = len(ledger._read_csv(ledger.REVENUE_FILE))
     for kwargs in (
         dict(stream="not_a_stream", amount=1, source="x"),
         dict(stream="products", amount=-5, source="x"),
         dict(stream="products", amount="nan", source="x"),
         dict(stream="products", amount=1, source="x", date="not-a-date"),
+        dict(stream="products", amount=1, source="x", allocation="crypto"),
     ):
         try:
             ledger.record_revenue(**kwargs)
@@ -84,6 +86,15 @@ def run():
             pass
     after = len(ledger._read_csv(ledger.REVENUE_FILE))
     assert before == after, "rejected rows must not be appended"
+
+    # allocation: defaults to "retained" when not specified, round-trips when given
+    row = ledger.record_revenue("products", 5, "payhip", date="2026-08-04")
+    assert row["allocation"] == "retained", row
+    row = ledger.record_revenue("products", 5, "payhip", date="2026-08-05",
+                                 allocation="trading_reinvest")
+    assert row["allocation"] == "trading_reinvest", row
+    rows = ledger._read_csv(ledger.REVENUE_FILE)
+    assert any(r["allocation"] == "trading_reinvest" for r in rows)
 
     print("OK — all ledger self-checks passed")
 

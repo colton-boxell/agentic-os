@@ -6,7 +6,7 @@ instead of narrative. See GOALS.md done-when block.
 
 Two append-only CSVs in the OS finance data domain (not the workspace project,
 since other streams' agents write here too):
-  data/finance/revenue_ledger.csv  date,stream,source,amount_cad,status,note
+  data/finance/revenue_ledger.csv  date,stream,source,amount_cad,status,allocation,note
   data/finance/cost_ledger.csv     date,stream,vendor,amount_cad,note
 
 Wage/career income is deliberately excluded — this ledger covers only the
@@ -17,7 +17,7 @@ stream — it carries costs only, so it always nets negative and the ledger
 total is the platform's true profit net of what it costs to run.
 
 Usage:
-  ledger.py record-revenue --stream products --amount 10 --source payhip [--status received|expected] [--date YYYY-MM-DD] [--note ...]
+  ledger.py record-revenue --stream products --amount 10 --source payhip [--status received|expected] [--allocation trading_reinvest|lifestyle|estate_trust|retained] [--date YYYY-MM-DD] [--note ...]
   ledger.py record-cost    --stream contracting --amount 0 --vendor firecrawl [--date YYYY-MM-DD] [--note ...]
   ledger.py report [--json]
 """
@@ -48,7 +48,14 @@ STREAMS = [
     "trading", "amazon", "petty_cash", "platform", "other",
 ]
 
-REVENUE_HEADER = ["date", "stream", "source", "amount_cad", "status", "note"]
+# Destination for received business income (GOAL.md: "reinvested in trading,
+# fund lifestyle, contribute to estate and trust"). Same hard-validation-
+# boundary reasoning as STREAMS — a free-text field would fragment silently.
+# "retained" is the default: income sits undecided until deliberately
+# allocated, it doesn't get invented a destination at record time.
+ALLOCATIONS = ["trading_reinvest", "lifestyle", "estate_trust", "retained"]
+
+REVENUE_HEADER = ["date", "stream", "source", "amount_cad", "status", "allocation", "note"]
 COST_HEADER = ["date", "stream", "vendor", "amount_cad", "note"]
 STATUSES = ["expected", "received"]
 
@@ -65,6 +72,12 @@ def _validate_stream(stream: str) -> str:
     if stream not in STREAMS:
         raise LedgerError(f"unknown stream '{stream}' — valid: {', '.join(STREAMS)}")
     return stream
+
+
+def _validate_allocation(allocation: str) -> str:
+    if allocation not in ALLOCATIONS:
+        raise LedgerError(f"unknown allocation '{allocation}' — valid: {', '.join(ALLOCATIONS)}")
+    return allocation
 
 
 def _validate_amount(amount) -> str:
@@ -99,14 +112,16 @@ def _append_row(path: Path, header: list, row: dict) -> None:
         writer.writerow(row)
 
 
-def record_revenue(stream, amount, source, status="received", date=None, note=""):
+def record_revenue(stream, amount, source, status="received", allocation="retained",
+                    date=None, note=""):
     stream = _validate_stream(stream)
     amount = _validate_amount(amount)
     date = _validate_date(date)
+    allocation = _validate_allocation(allocation)
     if status not in STATUSES:
         raise LedgerError(f"status must be one of {STATUSES}, got {status!r}")
     row = {"date": date, "stream": stream, "source": source,
-           "amount_cad": amount, "status": status, "note": note}
+           "amount_cad": amount, "status": status, "allocation": allocation, "note": note}
     _append_row(REVENUE_FILE, REVENUE_HEADER, row)
     return row
 
@@ -229,6 +244,7 @@ def main():
     rev.add_argument("--amount", required=True)
     rev.add_argument("--source", required=True)
     rev.add_argument("--status", default="received", choices=STATUSES)
+    rev.add_argument("--allocation", default="retained", choices=ALLOCATIONS)
     rev.add_argument("--date")
     rev.add_argument("--note", default="")
 
@@ -246,7 +262,7 @@ def main():
     try:
         if args.cmd == "record-revenue":
             row = record_revenue(args.stream, args.amount, args.source,
-                                  args.status, args.date, args.note)
+                                  args.status, args.allocation, args.date, args.note)
             print(f"recorded: {row}")
         elif args.cmd == "record-cost":
             row = record_cost(args.stream, args.amount, args.vendor,
