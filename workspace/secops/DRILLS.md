@@ -106,6 +106,15 @@ Shadow-mode intercept confirmed in `test_secops_review.py::TestShadowMode::test_
 | Date | Runner | All drills | Shadow acceptance |
 |---|---|---|---|
 | 2026-07-11 | swarm / WP8 | 6/6 PASS | PASS |
+| 2026-08-14 | policy activation (v0.3.0) | live-path spot check | PASS |
 
-Next run: after WP2 policy draft human-approved; re-run with `SECOPS_SHADOW=0` to
-confirm live approval path.
+2026-08-14: policy activated (extended beyond the original draft to cover
+`content_publish`/`email_send`/`outreach_contact`, gated on `consent_basis`).
+`SECOPS_SHADOW` confirmed unset in both the systemd unit and `.env`. Live-path
+spot check (not a full 6-drill re-run) via `secops_review.review()` with a
+mocked 4-reviewer panel: `content_publish` with an allowlist match → approved;
+`email_send` with no `consent_basis` → denied before the panel runs;
+`email_send` with `consent_basis=opt_in_confirmed` → reaches the panel →
+approved. Confirms the live (non-shadow) approval path end-to-end for the new
+action classes. Full 6-drill re-run not repeated since the shadow-intercept
+drills test infrastructure unchanged by this activation.

@@ -1,17 +1,25 @@
 # SecOps Gate — TODO
 
-## Status: Shadow Mode (WP8 gate conditions pending)
+## Status: ACTIVE (v0.3.0, 2026-08-14)
 
-All files shipped. Pipeline runs but Ren treats every verdict as escalate-to-board until
-Colton approves `system/policies/drafts/global-v0.3.0-external-actions.md`.
+Colton approved the policy directly (extending it to cover outreach — see
+`system/policies/global.md` §1) rather than via a separate DRILLS.md review
+cycle; the draft this gate was staged from is merged in and deleted.
 
 ## Activation Checklist
 
-- [ ] Colton reviews drill results in `DRILLS.md` and approves policy draft
-- [ ] `system/policies/global.md` updated to v0.3.0 (human action)
-- [ ] `SECOPS_SHADOW` env var unset in network-coordinator systemd unit
+- [x] Colton approves the policy (extended beyond the original draft to
+  cover outreach — email_send/outreach_contact/content_publish, gated on
+  consent_basis)
+- [x] `system/policies/global.md` updated to v0.3.0
+- [x] `SECOPS_SHADOW` confirmed unset — was never set in the
+  network-coordinator systemd unit or `.env`, verified 2026-08-14
 - [ ] dealwork.ai Tier A allowlist entries un-commented in `action_allowlist.yaml`
   (separate decision — dealwork.ai Board registration approval required first)
+- [ ] Outreach allowlist entries (content_publish/email_send/outreach_contact,
+  templates in `action_allowlist.yaml`) un-commented once the underlying
+  accounts exist — ESP signup + domain auth, Postiz OAuth connect (neither
+  built yet, see GOAL.md priorities)
 
 ## Known Open Items
 
