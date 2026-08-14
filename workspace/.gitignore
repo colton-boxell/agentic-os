@@ -19,6 +19,10 @@ __pycache__/
 # Third-party clones (assessed, not integrated)
 trading/OpenAlice/
 
+# Scraped third-party contact data (real businesses/phone numbers) — kept
+# locally as a live lead-gen asset, never committed
+website-leads/leads/
+
 # OS / editor
 .DS_Store
 .idea/

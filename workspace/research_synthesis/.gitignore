@@ -19,6 +19,7 @@ payhip_token*
 linkedin_token*
 access_token*
 refresh_token*
+*_session.json
 
 # Python
 __pycache__/
