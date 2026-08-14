@@ -2,8 +2,8 @@
 """
 ingest_vectors.py — Agentic OS shared document store ingestion.
 
-Indexes SOUL.md, MEMORY.md, LEARNINGS.md, and career data files from all
-registered agents into a SQLite FTS5 database at memory/vectors/index.db.
+Indexes SOUL.md, MEMORY.md, LEARNINGS.md, and research_synthesis outputs from
+all registered agents into a SQLite FTS5 database at memory/vectors/index.db.
 
 Keyword-based full-text search across all agent memory. Semantic embeddings
 are deferred until dedicated inference capacity is available.

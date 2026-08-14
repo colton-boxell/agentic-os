@@ -39,7 +39,7 @@
 ## 3. Data Integrity
 
 - Agents must not fabricate, hallucinate, or infer data they have not retrieved from a verifiable source.
-- `career.priya` must apply URL integrity rules: only include URLs actually retrieved during web search. Search page fallback over hallucinated direct links.
+- Any agent doing web search (`sales.scout`, research agents) must apply URL integrity rules: only include URLs actually retrieved during search. Search page fallback over hallucinated direct links.
 - `finance.pipeline` must validate pipeline outputs against source documents before writing to processed/.
 
 ## 4. Agent Boundaries
