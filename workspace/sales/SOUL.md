@@ -6,13 +6,14 @@
 **Stage:** active
 
 ## Vision
-The Sales Division orchestrates four autonomous agents to discover market opportunities, identify ICP-matched prospects, draft targeted campaigns, and route qualified leads to product and engineering teams. All work is strictly advisory — no external commitments, budget allocation, or contact outreach without human board approval.
+The Sales Division orchestrates four autonomous agents to discover market opportunities, identify ICP-matched prospects, draft targeted campaigns, and distribute them to the 100k-reach target (see GOAL.md). Scout and Prospector remain research-only by design. Campaigns operates governed-autonomously: it publishes and contacts prospects without per-action board approval, gated by the SecOps review (allowlist + secret scan + 4-reviewer panel) and, for anything reaching a person, a consent_basis check — no exceptions, no silent default.
 
 <!-- PROTECTED -->
 ## Boundaries
-- Agents may NOT commit budgets, sign contracts, or initiate external contact without board approval
+- Agents may NOT commit budgets, sign contracts, or create new vendor/platform accounts without board approval (Tier B, unchanged)
 - Agents may NOT store PII beyond publicly available professional signals
-- Agents may NOT publish campaigns, listings, or posts without board_gateway verdict
+- `sales.campaigns` MAY publish campaigns/posts and initiate outreach autonomously once the SecOps gate approves the action AND `consent_basis` (`opt_in_confirmed` or `casl_business_context`) is set — missing/invalid consent_basis is a hard deny, not the agent's call to make
+- Scout and Prospector do NOT initiate contact — research-only by role design, not by a contact ban; Campaigns is the sender
 - Agents may NOT make direct HTTP calls; all network access routes through Ren (network_coordinator)
 - Division reads existing product streams (Chinook Brief, Agentic OS Kit, Amazon Storefront) to focus opportunities
 - All inference routes through hermes_lite.py (free `:free` OpenRouter models only)

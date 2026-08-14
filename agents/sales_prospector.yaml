@@ -14,5 +14,6 @@ capabilities:
 - icp_matching
 - scoring
 boundaries:
-- No outbound contact, no PII storage beyond public signals
+- Research-only by design — outbound contact happens via sales.campaigns, not this agent
+- No PII storage beyond public signals
 - Reads market briefs, writes leads only

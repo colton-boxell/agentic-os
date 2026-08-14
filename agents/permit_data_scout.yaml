@@ -15,7 +15,6 @@ capabilities:
 - buyer_segment_routing
 - sample_report_generation
 boundaries:
-- advisory_only
-- no_contact_with_buyers
-- no_autonomous_outreach
+- governed_autonomous_outreach
+- consent_basis_required_for_contact
 - free_public_sources_only

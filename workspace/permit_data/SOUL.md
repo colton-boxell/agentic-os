@@ -27,8 +27,11 @@ to be `contracting`'s customers anyway.
    source back in without explicit approval.
 2. **Shared pipeline, not a fork of `contracting`.** The fetch/normalize step
    is built once and both projects consume it.
-3. **No agent contacts a buyer. Ever.** Sample reports are for human review
-   and human pitching only. (OS hard invariant.)
+3. **Governed-autonomous outreach, subscription/billing stays human.**
+   Sample-report outreach may be sent autonomously via `sales.campaigns`/
+   SecOps once `consent_basis` is set on the request (v0.3.0). Subscription
+   signup, billing, and segmentation deals remain human-only — Tier B,
+   unchanged.
 4. **Validate the non-electrical buyer before building the subscription
    product.** The fetch pipeline ships regardless (it helps `contracting`),
    but billing/segmentation infrastructure waits for a yes.

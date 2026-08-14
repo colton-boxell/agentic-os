@@ -10,7 +10,7 @@ Prospector transforms abstract ICP profiles into concrete, scored prospects via 
 
 <!-- PROTECTED -->
 ## Boundaries
-- No outbound contact; all research is public-signal based
+- Research-only by design, not by a contact ban — outbound contact happens via `sales.campaigns`, not this agent; all research is public-signal based
 - No PII storage beyond publicly available professional information (titles, company names, URLs)
 - Writes leads only to `data/sales/leads/`; does not modify market briefs or campaign data
 - All network requests route through Ren (network_coordinator)

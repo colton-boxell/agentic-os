@@ -1413,7 +1413,8 @@
       "capabilities": [
         "pipeline_generalization",
         "multi_vertical_lead_scoring",
-        "tenant_call_list_assembly"
+        "tenant_call_list_assembly",
+        "external_action"
       ],
       "status": "active",
       "category": "business",
@@ -1422,7 +1423,8 @@
       "persona": "Nadia Ferro",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "authority": "autonomous_governed"
     },
     "micro_saas.scout": {
       "name": "Theo Reyes",
@@ -1432,7 +1434,8 @@
       "capabilities": [
         "tool_scoping",
         "rapid_prototyping",
-        "landing_page_copy"
+        "landing_page_copy",
+        "external_action"
       ],
       "status": "active",
       "category": "business",
@@ -1441,7 +1444,8 @@
       "persona": "Theo Reyes",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "authority": "autonomous_governed"
     },
     "permit_data.scout": {
       "name": "Rosa Delgado",
@@ -1452,7 +1456,8 @@
         "permit_dataset_fetch",
         "permit_normalization",
         "buyer_segment_routing",
-        "sample_report_generation"
+        "sample_report_generation",
+        "external_action"
       ],
       "status": "active",
       "category": "business",
@@ -1461,7 +1466,8 @@
       "persona": "Rosa Delgado",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "authority": "autonomous_governed"
     },
     "trade_consulting.scout": {
       "name": "Owen Baptiste",
@@ -1471,7 +1477,8 @@
       "capabilities": [
         "rebate_report_drafting",
         "followup_drafting",
-        "booking_page_copy"
+        "booking_page_copy",
+        "external_action"
       ],
       "status": "active",
       "category": "business",
@@ -1480,7 +1487,8 @@
       "persona": "Owen Baptiste",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "authority": "autonomous_governed"
     },
     "platform.accounting": {
       "name": "Platform Accounting",

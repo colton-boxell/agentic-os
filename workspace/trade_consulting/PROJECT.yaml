@@ -1,5 +1,6 @@
 # trade_consulting — single-agent project (Variant 1)
-# Idea stage: advisory only, no schedule/script until one paid session closes.
+# Idea stage: no schedule/script until one paid session closes. Governed-
+# autonomous outreach under global.md v0.3.0.
 
 name: trade_consulting
 data_domain: trade_consulting
@@ -15,9 +16,8 @@ capabilities:
   - booking_page_copy
 
 boundaries:
-  - advisory_only
-  - no_contact_with_customers
-  - no_autonomous_outreach
+  - governed_autonomous_outreach
+  - consent_basis_required_for_contact
   - paid_before_delivered
 
 status: active

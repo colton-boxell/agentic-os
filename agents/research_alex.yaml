@@ -14,8 +14,8 @@ capabilities:
 - linkedin_content
 - engagement_optimization
 boundaries:
-- no_autonomous_publication
-- human_review_required_before_distribution
+- governed_autonomous_publication_via_secops_gate
+- content_publish_via_allowlisted_connected_channel_only
 - linkedin_approved_tools_only
 tools:
 - hermes_web

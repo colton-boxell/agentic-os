@@ -14,7 +14,6 @@ capabilities:
 - multi_vertical_lead_scoring
 - tenant_call_list_assembly
 boundaries:
-- advisory_only
-- no_contact_with_buyers
-- no_autonomous_outreach
+- governed_autonomous_outreach
+- consent_basis_required_for_contact
 - blocked_on_contracting_validation

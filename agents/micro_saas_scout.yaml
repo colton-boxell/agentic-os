@@ -14,7 +14,7 @@ capabilities:
 - rapid_prototyping
 - landing_page_copy
 boundaries:
-- advisory_only
-- no_contact_with_customers
+- governed_autonomous_outreach
+- consent_basis_required_for_contact
 - no_autonomous_billing_or_support
 - two_week_ship_or_kill_cadence

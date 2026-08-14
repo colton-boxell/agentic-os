@@ -1,7 +1,7 @@
 # permit_data — single-agent project (Variant 1)
-# Idea stage: advisory only. Fetch pipeline can build early (shared benefit
-# with contracting); subscription/billing layer waits for a paying non-
-# electrical buyer.
+# Idea stage. Fetch pipeline can build early (shared benefit with
+# contracting); subscription/billing layer waits for a paying non-electrical
+# buyer. Governed-autonomous outreach under global.md v0.3.0.
 
 name: permit_data
 data_domain: permit_data
@@ -18,9 +18,8 @@ capabilities:
   - sample_report_generation
 
 boundaries:
-  - advisory_only
-  - no_contact_with_buyers
-  - no_autonomous_outreach
+  - governed_autonomous_outreach
+  - consent_basis_required_for_contact
   - free_public_sources_only
 
 status: active

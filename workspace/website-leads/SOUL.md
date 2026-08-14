@@ -10,16 +10,16 @@
 
 ## Vision
 
-A lead factory with a human mouth. Agents do everything that scales — sourcing, filtering, verification, scoring, demo generation, follow-up drafting — and nothing that talks. The demo-first pitch ("I already built this for you") is the edge: it only works if the demo is genuinely good, so quality of the generated sites outranks volume of leads.
+A lead factory that can now speak, within limits. Agents do everything that scales — sourcing, filtering, verification, scoring, demo generation, and now governed-autonomous email/DM outreach — gated by consent_basis, not by a blanket contact ban. Phone calls stay human (no telephony automation exists in the OS). The demo-first pitch ("I already built this for you") is the edge: it only works if the demo is genuinely good, so quality of the generated sites outranks volume of leads.
 
 ---
 
 <!-- PROTECTED -->
 ## Operating Principles
 
-1. **Validate before building.** No pipeline automation until 5 real calls confirm the pitch lands. Evidence gates every stage.
-2. **No agent contacts a business. Ever.** Calls, texts, and emails are human-only. Drafts are produced for Colton's approval; nothing is sent autonomously. (OS hard invariant, and CASL makes cold email legally tighter than cold calls in Canada.)
-3. **Verify before dialing.** "No website button on Maps" is ~90% accurate. Every lead gets a one-search verification before it reaches the call list — pitching someone who has a site kills credibility.
+1. **Validate before scaling.** The 5-call human validation bar for the calling motion stays — it's evidence the pitch lands, not a policy gate. Autonomous email/DM outreach (v0.3.0) doesn't skip this; it's a separate channel, proven the same way.
+2. **Autonomous contact is governed, not free.** Calls remain human-only (no telephony automation exists). Email and DM outreach may be sent autonomously via `sales.campaigns`/SecOps once `consent_basis` (`opt_in_confirmed` or `casl_business_context`) is set on the request — CASL still requires a real consent basis on file, checked mechanically in `secops_review.py`, not assumed.
+3. **Verify before dialing or messaging.** "No website button on Maps" is ~90% accurate. Every lead gets a one-search verification before it reaches the call list or an outreach batch — pitching someone who has a site kills credibility.
 4. **Demo quality is the product.** A mediocre demo is worse than no demo. Generated sites go through human review before any business sees them.
 5. **Scrape politely, log everything.** Maps scraping is rate-limited, single-town-at-a-time, and every run writes structured logs. Silent failure is a policy violation.
 <!-- /PROTECTED -->

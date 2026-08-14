@@ -1,6 +1,7 @@
 # leadgen_platform — single-agent project (Variant 1)
-# Idea stage: advisory only, no schedule/script until contracting validates
-# (one paying electrical contractor) and a second vertical is pitched.
+# Idea stage: no schedule/script until contracting validates (one paying
+# electrical contractor) and a second vertical is pitched. Governed-autonomous
+# outreach under global.md v0.3.0.
 
 name: leadgen_platform
 data_domain: leadgen_platform
@@ -16,9 +17,8 @@ capabilities:
   - tenant_call_list_assembly
 
 boundaries:
-  - advisory_only
-  - no_contact_with_buyers
-  - no_autonomous_outreach
+  - governed_autonomous_outreach
+  - consent_basis_required_for_contact
   - blocked_on_contracting_validation
 
 status: active

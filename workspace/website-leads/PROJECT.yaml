@@ -1,5 +1,7 @@
 # website-leads — single-agent project (Variant 1)
-# Validation stage: advisory only, no schedule/script until 5-call validation passes.
+# Validation stage: no schedule/script until 5-call validation passes.
+# Governed-autonomous outreach under global.md v0.3.0 — calling stays human
+# (no telephony automation exists); email/DM outreach is gated on consent_basis.
 
 name: website-leads
 data_domain: website_leads
@@ -17,10 +19,9 @@ capabilities:
   - call_list_assembly
 
 boundaries:
-  - advisory_only
-  - no_contact_with_businesses
-  - no_autonomous_outreach
-  - human_approval_before_any_demo_reaches_a_business
+  - governed_autonomous_outreach
+  - consent_basis_required_for_contact
+  - calling_remains_human_only_no_telephony_automation
 
 tools:
   - playwright

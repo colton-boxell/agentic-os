@@ -14,7 +14,7 @@ agents:
       - market_research
       - eda
     boundaries:
-      - No outbound contact
+      - Research-only by design — outbound contact happens via sales.campaigns, not this agent
       - Reads product streams, writes market briefs only
     invoke:
       script: workspace/sales/agents/scout/invoke.sh
@@ -29,7 +29,8 @@ agents:
       - icp_matching
       - scoring
     boundaries:
-      - No outbound contact, no PII storage beyond public signals
+      - Research-only by design — outbound contact happens via sales.campaigns, not this agent
+      - No PII storage beyond public signals
       - Reads market briefs, writes leads only
     invoke:
       script: workspace/sales/agents/prospector/invoke.sh
@@ -44,8 +45,8 @@ agents:
       - content_planning
       - channel_strategy
     boundaries:
-      - No external publishing without board approval
-      - Reads leads, writes campaign briefs only
+      - Governed-autonomous outreach and content publishing via the SecOps gate (allowlisted channel + consent_basis required)
+      - Reads leads, writes campaign briefs and sends via allowlisted channels
     invoke:
       script: workspace/sales/agents/campaigns/invoke.sh
     schedule: "0 10 * * 0,3"
@@ -59,7 +60,8 @@ agents:
       - content_brief
       - gap_analysis
     boundaries:
-      - No publishing, no ad spend, no backlink purchasing
+      - No ad spend, no backlink purchasing (money/vendor actions stay Tier B)
+      - Content briefs hand off to sales.campaigns for governed-autonomous publishing
       - Writes keyword clusters and briefs only
     invoke:
       script: workspace/sales/agents/seo/invoke.sh

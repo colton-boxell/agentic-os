@@ -1,19 +1,19 @@
 {
-  "last_pass": 1786687201.300466,
+  "last_pass": 1786748401.969258,
   "audit_last_processed": 1785992524.6860583,
   "last_synthesis": 1786150923.2327251,
   "last_health_report": 1784880166.0550032,
   "last_learnings_review": 1786281602.2730212,
   "throttle": {
-    "system.iris": 1786658401.4186482,
-    "sales.prospector": 1786683601.9944377,
-    "secops.lead": 1786687201.3004336,
+    "system.iris": 1786744802.288778,
+    "sales.prospector": 1786744802.2950392,
+    "secops.lead": 1786748401.969191,
     "system.sync": 1784326333.2880468,
     "contracting.dispatcher": 1785542513.052887,
     "contracting.scanner": 1785502801.7042284,
     "contracting_silent_failure": 1784764803.0201411,
     "sales.scout": 1786198201.870818,
-    "sales.campaigns": 1786554002.9193182,
+    "sales.campaigns": 1786727401.4617155,
     "contracting.rainmaker": 1785421802.1845953,
     "ren_daemon_health": 1785549601.8657076,
     "system.vera": 1785473257.291744,
@@ -34,15 +34,15 @@
     },
     "bus_routing": {
       "date": "2026-08-14",
-      "count": 7
+      "count": 69
     },
     "iris_replan": {
-      "date": "2026-08-13",
+      "date": "2026-08-14",
       "count": 2
     },
     "sales_lead_gen": {
       "date": "2026-08-14",
-      "count": 4
+      "count": 17
     },
     "secops_inbox_pending": {
       "date": "2026-08-02",
@@ -50,7 +50,7 @@
     },
     "secops_timeout_sweep": {
       "date": "2026-08-14",
-      "count": 7
+      "count": 24
     },
     "sync_stale": {
       "date": "2026-07-17",
@@ -77,7 +77,7 @@
       "count": 1
     },
     "sales_campaigns": {
-      "date": "2026-08-12",
+      "date": "2026-08-14",
       "count": 1
     },
     "contracting_rainmaker": {
@@ -99,257 +99,257 @@
   },
   "triggers_issued": [
     {
+      "id": "bus_routing",
+      "at": 1786722001.3493679,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786722601.8558118,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786723202.3200731,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
       "id": "secops_timeout_sweep",
-      "at": 1786644001.3413277,
+      "at": 1786723202.3212993,
       "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
     },
     {
       "id": "bus_routing",
-      "at": 1786644602.0146565,
+      "at": 1786723801.820085,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "bus_routing",
-      "at": 1786645201.445029,
+      "at": 1786724402.120957,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "bus_routing",
-      "at": 1786645801.9209497,
+      "at": 1786725001.5075717,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786725601.9700603,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "sales_lead_gen",
-      "at": 1786645801.9219327,
+      "at": 1786725601.9728456,
       "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
     },
     {
       "id": "bus_routing",
-      "at": 1786646401.437546,
+      "at": 1786726201.42171,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "bus_routing",
-      "at": 1786647001.8367453,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786647602.3774145,
+      "at": 1786726801.9034514,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "secops_timeout_sweep",
-      "at": 1786647602.3796186,
+      "at": 1786726801.9070458,
       "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
     },
     {
       "id": "bus_routing",
-      "at": 1786648201.9326231,
+      "at": 1786727401.4603353,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "sales_campaigns",
+      "at": 1786727401.4617262,
+      "reason": "Bi-weekly campaign brief generation \u2014 Campaigns drafts for high-fit segments"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786728001.8894224,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "bus_routing",
-      "at": 1786648802.2173452,
+      "at": 1786728601.3477361,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "bus_routing",
-      "at": 1786649401.5814016,
+      "at": 1786729201.9419324,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "bus_routing",
-      "at": 1786650002.0784702,
+      "at": 1786729801.4375272,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "sales_lead_gen",
-      "at": 1786650002.0820467,
+      "at": 1786729801.4380982,
       "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
     },
     {
       "id": "bus_routing",
-      "at": 1786650601.492657,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786651201.963114,
+      "at": 1786730401.9851384,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "secops_timeout_sweep",
-      "at": 1786651201.9660892,
+      "at": 1786730401.988191,
       "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
     },
     {
       "id": "bus_routing",
-      "at": 1786651801.4863193,
+      "at": 1786731001.4924014,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "bus_routing",
-      "at": 1786652401.9550104,
+      "at": 1786731601.9009547,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "bus_routing",
-      "at": 1786653001.4139233,
+      "at": 1786732201.3070505,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "bus_routing",
-      "at": 1786653601.9034326,
+      "at": 1786732801.6933315,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "bus_routing",
-      "at": 1786654202.2699692,
+      "at": 1786733402.016474,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "sales_lead_gen",
-      "at": 1786654202.2706494,
+      "at": 1786733402.017225,
       "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
     },
     {
       "id": "bus_routing",
-      "at": 1786654801.7473607,
+      "at": 1786734001.4449806,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "secops_timeout_sweep",
-      "at": 1786654801.7488685,
+      "at": 1786734001.4457207,
       "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
     },
     {
       "id": "bus_routing",
-      "at": 1786658401.4174352,
+      "at": 1786734601.9143054,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786735201.314202,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786735801.7706683,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786736402.2174497,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786737001.5815408,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786737602.021174,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_timeout_sweep",
+      "at": 1786737602.022822,
+      "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
+    },
+    {
+      "id": "sales_lead_gen",
+      "at": 1786737602.0249453,
+      "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786738201.6054425,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786738802.1127205,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786739401.4593828,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786740001.9158583,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786740601.2924452,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786741201.7398555,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_timeout_sweep",
+      "at": 1786741201.743537,
+      "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786744802.28796,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "iris_replan",
-      "at": 1786658401.4186592,
+      "at": 1786744802.2887883,
       "reason": "Daily TODO reconcile \u2014 Iris re-audits goals vs filesystem; no-ops on fresh layers"
     },
     {
       "id": "secops_timeout_sweep",
-      "at": 1786658401.4204001,
+      "at": 1786744802.2902498,
       "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
     },
     {
       "id": "sales_lead_gen",
-      "at": 1786658401.4261932,
+      "at": 1786744802.2950501,
       "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
     },
     {
       "id": "bus_routing",
-      "at": 1786662002.2488942,
+      "at": 1786748401.967513,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
       "id": "secops_timeout_sweep",
-      "at": 1786662002.250421,
-      "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
-    },
-    {
-      "id": "sales_lead_gen",
-      "at": 1786662002.256996,
-      "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786665601.8507667,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "secops_timeout_sweep",
-      "at": 1786665601.8533874,
-      "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786669201.8065531,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "secops_timeout_sweep",
-      "at": 1786669201.8119261,
-      "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
-    },
-    {
-      "id": "sales_lead_gen",
-      "at": 1786669201.8132358,
-      "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786672802.0394125,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "secops_timeout_sweep",
-      "at": 1786672802.043061,
-      "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
-    },
-    {
-      "id": "sales_lead_gen",
-      "at": 1786672802.0455043,
-      "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786676401.4434495,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "secops_timeout_sweep",
-      "at": 1786676401.4451993,
-      "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786680001.5770867,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "secops_timeout_sweep",
-      "at": 1786680001.5789518,
-      "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
-    },
-    {
-      "id": "sales_lead_gen",
-      "at": 1786680001.581055,
-      "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786683601.989826,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "secops_timeout_sweep",
-      "at": 1786683601.991828,
-      "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
-    },
-    {
-      "id": "sales_lead_gen",
-      "at": 1786683601.9944506,
-      "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786687201.297562,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "secops_timeout_sweep",
-      "at": 1786687201.3004446,
+      "at": 1786748401.969216,
       "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
     }
   ],
   "iris_last_plan": 1784823258.233414,
-  "bus_last_route": 1786687201.297341,
+  "bus_last_route": 1786748401.9673877,
   "bus_retry_counts": {}
 }

@@ -23,8 +23,10 @@ one-report increments, paid before delivery. Agents handle the drafting
 
 1. **Paid before delivered.** Every session and report is paid up front.
    No unpaid discovery calls.
-2. **No agent contacts a customer. Ever.** Reports and follow-ups are
-   drafted for human review and human sending only. (OS hard invariant.)
+2. **Governed-autonomous follow-up, payment stays human.** Reports and
+   follow-ups may be sent autonomously via `sales.campaigns`/SecOps once
+   `consent_basis` is set on the request (v0.3.0). Payment collection itself
+   remains human — Tier B, unchanged.
 3. **Zero capital, zero inventory.** If an idea under this project needs
    Colton to buy or hold anything, it doesn't belong here — it belongs in
    a different project.

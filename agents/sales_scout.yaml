@@ -13,5 +13,5 @@ capabilities:
 - market_research
 - eda
 boundaries:
-- No outbound contact
+- Research-only by design — outbound contact happens via sales.campaigns, not this agent
 - Reads product streams, writes market briefs only
