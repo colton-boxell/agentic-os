@@ -103,21 +103,21 @@ Manual edits required (3 files, ~4 lines total)
 2. src/App.tsx — three locations:
 
    a) Tab array:
-      (['hub', 'canvas', 'kanban', 'agents', 'study', 'career', '${TAB_ID}'] as const).map(...)
+      (['hub', 'canvas', 'kanban', 'agents', '${TAB_ID}'] as const).map(...)
 
    b) Label map (inside the .map body):
       t === '${TAB_ID}' ? '${LABEL}' :
 
-   c) isDisabled (inside the .map body, before StudySpace else):
+   c) isDisabled (inside the .map body, before the AgentChat else):
       || t === '${TAB_ID}'
 
-   d) Import + render branch (before the StudySpace fallback):
+   d) Import + render branch (before the AgentChat fallback):
       import { ${COMPONENT} } from './components/${TAB_ID}/${COMPONENT}';
       ...
       : centerTab === '${TAB_ID}' ? (
         <${COMPONENT} />
       ) : (
-        <StudySpace />   ← keep StudySpace as the final else
+        <AgentChat />   ← keep AgentChat as the final else
 
 3. After edits, verify TypeScript:
      cd workspace/mercurial_dashboard && npx tsc --noEmit

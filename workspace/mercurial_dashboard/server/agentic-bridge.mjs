@@ -39,7 +39,6 @@ import {
   markTaskDone,
 } from './kanban.mjs';
 import { listProposals, decideProposal } from './proposals.mjs';
-import { patchMilestoneStatus } from './career.mjs';
 import { countUsage } from './usage.mjs';
 import { parseEventLine, parseBusLogLine, RunTracker, buildChainsFromEvents } from './events.mjs';
 import { getFinanceStreams, getProductAnalytics } from './finance.mjs';
@@ -61,8 +60,6 @@ const STAGED_DIR    = path.join(OS_ROOT, 'data/vera/staged_workflows');
 const DRIFT_CHECKER = path.join(OS_ROOT, 'system/scripts/check_scheduler_consistency.py');
 const HERMES_BIN    = '/opt/data/home/.local/bin/hermes';
 
-const EDU_ROOT   = path.join(OS_ROOT, 'workspace/education');
-const EDU_SR_DIR = path.join(EDU_ROOT, 'results');
 const GRAPH_JSON = path.join(OS_ROOT, 'graphify-out/graph.json');
 
 const LEDGER_SCRIPT   = path.join(PROJECTS_ROOT, 'platform_accounting/scripts/ledger.py');
@@ -80,10 +77,6 @@ const OVERLAY_PATH = path.join(OS_ROOT, 'workspace/mercurial_dashboard/kanban_st
 const BRIDGE_LOG   = path.join(OS_ROOT, 'system/logs/mercurial_bridge.log');
 const BOARD_INBOX_PATH     = path.join(OS_ROOT, 'system/bus/board/inbox');
 const BOARD_PROCESSED_PATH = path.join(OS_ROOT, 'system/bus/board/processed');
-
-const ROADMAP_YAML    = path.join(PROJECTS_ROOT, 'career/credentials/ROADMAP.yaml');
-const COMPLETIONS_LOG = path.join(OS_ROOT, 'data/career/credential_completions.jsonl');
-const MILESTONE_FLAG  = path.join(OS_ROOT, 'data/career/milestone_completed.json');
 
 const PORT             = Number(process.env.BRIDGE_PORT) || 8787;
 const HERMES_MIN_GAP_MS = 3000;
@@ -221,7 +214,7 @@ async function emitNewLogLines() {
         /trigger/i.test(text) ? 'trigger' :
         /error|alert|fail/i.test(text) ? 'alert' :
         /pass/i.test(text) ? 'pass' : 'job';
-      // Resolve to an agent node id. Agent ids are dotted (career.jordan,
+      // Resolve to an agent node id. Agent ids are dotted (sales.scout,
       // secops.lead); grab the first dotted token that isn't a filename so
       // lines like "skipping sales.prospector" or "Triggering secops.lead via
       // .../gateway.sh" still map to a node (the .sh path is skipped).
@@ -282,8 +275,8 @@ async function emitBusLogAsToolCalls() {
   } catch { /* bus.log may not exist yet */ }
 }
 
-// agent id (manifest dotted id, e.g. "career.priya") -> project dir name
-// (e.g. "career"). Built fresh per call from manifest.json, matching this
+// agent id (manifest dotted id, e.g. "sales.scout") -> project dir name
+// (e.g. "sales"). Built fresh per call from manifest.json, matching this
 // file's existing pattern of re-reading small JSON state files per event
 // (getRenQuota, emitVeraState) rather than caching.
 async function getAgentProjectMap() {
@@ -533,114 +526,6 @@ async function getRuns() {
     recent_events: recentEvents,
     chains: Object.fromEntries(chains),
   };
-}
-
-async function getCareerRoadmap() {
-  const script = path.join(PROJECTS_ROOT, 'career/scripts/roadmap_status.py');
-  const { stdout } = await execFilePromise('python3', [script, '--format', 'json'],
-    { timeout: 10_000 });
-  return JSON.parse(stdout);
-}
-
-// ── education helpers ─────────────────────────────────────────────────────────
-
-/** Return list of { id, course, total_questions } for all banks that have a test_bank.json */
-async function getEduBanks() {
-  let entries;
-  try {
-    entries = await fsp.readdir(EDU_ROOT, { withFileTypes: true });
-  } catch {
-    return [];
-  }
-  const banks = [];
-  for (const e of entries) {
-    if (!e.isDirectory()) continue;
-    const bankPath = path.join(EDU_ROOT, e.name, 'test_bank.json');
-    try {
-      const raw = await fsp.readFile(bankPath, 'utf8');
-      const doc = JSON.parse(raw);
-      const meta = doc.metadata ?? {};
-      banks.push({ id: e.name, course: meta.course ?? e.name, total_questions: meta.total_questions ?? 0 });
-    } catch { /* no test_bank.json — skip */ }
-  }
-  return banks;
-}
-
-/** Flatten all sections' questions into one array (multiple_choice only), merge SR card data. */
-async function getEduDrill(bank) {
-  const bankPath  = path.join(EDU_ROOT, bank, 'test_bank.json');
-  const srPath    = path.join(EDU_SR_DIR, `${bank}_sr_state.json`);
-  const bankDoc   = JSON.parse(await fsp.readFile(bankPath, 'utf8'));
-  let srState     = { version: 1, cards: {} };
-  try { srState = JSON.parse(await fsp.readFile(srPath, 'utf8')); } catch { /* missing is fine */ }
-
-  const sections = bankDoc.sections ?? {};
-  const questions = [];
-  for (const [sectionName, sec] of Object.entries(sections)) {
-    for (const q of (sec.questions ?? [])) {
-      if (q.type !== 'multiple_choice') continue;
-      questions.push({ ...q, section: sectionName, sr: srState.cards[q.id] ?? null });
-    }
-  }
-  return { bank, questions };
-}
-
-/** Get latest weekly exam manifest for a bank. */
-async function getLatestExam(bank) {
-  const weeklyDir = path.join(EDU_ROOT, bank, 'exams/weekly');
-  let files;
-  try {
-    files = (await fsp.readdir(weeklyDir)).filter(f => f.endsWith('_manifest.json'));
-  } catch {
-    return { bank, exam: null };
-  }
-  if (!files.length) return { bank, exam: null };
-  files.sort();
-  const newest  = files[files.length - 1];
-  const manifest = JSON.parse(await fsp.readFile(path.join(weeklyDir, newest), 'utf8'));
-  const pdfName = newest.replace('_manifest.json', '_exam.pdf');
-  // Stat-check the PDF exists — not a hard error, just omit if missing
-  let pdfExists = false;
-  try { await fsp.stat(path.join(weeklyDir, pdfName)); pdfExists = true; } catch {}
-  return {
-    bank,
-    exam:           manifest.exam ?? null,
-    date:           manifest.date ?? null,
-    pdf:            pdfExists ? pdfName : null,
-    path:           `workspace/education/${bank}/exams/weekly/`,
-    question_count: (manifest.questions ?? []).length,
-  };
-}
-
-/** Apply SM-2-lite update and persist SR state. */
-async function postEduReview(bank, questionId, quality) {
-  const srPath = path.join(EDU_SR_DIR, `${bank}_sr_state.json`);
-  let state = { version: 1, cards: {} };
-  try { state = JSON.parse(await fsp.readFile(srPath, 'utf8')); } catch {}
-
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Edmonton' });
-  let card = state.cards[questionId] ?? { easiness: 2.5, interval: 0, reps: 0 };
-  const q = quality;
-  card.easiness = Math.max(1.3, card.easiness + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
-  if (q < 3) {
-    card.reps     = 0;
-    card.interval = 1;
-  } else {
-    card.reps    += 1;
-    card.interval = card.reps === 1 ? 1 : card.reps === 2 ? 6 : Math.round(card.interval * card.easiness);
-  }
-  const next = new Date(today);
-  next.setDate(next.getDate() + card.interval);
-  card.next_review = next.toISOString().slice(0, 10);
-  state.cards[questionId] = card;
-
-  // Atomic write: tmp + rename
-  await fsp.mkdir(EDU_SR_DIR, { recursive: true });
-  const tmp = srPath + '.tmp';
-  await fsp.writeFile(tmp, JSON.stringify(state, null, 2));
-  await fsp.rename(tmp, srPath);
-
-  return { ok: true, card: { ...card } };
 }
 
 // ── stage + apply helpers ─────────────────────────────────────────────────────
@@ -951,37 +836,6 @@ const server = http.createServer(async (req, res) => {
         return send(res, 500, { error: String(err) });
       }
     }
-    if (req.method === 'GET' && url.pathname === '/api/career/roadmap') {
-      try {
-        return send(res, 200, await getCareerRoadmap());
-      } catch {
-        return send(res, 500, { error: 'roadmap unavailable' });
-      }
-    }
-
-    if (req.method === 'PATCH' && url.pathname.startsWith('/api/career/roadmap/')) {
-      const id = url.pathname.slice('/api/career/roadmap/'.length);
-      if (!id) return send(res, 400, { error: 'missing milestone id' });
-
-      let raw = '';
-      for await (const chunk of req) {
-        raw += chunk;
-        if (raw.length > 4_096) return send(res, 413, { error: 'payload too large' });
-      }
-      let body;
-      try { body = JSON.parse(raw); } catch { return send(res, 400, { error: 'invalid JSON' }); }
-
-      const { status } = body ?? {};
-      if (typeof status !== 'string') return send(res, 400, { error: 'status must be a string' });
-
-      try {
-        await patchMilestoneStatus(ROADMAP_YAML, COMPLETIONS_LOG, MILESTONE_FLAG, id, status);
-        return send(res, 200, { ok: true });
-      } catch (err) {
-        return send(res, err.status ?? 500, { error: err.message });
-      }
-    }
-
     if (req.method === 'GET' && url.pathname === '/api/todos') {
       try {
         const boards = await buildBoards(OS_ROOT, OVERLAY_PATH);
@@ -991,40 +845,6 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    if (req.method === 'GET' && url.pathname === '/api/education/banks') {
-      try {
-        const banks = await getEduBanks();
-        return send(res, 200, { banks });
-      } catch (err) {
-        return send(res, 500, { error: String(err) });
-      }
-    }
-
-    if (req.method === 'GET' && url.pathname === '/api/education/drill') {
-      try {
-        const bank = url.searchParams.get('bank');
-        const banks = await getEduBanks();
-        if (!bank || !banks.find(b => b.id === bank)) {
-          return send(res, 400, { error: 'invalid or missing bank parameter' });
-        }
-        return send(res, 200, await getEduDrill(bank));
-      } catch (err) {
-        return send(res, 500, { error: String(err) });
-      }
-    }
-
-    if (req.method === 'GET' && url.pathname === '/api/education/latest-exam') {
-      try {
-        const bank = url.searchParams.get('bank');
-        const banks = await getEduBanks();
-        if (!bank || !banks.find(b => b.id === bank)) {
-          return send(res, 400, { error: 'invalid or missing bank parameter' });
-        }
-        return send(res, 200, await getLatestExam(bank));
-      } catch (err) {
-        return send(res, 500, { error: String(err) });
-      }
-    }
 
     // /api/todos/state — no auth (bridge is loopback-only; writes dashboard
     // overlay, plus the source TODO.md checkbox for done moves)
@@ -1157,30 +977,6 @@ const server = http.createServer(async (req, res) => {
           return send(res, 200, await applyWorkflow());
         } catch (err) {
           return send(res, err.status ?? 500, { error: err.message, detail: err.detail });
-        }
-      }
-
-      // /api/education/review
-      if (url.pathname === '/api/education/review') {
-        const { bank, question_id, quality } = body ?? {};
-        if (typeof bank !== 'string') return send(res, 400, { error: 'bank is required' });
-        if (typeof quality !== 'number' || quality < 0 || quality > 5) {
-          return send(res, 400, { error: 'quality must be a number 0–5' });
-        }
-        const banks = await getEduBanks();
-        if (!banks.find(b => b.id === bank)) return send(res, 400, { error: 'invalid bank' });
-        // Validate question_id exists in test_bank
-        try {
-          const bankDoc = JSON.parse(await fsp.readFile(path.join(EDU_ROOT, bank, 'test_bank.json'), 'utf8'));
-          const allIds = Object.values(bankDoc.sections ?? {}).flatMap(s => (s.questions ?? []).map(q => q.id));
-          if (!allIds.includes(question_id)) return send(res, 400, { error: 'question_id not found in bank' });
-        } catch {
-          return send(res, 500, { error: 'could not read test bank' });
-        }
-        try {
-          return send(res, 200, await postEduReview(bank, question_id, quality));
-        } catch (err) {
-          return send(res, 500, { error: String(err) });
         }
       }
 

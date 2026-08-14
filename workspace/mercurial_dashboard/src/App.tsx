@@ -7,7 +7,6 @@ import { TaskRibbons } from './components/stream/TaskRibbons';
 import { AutomationCanvas } from './components/canvas/AutomationCanvas';
 import { AgentSidebar } from './components/sidebar/AgentSidebar';
 import { ProjectsPanel } from './components/projects/ProjectsPanel';
-import { CareerTab } from './components/career/CareerTab';
 import { CommandVeil } from './components/command/CommandVeil';
 import { ReactiveField } from './components/ambient/ReactiveField';
 import { StatusDot } from './components/primitives';
@@ -15,7 +14,6 @@ import { springs, palette } from './theme/tokens';
 import { useWindowSize } from './hooks/useWindowSize';
 import { KanbanBoard } from './components/kanban/KanbanBoard';
 import { AgentChat } from './components/chat/AgentChat';
-import { StudySpace } from './components/study/StudySpace';
 
 // ---------------------------------------------------------------------------
 // Connection-lost banner
@@ -163,9 +161,9 @@ export default function App() {
           <div className="flex items-center gap-4">
             <VeraCountdown />
             <nav className="flex gap-1">
-              {(['hub', 'canvas', 'kanban', 'agents', 'study', 'career'] as const).map((t) => {
-                const isDisabled = isNarrow && (t === 'canvas' || t === 'kanban' || t === 'agents' || t === 'study' || t === 'career');
-                const label = t === 'hub' ? 'neural hub' : t === 'canvas' ? 'automation' : t === 'kanban' ? 'kanban' : t === 'agents' ? 'agents' : t === 'study' ? 'study' : 'career';
+              {(['hub', 'canvas', 'kanban', 'agents'] as const).map((t) => {
+                const isDisabled = isNarrow && (t === 'canvas' || t === 'kanban' || t === 'agents');
+                const label = t === 'hub' ? 'neural hub' : t === 'canvas' ? 'automation' : t === 'kanban' ? 'kanban' : 'agents';
                 return (
                   <button
                     key={t}
@@ -229,12 +227,8 @@ export default function App() {
                 </div>
                 <ProjectsPanel />
               </div>
-            ) : centerTab === 'agents' ? (
-              <AgentChat />
-            ) : centerTab === 'career' ? (
-              <CareerTab />
             ) : (
-              <StudySpace />
+              <AgentChat />
             )}
           </main>
 

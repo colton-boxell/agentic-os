@@ -63,10 +63,10 @@ export class RunTracker {
   // directory name) via any of three namespaces:
   //   - exact match (self-minted script basename == project dir, e.g. amazon_storefront)
   //   - agentProjectMap[info.agent] === project (Vera-launched dotted manifest
-  //     id, e.g. "career.priya" -> project "career", per system/manifest.json)
+  //     id, e.g. "sales.scout" -> project "sales", per system/manifest.json)
   //   - info.agent starts with `project + '_'` (cron self-minted basename
   //     following the <project>_<description>.sh convention, e.g.
-  //     "career_market_search" -> project "career")
+  //     "sales_scout_run" -> project "sales")
   // agentProjectMap is caller-supplied (built from manifest.json) so this
   // module stays pure/testable — it does no disk I/O of its own.
   activeRunFor(project, atMs, agentProjectMap = {}) {
