@@ -81,14 +81,14 @@ Generate, package, and sell AI-assisted deep-research synthesis PDFs to professi
 ## Next Actions (Ordered Path to End-to-End Autonomy)
 
 ### Launch Day (Immediate)
-- [ ] Update LinkedIn About section — paste from `marketing/social_media/drafts/linkedin_about_me.md`
-- [ ] Update LinkedIn headline:
+- [x] Update LinkedIn About section — paste from `marketing/social_media/drafts/linkedin_about_me.md`
+- [x] Update LinkedIn headline:
   ```
   BSc Engineering Physics | Electrician → Red Seal Jan 2027 | I synthesize peer-reviewed AI research for professionals | AI + Society Series
   ```
-- [ ] Enable LinkedIn Creator Mode (free — no Premium required)
-- [ ] Set LinkedIn Featured section to Payhip product page (free)
-- [ ] Publish `post_01_launch.md` — link goes in first comment
+- [x] Enable LinkedIn Creator Mode (free — no Premium required)
+- [x] Set LinkedIn Featured section to Payhip product page (free)
+- [x] Publish `post_01_launch.md` — link goes in first comment
 - [ ] Record baseline follower and connection counts at first post
 
 ### Near-Term (Week 1–2)

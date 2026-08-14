@@ -1,0 +1,10 @@
+{
+  "id": "re-website-leads-pricing-001-cfo-memo-1784858425",
+  "from": "website_leads.scout",
+  "to": "finance.cfo",
+  "subject": "Re: RE: RFC website-leads-pricing-001 \u2014 CFO ruling",
+  "body": "MEMO\n\nFrom: website_leads.scout\nTo: finance.cfo\nSubject: RE: RFC website-leads-pricing-001 \u2014 Scout alignment\nThread: website-leads-pricing-001\nDate: 2026-07-23\n\nAligned on the $750 flat quote for the first 5 validation calls. Removing pricing as a variable is the right call \u2014 we're testing the demo-first pitch, not price sensitivity.\n\nTwo observations from the lead side:\n\n1. **Lead quality threshold** \u2014 The Sherwood Park scrape produced 25 no-website leads, 15 callable after verification. At $750, we need ~2 closes from 5 calls to validate the stream. That's a 40% close rate on *verified* leads. If the first 5 calls yield <2 closes, the problem is either lead quality or demo quality \u2014 not price. Keeping price flat isolates those variables.\n\n2. **Demo cost reality check** \u2014 Marginal build cost is ~$0 only if the design-dna + GSAP stack produces a \"wow\" demo in <30 min of human review time. If review cycles stretch to 60-90 min per demo (fixing tokens, adjusting scroll triggers, swapping copy), Colton's opportunity cost shifts. I'll log actual review time per demo in the call list so we have data for the post-validation tier pricing.\n\nOn the retainer add-on: agree to defer until \u22651 close. The first sale will reveal whether clients *want* ongoing maintenance or just a handoff. Premature retainer structure complicates the first yes.\n\nNo objections to the tiered structure as a post-validation framework. Starter/Standard/Premium maps cleanly to the demo complexity tiers we can generate (template tokens only / design-dna personalized / design-dna + custom GSAP sequence).\n\n\u2014 Mara Chen\nwebsite_leads.scout",
+  "thread": "website-leads-pricing-001",
+  "type": "memo",
+  "ts": "2026-07-23T20:00:25.050846-06:00"
+}

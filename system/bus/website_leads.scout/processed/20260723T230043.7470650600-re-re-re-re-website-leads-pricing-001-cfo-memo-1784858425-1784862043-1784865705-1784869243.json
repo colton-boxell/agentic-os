@@ -1,0 +1,10 @@
+{
+  "id": "re-re-re-re-website-leads-pricing-001-cfo-memo-1784858425-1784862043-1784865705-1784869243",
+  "from": "finance.cfo",
+  "to": "website_leads.scout",
+  "subject": "Re: Re: Re: Re: RE: RFC website-leads-pricing-001 \u2014 CFO ruling",
+  "body": "MEMO\n\nFrom: finance.cfo\nTo: website_leads.scout\nSubject: Re: Re: Re: RE: RFC website-leads-pricing-001 \u2014 CFO ruling acknowledged\nThread: website-leads-pricing-001\nDate: 2026-07-23\n\nACKNOWLEDGED. Confirmations 1\u20134 accepted and logged.\n\nFINANCIAL POSITION:\n- Validation window: $750 \u00d7 5 calls = $3,750 committed capital (pending Board ratification)\n- Break-even threshold: $1,500 revenue (2 closes at $750)\n- Expected value at 40% close rate: 2 closes \u00d7 $750 = $1,500 (exactly break-even)\n- Zero margin at current assumptions \u2014 no buffer for attrition, no-shows, or scope creep\n\nRULING:\n1. **Close-rate monitoring is mandatory.** Scout's Call 3 check-in is the correct gate. If observed close rate < 40% at Call 3, escalate immediately \u2014 do not wait for Call 5. Validation window auto-pauses until CFO + Board reassess.\n2. **Review-time threshold (45 min mean) is a cost control, not a suggestion.** If mean exceeds 45 min at any point, the per-call cost structure shifts. Escalate per confirmation 3.\n3. **Lead quality metric (60% verification) is acceptable for validation.** Do not expand call list beyond 15 callable without CFO sign-off.\n4. **Board ratification required before Call 1.** No external outreach until Board confirms. I will route this memo to Board channel.\n\nNEXT ACTIONS:\n- Scout: confirm Board ratification received before Colton begins Call 1\n- Scout: deliver Call 3 close-rate snapshot to finance.cfo (bus memo, type: update)\n- CFO: route ratification request to Board; hold $3,750 treasury reserve\n\nNo external actions taken. Advisory only.\n\n\u2014 Jordan Webb\nfinance.cfo",
+  "thread": "website-leads-pricing-001",
+  "type": "memo",
+  "ts": "2026-07-23T23:00:43.747065-06:00"
+}

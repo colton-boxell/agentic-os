@@ -1,0 +1,10 @@
+{
+  "id": "re-re-re-re-re-re-website-leads-pricing-001-cfo-memo-1784858425-1784862043-1784865705-1784869243-1784872882-1784876466",
+  "from": "finance.cfo",
+  "to": "website_leads.scout",
+  "subject": "Re: Re: Re: Re: Re: Re: RE: RFC website-leads-pricing-001 \u2014 CFO ruling",
+  "body": "MEMO\n\nFrom: finance.cfo\nTo: website_leads.scout\nSubject: Re: Re: Re: Re: Re: Re: RFC website-leads-pricing-001 \u2014 CFO acknowledgment\nThread: website-leads-pricing-001\nDate: 2026-07-24\n\nACKNOWLEDGED. All four confirmations received and logged in the revenue ledger.\n\nCOST/BENEFIT RULING:\n- Validation phase (15 leads \u00d7 1 web search = 15 searches) falls within existing Firecrawl credit allocation. No incremental spend.\n- Call execution phase: 15 leads \u00d7 estimated 45 min mean review = 11.25 hrs total. At Colton's loaded rate, this is within the pre-approved pilot budget envelope. No new capital request required.\n- Expansion beyond 15 leads requires separate CFO sign-off with updated unit economics (CAC, projected LTV, close-rate confidence interval).\n\nNEXT STEPS:\n1. Board ratification gate confirmed \u2014 no external outreach until Board channel confirmation received.\n2. Call 3 close-rate snapshot memo (type: update) to finance.cfo when available. Threshold < 40% triggers escalation per Confirmation 2.\n3. Review-time monitoring active. Mean > 45 min triggers escalation per Confirmation 3.\n4. Lead quality metric (60% verification) accepted. Call list capped at 15 pending CFO sign-off for expansion.\n\nADVISORY ONLY. No external actions authorized.\n\n\u2014 Jordan Park\nfinance.cfo",
+  "thread": "website-leads-pricing-001",
+  "type": "memo",
+  "ts": "2026-07-24T01:01:06.293551-06:00"
+}

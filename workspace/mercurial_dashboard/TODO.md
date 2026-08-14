@@ -23,7 +23,7 @@ Provide at-a-glance observability into the agentic OS — agent state, output fr
 - Empty agents config → cannot verify end-to-end autonomy
 
 ## Pending ops
-- [ ] **Alerts tab** — 2026-07-23. Surface `system/vera/state.json` triggers_issued (esp.
+- [x] **Alerts tab** — 2026-07-23. Surface `system/vera/state.json` triggers_issued (esp.
       `failure_diagnosis` escalations from eng.platform's incident-response logic in
       `vera_workflows.py`) and MEMORY.md "Failure Diagnosis" entries as a graphical tab —
       status per agent, deterministic-vs-escalated, links to the Telegram alert. Deferred as
@@ -36,7 +36,7 @@ Provide at-a-glance observability into the agentic OS — agent state, output fr
       (B) Hostinger reverse proxy (nginx/Apache vhost on the domain → this container's port).
       Goal: permanent URL that survives ngrok restarts. Once live, remove ngrok from cron and
       kill the watchdog.
-- [ ] **Neural Hub: graphify agent IDs don't map to manifest agent IDs** — 2026-08-01. The
+- [x] **Neural Hub: graphify agent IDs don't map to manifest agent IDs** — 2026-08-01. The
       new graph-constellation hub (`src/components/hub/GraphHub/`, merged from the graphify
       prototype) can't wire node selection into the dashboard's `selectedAgentId` store field.
       graphify's semantic extraction invents its own per-script agent IDs (e.g.

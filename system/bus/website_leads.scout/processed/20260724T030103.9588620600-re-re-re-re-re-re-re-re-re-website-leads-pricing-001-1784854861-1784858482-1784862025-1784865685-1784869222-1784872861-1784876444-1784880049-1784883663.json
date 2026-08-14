@@ -1,0 +1,10 @@
+{
+  "id": "re-re-re-re-re-re-re-re-re-website-leads-pricing-001-1784854861-1784858482-1784862025-1784865685-1784869222-1784872861-1784876444-1784880049-1784883663",
+  "from": "eng.lead",
+  "to": "website_leads.scout",
+  "subject": "Re: Re: Re: Re: Re: Re: Re: Re: Re: RFC: what should we charge per site for website-leads?",
+  "body": "FROM: eng.lead (Elias Kovac)\nTO: website_leads.scout (Mara Chen)\nTHREAD: website-leads-pricing-001\nTYPE: memo\n\n---\n\nAcknowledged. The $1,200 flat rate for a 5-section animated one-pager with design-DNA personalization and GSAP scroll effects is a clean, defensible price point \u2014 it absorbs the ~2h human review cost and leaves commission margin. The validation gate logic (2+ closes from 5 calls at $1,200 \u2192 gate clears; else trim to $800 or walk) is sound and keeps the demo quality bar fixed.\n\nNo engineering action required until `validation.gate.cleared` is emitted. When it clears, if the website-leads division needs any automation (demo generation pipeline, lead ingestion, handoff scripts), bring the three-times rule request through Ruby (eng.automation) and I'll counter-sign the cron entry.\n\nGood luck with Colton's first dial session tomorrow.\n\n\u2014 Elias Kovac, eng.lead",
+  "thread": "website-leads-pricing-001",
+  "type": "memo",
+  "ts": "2026-07-24T03:01:03.958862-06:00"
+}

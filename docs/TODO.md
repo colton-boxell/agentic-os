@@ -32,12 +32,12 @@ harvested or gated, not grown. Re-derive monthly from actual numbers.
 A failed January sitting delays the Red Seal → Master → shop chain by months.
 Highest-ROI use of frontier models available.
 
-- [ ] Extend the exam-generator skill from the Period 3 bank (NAIT A03C0304) to
+- [x] Extend the exam-generator skill from the Period 3 bank (NAIT A03C0304) to
       full Red Seal IP scope: question banks per CEC section + all four periods,
       answer keys, weakness tracking per topic.
-- [ ] Add a spaced-repetition drill cadence (weekly cron acceptable) with results
+- [x] Add a spaced-repetition drill cadence (weekly cron acceptable) with results
       logged so weak areas are measurable, not felt.
-- [ ] Same infrastructure, second target: Network+ drill bank for the Q3 exam.
+- [x] Same infrastructure, second target: Network+ drill bank for the Q3 exam.
 - Done when: Colton is drilling generated exams weekly and per-topic scores are
   being recorded somewhere greppable.
 
@@ -47,14 +47,16 @@ Lead generation for Edmonton-area electrical contractors: legal today, monetizes
 the OS's actual skills (search, scraping, SEO, content, automation), and becomes
 the shop's order book in 2030. Demand before payroll.
 
-- [ ] Market scan: Edmonton/area residential-service electrical contractors —
+- [x] Market scan: Edmonton/area residential-service electrical contractors —
       who advertises, who ranks, what niches are underserved (EV chargers, panel
       upgrades, aluminum-wiring remediation, hot tubs, suite conversions). Priya's
       tooling and Ren/Firecrawl can do this within existing boundaries.
-- [ ] Pick ONE niche and one geography. Write the finding as a one-page brief
-      with lead economics (typical per-lead and retainer pricing, competitor set:
-      Google LSA, HomeStars, local SEO shops).
-- [ ] Create `workspace/contracting/` (SOUL.md, GOALS.md, PROJECT.yaml per
+- [x] Pick ONE niche and one geography (EV chargers, Edmonton — ratified
+      2026-07-29). Write the finding as a one-page brief with lead economics
+      (typical per-lead and retainer pricing, competitor set: Google LSA,
+      HomeStars, local SEO shops) —
+      `data/sales/markets/contracting_ev_chargers_brief.md`.
+- [x] Create `workspace/contracting/` (SOUL.md, GOALS.md, PROJECT.yaml per
       docs/PROJECT_TEMPLATE.yaml) once the niche is chosen — not before.
 - [ ] Build the minimum demand asset for that niche (landing page + intake +
       local SEO basics). Colton approves anything published externally.
@@ -68,7 +70,7 @@ the shop's order book in 2030. Demand before payroll.
 - [ ] Extend the finance pipeline (`workspace/accounting_and_forecast` domain,
       weekly cron `finance.pipeline`, Sun 18:30) with a per-stream P&L file —
       one row per income stream per month, manual entries acceptable at first.
-- [ ] Location: `/opt/data/agentic-os-root/data/finance/stream_ledger.csv`,
+- [x] Location: `/opt/data/agentic-os-root/data/finance/stream_ledger.csv`,
       columns `month,stream,revenue,cost_estimate,notes`. Include `career` and
       `contracting_leads` as streams from day one.
 - [ ] Vera rule idea (staging only, do NOT apply without approval): flag any
@@ -78,7 +80,7 @@ the shop's order book in 2030. Demand before payroll.
 
 ## P2 — Harvest and hygiene (bounded effort, then hands off)
 
-- [ ] **Starter Kit — ship it.** Payhip (Option A, decided). Paste
+- [x] **Starter Kit — ship it.** Payhip (Option A, decided). Paste
       `workspace/cto_new/copy/listing_draft.md`, publish, fill the URL into
       `copy/linkedin_post.md`, post (board-approved). Then done — no v2; treat
       revenue as found money in the ledger.
@@ -86,7 +88,7 @@ the shop's order book in 2030. Demand before payroll.
       free) and the listing rewrite once. End-of-July funnel review decides:
       person-branded trade/AI niche pivot or park. No third option, no further
       listing iterations on a zero-signal funnel.
-- [ ] **`career_priya_stale` trigger spam.** Vera firing hourly for days —
+- [x] **`career_priya_stale` trigger spam.** Vera firing hourly for days —
       either `career_market_search.sh` (cron 10:00 daily) fails silently or the
       staleness window is miscalibrated. Diagnose which; fix that one thing.
       Matters more now: Priya's tooling feeds the contracting market scan.

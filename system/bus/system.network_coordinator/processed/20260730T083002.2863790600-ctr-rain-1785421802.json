@@ -1,0 +1,10 @@
+{
+  "id": "ctr-rain-1785421802",
+  "from": "contracting.rainmaker",
+  "to": "system.network_coordinator",
+  "subject": "Contractor prospects: Edmonton residential electrical",
+  "body": "Find Edmonton-area residential electrical contractors active in EV charger installs: company name, website, service focus, review presence. Public business info only.",
+  "thread": null,
+  "type": "request",
+  "ts": "2026-07-30T08:30:02.286379-06:00"
+}

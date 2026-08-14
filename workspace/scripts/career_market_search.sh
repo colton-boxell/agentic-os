@@ -125,7 +125,7 @@ while [[ $ATTEMPT -lt $MAX_ATTEMPTS ]]; do
   ATTEMPT=$(( ATTEMPT + 1 ))
   echo "$LOG_TAG Calling hermes (attempt $ATTEMPT/$MAX_ATTEMPTS)..."
   INFER_START=$(date +%s)
-  if OUTPUT=$(timeout 600 "$HERMES_BIN" chat -Q -q "$PROMPT" -t web -m openrouter/google/gemini-2.5-flash \
+  if OUTPUT=$(timeout 600 "$HERMES_BIN" chat -Q -q "$PROMPT" -t web -m os-standard \
     2>/tmp/career_search_hermes_err.log); then
     emit_event infer ok "attempt=$ATTEMPT duration_s=$(( $(date +%s) - INFER_START )) chars=${#OUTPUT}"
     break

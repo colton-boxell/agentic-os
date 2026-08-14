@@ -1,0 +1,11 @@
+{
+  "id": "propose-contracting-1784949228",
+  "from": "system.vera",
+  "to": "board",
+  "subject": "E2E verify: full pipeline round trip",
+  "body": "final plan verification, will be rejected below",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "contracting",
+  "ts": "2026-07-24T21:13:48.341595-06:00"
+}

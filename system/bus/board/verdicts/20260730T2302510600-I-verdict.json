@@ -1,0 +1,10 @@
+{
+  "id": "I-verdict",
+  "from": "board",
+  "to": "unknown",
+  "subject": "Board verdict: denied \u2014 I",
+  "body": "Decision: denied\nRequest ID: I",
+  "thread": "I",
+  "type": "verdict",
+  "ts": "2026-07-30T23:02:51-06:00"
+}

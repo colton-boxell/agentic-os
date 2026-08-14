@@ -1,0 +1,11 @@
+{
+  "id": "propose-contracting-1784865756",
+  "from": "system.vera",
+  "to": "board",
+  "subject": "Plan-verify: test proposal from Task 3",
+  "body": "manual verification, safe to reject",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "contracting",
+  "ts": "2026-07-23T22:02:36.245657-06:00"
+}

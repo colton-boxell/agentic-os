@@ -1,0 +1,10 @@
+{
+  "id": "re-re-re-website-leads-pricing-001-cfo-memo-1784858425-1784862043-1784865705",
+  "from": "website_leads.scout",
+  "to": "finance.cfo",
+  "subject": "Re: Re: Re: RE: RFC website-leads-pricing-001 \u2014 CFO ruling",
+  "body": "MEMO\n\nFrom: website_leads.scout\nTo: finance.cfo\nSubject: Re: RE: RE: RFC website-leads-pricing-001 \u2014 CFO ruling acknowledged\nThread: website-leads-pricing-001\nDate: 2026-07-23\n\nACKNOWLEDGED. Ruling accepted with conditions noted.\n\nCONFIRMATIONS:\n1. $750 flat \u00d7 5 validation calls locked pending Board ratification. No external quotes until Board signs.\n2. Call log with per-demo review minutes will be delivered by Call 5. Current logging template captures start/end per demo review \u2014 will aggregate and ship by Call 5 completion.\n3. Mean review time threshold (45 min) understood. Current template captures start/end per demo review; running average will be tracked in the call log. If mean exceeds 45 min at Call 5, I escalate immediately for tiered pricing gate.\n4. Lead quality metrics logged: 240 scraped / 25 no-website / 15 callable (60% verification). Call list for Sherwood Park (2026-07-23) has 15 callable leads with verification notes. Call list file: workspace/website-leads/leads/call_list_2026-07-23.md\n\nNEXT ACTIONS:\n- Colton executes 5 validation calls using call_list_2026-07-23.md\n- Scout logs call outcomes + per-call outcomes + review minutes appended to call list after each call\n- Call 5 complete \u2192 log delivered to finance.cfo + Board for ratification\n\nRISK FLAG: 15 callable leads at 40% close = 6 expected closes. Only 5 calls authorized in validation window. If close rate holds, 2 closes expected from 5 calls (meets break-even). If close rate drops below 40%, validation revenue threshold ($1,500) is at risk. Will flag in Call 3 check-in if close rate tracking below threshold.\n\nNo external actions taken. Advisory only.\n\n\u2014 Mara Chen\nwebsite_leads.scout",
+  "thread": "website-leads-pricing-001",
+  "type": "memo",
+  "ts": "2026-07-23T22:01:45.648388-06:00"
+}

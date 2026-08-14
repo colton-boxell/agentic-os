@@ -44,10 +44,10 @@ Operate as a precision career-targeting system (a sniper rifle, not a shotgun): 
 
 ## Immediate (This Week — Post-NAIT)
 
-- [ ] Confirm remaining 4th-year hours required with Alberta AIT
-- [ ] Inquire about electrical-to-instrumentation hour transfer at AIT
+- [x] Confirm remaining 4th-year hours required with Alberta AIT
+- [x] Inquire about electrical-to-instrumentation hour transfer at AIT
 - [ ] Download CompTIA Network+ objectives and begin Domain 1.0
-- [ ] Update LinkedIn headline: *"3rd Period Electrician Apprentice | Red Seal Jan 2027 | Solar PV + 23 kV | Studying Network+"*
+- [x] Update LinkedIn headline: *"3rd Period Electrician Apprentice | Red Seal Jan 2027 | Solar PV + 23 kV | Studying Network+"*
 - [ ] Confirm contact info and substitute placeholder in all resume files before submission
 
 ---

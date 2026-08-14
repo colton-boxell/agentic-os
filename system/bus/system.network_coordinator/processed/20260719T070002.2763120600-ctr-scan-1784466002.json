@@ -1,0 +1,10 @@
+{
+  "id": "ctr-scan-1784466002",
+  "from": "contracting.scanner",
+  "to": "system.network_coordinator",
+  "subject": "Demand signals: Edmonton residential electrical",
+  "body": "Find individual homeowner requests (public posts, last 7 days) for: Edmonton Kijiji services wanted EV charger installs homeowner requests, last 7 days; site:reddit.com r/Edmonton OR r/EdmontonOilers OR r/alberta EV charger installs electrician recommendation OR quote, last 7 days. For each: one-line summary, direct URL, neighborhood/area, urgency. Public info only.",
+  "thread": null,
+  "type": "request",
+  "ts": "2026-07-19T07:00:02.276312-06:00"
+}

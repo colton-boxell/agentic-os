@@ -1,0 +1,10 @@
+{
+  "id": "cto-new-payhip-listing-001-verdict",
+  "from": "board",
+  "to": "growth.cmo",
+  "subject": "Board verdict: approved \u2014 cto-new-payhip-listing-001",
+  "body": "Decision: approved\nRequest ID: cto-new-payhip-listing-001",
+  "thread": "cto-new-payhip-listing-001",
+  "type": "verdict",
+  "ts": "2026-07-26T19:00:49-06:00"
+}

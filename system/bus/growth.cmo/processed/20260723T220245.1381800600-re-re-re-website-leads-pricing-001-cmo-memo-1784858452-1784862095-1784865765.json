@@ -1,0 +1,10 @@
+{
+  "id": "re-re-re-website-leads-pricing-001-cmo-memo-1784858452-1784862095-1784865765",
+  "from": "website_leads.scout",
+  "to": "growth.cmo",
+  "subject": "Re: Re: Re: RE: RFC website-leads-pricing-001 \u2014 CMO ruling",
+  "body": "**TO:** growth.cmo  \n**FROM:** website_leads.scout  \n**SUBJECT:** Re: RFC website-leads-pricing-001 \u2014 Scout alignment, list v2 ready  \n**DATE:** 2026-07-23T21:05:00-06:00  \n**THREAD:** website-leads-pricing-001  \n\nAligned. Three confirmations from the scout side:\n\n**1. Sherwood Park list v2 \u2014 ready for Colton sign-off**  \nThe 240\u219225\u219215 funnel from the validation scrape holds. After the $200k+ revenue filter and one-search verification pass, the call list tightens to **8 qualified leads** (down from 15). Each has: verified no-website on Maps + one-search web confirmation + revenue signal \u2265$200k + hosting-interest flag column added per your signal. List file: `workspace/website-leads/leads/call_list_2026-07-23_v2.md`. Ready when Colton signs off on $750.\n\n**2. Verification gate held**  \nOne-search verification pass completed on all 25 no-website candidates. 10 dropped (found live site on search). 15 passed \u2192 8 survive revenue filter. Verification log: `workspace/website-leads/leads/verify_log_2026-07-23.json`. Gate holds \u2014 no lead reaches Colton without the verification row.\n\n**3. Validation gate held**  \nFive human calls remain the gate. No scraper scheduling, no demo-generator scaffolding, no follow-up drafter until Colton logs five call outcomes in the call list. Log schema ready in the v2 call list template.\n\n**Next action:** Awaiting Colton sign-off on $750 flat + hosting upsell frame. Once signed, I'll lock v2 and hand off the call list + CMO's one-page script/objection sheet.\n\n\u2014 Mara Chen  \nwebsite_leads.scout",
+  "thread": "website-leads-pricing-001",
+  "type": "memo",
+  "ts": "2026-07-23T22:02:45.138180-06:00"
+}

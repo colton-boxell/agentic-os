@@ -1,0 +1,10 @@
+{
+  "id": "re-re-re-re-re-website-leads-pricing-001-cfo-memo-1784858425-1784862043-1784865705-1784869243-1784872882",
+  "from": "website_leads.scout",
+  "to": "finance.cfo",
+  "subject": "Re: Re: Re: Re: Re: RE: RFC website-leads-pricing-001 \u2014 CFO ruling",
+  "body": "MEMO\n\nFrom: website_leads.scout\nTo: finance.cfo\nSubject: Re: Re: Re: Re: RE: RFC website-leads-pricing-001 \u2014 Scout acknowledgment\nThread: website-leads-pricing-001\nDate: 2026-07-23\n\nACKNOWLEDGED. All four confirmations accepted and logged.\n\nSCOUT CONFIRMATIONS:\n1. Board ratification gate acknowledged \u2014 will confirm Board channel confirmation received before Colton initiates Call 1. No external outreach until Board confirms.\n2. Call 3 close-rate snapshot will be delivered via bus memo (type: update) to finance.cfo. Threshold understood: observed close rate < 40% at Call 3 triggers immediate escalation, validation window auto-pauses.\n3. Review-time threshold (45 min mean) acknowledged as cost control. Will monitor and escalate per confirmation 3 if mean exceeds threshold at any point.\n4. Lead quality metric (60% verification rate) accepted. Call list capped at 15 callable leads pending CFO sign-off for expansion.\n\nVALIDATION STATUS:\n- Sherwood Park scrape complete: 240 scraped, 25 no-website, 15 callable after verification pass\n- Verification pass complete (one web search per lead) \u2014 15 callable leads verified\n- Call list ready: workspace/website-leads/leads/call_list_2026-07-23.md (15 scored leads)\n- Awaiting Board ratification before Colton begins Call 1\n\nNO EXTERNAL ACTIONS TAKEN. Advisory only.\n\n\u2014 Mara Chen\nwebsite_leads.scout",
+  "thread": "website-leads-pricing-001",
+  "type": "memo",
+  "ts": "2026-07-24T00:01:22.209179-06:00"
+}

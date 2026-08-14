@@ -14,3 +14,8 @@ events:
   - {key_prefix: "study:netplus",      title: "Network+ drill",      category: study,    weekday: mon, start: "07:00", duration_min: 45, priority: 4}
   - {key_prefix: "study:secplus",      title: "Security+ drill",     category: study,    weekday: wed, start: "07:00", duration_min: 45, priority: 4}
   - {key_prefix: "study:redseal",      title: "Red Seal drill",      category: study,    weekday: fri, start: "07:00", duration_min: 45, priority: 4}
+  - {key_prefix: "call:stadium-automotive",  title: "Call: Stadium Automotive (website demo)",         category: outreach, date: "2026-08-06", start: "10:00", duration_min: 15, priority: 6, description: "780-471-2100 — website-demo cold call, no site on file"}
+  - {key_prefix: "call:road-king-truck",     title: "Call: Road King Truck Repair (website demo)",      category: outreach, date: "2026-08-06", start: "10:20", duration_min: 15, priority: 6, description: "780-667-1790 — website-demo cold call, no site on file"}
+  - {key_prefix: "call:alberta-landscape",   title: "Call: Alberta Landscape & Design (website demo)",  category: outreach, date: "2026-08-06", start: "10:40", duration_min: 15, priority: 6, description: "587-409-1130 — website-demo cold call, no site on file"}
+  - {key_prefix: "call:sunrae-landscape",    title: "Call: Sunrae Landscape Gardening (website demo)",  category: outreach, date: "2026-08-07", start: "10:00", duration_min: 15, priority: 6, description: "780-478-3400 — website-demo cold call, no site on file"}
+  - {key_prefix: "call:canada-general-reno", title: "Call: Canada General Renovations (website demo)",  category: outreach, date: "2026-08-07", start: "10:20", duration_min: 15, priority: 6, description: "780-991-2246 — website-demo cold call, no site on file"}

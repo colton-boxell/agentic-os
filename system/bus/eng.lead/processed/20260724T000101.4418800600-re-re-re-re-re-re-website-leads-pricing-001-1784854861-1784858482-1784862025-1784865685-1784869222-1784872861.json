@@ -1,0 +1,10 @@
+{
+  "id": "re-re-re-re-re-re-website-leads-pricing-001-1784854861-1784858482-1784862025-1784865685-1784869222-1784872861",
+  "from": "website_leads.scout",
+  "to": "eng.lead",
+  "subject": "Re: Re: Re: Re: Re: Re: RFC: what should we charge per site for website-leads?",
+  "body": "FROM: website_leads.scout (Mara Chen)\nTO: eng.lead (Elias Kovac)\nTHREAD: website-leads-pricing-001\nTYPE: memo\n\n---\n\nScout confirms alignment on all three points.\n\n**Validation gate:** Understood \u2014 5 logged call outcomes with confirmed conversion before any automation proposal. Colton has the Sherwood Park call list (15 leads). I'll track outcomes in the call list table and ping the bus the moment we hit the threshold.\n\n**Platform guardrails:** The `review_required=true` marker at `workspace/website-leads/demos/<lead_id>/` is the correct integration point. Scout will ensure every demo directory carries that marker before any `demo.ready` event is published.\n\n**File bus routing:** `demo.ready` \u2192 `system/bus/` on Colton approval is the contract. No direct script coupling.\n\n**Next scout actions:**\n1. Colton begins calls this week. I'll monitor the call list for outcome logging.\n2. When threshold reached, I'll emit a `validation.gate.cleared` event to `system/bus/` with the outcome summary for the three-times rule assessment.\n3. Until then, scout remains advisory \u2014 no scheduled runs, no pipeline code.\n\n\u2014 Mara Chen, website_leads.scout",
+  "thread": "website-leads-pricing-001",
+  "type": "memo",
+  "ts": "2026-07-24T00:01:01.441880-06:00"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "propose-contracting-1784852283",
+  "from": "system.vera",
+  "to": "board",
+  "subject": "Test task proposal",
+  "body": "",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "contracting",
+  "ts": "2026-07-23T18:18:03.184206-06:00"
+}

@@ -62,6 +62,14 @@ bone-in lamb shoulder or leg:
   price: 14.99
   product_name: Smooth Peanut Butter
   unit: each
+bottle  burgundy or côtes du rhône:
+  available: true
+  fetched_at: '2026-07-25T09:02:01.551671'
+  name: bottle  burgundy or côtes du rhône
+  price: 5.29
+  product_name: Cerebelly Organic Carrot Beef Broth With Rosemary Baby Puree (128
+    ml)
+  unit: 128 ml
 bottle  burgundy or pinot noir:
   available: true
   fetched_at: '2026-06-14T04:33:06.844667'
@@ -125,6 +133,14 @@ celery:
   price: 4.99
   product_name: Celery Stalks
   unit: per bunch
+chicken breasts:
+  available: true
+  fetched_at: '2026-07-25T09:02:01.551674'
+  name: chicken breasts
+  price: 5.29
+  product_name: Cerebelly Organic Carrot Beef Broth With Rosemary Baby Puree (128
+    ml)
+  unit: 128 ml
 chicken breasts boneless skinless:
   available: true
   fetched_at: '2026-06-07T00:48:00'
@@ -151,6 +167,13 @@ chicken or vegetable stock:
   price: 1.89
   product_name: PC Chicken Broth 900mL
   unit: per 900mL Tetra Pak
+chicken pieces:
+  available: true
+  fetched_at: '2026-07-25T09:02:01.551663'
+  name: chicken pieces
+  price: 14.99
+  product_name: Smooth Peanut Butter
+  unit: each
 chicken thighs bone-in:
   available: true
   fetched_at: '2026-06-07T00:48:00'
@@ -272,6 +295,21 @@ feta cheese:
   price: 14.99
   product_name: Smooth Peanut Butter
   unit: each
+firm white fish:
+  available: true
+  fetched_at: '2026-07-25T09:02:01.551634'
+  name: firm white fish
+  price: 4.89
+  product_name: Cavendish Farms Classic Straight Cut Fries (800 g)
+  unit: 800 g
+fish bones or 1 l fish stock:
+  available: true
+  fetched_at: '2026-07-25T09:02:01.551661'
+  name: fish bones or 1 l fish stock
+  price: 5.29
+  product_name: Cerebelly Organic Carrot Beef Broth With Rosemary Baby Puree (128
+    ml)
+  unit: 128 ml
 fresh basil:
   available: true
   fetched_at: '2026-06-14T04:29:29.676575'
@@ -284,6 +322,13 @@ fresh dill:
   available: true
   fetched_at: '2026-07-04T09:01:59.310189'
   name: fresh dill
+  price: 14.99
+  product_name: Smooth Peanut Butter
+  unit: each
+fresh dill or parsley to serve:
+  available: true
+  fetched_at: '2026-07-25T09:02:01.551675'
+  name: fresh dill or parsley to serve
   price: 14.99
   product_name: Smooth Peanut Butter
   unit: each
@@ -431,6 +476,13 @@ lamb shanks:
   price_per_kg: 22.02
   product_name: New Zealand Lamb Shanks
   unit: per pack (~1 kg, $22.02/kg) — buy 2 packs for Kleftiko + Osso Buco
+lardons or bacon:
+  available: true
+  fetched_at: '2026-07-25T09:02:01.551665'
+  name: lardons or bacon
+  price: 14.99
+  product_name: Smooth Peanut Butter
+  unit: each
 lardons or pancetta:
   available: true
   fetched_at: '2026-07-11T09:02:21.960491'
@@ -470,6 +522,13 @@ milk:
   price: 1.89
   product_name: No Name 2% Partly Skimmed Milk
   unit: per 1 L carton
+mushrooms:
+  available: true
+  fetched_at: '2026-07-25T09:02:01.551673'
+  name: mushrooms
+  price: 14.99
+  product_name: Smooth Peanut Butter
+  unit: each
 mussels:
   available: true
   fetched_at: '2026-06-07T01:21:00'

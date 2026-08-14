@@ -1,0 +1,11 @@
+{
+  "id": "propose-contracting-1785003330",
+  "from": "system.vera",
+  "to": "board",
+  "subject": "Live-deploy smoke test",
+  "body": "confirm feature works post-restart, will reject",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "contracting",
+  "ts": "2026-07-25T12:15:30.682884-06:00"
+}

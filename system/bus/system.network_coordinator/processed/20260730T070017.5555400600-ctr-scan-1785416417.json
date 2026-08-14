@@ -1,0 +1,10 @@
+{
+  "id": "ctr-scan-1785416417",
+  "from": "contracting.scanner",
+  "to": "system.network_coordinator",
+  "subject": "Demand signals: Edmonton residential electrical",
+  "body": "SEARCH_QUERIES:\nsite:reddit.com/r/Edmonton \"EV charger\" OR \"electrician recommendation\"\nsite:reddit.com/r/alberta \"EV charger\" install OR electrician Edmonton\n\nSCRAPE_URLS:\nhttps://www.kijiji.ca/b-edmonton/ev-charger/k0l1700203",
+  "thread": null,
+  "type": "request",
+  "ts": "2026-07-30T07:00:17.555540-06:00"
+}

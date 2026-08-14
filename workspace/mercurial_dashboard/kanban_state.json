@@ -8,18 +8,122 @@
       "column": "in_progress",
       "movedAt": "2026-07-18T02:32:33.571Z"
     },
-    "b574c0a765a6860bc362998933422ddcd64668cd": {
-      "column": "in_progress",
-      "movedAt": "2026-07-18T02:32:46.071Z"
-    },
     "3fd53d4dbe01e58bd9bcbea86888f521b64ff2af": {
       "column": "in_progress",
       "movedAt": "2026-07-18T02:32:48.287Z"
     },
-    "8dab84ba0ce077d54edfcde99808b1a39cc1bc3d": {
+    "7aae87dd0d6e3ff64afe42672f95edbf4a2f02f5": {
       "column": "in_progress",
-      "movedAt": "2026-07-18T02:32:52.509Z"
+      "movedAt": "2026-07-23T06:04:59.454Z"
+    },
+    "6a89005f69145db3b45f277091bf05e74aa2d1a5": {
+      "column": "in_progress",
+      "movedAt": "2026-07-23T06:05:05.563Z"
+    },
+    "e30c8a4db6c120b6b04486f3624bce5a74a68cdb": {
+      "column": "in_progress",
+      "movedAt": "2026-07-24T09:38:13.930Z"
+    },
+    "409be5b9b8b01573ca0df091c1ea428940bfb4a2": {
+      "column": "in_progress",
+      "movedAt": "2026-07-24T09:38:15.990Z"
+    },
+    "f951a9e7e51bcd66549c6404f6f23b2e6243ebc4": {
+      "column": "in_progress",
+      "movedAt": "2026-07-24T09:38:34.336Z"
+    },
+    "aa8ce8a9f567e03c37b6dec24f14f8c4626d92f5": {
+      "column": "in_progress",
+      "movedAt": "2026-07-24T09:38:45.755Z"
+    },
+    "c30b90df2cb6c271c8618bc38109bfab51f15dc5": {
+      "column": "in_progress",
+      "movedAt": "2026-07-24T09:38:51.609Z"
+    },
+    "6aa978f0e954e501c8e2360a90577c897fde5f27": {
+      "column": "in_progress",
+      "movedAt": "2026-07-24T09:40:27.221Z"
+    },
+    "b7b34a04ca953897bc462ec5a3dc3fcdb1c9141a": {
+      "column": "in_progress",
+      "movedAt": "2026-07-24T09:40:39.833Z"
+    },
+    "70a2337ed60d51b2d9c9155eddca33ad10ba6c38": {
+      "column": "in_progress",
+      "movedAt": "2026-07-24T09:40:41.929Z"
+    },
+    "ad8044ac9a92e99736ad607b3ae2026d8adbf6c9": {
+      "column": "in_progress",
+      "movedAt": "2026-07-24T09:42:40.070Z"
+    },
+    "1df6877312ae13a11ca12e66f09d23c37c0e8ca3": {
+      "column": "in_progress",
+      "movedAt": "2026-07-24T09:42:46.255Z"
+    },
+    "60a11b7a9607588c1710eb7d764b21583ffcd007": {
+      "column": "backlog",
+      "movedAt": "2026-07-24T09:43:10.450Z"
+    },
+    "f5f15c582e00d267b8b3745dab84d76cdfd17a38": {
+      "column": "backlog",
+      "movedAt": "2026-07-24T09:43:12.440Z"
+    },
+    "0000000000000000000000000000000000000000": {
+      "column": "backlog",
+      "movedAt": "2026-07-25T03:04:25.715Z"
+    },
+    "80dce605d059a33aeb67543b253b7108c5bdce23": {
+      "column": "backlog",
+      "movedAt": "2026-08-08T04:14:23.802Z"
+    },
+    "347d836971b485de0787652dce93b9b3b6316f9a": {
+      "column": "backlog",
+      "movedAt": "2026-08-08T04:14:25.549Z"
+    },
+    "1c44533ffb285190fc4a77833a1245d2cff15503": {
+      "column": "backlog",
+      "movedAt": "2026-08-08T04:14:27.015Z"
+    },
+    "0a26d83a7fad188ca384e35193f403a60d0f0a79": {
+      "column": "in_progress",
+      "movedAt": "2026-08-03T16:39:11.088Z"
+    },
+    "c5b9aa81398cb9853345d385fc824c150d23a1ff": {
+      "column": "in_progress",
+      "movedAt": "2026-08-03T16:39:14.031Z"
+    },
+    "9bf73cdb146d4f86c960fedefaa321c9a396e76d": {
+      "column": "in_progress",
+      "movedAt": "2026-08-03T16:39:15.835Z"
+    },
+    "1a5d78d60dc410d0cdb5dd1e29b192603e687342": {
+      "column": "in_progress",
+      "movedAt": "2026-08-03T16:41:58.816Z"
+    },
+    "c4fdd91734145c6aa5c3418c617047846eebd6a7": {
+      "column": "in_progress",
+      "movedAt": "2026-08-03T16:42:02.623Z"
+    },
+    "17afb289f6968c772346a418580ba40872e7261c": {
+      "column": "in_progress",
+      "movedAt": "2026-08-03T16:42:13.319Z"
+    },
+    "f73fbdc67f29e81970fc0a39d06660d5cf05e33d": {
+      "column": "in_progress",
+      "movedAt": "2026-08-03T16:42:18.949Z"
+    },
+    "b1c159f7b31b8618c381480ea04f39ee91928a72": {
+      "column": "in_progress",
+      "movedAt": "2026-08-08T04:15:04.046Z"
+    },
+    "7453a2eccdcacee7234e2185c4b5108c517f51cf": {
+      "column": "in_progress",
+      "movedAt": "2026-08-10T11:10:56.099Z"
+    },
+    "cc7704937dcc3b6e4e02bea3cb2681d99ffdcbd7": {
+      "column": "in_progress",
+      "movedAt": "2026-08-10T11:11:05.767Z"
     }
   },
-  "lastPruned": "2026-07-18T21:44:46.818Z"
+  "lastPruned": "2026-08-13T03:44:53.238Z"
 }

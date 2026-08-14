@@ -1,0 +1,11 @@
+{
+  "id": "propose-contracting-1784948940",
+  "from": "system.vera",
+  "to": "board",
+  "subject": "Plan-verify: UI check for Task 4",
+  "body": "manual verification",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "contracting",
+  "ts": "2026-07-24T21:09:00.471488-06:00"
+}

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dan's Automotive Repair | Trusted Auto Service in [City]</title>
+  <meta name="description" content="Honest, reliable auto repair since [year]. Certified technicians, transparent pricing, warranty on all work. Book online today.">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1a1a2e; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header { background: #0f172a; color: white; padding: 1rem 0; position: sticky; top: 0; z-index: 100; }
+    .header-inner { display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 1.5rem; font-weight: 700; color: #22d3ee; text-decoration: none; }
+    nav a { color: #cbd5e1; margin-left: 1.5rem; text-decoration: none; font-weight: 500; transition: color .2s; }
+    nav a:hover { color: #22d3ee; }
+    .hero { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; padding: 4rem 0; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; margin-bottom: 1rem; line-height: 1.1; }
+    .hero p { font-size: 1.25rem; color: #94a3b8; max-width: 600px; margin-bottom: 2rem; }
+    .btn { display: inline-block; padding: 1rem 2rem; background: #22d3ee; color: #0f172a; font-weight: 700; border-radius: 8px; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(34, 211, 238, .3); }
+    .btn-secondary { background: transparent; border: 2px solid #22d3ee; color: #22d3ee; }
+    .btn-secondary:hover { background: #22d3ee; color: #0f172a; }
+    .trust-bar { background: #f8fafc; padding: 2rem 0; border-bottom: 1px solid #e2e8f0; }
+    .trust-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; text-align: center; }
+    .trust-item .icon { font-size: 2rem; margin-bottom: .5rem; }
+    .trust-item h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: .25rem; }
+    .trust-item p { font-size: .9rem; color: #64748b; }
+    .services { padding: 4rem 0; }
+    .section-header { text-align: center; margin-bottom: 3rem; }
+    .section-header h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 700; margin-bottom: .5rem; }
+    .section-header p { color: #64748b; font-size: 1.1rem; }
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .service-card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 2rem; transition: box-shadow .3s, transform .3s; }
+    .service-card:hover { box-shadow: 0 20px 40px rgba(0,0,0,.08); transform: translateY(-4px); }
+    .service-icon { width: 60px; height: 60px; background: #f0f9ff; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1rem; }
+    .service-card h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: .5rem; }
+    .service-card p { color: #64748b; }
+    .about { background: #f8fafc; padding: 4rem 0; }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+    .about-image { background: #e2e8f0; border-radius: 12px; aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center; color: #94a3b8; }
+    .testimonials { padding: 4rem 0; }
+    .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+    .testimonial { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 2rem; }
+    .stars { color: #fbbf24; margin-bottom: 1rem; }
+    .testimonial p { font-style: italic; margin-bottom: 1rem; }
+    .testimonial-footer { display: flex; align-items: center; gap: 1rem; }
+    .testimonial-avatar { width: 48px; height: 48px; border-radius: 50%; background: #22d3ee; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #0f172a; }
+    .cta { background: #0f172a; color: white; padding: 4rem 0; text-align: center; }
+    .cta h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); margin-bottom: 1rem; }
+    .cta p { color: #94a3b8; margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto; }
+    footer { background: #020617; color: #64748b; padding: 3rem 0 1.5rem; }
+    .footer-grid { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 2rem; margin-bottom: 2rem; }
+    .footer-col h4 { color: white; font-size: 1rem; margin-bottom: 1rem; }
+    .footer-col a { display: block; color: #94a3b8; text-decoration: none; margin-bottom: .5rem; transition: color .2s; }
+    .footer-col a:hover { color: #22d3ee; }
+    .footer-bottom { border-top: 1px solid #1e293b; padding-top: 1.5rem; text-align: center; font-size: .9rem; }
+    @media (max-width: 768px) {
+      .about-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="#" class="logo">Dan's Automotive</a>
+      <nav>
+        <a href="#services">Services</a>
+        <a href="#about">About</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>Honest Auto Repair You Can Trust</h1>
+      <p>Certified technicians. Transparent pricing. Warranty on every repair. Serving [City] since [Year].</p>
+      <a href="#contact" class="btn">Book Appointment</a>
+      <a href="tel:+15551234567" class="btn btn-secondary" style="margin-left: 1rem;">Call Now: (555) 123-4567</a>
+    </div>
+  </section>
+
+  <section class="trust-bar">
+    <div class="container">
+      <div class="trust-items">
+        <div class="trust-item">
+          <div class="icon">🛡️</div>
+          <h3>12-Month / 12k Mile Warranty</h3>
+          <p>On all parts & labor</p>
+        </div>
+        <div class="trust-item">
+          <div class="icon">📋</div>
+          <h3>Digital Vehicle Inspections</h3>
+          <p>Photos & video sent to your phone</p>
+        </div>
+        <div class="trust-item">
+          <div class="icon">🏆</div>
+          <h3>ASE Certified Technicians</h3>
+          <p>Dealership-level expertise</p>
+        </div>
+        <div class="trust-item">
+          <div class="icon">💰</div>
+          <h3>Transparent Pricing</h3>
+          <p>No surprises, ever</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="services">
+    <div class="container">
+      <div class="section-header">
+        <h2>Our Services</h2>
+        <p>Complete automotive care under one roof</p>
+      </div>
+      <div class="services-grid">
+        <article class="service-card">
+          <div class="service-icon">🛢️</div>
+          <h3>Oil Changes & Maintenance</h3>
+          <p>Full synthetic, conventional, high-mileage. Includes free multi-point inspection.</p>
+        </article>
+        <article class="service-card">
+          <div class="service-icon">🛑</div>
+          <h3>Brake Service & Repair</h3>
+          <p>Pads, rotors, calipers, fluid flush. Lifetime warranty on brake pads.</p>
+        </article>
+        <article class="service-card">
+          <div class="service-icon">🔧</div>
+          <h3>Engine Diagnostics</h3>
+          <p>Check engine light, performance issues, emissions testing. State-of-the-art scan tools.</p>
+        </article>
+        <article class="service-card">
+          <div class="service-icon">⚡</div>
+          <h3>Electrical & Battery</h3>
+          <p>Battery testing/replacement, alternators, starters, wiring repair.</p>
+        </article>
+        <article class="service-card">
+          <div class="service-icon">❄️</div>
+          <h3>A/C & Heating Repair</h3>
+          <p>Recharge, leak detection, compressor replacement, climate control diagnostics.</p>
+        </article>
+        <article class="service-card">
+          <div class="service-icon">🔄</div>
+          <h3>Transmission Service</h3>
+          <p>Fluid exchange, filter replacement, rebuild & replacement. All makes/models.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="container">
+      <div class="about-grid">
+        <div>
+          <div class="section-header" style="text-align: left;">
+            <h2>Family-Owned Since [Year]</h2>
+            <p>Dan started with one bay and a commitment: treat every car like it's his own. Three decades later, that promise still drives everything we do.</p>
+          </div>
+          <p style="margin-bottom: 1rem;">No upsells. No jargon. Just honest assessments and fair prices. We'll show you exactly what's wrong, explain your options, and never push work you don't need.</p>
+          <p>Our technicians are ASE-certified and train continuously on the latest vehicle technology — from hybrids to advanced driver-assist systems.</p>
+        </div>
+        <div class="about-image">[Shop Photo / Team Photo]</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews" class="testimonials">
+    <div class="container">
+      <div class="section-header">
+        <h2>What Our Customers Say</h2>
+        <p>4.9★ Google · 4.8★ Yelp · 200+ Reviews</p>
+      </div>
+      <div class="testimonials-grid">
+        <article class="testimonial">
+          <div class="stars">★★★★★</div>
+          <p>"Finally found a shop I trust. They showed me the worn brake pads on my phone, explained the options, and had me back on the road same day. Fair price, no pressure."</p>
+          <div class="testimonial-footer">
+            <div class="testimonial-avatar">SM</div>
+            <div>
+              <strong>Sarah M.</strong><br>
+              <small>Honda CR-V • 2 weeks ago</small>
+            </div>
+          </div>
+        </article>
+        <article class="testimonial">
+          <div class="stars">★★★★★</div>
+          <p>"Dealership quoted $2,400 for a repair Dan's did for $800. Same parts, better warranty. They even gave me a ride to work. This is my shop for life."</p>
+          <div class="testimonial-footer">
+            <div class="testimonial-avatar">JT</div>
+            <div>
+              <strong>James T.</strong><br>
+              <small>Ford F-150 • 1 month ago</small>
+            </div>
+          </div>
+        </article>
+        <article class="testimonial">
+          <div class="stars">★★★★★</div>
+          <p>"The digital inspection is a game changer. Got a video of my tire tread and suspension wear while at my desk. Approved the repair with one click. So convenient."</p>
+          <div class="testimonial-footer">
+            <div class="testimonial-avatar">LK</div>
+            <div>
+              <strong>Lisa K.</strong><br>
+              <small>Toyota Camry • 3 weeks ago</small>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="cta">
+    <div class="container">
+      <h2>Ready for Honest Auto Repair?</h2>
+      <p>Book online in 30 seconds or call us directly. Same-day appointments often available.</p>
+      <a href="#book" class="btn">Schedule Appointment</a>
+      <a href="tel:+15551234567" class="btn btn-secondary" style="margin-left: 1rem;">Call (555) 123-4567</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Dan's Automotive Repair</h4>
+          <p style="color: #94a3b8; margin-bottom: 1rem;">Honest, reliable auto service since [Year]. Certified techs, transparent pricing, warranty on all work.</p>
+          <p>📍 [Address], [City], [State] [ZIP]</p>
+          <p>📞 (555) 123-4567</p>
+          <p>✉️ service@dansautomotive.com</p>
+        </div>
+        <div class="footer-col">
+          <h4>Hours</h4>
+          <a href="#">Mon–Fri: 7:30am – 6:00pm</a>
+          <a href="#">Saturday: 8:00am – 4:00pm</a>
+          <a href="#">Sunday: Closed</a>
+          <a href="#">Emergency: Call for after-hours</a>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <a href="#services">Services</a>
+          <a href="#about">About Us</a>
+          <a href="#reviews">Reviews</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <div class="footer-col">
+          <h4>Connect</h4>
+          <a href="#">Google Reviews</a>
+          <a href="#">Facebook</a>
+          <a href="#">Yelp</a>
+          <a href="#">Email Updates</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        © 2025 Dan's Automotive Repair. All rights reserved. | <a href="#" style="color: #64748b;">Privacy Policy</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

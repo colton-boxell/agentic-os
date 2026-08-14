@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spark Automotive | Performance & Precision Auto Repair</title>
+  <meta name="description" content="Specialized auto repair for European, Asian & domestic vehicles. Certified technicians, dealer-level diagnostics, performance tuning. Book online.">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1a1a2e; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header { background: #0c0c0c; color: white; padding: 1rem 0; position: sticky; top: 0; z-index: 100; border-bottom: 2px solid #ef4444; }
+    .header-inner { display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 1.5rem; font-weight: 800; color: #ef4444; text-decoration: none; letter-spacing: 1px; }
+    nav a { color: #d4d4d4; margin-left: 1.5rem; text-decoration: none; font-weight: 500; transition: color .2s; text-transform: uppercase; font-size: .85rem; letter-spacing: .5px; }
+    nav a:hover { color: #ef4444; }
+    .hero { background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #7f1d1d 100%); color: white; padding: 5rem 0; position: relative; overflow: hidden; }
+    .hero::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(ellipse at 30% 50%, rgba(239, 68, 68, .15) 0%, transparent 50%); }
+    .hero-content { position: relative; z-index: 1; }
+    .hero h1 { font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 900; margin-bottom: 1rem; line-height: 1.05; letter-spacing: -1px; }
+    .hero .accent { color: #ef4444; }
+    .hero p { font-size: 1.25rem; color: #a1a1aa; max-width: 600px; margin-bottom: 2.5rem; }
+    .btn { display: inline-block; padding: 1rem 2.5rem; background: #ef4444; color: white; font-weight: 700; border-radius: 6px; text-decoration: none; transition: transform .2s, box-shadow .2s, background .2s; text-transform: uppercase; letter-spacing: .5px; }
+    .btn:hover { background: #dc2626; transform: translateY(-2px); box-shadow: 0 15px 35px rgba(239, 68, 68, .4); }
+    .btn-secondary { background: transparent; border: 2px solid #ef4444; }
+    .btn-secondary:hover { background: #ef4444; }
+    .trust-bar { background: #0c0c0c; padding: 2rem 0; border-bottom: 1px solid #27272a; }
+    .trust-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; text-align: center; }
+    .trust-item .icon { font-size: 2rem; margin-bottom: .5rem; }
+    .trust-item h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: .25rem; color: white; }
+    .trust-item p { font-size: .9rem; color: #71717a; }
+    .services { padding: 5rem 0; background: #fafafa; }
+    .section-header { text-align: center; margin-bottom: 3rem; }
+    .section-header h2 { font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 800; margin-bottom: .5rem; color: #0c0c0c; }
+    .section-header p { color: #71717a; font-size: 1.1rem; }
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+    .service-card { background: white; border: 1px solid #e4e4e7; border-radius: 10px; padding: 2rem; transition: box-shadow .3s, transform .3s, border-color .3s; position: relative; }
+    .service-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #ef4444; transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+    .service-card:hover { box-shadow: 0 25px 50px rgba(0,0,0,.1); transform: translateY(-6px); border-color: #ef4444; }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-icon { width: 64px; height: 64px; background: #fef2f2; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; margin-bottom: 1rem; }
+    .service-card h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: .5rem; color: #0c0c0c; }
+    .service-card p { color: #71717a; }
+    .specialties { padding: 5rem 0; background: #0c0c0c; color: white; }
+    .specialties-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .specialty-card { background: #18181b; border: 1px solid #27272a; border-radius: 12px; padding: 2rem; transition: border-color .3s, transform .3s; }
+    .specialty-card:hover { border-color: #ef4444; transform: translateY(-4px); }
+    .specialty-card h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: .75rem; color: #ef4444; }
+    .specialty-card p { color: #a1a1aa; margin-bottom: 1rem; }
+    .specialty-tags { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .tag { background: #27272a; color: #d4d4d4; padding: .35rem .75rem; border-radius: 20px; font-size: .8rem; font-weight: 500; }
+    .about { padding: 5rem 0; }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+    .about-image { background: #e4e4e7; border-radius: 12px; aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center; color: #71717a; position: relative; }
+    .about-image::after { content: 'SPARK'; position: absolute; font-size: 4rem; font-weight: 900; color: #ef4444; opacity: .1; }
+    .testimonials { padding: 5rem 0; background: #fafafa; }
+    .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+    .testimonial { background: white; border: 1px solid #e4e4e7; border-radius: 12px; padding: 2rem; }
+    .stars { color: #fbbf24; margin-bottom: 1rem; }
+    .testimonial p { font-style: italic; margin-bottom: 1.5rem; color: #3f3f46; }
+    .testimonial-footer { display: flex; align-items: center; gap: 1rem; }
+    .testimonial-avatar { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #ef4444, #dc2626); display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; }
+    .cta { background: #0c0c0c; color: white; padding: 5rem 0; text-align: center; position: relative; }
+    .cta::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 60%; height: 100%; background: radial-gradient(ellipse at center, rgba(239, 68, 68, .1) 0%, transparent 70%); }
+    .cta-content { position: relative; z-index: 1; }
+    .cta h2 { font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 800; margin-bottom: 1rem; }
+    .cta p { color: #a1a1aa; margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto; }
+    footer { background: #000; color: #71717a; padding: 3rem 0 1.5rem; border-top: 1px solid #18181b; }
+    .footer-grid { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 2rem; margin-bottom: 2rem; }
+    .footer-col h4 { color: white; font-size: 1rem; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: .5px; }
+    .footer-col a { display: block; color: #a1a1aa; text-decoration: none; margin-bottom: .5rem; transition: color .2s; }
+    .footer-col a:hover { color: #ef4444; }
+    .footer-bottom { border-top: 1px solid #18181b; padding-top: 1.5rem; text-align: center; font-size: .85rem; }
+    @media (max-width: 768px) {
+      .about-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="#" class="logo">SPARK AUTOMOTIVE</a>
+      <nav>
+        <a href="#services">Services</a>
+        <a href="#specialties">Specialties</a>
+        <a href="#about">About</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-content">
+      <h1>Precision Auto Repair <span class="accent">Reimagined</span></h1>
+      <p>Dealer-level diagnostics. Specialist technicians. Performance expertise. For drivers who demand more from their shop.</p>
+      <a href="#contact" class="btn">Book Appointment</a>
+      <a href="tel:+15551234567" class="btn btn-secondary" style="margin-left: 1rem;">Call: (555) 123-4567</a>
+    </div>
+  </section>
+
+  <section class="trust-bar">
+    <div class="container">
+      <div class="trust-items">
+        <div class="trust-item">
+          <div class="icon">🎯</div>
+          <h3>Dealer-Level Diagnostics</h3>
+          <p>Factory scan tools for all brands</p>
+        </div>
+        <div class="trust-item">
+          <div class="icon">🏁</div>
+          <h3>Performance Specialists</h3>
+          <p>Tuning, suspension, forced induction</p>
+        </div>
+        <div class="trust-item">
+          <div class="icon">🛡️</div>
+          <h3>3-Year / 36k Mile Warranty</h3>
+          <p>On all repairs & performance work</p>
+        </div>
+        <div class="trust-item">
+          <div class="icon">📊</div>
+          <h3>Digital Inspection Reports</h3>
+          <p>Photos, video, data — sent to you</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="services">
+    <div class="container">
+      <div class="section-header">
+        <h2>Core Services</h2>
+        <p>Expert maintenance & repair for every system</p>
+      </div>
+      <div class="services-grid">
+        <article class="service-card">
+          <div class="service-icon">🛢️</div>
+          <h3>Synthetic Oil & Maintenance</h3>
+          <p>OEM-spec fluids, filter upgrades, service interval tracking. Free 30-point inspection.</p>
+        </article>
+        <article class="service-card">
+          <div class="service-icon">🛑</div>
+          <h3>Performance Brake Systems</h3>
+          <p>Big brake kits, track pads, stainless lines, fluid upgrades. Street & track specs.</p>
+        </article>
+        <article class="service-card">
+          <div class="service-icon">🔧</div>
+          <h3>Advanced Diagnostics</h3>
+          <p>Factory scan tools, oscilloscope testing, CAN bus analysis. We find what others miss.</p>
+        </article>
+        <article class="service-card">
+          <div class="service-icon">⚡</div>
+          <h3>Electrical & ECU Tuning</h3>
+          <p>Custom dyno tuning, ECU flashing, standby tuning, data logging. Gas & diesel.</p>
+        </article>
+        <article class="service-card">
+          <div class="service-icon">🔄</div>
+          <h3>Transmission & Driveline</h3>
+          <p>DCT/DSG service, clutch upgrades, diff rebuilds, driveshaft balancing. All platforms.</p>
+        </article>
+        <article class="service-card">
+          <div class="service-icon">🛞</div>
+          <h3>Wheel & Tire Packages</h3>
+          <p>Forged wheels, track tires, alignment specs, corner balancing. Race-ready setups.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="specialties" class="specialties">
+    <div class="container">
+      <div class="section-header">
+        <h2 style="color: white;">Brand Specialties</h2>
+        <p style="color: #a1a1aa;">Factory-trained. Platform-obsessed. We know your car better than the dealer.</p>
+      </div>
+      <div class="specialties-grid">
+        <article class="specialty-card">
+          <h3>European Performance</h3>
+          <p>BMW M, Mercedes-AMG, Audi RS, Porsche, VW Golf R/GTI. Carbon cleaning, walnut blasting, rod bearing service, DSG/PDK maintenance.</p>
+          <div class="specialty-tags">
+            <span class="tag">BMW/M</span><span class="tag">Mercedes/AMG</span><span class="tag">Audi/RS</span><span class="tag">Porsche</span><span class="tag">VW</span>
+          </div>
+        </article>
+        <article class="specialty-card">
+          <h3>Japanese Performance</h3>
+          <p>Subaru STI/WRX, Mitsubishi Evo, Nissan GT-R/Z, Toyota GR, Honda Type R. EJ/FA builds, turbo upgrades, flex fuel, pro tuning.</p>
+          <div class="specialty-tags">
+            <span class="tag">Subaru</span><span class="tag">Mitsubishi</span><span class="tag">Nissan</span><span class="tag">Toyota GR</span><span class="tag">Honda</span>
+          </div>
+        </article>
+        <article class="specialty-card">
+          <h3>American Muscle & Truck</h3>
+          <p>Ford Mustang/GT500, Chevy Camaro/Corvette, Dodge Challenger/Hellcat, Raptor/TRX. Supercharger installs, transmission builds, differential work.</p>
+          <div class="specialty-tags">
+            <span class="tag">Ford</span><span class="tag">Chevy</span><span class="tag">Dodge</span><span class="tag">RAM</span><span class="tag">Jeep</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="container">
+      <div class="about-grid">
+        <div>
+          <div class="section-header" style="text-align: left;">
+            <h2>Built by Enthusiasts, For Enthusiasts</h2>
+            <p>Spark started because we couldn't find a shop that treated our cars the way we do.</p>
+          </div>
+          <p style="margin-bottom: 1rem;">Every technician here owns a modified car. We track, we autocross, we wrench on weekends. That means we understand the difference between a daily driver tune and a track setup. Between a street alignment and a race spec.</p>
+          <p>We invest in factory scan tools, not generic code readers. We stock OEM and performance parts, not whatever's cheapest. And we warranty our work for 3 years — because we stand behind every bolt we turn.</p>
+        </div>
+        <div class="about-image">[Shop Bay / Lift Photo]</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews" class="testimonials">
+    <div class="container">
+      <div class="section-header">
+        <h2>Trusted by the Community</h2>
+        <p>4.9★ Google · 180+ Reviews · Track-Proven Results</p>
+      </div>
+      <div class="testimonials-grid">
+        <article class="testimonial">
+          <div class="stars">★★★★★</div>
+          <p>"Took my F80 M3 for rod bearings and VANOS. They used OE parts, ARP studs, documented everything with photos. Car runs stronger than new. These guys know BMWs inside out."</p>
+          <div class="testimonial-footer">
+            <div class="testimonial-avatar">MK</div>
+            <div>
+              <strong>Marcus K.</strong><br>
+              <small>BMW M3 (F80) • Track Build</small>
+            </div>
+          </div>
+        </article>
+        <article class="testimonial">
+          <div class="stars">★★★★★</div>
+          <p>"Built my GR Corolla motor — forged internals, big turbo, flex fuel, 600whp on the dyno. Daily drivable, zero issues 8k miles later. The tuning knowledge here is next level."</p>
+          <div class="testimonial-footer">
+            <div class="testimonial-avatar">AT</div>
+            <div>
+              <strong>Alex T.</strong><br>
+              <small>Toyota GR Corolla • 600whp Build</small>
+            </div>
+          </div>
+        </article>
+        <article class="testimonial">
+          <div class="stars">★★★★★</div>
+          <p>"Dealership wanted $4k for carbon cleaning on my RS3. Spark did it for $1,800 with walnut media, checked all intake valves, sent me the bore scope video. Saved me $2k+."</p>
+          <div class="testimonial-footer">
+            <div class="testimonial-avatar">JL</div>
+            <div>
+              <strong>Jordan L.</strong><br>
+              <small>Audi RS3 • Carbon Cleaning</small>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="cta">
+    <div class="container cta-content">
+      <h2>Ready to Work with Specialists?</h2>
+      <p>Book a diagnostic, request a build consultation, or stop by the shop. We speak your language.</p>
+      <a href="#book" class="btn">Schedule Appointment</a>
+      <a href="tel:+15551234567" class="btn btn-secondary" style="margin-left: 1rem;">Call (555) 123-4567</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Spark Automotive</h4>
+          <p style="color: #a1a1aa; margin-bottom: 1rem;">Performance & precision auto repair. Dealer-level diagnostics. Specialist technicians. 3-year warranty.</p>
+          <p>📍 [Address], [City], [State] [ZIP]</p>
+          <p>📞 (555) 123-4567</p>
+          <p>✉️ service@sparkauto.com</p>
+        </div>
+        <div class="footer-col">
+          <h4>Hours</h4>
+          <a href="#">Mon–Fri: 8:00am – 6:00pm</a>
+          <a href="#">Saturday: 9:00am – 4:00pm</a>
+          <a href="#">Sunday: Closed (Track Days)</a>
+          <a href="#">After-hours: Text for emergency</a>
+        </div>
+        <div class="footer-col">
+          <h4>Specialties</h4>
+          <a href="#specialties">European (BMW, Audi, Porsche, VW)</a>
+          <a href="#specialties">Japanese (Subaru, Nissan, Toyota, Honda)</a>
+          <a href="#specialties">American (Ford, Chevy, Dodge, Jeep)</a>
+          <a href="#specialties">Performance Builds & Tuning</a>
+        </div>
+        <div class="footer-col">
+          <h4>Connect</h4>
+          <a href="#">Google Reviews</a>
+          <a href="#">Instagram @sparkauto</a>
+          <a href="#">YouTube Builds</a>
+          <a href="#">Email List</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        © 2025 Spark Automotive. All rights reserved. | <a href="#" style="color: #71717a;">Privacy Policy</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

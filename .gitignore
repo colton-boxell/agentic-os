@@ -19,3 +19,4 @@ system/locks/telegram_daemon.lock
 # symlink to real secrets) — only the trimmed config.yaml is intentional.
 system/hermes_lite_home/*
 !system/hermes_lite_home/config.yaml
+exports/

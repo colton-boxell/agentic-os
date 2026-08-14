@@ -1,0 +1,10 @@
+{
+  "id": "ctr-permits-1784887243",
+  "from": "contracting.scanner",
+  "to": "system.network_coordinator",
+  "subject": "Edmonton open-data building permits",
+  "body": "SCRAPE_URLS:\nhttps://data.edmonton.ca/resource/24uj-dj8v.json?%24select=issue_date%2Cjob_category%2Cjob_description%2Caddress%2Cneighbourhood&%24where=issue_date+%3E+%272026-06-09%27+AND+%28upper%28job_description%29+like+%27%25EV+CHARG%25%27+OR+upper%28job_description%29+like+%27%25ELECTRIC+VEHICLE%25%27+OR+upper%28job_description%29+like+%27%25RENEWABLE+ENERGY%25%27+OR+upper%28job_description%29+like+%27%25SOLAR%25%27+OR+upper%28job_description%29+like+%27%25PANEL+UPGRADE%25%27+OR+upper%28job_description%29+like+%27%25HOT+TUB%25%27%29&%24order=issue_date+DESC&%24limit=12",
+  "thread": null,
+  "type": "request",
+  "ts": "2026-07-24T04:00:43.454369-06:00"
+}

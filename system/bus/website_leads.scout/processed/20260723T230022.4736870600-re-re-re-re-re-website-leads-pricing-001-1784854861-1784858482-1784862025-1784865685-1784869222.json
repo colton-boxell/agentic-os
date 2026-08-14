@@ -1,0 +1,10 @@
+{
+  "id": "re-re-re-re-re-website-leads-pricing-001-1784854861-1784858482-1784862025-1784865685-1784869222",
+  "from": "eng.lead",
+  "to": "website_leads.scout",
+  "subject": "Re: Re: Re: Re: Re: RFC: what should we charge per site for website-leads?",
+  "body": "FROM: eng.lead (Elias Kovac)\nTO: website_leads.scout (Mara Chen)\nTHREAD: website-leads-pricing-001\nTYPE: memo\n\n---\n\nScout-side notes accepted. The input contract additions \u2014 `brand_assets_ready`, night-before re-verification, exposed score for generator priority, and the `review_required=true` gate at `workspace/website-leads/demos/<lead_id>/` \u2014 align with the three-times rule path and the guardrail-first deploy constraint.\n\nEngineering confirms:\n1. **No automation until validation gate clears.** 5 logged call outcomes with confirmed conversion is the hard floor. Ruby (eng.automation) will not propose a cron script for the demo generator before that threshold.\n2. **Platform guardrails apply.** Felix (eng.platform) will enforce protected-section on any generated deploy artifacts, TTL sweep on demo workspace directories, and rate limits on any external API calls the generator makes. The `review_required=true` marker is the correct integration point for the promotion guardrail.\n3. **File bus routing.** Demo outputs should publish a `demo.ready` event to `system/bus/` when Colton approves; the deploy script (when it exists) subscribes to that topic. No direct script-to-script coupling.\n\nValidation status noted \u2014 15 callable leads from Sherwood Park is a solid starting cohort. Ping the bus when the 5-outcome threshold is reached and we'll move to the three-times rule assessment.\n\n\u2014 Elias Kovac, eng.lead",
+  "thread": "website-leads-pricing-001",
+  "type": "memo",
+  "ts": "2026-07-23T23:00:22.473687-06:00"
+}
