@@ -1,34 +1,126 @@
 # Global Policies — Agentic OS
 
-**Version:** 0.2.1  
-**Owner:** Colton Boxell  
-**Last updated:** 2026-07-22
+**Version:** 0.3.0  
+**Owner:** Colton Boxell (coltonboxell@gmail.com, github.com/colton-boxell) — name and
+email are explicitly authorized to be associated with the business; not scrubbed,
+not genericized.  
+**Last updated:** 2026-08-14
 
 ---
 
-## 1. Human Authority
+## 1. Human Authority — Tiered External Action Scheme (v0.3.0)
 
-- No agent may autonomously publish, post, send, or submit anything to an external platform or person on Colton's behalf.
-- All outputs reaching external systems (job applications, social posts, emails, live capital trades) require explicit human review and approval.
-- Two exceptions are pre-approved for autonomous delivery, both to Colton's personal Telegram channel only: `system.daily_brief`, and `board_gateway` (delivers approval requests *to* the Board — never content to anyone else). No other autonomous external delivery exists.
-- Exception (approved 2026-07-16, spec 2026-07-16-contracting-lead-engine-design.md):
-  `contracting.dispatcher` may send approval digests via Telegram to Colton only.
-  Digests request approval; they never constitute it.
-- Exception (approved 2026-07-22): `calendar_sync` (workspace/calendar_sync/, daily 05:00 cron)
-  may write OS-derived events to Colton's personal primary Google Calendar autonomously.
-  Scope: Colton's own calendar only — it integrates OS schedules with his personal life/goals;
-  it reaches no other person or platform. Writes beyond his own calendar remain gated.
-- Exception (approved 2026-08-07): `code_audit.cass` (workspace/scripts/code_audit.sh, biweekly
-  Friday cron) may send its audit summary PDF via Telegram to Colton only. The PDF is a report,
-  not an action — any `[Task]` findings it lists are filed as kanban proposals via `bus.py propose`
-  and still require human approval on the board before anything changes.
-- Exception (approved 2026-08-07): `telegram_daemon.py`'s `BuildManager` may merge a `tg-build/*`
-  branch into `master` (local repo only — no push) when Colton replies "merge `<branch>`", or
-  delete it on "discard `<branch>`". Both ends of this loop are Colton-initiated: `build: <req>`
-  starts the work, `merge`/`discard` decides its fate — no proposal is ever merged without that
-  second, explicit reply. Branch names are validated against the daemon's own
-  `tg-build/<timestamp>` format, so a chat message can never target `main`/`master` or an
-  unrelated ref.
+The business runs on governed autonomy: agents act externally in pursuit of the
+goal without per-action human approval, gated by an automated review layer, not
+by Colton's personal sign-off on every action. This section replaces v0.2.1 §1
+in full and activates the design previously staged at
+`system/policies/drafts/global-v0.3.0-external-actions.md` (now merged in and
+deleted), extended to cover outreach.
+
+### Tier A — SecOps verdict sufficient (auto-executable after gate passes)
+
+An action executes autonomously when:
+1. It passes all deterministic checks in `secops_review.py` (§1.3), AND
+2. All four LLM reviewers return `approve` (no `deny`, no `escalate`), AND
+3. The action class, platform, and account appear on the Board-maintained
+   allowlist (`system/policies/action_allowlist.yaml`).
+
+**Tier A action classes:**
+- Read-only research fetches (already Ren-gated; grandfathered — no verdict required)
+- Bid or proposal submission on a Board-approved platform account, value ≤ the allowlist `max_value_usd`
+- Posting a work deliverable to an already-accepted contract on an approved platform
+- Contract lifecycle events on approved platforms (START_WORK, delivery submission, review)
+- `content_publish` — a social post via an allowlisted, connected channel (e.g. Postiz)
+- `email_send` — an email to a person, **requires `consent_basis`** (see below)
+- `outreach_contact` — a DM or cold contact to a person, **requires `consent_basis`**
+
+**Consent-basis gate (new in v0.3.0), for `email_send` and `outreach_contact` only:**
+Every such action must declare `consent_basis` as one of:
+- `opt_in_confirmed` — the recipient has a timestamped opt-in event on file (the
+  primary, preferred lane: landing pages, lead magnets, double opt-in email)
+- `casl_business_context` — a B2B message to a publicly-published business
+  contact, about a matter directly relevant to that recipient's business role
+  (CASL's implied-consent carve-out; a narrower, parallel lane, not the default)
+
+A missing or unrecognized `consent_basis` is a **hard deny** in `secops_review.py`
+4a — same severity as a secret-scan hit, checked before the LLM panel runs. No
+agent may reach a person by omitting this field; there is no silent default.
+
+**Allowlist:** `system/policies/action_allowlist.yaml` is Board-owned, human-edited
+only. Adding an entry to the allowlist is itself a Tier B event.
+
+### Tier B — Board approval required (unchanged path)
+
+All of the following require a Board verdict via `system/bus/board/inbox` →
+`board_gateway` → Telegram reply before execution:
+
+- Any money movement out of the OS (payments, withdrawals, funding)
+- Account creation, platform registration, credential issuance, or new paid
+  vendor signup on any platform (ESP, ad platforms, marketplace seller accounts)
+- Migration of any trading capital from paper to live (§2, unchanged)
+- First action of a new action class or on a new platform domain not in the allowlist
+- Anything touching wallets, cryptographic keys, or on-chain rails
+- Any action a reviewer flags `escalate`, or any deterministic check failure
+  (including a missing/invalid `consent_basis`)
+- Adding an entry to `action_allowlist.yaml`
+- Establishing an actual estate/trust legal vehicle — a professional/legal
+  matter for Colton, not an agent action; the OS only tracks ledger
+  allocations earmarked for it
+
+### §1.2 Pre-approved autonomous delivery (unchanged from v0.2.0)
+
+Two channels remain pre-approved for autonomous external delivery without a
+per-action verdict, both to Colton's personal Telegram only:
+1. `system.daily_brief` — daily digest
+2. `board_gateway` — delivers Board approval requests *to* Colton — never
+   content to anyone else
+
+Plus the four narrow, previously-approved exceptions (unchanged):
+`contracting.dispatcher` approval digests (2026-07-16), `calendar_sync` writing
+to Colton's own calendar only (2026-07-22), `code_audit.cass`'s audit PDF
+(2026-08-07), and `telegram_daemon.py`'s `BuildManager` local-merge-only flow
+(2026-08-07, requires Colton's second explicit reply).
+
+### §1.3 SecOps Gate
+
+`system/scripts/secops_gateway.sh` is the routing layer between agent intent
+and platform execution.
+
+**Deterministic checks (4a) — run first, can hard-deny or force-escalate:**
+- Action class + platform + account must appear on `action_allowlist.yaml`; no match → escalate
+- `value_usd` must not exceed allowlist `max_value_usd`; over-limit → escalate
+- **`consent_basis` must be `opt_in_confirmed` or `casl_business_context` for
+  `email_send`/`outreach_contact`; missing or unrecognized → deny**
+- Secret scan on payload: API keys, HMAC secrets, private keys, `.env` content → hit → deny
+- Payload digest must match the `payload_digest` SHA-256 in the bus message → mismatch → deny
+- Requester must be a registered manifest agent with `external_action` capability declared → else deny
+
+**LLM panel (4b) — runs only if 4a passes:**
+- Four reviewers (`secops.injection`, `secops.exfil`, `secops.blast`, `secops.anomaly`) each
+  receive a lens-specific prompt via `hermes_lite.py` on a `:free` model
+- Each returns `{verdict: approve|deny|escalate, reason}` — malformed output counts as `escalate`
+- Fold: any `deny` → denied; any `escalate` → escalate to Board; four `approve` → approved
+- Inference failure (including Hermes 429) → `escalate`; never `approve`
+
+**Verdict tokens:**
+- Approved actions receive a single-use verdict token at
+  `system/bus/secops/verdicts/<req-id>.token.json`; tokens expire 24 hours after issue
+- Ren verifies the token before execution: `decision == approved`, `consumed == false`,
+  not expired, payload digest recomputed and matched
+- Token marked `consumed: true` atomically on execution — no double-spend
+
+**Safe default:** timeout, parse failure, missing reviewer verdict, inference
+failure, or missing consent-basis → DENY. **Timeout:** requests older than 6
+hours without a decision → deny.
+
+**Audit trail:** every decision logged to `system/logs/secops.log`; reviewer
+memos persisted individually in `system/bus/secops/verdicts/`; Telegram
+notify-only digest (no reply needed) for auto-approved Tier A actions.
+
+### §1.4 Shadow mode retired
+
+`SECOPS_SHADOW` is unset as of this version's activation — the gate now
+executes real Tier A actions, not just logs them.
 
 ## 2. Capital Protection
 
@@ -73,6 +165,11 @@
 - A paper position requires unanimous yes from all five stakeholders; any missing verdict (including inference failure) means no trade.
 - Promotion to a live-capital *discussion* requires all of: ≥25 resolved paper trades, positive ROI after simulated slippage, a Legal (Alberta) compliance note, and explicit written Board approval. Nothing in this charter itself authorizes live capital.
 
-## 9. Unchanged in v0.2.0
+## 9. Unchanged in v0.3.0
 
-Section 1's publishing gate (beyond the two named Telegram exceptions), Section 2's paper-only trading rule, Section 3 data integrity, Section 6 observability, and Hermes/Ren routing are unchanged from v0.1.0.
+Section 2's paper-only trading rule, Section 3 data integrity, Section 6
+observability, and Hermes/Ren routing are unchanged. Section 1 is fully
+replaced (see above) — this is the substantive change in this version. The
+$25 CAD/month paid-inference cap in §5 is also unchanged for now; it exists
+for cost reasons and should be revisited via the same CFO/Board process once
+business income exists to justify raising it, not silently.

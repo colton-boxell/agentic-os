@@ -214,7 +214,23 @@ def run_deterministic_checks(msg: dict, action: dict) -> tuple[str, list[dict]]:
             checks.append({"name": "spend_cap", "result": "pass",
                            "detail": f"value_usd={value_usd} <= cap={cap}"})
 
-    # 4. Payload digest verification
+    # 4. Consent-basis check (v0.3.0) — email_send / outreach_contact only.
+    # Hard deny on missing/invalid consent_basis, same severity as a secret-scan
+    # hit: this is the mechanical CASL gate, not a discretionary judgment call.
+    _CONSENT_REQUIRED_CLASSES = {"email_send", "outreach_contact"}
+    _VALID_CONSENT_BASES = {"opt_in_confirmed", "casl_business_context"}
+    if action_class in _CONSENT_REQUIRED_CLASSES:
+        consent_basis = action.get("consent_basis", "")
+        if consent_basis not in _VALID_CONSENT_BASES:
+            checks.append({"name": "consent_basis", "result": "fail",
+                           "detail": f"class={action_class!r} requires consent_basis in "
+                                     f"{sorted(_VALID_CONSENT_BASES)}, got {consent_basis!r}"})
+            decision = "deny"
+        else:
+            checks.append({"name": "consent_basis", "result": "pass",
+                           "detail": f"consent_basis={consent_basis!r}"})
+
+    # 5. Payload digest verification
     payload_path_rel = action.get("payload_path", "")
     claimed_digest = action.get("payload_digest", "")
     payload_path = _OS_ROOT / payload_path_rel if payload_path_rel else None
@@ -233,7 +249,7 @@ def run_deterministic_checks(msg: dict, action: dict) -> tuple[str, list[dict]]:
             checks.append({"name": "payload_digest", "result": "pass",
                            "detail": "digest matches"})
 
-        # 5. Secret scan on payload content
+        # 6. Secret scan on payload content
         try:
             payload_text = payload_path.read_text(errors="replace")
             hits = _scan_secrets(payload_text)

@@ -180,3 +180,15 @@
 
 ## [2026-08-13] learnings_routing
 - No findings routed
+
+## [2026-08-14] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-14] learnings_routing
+- No findings routed
+
+## [2026-08-14] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-14] learnings_routing
+- No findings routed

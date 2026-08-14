@@ -12,36 +12,47 @@ The OS exists to build the financial foundation that makes all of this possible.
 
 ---
 
-## The Strategy (revised 2026-07-11)
+## The Strategy (revised 2026-08-14 — supersedes the 2026-07-11 trade-first plan)
 
-The business is the trade. Everything else serves it.
+The business is the OS itself: an autonomous engine that builds and sells
+automation solutions to businesses and digital products to marketplaces.
+Everything else — the trade, the apprenticeship — continues as Colton's
+personal income and professional life, but it is no longer the plan the
+business is built around.
 
-The 2026-07-10 portfolio review established that the digital streams (research PDFs,
-config kits, retail stat-arb) are commoditizing toward zero while the electrical
-career sits on the receiving end of the AI buildout — data centers, grid work,
-industrial automation. The unfair advantage is the stacked profile: Red Seal +
-Engineering Physics + real OT/SCADA experience + medium voltage. The strategy is
-to convert that advantage into business ownership in three phases, using the OS
-as the demand-generation and automation layer at every step.
+**Why the change:** the OS itself is the unfair advantage now — orchestration,
+agent design, and automation-building are the actual skill being sold, not
+just the tooling behind someone else's trade career. Digital streams that were
+previously "harvested or parked, not grown" (the Starter Kit, Chinook Brief,
+research-production service, exam-generation infrastructure, scraping/lead
+tooling, custom agent builds — see `workspace/sales/capabilities.md`) become
+the primary sellable inventory, distributed to marketplaces at scale by
+autonomous agents rather than one-off manual listings.
 
-**Phase 1 — Ticket (now → Jan 2027).** Pass the Red Seal IP exam on the first
-sitting. Build the contracting lead-generation engine as a business while still
-an apprentice — lead gen requires no license and monetizes immediately by selling
-demand to existing Edmonton-area electrical contractors.
+**The mechanism:** agents operate governed-autonomously (see
+`system/policies/global.md` v0.3.0) — building outreach lists, publishing
+content, and contacting prospects without per-action human sign-off, gated by
+an automated SecOps review (allowlist + secret scan + payload integrity +
+4-reviewer panel) and, for anything reaching a person, a consent-basis check:
+either confirmed opt-in (the primary lane — landing pages, lead magnets,
+double opt-in email) or CASL's B2B implied-consent carve-out (a parallel,
+narrower lane for direct outreach to publicly-published business contacts on
+a directly relevant matter). No agent sends anything to a person without one
+of those two bases on file — this is mechanical, not discretionary.
 
-**Phase 2 — Journeyman years (2027 → 2029).** Accumulate the 3 years of certified
-journeyman experience Alberta requires for Master Electrician eligibility. Earn
-$110k–$140k on the tools (instrumentation ticket 2028). Scale the lead engine:
-recurring contractor retainers, a proprietary Edmonton demand dataset, and working
-relationships with the contractors who become future hires, subs, or clients.
-Bank startup capital.
+**The target:** reach 100,000 people through this engine. At a $750 product
+and even a 1% conversion, that is $750,000 — the funnel math that justifies
+building real distribution infrastructure (consent capture, email sending,
+connected social channels) rather than staying at the scale of a single
+Telegram digest to one person, which is what every previous marketing/lead
+pipeline in this OS has topped out at.
 
-**Phase 3 — Master and shop (2030+).** Sit the Master Electrician exam at
-eligibility (~Jan 2030). Incorporate the contracting company with the lead engine
-as its pre-built order book — demand proven before the first payroll run. Hire
-employees against booked work, not hope. Alternative accelerator, only if Phase 2
-economics scream for it: partner with or employ an existing Master of Record to
-open the shop earlier.
+**What doesn't change:** live capital trading still requires the existing
+track record and written approval (§2 of global.md, untouched). New vendor
+accounts (an ESP, ad platforms, marketplace seller accounts) are one-time
+human-approved steps, not autonomous ones. The trade/apprenticeship path
+continues on its own timeline as Colton's personal income and career, tracked
+separately from business income.
 
 ---
 
@@ -49,21 +60,31 @@ open the shop earlier.
 
 ### Tier 1 — The Unlock *(active target)*
 
-- **Combined income:** $160k–$200k/year (wages + lead-gen revenue)
-- **Career path:** Red Seal Jan 2027 → Instrumentation ticket 2028 → $110k–$140k by 2029
-- **Business path:** Lead-gen engine live 2026–27 → contractor retainers close the $20k–$60k/yr gap → Master Electrician ~Jan 2030
-- **Asset:** Upgrade current $117k single-bedroom condo → $300k–$500k Edmonton penthouse, using existing equity as down payment
+- **Business income target:** 100,000 people reached through the autonomous
+  distribution engine; a $750 product at even 1% conversion clears $750k.
+  Tracked separately from wage income in `data/finance/revenue_ledger.csv`
+  (stream taxonomy + an `allocation` field: `trading_reinvest | lifestyle |
+  estate_trust | retained`), claimed as business income.
+- **Personal income:** the trade/apprenticeship continues on its own
+  timeline (Red Seal Jan 2027, journeyman years after) as Colton's separate
+  personal income — no longer the business plan, still real income.
+- **Asset:** Upgrade current $117k single-bedroom condo → $300k–$500k Edmonton
+  penthouse, funded from either income line as it clears.
 
 ### Tier 2 — The Athletic Investment *(unlocked by Tier 1)*
 
-- The contracting company operating with employees — owner margin replaces wage ceiling
-- Allocate real budget to MMA training, coaching, nutrition, and competition
-- Fund the trust fund for visually impaired athletes — amount defined when Tier 1 is reached
+- Business income (`lifestyle` allocation) funds real budget for MMA training,
+  coaching, nutrition, and competition
+- `estate_trust` allocation seeds the trust fund for visually impaired
+  athletes — amount defined when Tier 1 is reached; the actual trust vehicle
+  is a legal/professional matter, set up by Colton, not automated
 - Open a gym — capital requirement and timeline TBD
 
 ### Tier 3 — The Long Horizon *(aspirational)*
 
-- The shop runs without Colton on the tools; passive income sufficient to retire to Greece on a sailboat
+- The autonomous engine runs without daily hands-on management; `trading_reinvest`
+  allocation compounds capital; passive income sufficient to retire to Greece
+  on a sailboat
 - No fixed number or timeline — the OS compounds toward it without needing a deadline
 
 ---
@@ -82,19 +103,19 @@ open the shop earlier.
 
 ## The OS's Role
 
-The OS is the leverage layer on the trade: it compresses credential timelines,
-generates and qualifies demand, and automates everything a one-person operation
-can't otherwise afford. Digital products are harvested or parked, not grown.
+The OS is the business now, not leverage on top of one. It builds automation
+solutions and digital products, and distributes them autonomously at scale —
+governed by the SecOps gate and consent-basis check (`system/policies/global.md`
+v0.3.0), not by one-off human-approved listings.
 
 | Stream | Agent(s) | Status | Role |
 |---|---|---|---|
-| Career | Jordan, Priya, Marcus, Dana, Sam | Active — Red Seal sprint | Primary income; $110k–$140k by 2029; the wealth engine |
-| Contracting lead engine | TBD — project to be created at `workspace/contracting/` | Phase 1 build | Sell qualified demand to Edmonton electrical contractors now; becomes the shop's order book in 2030 |
-| Exam infrastructure | exam-generator skill | Build 2026 Q3 | Red Seal IP first-sitting pass + Network+ Q3 — highest-ROI use of frontier models |
-| Research synthesis | Victoria, James, Sophia, Alex, Dana | End-of-July funnel gate | Harvest or park; survives only as a person-branded trade/AI niche if at all |
-| Agentic OS Starter Kit | — | Ship on Payhip, then done | Found money, not a business line |
-| Equity stat arb | Quant, Risk, Intel, Scanner | Decision gate 2026-08-01 | Validate an edge in 4 weeks of paper fills or drop to weekly scan |
-| Amazon FBA | Storefront Scout | Gated 2026-07-18 | Backburner unless margin math cleared at the gate |
+| Autonomous distribution engine | sales.scout/prospector/campaigns/seo, research.alex (social) | Reform in progress | Governed-autonomous outreach + content publishing toward the 100k-reach target |
+| Digital products | research_synthesis (Victoria, James, Sophia, Alex, Dana), Starter Kit, exam-generator infra | Primary sellable inventory | Products distributed to marketplaces at scale, not harvested/parked |
+| Automation solutions for businesses | custom agent builds, contracting/leadgen tooling | Primary sellable inventory | Sold as a service, same distribution engine |
+| Career (trade) | Jordan, Priya, Marcus, Dana, Sam | Active — Red Seal sprint | Colton's personal income, separate from business income; no longer the business plan |
+| Equity stat arb | Quant, Risk, Intel, Scanner | Paper only, §2 unchanged | Reinvestment destination once business income exists — live deployment still needs its own approval gate |
+| Amazon FBA | Storefront Scout | Backburner | Unchanged pending margin math |
 
 **Vera's role:** synthesize cross-domain findings weekly, route learnings, diagnose failures, and surface anything that threatens or accelerates the path to Tier 1.
 
@@ -102,19 +123,27 @@ can't otherwise afford. Digital products are harvested or parked, not grown.
 
 ## Current Priorities
 
-*Updated: 2026-07-11. This section changes as milestones are hit.*
+*Updated: 2026-08-14. This section changes as milestones are hit.*
 
-**Career — the critical path**
-- Accumulate 4th-year hours; Red Seal IP exam Jan 2027 — first-sitting pass is non-negotiable
-- Build the Red Seal exam engine (question banks, weakness tracking) while frontier-model access is cheap
+**Policy reform — the critical path**
+- Activate `system/policies/global.md` v0.3.0: governed-autonomous outreach,
+  consent-basis gate, agent boundary updates across the sales/marketing/
+  research agents
+- `action_allowlist.yaml`, bus schema, and manifest authority updates so the
+  SecOps gate actually routes real traffic instead of escalating everything
+
+**Distribution infrastructure — the next build**
+- Consent-capture pipeline (landing page → opt-in list) wired to the existing
+  Payhip/research_synthesis funnel — the primary, compliant lane
+- CASL business-context tagging for the parallel B2B outreach lane
+- ESP account + sending domain (SPF/DKIM/DMARC), Postiz OAuth channel
+  connections — one-time human-approved steps, then agent-operated
+- Revisit Ren's scale constants and the $25/mo inference cap once real
+  revenue justifies raising them (Board decision, not silent)
+
+**Career — continues as personal income, not the business plan**
+- Red Seal IP exam Jan 2027 — first-sitting pass still non-negotiable, still
+  Colton's own priority
 - Network+ exam prep, Q3 2026 target
 
-**Contracting lead engine — Phase 1**
-- Feasibility scan: Edmonton electrical contractor market, niche selection, lead economics
-- Create `workspace/contracting/` project (SOUL.md, GOALS.md, PROJECT.yaml) once niche is chosen
-- Validation bar: one paying contractor (per-lead or retainer) before building anything heavier
-
-**Digital streams — harvest and gate, no new investment**
-- Chinook: lead-magnet play once, then end-of-July funnel review decides
-- Starter Kit: publish on Payhip, post approved LinkedIn copy, move on
-- Trading: 2026-08-01 gate per docs/TODO.md
+**Trading** — paper only; §2 unchanged; live deployment gate per docs/TODO.md

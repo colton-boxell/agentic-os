@@ -241,6 +241,55 @@ class TestDeterministicChecks(unittest.TestCase):
         decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
         self.assertEqual(decision, "deny")
 
+    # --- Consent-basis checks (v0.3.0) ---
+
+    def test_email_send_missing_consent_basis_denies(self):
+        self._add_allowlist_entry(action_class="email_send", platform="email:esp")
+        msg = self._make_msg(action_overrides={"class": "email_send", "platform": "email:esp"})
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "deny")
+        self.assertTrue(any(c["name"] == "consent_basis" and c["result"] == "fail"
+                            for c in checks))
+
+    def test_outreach_contact_invalid_consent_basis_denies(self):
+        self._add_allowlist_entry(action_class="outreach_contact", platform="linkedin.com")
+        msg = self._make_msg(action_overrides={
+            "class": "outreach_contact", "platform": "linkedin.com",
+            "consent_basis": "vibes",
+        })
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "deny")
+        self.assertTrue(any(c["name"] == "consent_basis" and c["result"] == "fail"
+                            for c in checks))
+
+    def test_email_send_opt_in_confirmed_passes_consent_check(self):
+        self._add_allowlist_entry(action_class="email_send", platform="email:esp")
+        msg = self._make_msg(action_overrides={
+            "class": "email_send", "platform": "email:esp",
+            "consent_basis": "opt_in_confirmed",
+        })
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "pass")
+        self.assertTrue(any(c["name"] == "consent_basis" and c["result"] == "pass"
+                            for c in checks))
+
+    def test_outreach_contact_casl_business_context_passes_consent_check(self):
+        self._add_allowlist_entry(action_class="outreach_contact", platform="linkedin.com")
+        msg = self._make_msg(action_overrides={
+            "class": "outreach_contact", "platform": "linkedin.com",
+            "consent_basis": "casl_business_context",
+        })
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "pass")
+
+    def test_bid_submit_does_not_require_consent_basis(self):
+        # Non-outreach classes are unaffected by the new check.
+        self._add_allowlist_entry()
+        msg = self._make_msg()
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "pass")
+        self.assertFalse(any(c["name"] == "consent_basis" for c in checks))
+
 
 class TestPanelFold(unittest.TestCase):
     """Test LLM panel decision folding with mocked reviewer calls."""

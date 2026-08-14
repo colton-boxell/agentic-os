@@ -63,12 +63,12 @@
       "properties": {
         "class": {
           "type": "string",
-          "enum": ["bid_submit", "deliverable_post", "contract_event", "payment", "registration", "other"],
-          "description": "Action class for allowlist matching"
+          "enum": ["bid_submit", "deliverable_post", "contract_event", "payment", "registration", "content_publish", "email_send", "outreach_contact", "other"],
+          "description": "Action class for allowlist matching. content_publish/email_send/outreach_contact require consent_basis (v0.3.0)."
         },
         "platform": {
           "type": "string",
-          "description": "Domain of the target platform (e.g. dealwork.ai)",
+          "description": "Domain of the target platform (e.g. dealwork.ai, or postiz:<channel>, email:<esp>)",
           "minLength": 1
         },
         "target_url": {
@@ -90,7 +90,18 @@
           "type": "string",
           "description": "Path relative to OS_ROOT of the payload file reviewers will read and Ren will send",
           "minLength": 1
+        },
+        "consent_basis": {
+          "type": "string",
+          "enum": ["opt_in_confirmed", "casl_business_context"],
+          "description": "Required for class=email_send or class=outreach_contact (v0.3.0 CASL gate). Missing/invalid on those classes is a hard deny in secops_review.py — see if/then below."
         }
+      },
+      "if": {
+        "properties": { "class": { "enum": ["email_send", "outreach_contact"] } }
+      },
+      "then": {
+        "required": ["class", "platform", "target_url", "value_usd", "payload_digest", "payload_path", "consent_basis"]
       }
     }
   }

@@ -511,9 +511,10 @@
       "capabilities": [
         "social_media_strategy",
         "linkedin_content",
-        "engagement_optimization"
+        "engagement_optimization",
+        "external_action"
       ],
-      "authority": "advisory",
+      "authority": "autonomous_governed",
       "data_reads": [],
       "data_writes": [
         "data/research/alex_*.md"
@@ -1181,7 +1182,8 @@
       "capabilities": [
         "campaign_brief",
         "content_planning",
-        "channel_strategy"
+        "channel_strategy",
+        "external_action"
       ],
       "status": "active",
       "category": "home",
@@ -1194,7 +1196,8 @@
         "script": null,
         "schedule": "0 10 * * 0,3",
         "log": "system/logs/sales.campaigns.log"
-      }
+      },
+      "authority": "autonomous_governed"
     },
     "sales.seo": {
       "name": "SEO",
@@ -1370,7 +1373,8 @@
         "no_website_filtering",
         "lead_verification",
         "lead_scoring",
-        "call_list_assembly"
+        "call_list_assembly",
+        "external_action"
       ],
       "status": "active",
       "category": "business",
@@ -1379,7 +1383,8 @@
       "persona": "Mara Chen",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "authority": "autonomous_governed"
     },
     "drafting_gigs.scout": {
       "name": "Simone Achebe",
