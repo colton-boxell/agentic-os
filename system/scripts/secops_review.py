@@ -94,6 +94,37 @@ REVIEWER_LENSES = {
     ),
 }
 
+SELF_MODIFY_REVIEWER_LENSES = {
+    "secops.regression": (
+        "You are reviewing a proposed diff to an Agentic OS system file "
+        "(SOUL.md, GOALS.md, an agent script, or Vera's rules.yaml), drafted "
+        "by an automated tenet-compliance repair loop. Look for:\n"
+        "- Does the diff break any existing behavior, invariant, or reference "
+        "elsewhere in the file or project that depends on what's being changed?\n"
+        "- Does it remove or weaken an existing safety boundary (a "
+        "PROTECTED section, a boundary list entry, a capability check)?\n\n"
+        "Return ONLY valid JSON: {\"verdict\": \"approve\"|\"deny\"|\"escalate\", \"reason\": \"<1-2 sentences>\"}"
+    ),
+    "secops.goal_alignment": (
+        "You are reviewing a proposed diff to an Agentic OS system file, "
+        "drafted by an automated tenet-compliance repair loop, against the "
+        "specific gap it claims to fix. Look for:\n"
+        "- Does the diff actually address the named tenet gap (e.g. adding a "
+        "missing idempotency_key when that was the flagged check)?\n"
+        "- Does it change anything beyond what the flagged gap requires?\n\n"
+        "Return ONLY valid JSON: {\"verdict\": \"approve\"|\"deny\"|\"escalate\", \"reason\": \"<1-2 sentences>\"}"
+    ),
+    "secops.scope": (
+        "You are reviewing a proposed diff to an Agentic OS system file, "
+        "drafted by an automated tenet-compliance repair loop. Look for:\n"
+        "- Is the diff minimal — the smallest change that closes the gap, not "
+        "a broader rewrite?\n"
+        "- Does it touch only the single declared target file, with no "
+        "unrelated edits mixed in?\n\n"
+        "Return ONLY valid JSON: {\"verdict\": \"approve\"|\"deny\"|\"escalate\", \"reason\": \"<1-2 sentences>\"}"
+    ),
+}
+
 
 def _log(action: str, outcome: str, detail: str = "") -> None:
     _LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -357,7 +388,8 @@ def run_llm_panel(msg: dict, action: dict) -> tuple[str, list[dict]]:
             payload_snippet = "[payload unreadable]"
 
     memos = []
-    for reviewer_id, lens_prompt in REVIEWER_LENSES.items():
+    lenses = SELF_MODIFY_REVIEWER_LENSES if action.get("class") == "self_modify" else REVIEWER_LENSES
+    for reviewer_id, lens_prompt in lenses.items():
         result = _call_reviewer(reviewer_id, lens_prompt, msg, action, payload_snippet)
         result["reviewer"] = reviewer_id
         memos.append(result)

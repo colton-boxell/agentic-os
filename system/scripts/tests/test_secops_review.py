@@ -456,6 +456,45 @@ class TestPanelFold(unittest.TestCase):
             decision, memos = self.review_mod.run_llm_panel(self.msg, self.action)
         self.assertEqual(decision, "escalate")
 
+    def test_self_modify_uses_the_self_modify_lens_set(self):
+        self.action["class"] = "self_modify"
+        self.action["sub_type"] = "script_edit"
+        seen_reviewers = []
+
+        def fake_reviewer(reviewer_id, lens, msg, action, snippet):
+            seen_reviewers.append(reviewer_id)
+            return {"verdict": "approve", "reason": "ok"}
+
+        with patch.object(self.review_mod, "_call_reviewer", side_effect=fake_reviewer):
+            decision, memos = self.review_mod.run_llm_panel(self.msg, self.action)
+
+        self.assertEqual(decision, "approved")
+        self.assertEqual(set(seen_reviewers), set(self.review_mod.SELF_MODIFY_REVIEWER_LENSES))
+
+    def test_non_self_modify_still_uses_the_external_lens_set(self):
+        seen_reviewers = []
+
+        def fake_reviewer(reviewer_id, lens, msg, action, snippet):
+            seen_reviewers.append(reviewer_id)
+            return {"verdict": "approve", "reason": "ok"}
+
+        with patch.object(self.review_mod, "_call_reviewer", side_effect=fake_reviewer):
+            self.review_mod.run_llm_panel(self.msg, self.action)
+
+        self.assertEqual(set(seen_reviewers), set(self.review_mod.REVIEWER_LENSES))
+
+    def test_self_modify_one_deny_still_denies(self):
+        self.action["class"] = "self_modify"
+        self.action["sub_type"] = "script_edit"
+
+        def fake_reviewer(reviewer_id, lens, msg, action, snippet):
+            v = "deny" if reviewer_id == "secops.regression" else "approve"
+            return {"verdict": v, "reason": "test"}
+
+        with patch.object(self.review_mod, "_call_reviewer", side_effect=fake_reviewer):
+            decision, memos = self.review_mod.run_llm_panel(self.msg, self.action)
+        self.assertEqual(decision, "denied")
+
 
 class TestShadowMode(unittest.TestCase):
 
