@@ -341,6 +341,66 @@ class TestDeterministicChecks(unittest.TestCase):
         self.assertEqual(decision, "deny")
         self.assertTrue(any(c["name"] == "diff_scope" and c["result"] == "fail" for c in checks))
 
+    def test_self_modify_diff_with_non_b_prefix_still_scoped_and_enforced(self):
+        # `git apply` (default -p1) strips exactly one leading path
+        # component regardless of what it's literally named -- a diff using
+        # 'w/' instead of 'b/' still applies via git, so the check must not
+        # silently see zero touched paths for it.
+        self._add_allowlist_entry(action_class="self_modify", platform="internal")
+        diff = (
+            "--- w/workspace/demo/PROJECT.yaml\n"
+            "+++ w/workspace/demo/PROJECT.yaml\n"
+            "@@ -1,1 +1,2 @@\n"
+            " name: demo\n"
+            "+idempotency_key: fixed\n"
+        )
+        msg = self._make_self_modify_msg(diff)
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "pass")
+        self.assertTrue(any(c["name"] == "diff_scope" and c["result"] == "pass" for c in checks))
+
+        # Same non-'b/' prefix, but pointed at a file OTHER than the
+        # declared target -- must still be denied, not silently bypassed.
+        diff_other = (
+            "--- w/workspace/other/PROJECT.yaml\n"
+            "+++ w/workspace/other/PROJECT.yaml\n"
+            "@@ -1,1 +1,2 @@\n"
+            " name: other\n"
+            "+idempotency_key: fixed\n"
+        )
+        msg_other = self._make_self_modify_msg(diff_other, target_url="workspace/demo/PROJECT.yaml")
+        decision, checks = self.review_mod.run_deterministic_checks(msg_other, msg_other["action"])
+        self.assertEqual(decision, "deny")
+        self.assertTrue(any(c["name"] == "diff_scope" and c["result"] == "fail" for c in checks))
+
+    def test_self_modify_diff_with_rename_header_denied(self):
+        self._add_allowlist_entry(action_class="self_modify", platform="internal")
+        diff = (
+            "diff --git a/workspace/demo/PROJECT.yaml b/workspace/demo/PROJECT.yaml\n"
+            "similarity index 100%\n"
+            "rename from workspace/demo/PROJECT.yaml\n"
+            "rename to workspace/demo/PROJECT2.yaml\n"
+        )
+        msg = self._make_self_modify_msg(diff)
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "deny")
+        self.assertTrue(any(c["name"] == "diff_scope" and c["result"] == "fail" for c in checks))
+
+    def test_self_modify_diff_with_new_file_header_denied(self):
+        self._add_allowlist_entry(action_class="self_modify", platform="internal")
+        diff = (
+            "diff --git a/workspace/demo/NEW.yaml b/workspace/demo/NEW.yaml\n"
+            "new file mode 100644\n"
+            "--- /dev/null\n"
+            "+++ b/workspace/demo/NEW.yaml\n"
+            "@@ -0,0 +1 @@\n"
+            "+name: new\n"
+        )
+        msg = self._make_self_modify_msg(diff, target_url="workspace/demo/NEW.yaml")
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "deny")
+        self.assertTrue(any(c["name"] == "diff_scope" and c["result"] == "fail" for c in checks))
+
     def test_self_modify_oversized_diff_denies(self):
         self._add_allowlist_entry(action_class="self_modify", platform="internal")
         big_lines = "\n".join(f"+line {i}" for i in range(300))

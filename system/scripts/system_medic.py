@@ -26,6 +26,7 @@ _MAX_ATTEMPTS = 3
 
 sys.path.insert(0, str(Path(__file__).parent))
 import secops_review  # noqa: E402
+import bus  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -191,55 +192,115 @@ def _write_gap_lines(gaps_path: Path, records: list) -> None:
     gaps_path.write_text("\n".join(json.dumps(r) for r in records) + ("\n" if records else ""))
 
 
+def _notify_escalations(records: list, os_root: Path) -> None:
+    """Post one batched 'memo' bus message to the board for gaps that
+    transitioned to "escalated" THIS cycle. Escalation with no delivery
+    (board digest / Telegram / bus) is a silent failure per OS policy."""
+    prev_os_root_env = os.environ.get("OS_ROOT")
+    os.environ["OS_ROOT"] = str(os_root)
+    bus._reload_paths()
+    try:
+        lines = [
+            f"- {r['project']}/{r['check']}: {r.get('escalation_reason') or r.get('detail', '')}"
+            for r in records
+        ]
+        msg = {
+            "id": f"medic-escalation-{uuid.uuid4().hex[:8]}",
+            "from": "system.medic", "to": "board",
+            "subject": f"system.medic: {len(records)} architecture gap(s) escalated",
+            "body": "\n".join(lines),
+            "thread": None, "type": "memo",
+            "ts": datetime.now(_EDMONTON).isoformat(),
+        }
+        errors = bus._validate_message(msg)
+        if errors:
+            raise RuntimeError(f"medic escalation message failed schema validation: {errors}")
+        bus._deliver(msg, "board", action="escalate", ok_prefix="ESCALATED")
+    finally:
+        if prev_os_root_env is None:
+            os.environ.pop("OS_ROOT", None)
+        else:
+            os.environ["OS_ROOT"] = prev_os_root_env
+        bus._reload_paths()
+
+
 def run_medic_cycle(gaps_path: Path, os_root: Path, manifest_path: Path) -> dict:
     records = _read_gap_lines(gaps_path)
     result = {"applied": 0, "denied_or_escalated": 0, "escalated_final": 0}
+    new_escalations = []  # records that transition to "escalated" THIS cycle
 
-    for idx, record in enumerate(records):
-        if record.get("status") != "open":
-            continue
+    try:
+        for idx, record in enumerate(records):
+            if record.get("status") != "open":
+                continue
 
-        project_root = os_root / "workspace" / record["project"]
-        diff_text = draft_fix(record, project_root)
-
-        if diff_text is None:
-            record["status"] = "escalated"
-            record["escalation_reason"] = "no automated fixer for this check"
-            result["escalated_final"] += 1
-            continue
-
-        target_rel = f"workspace/{record['project']}/PROJECT.yaml"
-        request = _build_request(record, diff_text, os_root)
-        verdict = _review(request, os_root)
-
-        if verdict["decision"] == "approved":
             try:
-                commit = _apply_diff(diff_text, os_root, target_rel)
-                record["status"] = "closed"
-                record["closed_commit"] = commit
-                result["applied"] += 1
-            except (subprocess.CalledProcessError, RuntimeError) as e:
-                # Apply/commit failed — treat like a denial so bookkeeping
-                # (attempts + cap) still advances instead of retrying
-                # forever outside the 3-attempt-cap guarantee.
+                project_root = os_root / "workspace" / record["project"]
+                diff_text = draft_fix(record, project_root)
+
+                if diff_text is None:
+                    record["status"] = "escalated"
+                    record["escalation_reason"] = "no automated fixer for this check"
+                    result["escalated_final"] += 1
+                    new_escalations.append(record)
+                    records[idx] = record
+                    continue
+
+                target_rel = f"workspace/{record['project']}/PROJECT.yaml"
+                request = _build_request(record, diff_text, os_root)
+                verdict = _review(request, os_root)
+
+                if verdict["decision"] == "approved":
+                    try:
+                        commit = _apply_diff(diff_text, os_root, target_rel)
+                        record["status"] = "closed"
+                        record["closed_commit"] = commit
+                        result["applied"] += 1
+                    except (subprocess.CalledProcessError, RuntimeError) as e:
+                        # Apply/commit failed — treat like a denial so bookkeeping
+                        # (attempts + cap) still advances instead of retrying
+                        # forever outside the 3-attempt-cap guarantee.
+                        record["attempts"] = record.get("attempts", 0) + 1
+                        result["denied_or_escalated"] += 1
+                        record["escalation_reason"] = f"apply failed: {e}"
+                        if record["attempts"] >= _MAX_ATTEMPTS:
+                            record["status"] = "escalated"
+                            record["escalation_reason"] = f"denied/escalated {record['attempts']}x (last: apply failed)"
+                            result["escalated_final"] += 1
+                            new_escalations.append(record)
+                else:
+                    record["attempts"] = record.get("attempts", 0) + 1
+                    result["denied_or_escalated"] += 1
+                    if record["attempts"] >= _MAX_ATTEMPTS:
+                        record["status"] = "escalated"
+                        record["escalation_reason"] = f"denied/escalated {record['attempts']}x"
+                        result["escalated_final"] += 1
+                        new_escalations.append(record)
+            except (subprocess.CalledProcessError, RuntimeError, yaml.YAMLError, OSError) as e:
+                # Anything unexpected in this record's handling (malformed
+                # PROJECT.yaml, a project directory deleted mid-cycle, an
+                # OSError building the request, etc.) is treated as a
+                # denial — bookkeeping advances instead of this record's
+                # (and every later record's) status being silently lost.
                 record["attempts"] = record.get("attempts", 0) + 1
                 result["denied_or_escalated"] += 1
-                record["escalation_reason"] = f"apply failed: {e}"
+                record["escalation_reason"] = f"error: {e}"
                 if record["attempts"] >= _MAX_ATTEMPTS:
                     record["status"] = "escalated"
-                    record["escalation_reason"] = f"denied/escalated {record['attempts']}x (last: apply failed)"
+                    record["escalation_reason"] = f"denied/escalated {record['attempts']}x (last: error: {e})"
                     result["escalated_final"] += 1
-        else:
-            record["attempts"] = record.get("attempts", 0) + 1
-            result["denied_or_escalated"] += 1
-            if record["attempts"] >= _MAX_ATTEMPTS:
-                record["status"] = "escalated"
-                record["escalation_reason"] = f"denied/escalated {record['attempts']}x"
-                result["escalated_final"] += 1
+                    new_escalations.append(record)
 
-        records[idx] = record
+            records[idx] = record
+    finally:
+        # Always persist bookkeeping, even if a record's handling raised
+        # something not caught above — a partial batch must not lose the
+        # status of records already processed earlier in this cycle.
+        _write_gap_lines(gaps_path, records)
 
-    _write_gap_lines(gaps_path, records)
+    if new_escalations:
+        _notify_escalations(new_escalations, os_root)
+
     return result
 
 

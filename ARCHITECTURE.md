@@ -64,11 +64,16 @@ for the full design rationale.
 
 ## Self-modification
 
-SOUL.md, GOALS.md, agent scripts, and Vera's rules are self-modifiable —
-autonomous changes flow through the `self_modify` SecOps gate
-(`system.medic` proposes, `secops_review.py` reviews), not direct agent
-self-edits. `PROTECTED` markers in SOUL.md (enforced by
+Today, the only thing that can be autonomously proposed and applied through
+the `self_modify` SecOps gate is a single-agent-form `workspace/<project>/
+PROJECT.yaml` structural-field append (`idempotency_key`,
+`recovery_behavior`, or `scale_bound`), authored exclusively by
+`system.medic` (`secops_review.py` reviews). The gate is designed to extend
+to SOUL.md, GOALS.md, agent scripts, and Vera's rules — the bus schema
+already carries `soul_edit`/`goals_edit`/`vera_rule_edit` `sub_type` values
+for this — but no fixer emits them yet; those files are not currently
+self-modifiable. `PROTECTED` markers in SOUL.md (enforced by
 `system/scripts/guardrails/protected_sections.py`) still block automated
-edits outside this gate. A human-directed edit in conversation is
-unaffected — the gate governs autonomous self-modification, not the human
-owner.
+edits outside this gate, in anticipation of that extension. A human-directed
+edit in conversation is unaffected — the gate governs autonomous
+self-modification, not the human owner.

@@ -110,7 +110,7 @@ def write_gaps(project: str, gaps: list, gaps_path: Path = _GAPS_PATH) -> dict:
             if not line.strip():
                 continue
             record = json.loads(line)
-            if record.get("status") == "open":
+            if record.get("status") in ("open", "escalated"):
                 existing_open.add((record["project"], record["tenet"], record["check"]))
 
     opened = 0

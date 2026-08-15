@@ -80,6 +80,10 @@ class TestRunMedicCycle(unittest.TestCase):
         (self.os_root / "system" / "logs").mkdir(parents=True)
         (self.os_root / "system" / "bus" / "secops" / "verdicts").mkdir(parents=True)
         (self.os_root / "system" / "policies").mkdir(parents=True)
+        # Real bus schema, so an escalation cycle can validate+deliver its
+        # bus memo to system/bus/board/inbox/ the same way it would in prod.
+        real_schema = _SCRIPTS.parent / "bus" / "schema.json"
+        (self.os_root / "system" / "bus" / "schema.json").write_text(real_schema.read_text())
         (self.os_root / "data" / "secops" / "self_modify").mkdir(parents=True)
         (self.os_root / "workspace" / "demo").mkdir(parents=True)
         (self.os_root / "workspace" / "demo" / "PROJECT.yaml").write_text(
@@ -161,6 +165,69 @@ class TestRunMedicCycle(unittest.TestCase):
                                                    self.os_root / "system" / "manifest.json")
         mock_review.assert_not_called()
         self.assertEqual(result, {"applied": 0, "denied_or_escalated": 0, "escalated_final": 0})
+
+
+    def test_exception_in_one_record_does_not_lose_other_records_bookkeeping(self):
+        # A malformed PROJECT.yaml for one gap in a batch must not discard
+        # _write_gap_lines's bookkeeping for the OTHER gap processed earlier
+        # (or later) in the same cycle.
+        broken_root = self.os_root / "workspace" / "broken"
+        broken_root.mkdir(parents=True)
+        (broken_root / "PROJECT.yaml").write_text("name: [unclosed\n")
+        gap_broken = {"project": "broken", "tenet": "idempotent", "check": "idempotency_key_missing",
+                      "detail": "x", "first_seen": "2026-08-14T00:00:00-06:00", "attempts": 0,
+                      "status": "open"}
+        gap_demo = {"project": "demo", "tenet": "idempotent", "check": "idempotency_key_missing",
+                    "detail": "x", "first_seen": "2026-08-14T00:00:00-06:00", "attempts": 0,
+                    "status": "open"}
+        self.gaps_path.write_text(json.dumps(gap_broken) + "\n" + json.dumps(gap_demo) + "\n")
+
+        with patch.object(system_medic, "_review", return_value={"decision": "denied"}):
+            result = system_medic.run_medic_cycle(self.gaps_path, self.os_root,
+                                                   self.os_root / "system" / "manifest.json")
+
+        self.assertEqual(result["denied_or_escalated"], 2)
+        lines = self.gaps_path.read_text().splitlines()
+        self.assertEqual(len(lines), 2)
+        rec_broken = json.loads(lines[0])
+        rec_demo = json.loads(lines[1])
+        self.assertEqual(rec_broken["attempts"], 1)
+        self.assertIn("error", rec_broken["escalation_reason"])
+        # The second (valid) record's bookkeeping must still have advanced,
+        # even though the first record raised yaml.YAMLError.
+        self.assertEqual(rec_demo["attempts"], 1)
+        self.assertEqual(rec_demo["status"], "open")
+
+    def test_new_escalation_delivers_bus_memo_to_board(self):
+        gap = {"project": "demo", "tenet": "idempotent", "check": "idempotency_key_missing",
+               "detail": "x", "first_seen": "2026-08-14T00:00:00-06:00", "attempts": 2,
+               "status": "open"}
+        self.gaps_path.write_text(json.dumps(gap) + "\n")
+
+        with patch.object(system_medic, "_review", return_value={"decision": "denied"}):
+            result = system_medic.run_medic_cycle(self.gaps_path, self.os_root,
+                                                   self.os_root / "system" / "manifest.json")
+
+        self.assertEqual(result["escalated_final"], 1)
+        inbox = self.os_root / "system" / "bus" / "board" / "inbox"
+        files = list(inbox.glob("*.json"))
+        self.assertEqual(len(files), 1)
+        msg = json.loads(files[0].read_text())
+        self.assertEqual(msg["from"], "system.medic")
+        self.assertEqual(msg["to"], "board")
+        self.assertEqual(msg["type"], "memo")
+        self.assertIn("demo/idempotency_key_missing", msg["body"])
+
+    def test_no_new_escalation_sends_no_bus_message(self):
+        # Default fixture gap has attempts:0 -- a single denial leaves it
+        # open (attempts:1), nowhere near the cap, so nothing escalates.
+        with patch.object(system_medic, "_review", return_value={"decision": "denied"}):
+            result = system_medic.run_medic_cycle(self.gaps_path, self.os_root,
+                                                   self.os_root / "system" / "manifest.json")
+
+        self.assertEqual(result["escalated_final"], 0)
+        inbox = self.os_root / "system" / "bus" / "board" / "inbox"
+        self.assertFalse(inbox.exists() and list(inbox.glob("*.json")))
 
 
 class TestApplyDiffRealGit(unittest.TestCase):

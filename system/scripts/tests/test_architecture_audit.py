@@ -156,6 +156,29 @@ class TestWriteGaps(unittest.TestCase):
         lines = self.gaps_path.read_text().splitlines()
         self.assertEqual(len(lines), 2)
 
+    def test_escalated_gap_is_not_reopened(self):
+        # An escalated gap (3-attempt cap reached) must stay a human's
+        # problem — a later audit pass re-finding the identical gap must
+        # NOT append a brand-new attempts:0/status:open record, or the cap
+        # is really "3 attempts per audit pass, forever" instead of a cap.
+        gaps = [{"project": "demo", "tenet": "idempotent", "check": "idempotency_key_missing",
+                 "detail": "x"}]
+        aa.write_gaps("demo", gaps, self.gaps_path)
+        lines = self.gaps_path.read_text().splitlines()
+        record = json.loads(lines[0])
+        record["status"] = "escalated"
+        record["attempts"] = 3
+        record["escalation_reason"] = "denied/escalated 3x"
+        self.gaps_path.write_text(json.dumps(record) + "\n")
+
+        result = aa.write_gaps("demo", gaps, self.gaps_path)
+        self.assertEqual(result, {"opened": 0, "already_open": 1})
+        lines = self.gaps_path.read_text().splitlines()
+        self.assertEqual(len(lines), 1)
+        record = json.loads(lines[0])
+        self.assertEqual(record["status"], "escalated")
+        self.assertEqual(record["attempts"], 3)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

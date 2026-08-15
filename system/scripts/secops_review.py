@@ -183,6 +183,37 @@ def _scan_secrets(text: str) -> list[str]:
 # 4a — Deterministic checks
 # ---------------------------------------------------------------------------
 
+def _extract_diff_touched_paths(payload_text: str) -> set[str]:
+    """Extract file paths touched by a unified diff, prefix-agnostic.
+
+    `git apply` (default -p1) strips exactly ONE leading path component from
+    each +++ target regardless of what that component is literally named
+    ('b/', 'w/', or anything else) -- so hardcoding a 'b/' prefix in the
+    parser lets a diff using any other single-letter prefix apply cleanly
+    via git while looking untouched to this check. Mirror -p1's actual
+    stripping semantics instead of assuming the prefix text.
+    """
+    # Prefer 'diff --git a/<path> b/<path>' header lines when present --
+    # git always writes these with literal, unambiguous a/ b/ paths.
+    git_headers = re.findall(r'^diff --git a/(.+) b/(.+)$', payload_text, re.MULTILINE)
+    if git_headers:
+        return {b_path for _, b_path in git_headers}
+
+    # Fall back to '+++ <prefix>/<path>' lines (plain unified diff with no
+    # 'diff --git' header, e.g. system.medic's own generated diffs) --
+    # strip everything up to and including the first '/', whatever the
+    # prefix component is actually named.
+    touched = set()
+    for line in payload_text.splitlines():
+        if not line.startswith("+++ "):
+            continue
+        raw = line[len("+++ "):].strip()
+        if raw == "/dev/null":
+            continue
+        touched.add(raw.split("/", 1)[1] if "/" in raw else raw)
+    return touched
+
+
 def run_deterministic_checks(msg: dict, action: dict) -> tuple[str, list[dict]]:
     """
     Returns (decision, checks) where decision is 'pass', 'deny', or 'escalate'.
@@ -301,14 +332,27 @@ def run_deterministic_checks(msg: dict, action: dict) -> tuple[str, list[dict]]:
         _SELF_MODIFY_DIFF_LINE_CAP = 200
         if action_class == "self_modify":
             target_path = action.get("target_url", "")
-            touched = set(re.findall(r'^\+\+\+ b/(.+)$', payload_text, re.MULTILINE))
-            if not touched or touched - {target_path}:
+
+            # Rename/create/delete/copy are definitionally out of scope for
+            # this action class -- system.medic only ever appends a field to
+            # an existing PROJECT.yaml. Deny outright regardless of path
+            # matching, before even looking at touched paths.
+            deny_headers = ("rename to ", "new file mode", "deleted file mode", "copy to ")
+            if any(line.startswith(h) for line in payload_text.splitlines() for h in deny_headers):
                 checks.append({"name": "diff_scope", "result": "fail",
-                               "detail": f"diff touches {sorted(touched)!r}, declared target was {target_path!r}"})
+                               "detail": "diff contains a rename/create/delete/copy header — "
+                                         "out of scope for self_modify"})
                 decision = "deny"
+                touched = set()
             else:
-                checks.append({"name": "diff_scope", "result": "pass",
-                               "detail": f"diff scoped to {target_path!r}"})
+                touched = _extract_diff_touched_paths(payload_text)
+                if not touched or touched - {target_path}:
+                    checks.append({"name": "diff_scope", "result": "fail",
+                                   "detail": f"diff touches {sorted(touched)!r}, declared target was {target_path!r}"})
+                    decision = "deny"
+                else:
+                    checks.append({"name": "diff_scope", "result": "pass",
+                                   "detail": f"diff scoped to {target_path!r}"})
 
             changed_lines = sum(
                 1 for line in payload_text.splitlines()
