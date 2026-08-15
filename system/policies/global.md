@@ -1,10 +1,10 @@
 # Global Policies — Agentic OS
 
-**Version:** 0.3.0  
+**Version:** 0.4.0  
 **Owner:** Colton Boxell (coltonboxell@gmail.com, github.com/colton-boxell) — name and
 email are explicitly authorized to be associated with the business; not scrubbed,
 not genericized.  
-**Last updated:** 2026-08-14
+**Last updated:** 2026-08-15
 
 ---
 
@@ -173,3 +173,15 @@ replaced (see above) — this is the substantive change in this version. The
 $25 CAD/month paid-inference cap in §5 is also unchanged for now; it exists
 for cost reasons and should be revisited via the same CFO/Board process once
 business income exists to justify raising it, not silently.
+
+## §10 — Architecture Tenet Compliance (v0.4.0)
+
+The six OS architecture tenets (autonomous, scalable, idempotent,
+self-improving, self-healing, extensible) are defined and mechanically
+checked per `ARCHITECTURE.md`. Registration-time and on-demand audits
+(`system/scripts/architecture_audit.py`) flag gaps without blocking
+registration; the `system.medic` agent repairs flagged gaps through a
+dedicated `self_modify` SecOps gate action class (internal-facing
+counterpart to the external-action gate in §1), capped at 3 attempts before
+escalating to the human digest. See
+`docs/superpowers/specs/2026-08-14-architecture-tenets-design.md`.
