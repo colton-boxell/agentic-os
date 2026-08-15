@@ -13,10 +13,13 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import uuid
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+import yaml
 
 _EDMONTON = ZoneInfo("America/Edmonton")
 _MAX_ATTEMPTS = 3
@@ -59,6 +62,18 @@ def draft_fix(gap: dict, project_root: Path):
     target_rel = f"workspace/{gap['project']}/PROJECT.yaml"
     target_abs = project_root / "PROJECT.yaml"
     original = target_abs.read_text()
+
+    # Multi-agent PROJECT.yaml (agents: list form) — a top-level-append fix
+    # is invisible to architecture_audit.check_agent for those per-agent
+    # records (sync_workspace only merges a couple of fields down), so the
+    # gap would never actually close and would just get re-appended forever.
+    # No automated fixer for this shape; escalate to a human instead.
+    pdata = yaml.safe_load(original) or {}
+    if isinstance(pdata.get("agents"), list):
+        return None
+
+    if not original.endswith("\n"):
+        original += "\n"
     fixed = fixer(original)
     orig_lines = original.splitlines(keepends=True)
     new_lines = fixed.splitlines(keepends=True)
@@ -87,17 +102,37 @@ def _review(request: dict, os_root: Path) -> dict:
     req_path = os_root / "system" / "bus" / "secops" / "inbox" / f"{request['id']}.json"
     req_path.parent.mkdir(parents=True, exist_ok=True)
     req_path.write_text(json.dumps(request))
-    return secops_review.review(req_path)
-
-
-def _apply_diff(diff_text: str, os_root: Path) -> str:
-    """Apply a unified diff via `git apply` + commit. Returns the commit hash."""
-    diff_path = os_root / f".medic_apply_{uuid.uuid4().hex[:8]}.diff"
-    diff_path.write_text(diff_text)
     try:
-        subprocess.run(["git", "apply", str(diff_path)], cwd=os_root, check=True,
+        return secops_review.review(req_path)
+    finally:
+        # Verdict is captured in the returned dict; the request file is
+        # working-tree cruft once review() has read it.
+        req_path.unlink(missing_ok=True)
+
+
+def _apply_diff(diff_text: str, os_root: Path, target_rel: str) -> str:
+    """Apply a unified diff via `git apply` + commit. Returns the commit hash.
+
+    Stages ONLY `target_rel` (never `git add -A`) so an unrelated dirty file
+    in the repo at repair time can't get swept into an autonomous commit —
+    that would break `git revert`'s rollback guarantee for this repair.
+    """
+    diff_fh = tempfile.NamedTemporaryFile(
+        mode="w", suffix=".diff", delete=False, prefix="medic_apply_")
+    try:
+        diff_fh.write(diff_text)
+        diff_fh.close()
+        subprocess.run(["git", "apply", diff_fh.name], cwd=os_root, check=True,
                        capture_output=True, text=True)
-        subprocess.run(["git", "add", "-A"], cwd=os_root, check=True, capture_output=True)
+        subprocess.run(["git", "add", "--", target_rel], cwd=os_root, check=True,
+                       capture_output=True, text=True)
+
+        staged = subprocess.run(["git", "diff", "--cached", "--name-only"], cwd=os_root,
+                                check=True, capture_output=True, text=True).stdout.splitlines()
+        if staged != [target_rel]:
+            raise RuntimeError(
+                f"medic staged {staged!r}, expected exactly [{target_rel!r}] — refusing to commit")
+
         subprocess.run(
             ["git", "commit", "-m", "fix(architecture): system.medic tenet-compliance repair",
              "--author", "system.medic <noreply@agentic-os>"],
@@ -107,7 +142,7 @@ def _apply_diff(diff_text: str, os_root: Path) -> str:
                                 capture_output=True, text=True).stdout.strip()
         return commit
     finally:
-        diff_path.unlink(missing_ok=True)
+        os.unlink(diff_fh.name)
 
 
 _CHECK_TO_TARGET_CLASS = {
@@ -173,14 +208,27 @@ def run_medic_cycle(gaps_path: Path, os_root: Path, manifest_path: Path) -> dict
             result["escalated_final"] += 1
             continue
 
+        target_rel = f"workspace/{record['project']}/PROJECT.yaml"
         request = _build_request(record, diff_text, os_root)
         verdict = _review(request, os_root)
 
         if verdict["decision"] == "approved":
-            commit = _apply_diff(diff_text, os_root)
-            record["status"] = "closed"
-            record["closed_commit"] = commit
-            result["applied"] += 1
+            try:
+                commit = _apply_diff(diff_text, os_root, target_rel)
+                record["status"] = "closed"
+                record["closed_commit"] = commit
+                result["applied"] += 1
+            except (subprocess.CalledProcessError, RuntimeError) as e:
+                # Apply/commit failed — treat like a denial so bookkeeping
+                # (attempts + cap) still advances instead of retrying
+                # forever outside the 3-attempt-cap guarantee.
+                record["attempts"] = record.get("attempts", 0) + 1
+                result["denied_or_escalated"] += 1
+                record["escalation_reason"] = f"apply failed: {e}"
+                if record["attempts"] >= _MAX_ATTEMPTS:
+                    record["status"] = "escalated"
+                    record["escalation_reason"] = f"denied/escalated {record['attempts']}x (last: apply failed)"
+                    result["escalated_final"] += 1
         else:
             record["attempts"] = record.get("attempts", 0) + 1
             result["denied_or_escalated"] += 1

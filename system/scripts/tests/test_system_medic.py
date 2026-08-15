@@ -4,11 +4,14 @@ Run: /opt/hermes/.venv/bin/python3 -m pytest system/scripts/tests/test_system_me
 """
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
+import yaml
 
 _SCRIPTS = Path(__file__).parent.parent
 sys.path.insert(0, str(_SCRIPTS))
@@ -54,6 +57,18 @@ class TestDraftFix(unittest.TestCase):
         gap = {"project": "demo", "tenet": "extensible",
                "check": "script_in_shared_dir", "detail": "x"}
         diff = system_medic.draft_fix(gap, self.project_root)
+        self.assertIsNone(diff)
+
+    def test_multi_agent_project_yaml_has_no_fixer(self):
+        multi_root = Path(self.tmp.name) / "multi"
+        multi_root.mkdir()
+        (multi_root / "PROJECT.yaml").write_text(
+            "name: multi\nagents:\n  - agent_id: multi.scout\n"
+            "  - agent_id: multi.writer\n"
+        )
+        gap = {"project": "multi", "tenet": "idempotent",
+               "check": "idempotency_key_missing", "detail": "x"}
+        diff = system_medic.draft_fix(gap, multi_root)
         self.assertIsNone(diff)
 
 
@@ -146,6 +161,68 @@ class TestRunMedicCycle(unittest.TestCase):
                                                    self.os_root / "system" / "manifest.json")
         mock_review.assert_not_called()
         self.assertEqual(result, {"applied": 0, "denied_or_escalated": 0, "escalated_final": 0})
+
+
+class TestApplyDiffRealGit(unittest.TestCase):
+    """Exercises the real `git apply` / `git add` / `git commit` sequence in
+    `_apply_diff` — the earlier tests all mock `_apply_diff`, which hid the
+    `git add -A` bug (C1) that could sweep unrelated dirty files into an
+    autonomous repair commit."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo_root = Path(self.tmp.name) / "repo"
+        (self.repo_root / "workspace" / "demo").mkdir(parents=True)
+        subprocess.run(["git", "init", "-q"], cwd=self.repo_root, check=True)
+        subprocess.run(["git", "config", "user.email", "test@example.com"],
+                       cwd=self.repo_root, check=True)
+        subprocess.run(["git", "config", "user.name", "Test"], cwd=self.repo_root, check=True)
+        self.project_yaml = self.repo_root / "workspace" / "demo" / "PROJECT.yaml"
+        self.project_yaml.write_text(
+            "name: demo\nagent_id: demo.scout\nschedule: \"0 6 * * *\"\n"
+            "script: /opt/data/agentic-os-root/workspace/scripts/demo.sh\n"
+        )
+        # An unrelated dirty file present at repair time — must NOT be
+        # swept into the repair commit.
+        (self.repo_root / "unrelated.txt").write_text("dirty\n")
+        subprocess.run(["git", "add", "-A"], cwd=self.repo_root, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "initial"], cwd=self.repo_root, check=True)
+        (self.repo_root / "unrelated.txt").write_text("dirty again, uncommitted\n")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_apply_diff_stages_only_the_target_file(self):
+        gap = {"project": "demo", "tenet": "idempotent",
+               "check": "idempotency_key_missing", "detail": "x"}
+        project_root = self.repo_root / "workspace" / "demo"
+        diff_text = system_medic.draft_fix(gap, project_root)
+        self.assertIsNotNone(diff_text)
+
+        target_rel = "workspace/demo/PROJECT.yaml"
+        commit = system_medic._apply_diff(diff_text, self.repo_root, target_rel)
+
+        changed = subprocess.run(
+            ["git", "show", "--stat", "--format=", commit], cwd=self.repo_root,
+            check=True, capture_output=True, text=True,
+        ).stdout
+        changed_files = [l.split("|")[0].strip() for l in changed.splitlines() if "|" in l]
+        self.assertEqual(changed_files, [target_rel])
+
+        # unrelated.txt's uncommitted edit must still be sitting dirty —
+        # never staged or committed by the repair.
+        status = subprocess.run(["git", "status", "--porcelain"], cwd=self.repo_root,
+                                check=True, capture_output=True, text=True).stdout
+        self.assertIn("unrelated.txt", status)
+
+        # Bonus: the empirical cross-module contract — re-run the real
+        # audit check against the repaired file and confirm the gap closed.
+        sys.path.insert(0, str(_SCRIPTS))
+        import architecture_audit  # noqa: E402
+        rec = yaml.safe_load(self.project_yaml.read_text())
+        gaps_after = architecture_audit.check_agent(rec, {}, project_root)
+        self.assertFalse(
+            any(g["check"] == "idempotency_key_missing" for g in gaps_after))
 
 
 if __name__ == "__main__":
