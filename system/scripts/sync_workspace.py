@@ -39,6 +39,7 @@ MANIFEST_PATH = os.path.join(ROOT, "system", "manifest.json")
 MEMORY_AGENTS_DIR = os.path.join(ROOT, "memory", "agents")
 LOG_PATH = os.path.join(ROOT, "system", "logs", "sync_workspace.log")
 PENDING_PATH = os.path.join(ROOT, "system", "pending_registration.json")
+GAPS_PATH = os.path.join(ROOT, "system", "logs", "architecture_gaps.jsonl")
 
 # Non-project entries that live inside workspace/ but must not be registered as agents.
 EXCLUDED = {
@@ -333,6 +334,28 @@ def write_pending(pending, counters):
         counters["errors"] += 1
 
 
+def set_tenet_status(agent_ids, has_gaps, manifest_path=MANIFEST_PATH):
+    """Set tenet_status on each agent's manifest entry. Additive, matches
+    the never-clobber contract of patch_manifest — only this one field."""
+    manifest_path = str(manifest_path)  # Ensure it's a string, not Path
+    try:
+        with open(manifest_path) as fh:
+            manifest = json.load(fh)
+    except (OSError, ValueError):
+        return
+    status = "gaps_open" if has_gaps else "clean"
+    changed = False
+    for agent_id in agent_ids:
+        entry = manifest.get("agents", {}).get(agent_id)
+        if entry is None:
+            continue
+        if entry.get("tenet_status") != status:
+            entry["tenet_status"] = status
+            changed = True
+    if changed:
+        atomic_write_json(manifest_path, manifest)
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -411,6 +434,24 @@ def main():
 
             # Step 6: long-term memory stub.
             ensure_memory_stub(project, pdata, counters)
+
+            # Architecture tenet audit — flags, never blocks (spec 2026-08-14).
+            try:
+                import architecture_audit
+                # audit_project reads authority/capabilities from the manifest
+                # we just patched above, so re-read it fresh rather than pass
+                # the pre-patch dict.
+                with open(MANIFEST_PATH) as fh:
+                    fresh_manifest = json.load(fh)
+                gaps = architecture_audit.audit_project(
+                    project, workspace_dir=Path(WORKSPACE), manifest=fresh_manifest)
+                if gaps:
+                    architecture_audit.write_gaps(project, gaps, Path(GAPS_PATH))
+                    log("architecture audit: {0} gap(s) flagged for {1}".format(len(gaps), project))
+                agent_ids = [r["agent_id"] for r in manifest_records if r.get("agent_id")]
+                set_tenet_status(agent_ids, has_gaps=bool(gaps))
+            except Exception as exc:
+                log("architecture audit failed for {0}: {1}".format(project, exc), "WARN")
 
         except Exception as exc:  # never let one project abort the run
             log("unexpected error processing {0}: {1}".format(project, exc), "ERROR")
