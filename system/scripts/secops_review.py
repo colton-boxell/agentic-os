@@ -172,7 +172,7 @@ def run_deterministic_checks(msg: dict, action: dict) -> tuple[str, list[dict]]:
         decision = "escalate"
     elif "external_action" not in caps and "external_action_capability" not in caps:
         # Allow if the agent has task_execution_automation (CashClaw has this)
-        if not any("task_execution" in c or "external_action" in c for c in caps):
+        if not any("task_execution" in c or "external_action" in c or "self_modify_propose" in c for c in caps):
             checks.append({"name": "requester_capability", "result": "fail",
                            "detail": f"sender {sender!r} lacks external_action capability"})
             decision = "escalate"
@@ -264,6 +264,32 @@ def run_deterministic_checks(msg: dict, action: dict) -> tuple[str, list[dict]]:
             checks.append({"name": "secret_scan", "result": "fail",
                            "detail": f"scan error: {e}"})
             decision = "deny"
+
+        # 7. self_modify — diff must be scoped to the declared target file
+        #    and stay under a size cap (repair, not rewrite). v0.4.0.
+        _SELF_MODIFY_DIFF_LINE_CAP = 200
+        if action_class == "self_modify":
+            target_path = action.get("target_url", "")
+            touched = set(re.findall(r'^\+\+\+ b/(.+)$', payload_text, re.MULTILINE))
+            if not touched or touched - {target_path}:
+                checks.append({"name": "diff_scope", "result": "fail",
+                               "detail": f"diff touches {sorted(touched)!r}, declared target was {target_path!r}"})
+                decision = "deny"
+            else:
+                checks.append({"name": "diff_scope", "result": "pass",
+                               "detail": f"diff scoped to {target_path!r}"})
+
+            changed_lines = sum(
+                1 for line in payload_text.splitlines()
+                if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))
+            )
+            if changed_lines > _SELF_MODIFY_DIFF_LINE_CAP:
+                checks.append({"name": "diff_size_cap", "result": "fail",
+                               "detail": f"{changed_lines} changed lines > cap {_SELF_MODIFY_DIFF_LINE_CAP}"})
+                decision = "deny"
+            else:
+                checks.append({"name": "diff_size_cap", "result": "pass",
+                               "detail": f"{changed_lines} changed lines <= cap {_SELF_MODIFY_DIFF_LINE_CAP}"})
 
     return decision, checks
 

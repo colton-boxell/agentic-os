@@ -290,6 +290,93 @@ class TestDeterministicChecks(unittest.TestCase):
         self.assertEqual(decision, "pass")
         self.assertFalse(any(c["name"] == "consent_basis" for c in checks))
 
+    # --- self_modify checks (v0.4.0) ---
+
+    def _make_self_modify_msg(self, diff_text: str, target_url="workspace/demo/PROJECT.yaml",
+                              sub_type="script_edit"):
+        payload_path = self.os_root / "data" / "cashclaw" / "outbound" / "repair.diff"
+        payload_bytes = diff_text.encode()
+        payload_path.write_bytes(payload_bytes)
+        digest = _sha256(payload_bytes)
+        action = {
+            "class": "self_modify",
+            "platform": "internal",
+            "target_url": target_url,
+            "value_usd": 0,
+            "payload_digest": digest,
+            "payload_path": "data/cashclaw/outbound/repair.diff",
+            "sub_type": sub_type,
+        }
+        return {
+            "id": "test-medic-001", "from": "cashclaw.scout", "to": "secops",
+            "subject": "repair", "body": "repair body", "thread": None,
+            "type": "request", "ts": _now_ts(), "action": action,
+        }
+
+    def test_self_modify_diff_scoped_to_target_passes(self):
+        self._add_allowlist_entry(action_class="self_modify", platform="internal")
+        diff = (
+            "--- a/workspace/demo/PROJECT.yaml\n"
+            "+++ b/workspace/demo/PROJECT.yaml\n"
+            "@@ -1,1 +1,2 @@\n"
+            " name: demo\n"
+            "+idempotency_key: fixed\n"
+        )
+        msg = self._make_self_modify_msg(diff)
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "pass")
+        self.assertTrue(any(c["name"] == "diff_scope" and c["result"] == "pass" for c in checks))
+
+    def test_self_modify_diff_touching_other_file_denies(self):
+        self._add_allowlist_entry(action_class="self_modify", platform="internal")
+        diff = (
+            "--- a/workspace/demo/PROJECT.yaml\n"
+            "+++ b/workspace/other/PROJECT.yaml\n"
+            "@@ -1,1 +1,2 @@\n"
+            " name: demo\n"
+            "+idempotency_key: fixed\n"
+        )
+        msg = self._make_self_modify_msg(diff, target_url="workspace/demo/PROJECT.yaml")
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "deny")
+        self.assertTrue(any(c["name"] == "diff_scope" and c["result"] == "fail" for c in checks))
+
+    def test_self_modify_oversized_diff_denies(self):
+        self._add_allowlist_entry(action_class="self_modify", platform="internal")
+        big_lines = "\n".join(f"+line {i}" for i in range(300))
+        diff = "--- a/workspace/demo/PROJECT.yaml\n+++ b/workspace/demo/PROJECT.yaml\n" + big_lines + "\n"
+        msg = self._make_self_modify_msg(diff)
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "deny")
+        self.assertTrue(any(c["name"] == "diff_size_cap" and c["result"] == "fail" for c in checks))
+
+    def test_self_modify_small_scoped_diff_not_checked_for_other_classes(self):
+        # bid_submit must never run the self_modify-only checks.
+        self._add_allowlist_entry()
+        msg = self._make_msg()
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertFalse(any(c["name"] in ("diff_scope", "diff_size_cap") for c in checks))
+
+    def test_self_modify_propose_capability_passes_requester_check(self):
+        # A requester whose only capability is self_modify_propose (e.g. system.medic)
+        # must not fail the requester_capability check.
+        manifest = json.loads((self.os_root / "system" / "manifest.json").read_text())
+        manifest["agents"]["system.medic"] = {"capabilities": ["self_modify_propose"]}
+        (self.os_root / "system" / "manifest.json").write_text(json.dumps(manifest))
+        self._add_allowlist_entry(action_class="self_modify", platform="internal")
+        diff = (
+            "--- a/workspace/demo/PROJECT.yaml\n"
+            "+++ b/workspace/demo/PROJECT.yaml\n"
+            "@@ -1,1 +1,2 @@\n"
+            " name: demo\n"
+            "+idempotency_key: fixed\n"
+        )
+        msg = self._make_self_modify_msg(diff, target_url="workspace/demo/PROJECT.yaml")
+        msg["from"] = "system.medic"
+        decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
+        self.assertEqual(decision, "pass")
+        self.assertFalse(any(c["name"] == "requester_capability" and c["result"] == "fail" for c in checks))
+
 
 class TestPanelFold(unittest.TestCase):
     """Test LLM panel decision folding with mocked reviewer calls."""
