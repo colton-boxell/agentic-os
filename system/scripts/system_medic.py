@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""
+system_medic.py — tenet-compliance repair loop. Reads open gaps from
+system/logs/architecture_gaps.jsonl, drafts a deterministic fix for known
+check types, submits it through the self_modify SecOps gate, and applies it
+on approval. Denied/escalated repairs retry up to 3 attempts, then escalate
+to the human digest (board inbox).
+
+Usage: system_medic.py
+"""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import uuid
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+_EDMONTON = ZoneInfo("America/Edmonton")
+_MAX_ATTEMPTS = 3
+
+sys.path.insert(0, str(Path(__file__).parent))
+import secops_review  # noqa: E402
+
+
+# ---------------------------------------------------------------------------
+# Deterministic fixers — one per known check name. Each returns a unified
+# diff string that adds ONE field to the project's PROJECT.yaml, or None if
+# there is no automated fixer for this check (caller escalates immediately).
+# ---------------------------------------------------------------------------
+
+def _fixer_idempotency_key(pdata_text: str) -> str:
+    return pdata_text + "idempotency_key: \"TODO: describe dedup/lock strategy — medic default\"\n"
+
+
+def _fixer_recovery_behavior(pdata_text: str) -> str:
+    return pdata_text + "recovery_behavior: retry_safe\n"
+
+
+def _fixer_scale_bound(pdata_text: str) -> str:
+    return pdata_text + "scale_bound: \"TODO: describe this agent's cap — medic default\"\n"
+
+
+_FIXERS = {
+    "idempotency_key_missing": _fixer_idempotency_key,
+    "recovery_behavior_missing": _fixer_recovery_behavior,
+    "scale_bound_missing": _fixer_scale_bound,
+}
+
+
+def draft_fix(gap: dict, project_root: Path):
+    """Return a unified diff string for the target PROJECT.yaml, or None if
+    this check has no known deterministic fixer."""
+    fixer = _FIXERS.get(gap["check"])
+    if fixer is None:
+        return None
+    target_rel = f"workspace/{gap['project']}/PROJECT.yaml"
+    target_abs = project_root / "PROJECT.yaml"
+    original = target_abs.read_text()
+    fixed = fixer(original)
+    orig_lines = original.splitlines(keepends=True)
+    new_lines = fixed.splitlines(keepends=True)
+    added = new_lines[len(orig_lines):]
+    diff = (
+        f"--- a/{target_rel}\n"
+        f"+++ b/{target_rel}\n"
+        f"@@ -{len(orig_lines)},0 +{len(orig_lines) + 1},{len(added)} @@\n"
+    )
+    for line in added:
+        diff += "+" + line.rstrip("\n") + "\n"
+    return diff
+
+
+# ---------------------------------------------------------------------------
+# Gate submission — wraps secops_review.review() directly (no shell-out),
+# so this stays unit-testable and callable from cron without the gateway's
+# inbox-sweep machinery, which this loop doesn't need (one request per gap).
+# ---------------------------------------------------------------------------
+
+def _sha256_bytes(data: bytes) -> str:
+    return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def _review(request: dict, os_root: Path) -> dict:
+    req_path = os_root / "system" / "bus" / "secops" / "inbox" / f"{request['id']}.json"
+    req_path.parent.mkdir(parents=True, exist_ok=True)
+    req_path.write_text(json.dumps(request))
+    return secops_review.review(req_path)
+
+
+def _apply_diff(diff_text: str, os_root: Path) -> str:
+    """Apply a unified diff via `git apply` + commit. Returns the commit hash."""
+    diff_path = os_root / f".medic_apply_{uuid.uuid4().hex[:8]}.diff"
+    diff_path.write_text(diff_text)
+    try:
+        subprocess.run(["git", "apply", str(diff_path)], cwd=os_root, check=True,
+                       capture_output=True, text=True)
+        subprocess.run(["git", "add", "-A"], cwd=os_root, check=True, capture_output=True)
+        subprocess.run(
+            ["git", "commit", "-m", "fix(architecture): system.medic tenet-compliance repair",
+             "--author", "system.medic <noreply@agentic-os>"],
+            cwd=os_root, check=True, capture_output=True, text=True,
+        )
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=os_root, check=True,
+                                capture_output=True, text=True).stdout.strip()
+        return commit
+    finally:
+        diff_path.unlink(missing_ok=True)
+
+
+_CHECK_TO_TARGET_CLASS = {
+    "idempotency_key_missing": "script_edit",
+    "recovery_behavior_missing": "script_edit",
+    "scale_bound_missing": "script_edit",
+}
+
+
+def _build_request(gap: dict, diff_text: str, os_root: Path) -> dict:
+    payload_dir = os_root / "data" / "secops" / "self_modify"
+    payload_dir.mkdir(parents=True, exist_ok=True)
+    req_id = f"medic-{gap['project']}-{gap['check']}-{uuid.uuid4().hex[:8]}"
+    payload_path = payload_dir / f"{req_id}.diff"
+    payload_bytes = diff_text.encode()
+    payload_path.write_bytes(payload_bytes)
+    target_rel = f"workspace/{gap['project']}/PROJECT.yaml"
+    return {
+        "id": req_id, "from": "system.medic", "to": "secops",
+        "subject": f"repair: {gap['project']}/{gap['check']}",
+        "body": gap.get("detail", ""), "thread": None, "type": "request",
+        "ts": datetime.now(_EDMONTON).isoformat(),
+        "action": {
+            "class": "self_modify",
+            "platform": "internal",
+            "target_url": target_rel,
+            "value_usd": 0,
+            "payload_digest": _sha256_bytes(payload_bytes),
+            "payload_path": str(payload_path.relative_to(os_root)),
+            "sub_type": _CHECK_TO_TARGET_CLASS.get(gap["check"], "script_edit"),
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# Main cycle
+# ---------------------------------------------------------------------------
+
+def _read_gap_lines(gaps_path: Path) -> list:
+    if not gaps_path.exists():
+        return []
+    return [json.loads(line) for line in gaps_path.read_text().splitlines() if line.strip()]
+
+
+def _write_gap_lines(gaps_path: Path, records: list) -> None:
+    gaps_path.write_text("\n".join(json.dumps(r) for r in records) + ("\n" if records else ""))
+
+
+def run_medic_cycle(gaps_path: Path, os_root: Path, manifest_path: Path) -> dict:
+    records = _read_gap_lines(gaps_path)
+    result = {"applied": 0, "denied_or_escalated": 0, "escalated_final": 0}
+
+    for idx, record in enumerate(records):
+        if record.get("status") != "open":
+            continue
+
+        project_root = os_root / "workspace" / record["project"]
+        diff_text = draft_fix(record, project_root)
+
+        if diff_text is None:
+            record["status"] = "escalated"
+            record["escalation_reason"] = "no automated fixer for this check"
+            result["escalated_final"] += 1
+            continue
+
+        request = _build_request(record, diff_text, os_root)
+        verdict = _review(request, os_root)
+
+        if verdict["decision"] == "approved":
+            commit = _apply_diff(diff_text, os_root)
+            record["status"] = "closed"
+            record["closed_commit"] = commit
+            result["applied"] += 1
+        else:
+            record["attempts"] = record.get("attempts", 0) + 1
+            result["denied_or_escalated"] += 1
+            if record["attempts"] >= _MAX_ATTEMPTS:
+                record["status"] = "escalated"
+                record["escalation_reason"] = f"denied/escalated {record['attempts']}x"
+                result["escalated_final"] += 1
+
+        records[idx] = record
+
+    _write_gap_lines(gaps_path, records)
+    return result
+
+
+def main():
+    os_root = Path(os.environ.get("OS_ROOT", "/opt/data/agentic-os-root"))
+    gaps_path = os_root / "system" / "logs" / "architecture_gaps.jsonl"
+    manifest_path = os_root / "system" / "manifest.json"
+    result = run_medic_cycle(gaps_path, os_root, manifest_path)
+    print(json.dumps(result))
+
+
+if __name__ == "__main__":
+    import fcntl
+    lock_dir = Path(os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")) / "system" / "locks"
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    lock_fh = open(lock_dir / "system_medic.lock", "w")
+    try:
+        fcntl.flock(lock_fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("[system_medic] another instance is running — skipping this run")
+        sys.exit(0)
+    main()
