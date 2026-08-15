@@ -40,7 +40,8 @@
       "persona": "Trading Counsel",
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/trading/run_cycle.sh"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "trading.quant": {
       "name": "Quant Engine",
@@ -77,7 +78,8 @@
       "persona": "Quant Engine",
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/trading/run_cycle.sh"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "trading.risk": {
       "name": "Risk Engine",
@@ -112,7 +114,8 @@
       "persona": "Risk Engine",
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/trading/run_cycle.sh"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "trading.intel": {
       "name": "Intelligence Engine",
@@ -146,7 +149,8 @@
       "persona": "Intelligence Engine",
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/trading/run_cycle.sh"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "trading.scanner": {
       "name": "Discovery Engine",
@@ -178,7 +182,8 @@
       "persona": "Discovery Engine",
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/trading/run_cycle.sh"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "trading.strategies": {
       "name": "Strategies Engine",
@@ -220,7 +225,8 @@
       "persona": "Strategies Engine",
       "invoke": {
         "prompt": "strategies/SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "code_audit.cass": {
       "name": "Cass",
@@ -268,7 +274,8 @@
       "persona": "Cass",
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/code_audit.sh"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "storefront.scout": {
       "name": "Amazon Storefront Scout",
@@ -307,7 +314,8 @@
       "persona": "Amazon Storefront Scout",
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "system.vera": {
       "name": "Vera",
@@ -352,7 +360,8 @@
       "persona": "Vera",
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/orchestrator.sh"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "system.daily_brief": {
       "name": "Daily Brief Orchestrator",
@@ -442,7 +451,8 @@
       "persona": "Victoria Chen",
       "invoke": {
         "prompt": "strategy/SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "research.marcus": {
       "name": "Marcus Reid",
@@ -471,7 +481,8 @@
       "persona": "Marcus Reid",
       "invoke": {
         "prompt": "finance/SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "research.sophia": {
       "name": "Sophia Alvarez",
@@ -500,7 +511,8 @@
       "persona": "Sophia Alvarez",
       "invoke": {
         "prompt": "marketing/SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "research.alex": {
       "name": "Alex Reyes",
@@ -536,7 +548,8 @@
       "persona": "Alex Reyes",
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "research.james": {
       "name": "James Okafor",
@@ -569,7 +582,8 @@
       "persona": "James Okafor",
       "invoke": {
         "prompt": "product/SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "research.dana": {
       "name": "Dana Kowalski",
@@ -601,7 +615,8 @@
       "persona": "Dana Kowalski",
       "invoke": {
         "prompt": "operations/SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "petty_cash.scout": {
       "name": "Petty Cash Scout",
@@ -643,7 +658,8 @@
         "log": "system/logs/ui_watcher.log"
       },
       "category": "home",
-      "reports_to": "board"
+      "reports_to": "board",
+      "tenet_status": "gaps_open"
     },
     "research.synthesis": {
       "name": "research.synthesis",
@@ -662,7 +678,8 @@
       "persona": "Research Synthesis",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "system.network_coordinator": {
       "name": "Ren (Network Coordinator)",
@@ -696,7 +713,8 @@
       "persona": "Ren",
       "invoke": {
         "script": "workspace/network_coordinator/watchdog.sh"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "system.sync": {
       "name": "Workspace Sync",
@@ -772,7 +790,8 @@
       "persona": "Iris",
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/iris_plan.sh"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "eng.lead": {
       "name": "Elias Kovac",
@@ -793,7 +812,8 @@
       "persona": "Elias Kovac",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "eng.automation": {
       "name": "Ruby Tran",
@@ -815,7 +835,8 @@
       "persona": "Ruby Tran",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "eng.platform": {
       "name": "Felix Okafor",
@@ -839,7 +860,8 @@
       "persona": "Felix Okafor",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "finance.cfo": {
       "name": "CFO",
@@ -861,7 +883,8 @@
       "persona": "CFO",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "growth.cmo": {
       "name": "CMO",
@@ -883,7 +906,8 @@
       "persona": "CMO",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "hr.registrar": {
       "name": "HR Registrar",
@@ -903,7 +927,8 @@
       "persona": "HR Registrar",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "hr.curator": {
       "name": "HR Curator",
@@ -923,7 +948,8 @@
       "persona": "HR Curator",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "legal.counsel": {
       "name": "Naomi Reyes",
@@ -944,7 +970,8 @@
       "persona": "Naomi Reyes",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "legal.regulatory": {
       "name": "Owen Marsh",
@@ -965,7 +992,8 @@
       "persona": "Owen Marsh",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "legal.platform": {
       "name": "Tessa Lin",
@@ -986,7 +1014,8 @@
       "persona": "Tessa Lin",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "cashclaw.scout": {
       "name": "CashClaw Scout",
@@ -1008,7 +1037,8 @@
       "persona": "CashClaw Scout",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "whale_desk.base_rate": {
       "name": "Base-Rate Skeptic",
@@ -1028,7 +1058,8 @@
       "persona": "Base-Rate Skeptic",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "whale_desk.liquidity": {
       "name": "Liquidity Critic",
@@ -1048,7 +1079,8 @@
       "persona": "Liquidity Critic",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "whale_desk.resolution": {
       "name": "Resolution-Risk Lawyer",
@@ -1068,7 +1100,8 @@
       "persona": "Resolution-Risk Lawyer",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "whale_desk.thesis": {
       "name": "Thesis Defender",
@@ -1088,7 +1121,8 @@
       "persona": "Thesis Defender",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "whale_desk.advocate": {
       "name": "Devil's Advocate",
@@ -1108,7 +1142,8 @@
       "persona": "Devil's Advocate",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "cto_new": {
       "name": "cto_new",
@@ -1127,7 +1162,8 @@
       "persona": "Elias Kovac (packaging lead), growth.cmo (copy), finance.cfo (ledger)",
       "invoke": {
         "prompt": "You are coordinating the Agentic OS Starter Kit project. Route packaging requests\nto engineering.elias and copy requests to growth.cmo. All outputs are advisory;\nno external action without board_gateway approval.\n"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "sales.scout": {
       "name": "Scout",
@@ -1149,7 +1185,8 @@
         "script": null,
         "schedule": "0 8 * * 0",
         "log": "system/logs/sales.scout.log"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "sales.prospector": {
       "name": "Prospector",
@@ -1172,7 +1209,8 @@
         "script": null,
         "schedule": "0 9 * * 0",
         "log": "system/logs/sales.prospector.log"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "sales.campaigns": {
       "name": "Campaigns",
@@ -1197,7 +1235,8 @@
         "schedule": "0 10 * * 0,3",
         "log": "system/logs/sales.campaigns.log"
       },
-      "authority": "autonomous_governed"
+      "authority": "autonomous_governed",
+      "tenet_status": "gaps_open"
     },
     "sales.seo": {
       "name": "SEO",
@@ -1220,7 +1259,8 @@
         "script": null,
         "schedule": "0 11 * * 0",
         "log": "system/logs/sales.seo.log"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "secops.lead": {
       "name": "SecOps Lead",
@@ -1239,7 +1279,8 @@
       "persona": "Lead",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "secops.injection": {
       "name": "Injection Analyst",
@@ -1256,7 +1297,8 @@
       "persona": "Injection",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "secops.exfil": {
       "name": "Exfil Analyst",
@@ -1274,7 +1316,8 @@
       "persona": "Exfil",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "secops.blast": {
       "name": "Blast Analyst",
@@ -1292,7 +1335,8 @@
       "persona": "Blast",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "secops.anomaly": {
       "name": "Anomaly Analyst",
@@ -1310,7 +1354,8 @@
       "persona": "Anomaly",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "contracting.scanner": {
       "name": "Nadia",
@@ -1328,7 +1373,8 @@
         "script": "/opt/data/agentic-os-root/workspace/contracting/agents/scanner/invoke.sh",
         "schedule": "0 7 * * *",
         "log": "system/logs/contracting.scanner.log"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "contracting.dispatcher": {
       "name": "Theo",
@@ -1342,7 +1388,8 @@
       "status": "deprecated",
       "category": "home",
       "reports_to": "board",
-      "persona": "Theo"
+      "persona": "Theo",
+      "tenet_status": "gaps_open"
     },
     "contracting.rainmaker": {
       "name": "Grace",
@@ -1361,7 +1408,8 @@
         "script": "/opt/data/agentic-os-root/workspace/contracting/agents/rainmaker/invoke.sh",
         "schedule": "30 8 * * 1",
         "log": "system/logs/contracting.rainmaker.log"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "website_leads.scout": {
       "name": "Mara Chen",
@@ -1384,7 +1432,8 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "authority": "autonomous_governed"
+      "authority": "autonomous_governed",
+      "tenet_status": "gaps_open"
     },
     "drafting_gigs.scout": {
       "name": "Simone Achebe",
@@ -1403,7 +1452,8 @@
       "persona": "Simone Achebe",
       "invoke": {
         "prompt": "SOUL.md"
-      }
+      },
+      "tenet_status": "gaps_open"
     },
     "leadgen_platform.scout": {
       "name": "Nadia Ferro",
@@ -1424,7 +1474,8 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "authority": "autonomous_governed"
+      "authority": "autonomous_governed",
+      "tenet_status": "gaps_open"
     },
     "micro_saas.scout": {
       "name": "Theo Reyes",
@@ -1445,7 +1496,8 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "authority": "autonomous_governed"
+      "authority": "autonomous_governed",
+      "tenet_status": "gaps_open"
     },
     "permit_data.scout": {
       "name": "Rosa Delgado",
@@ -1467,7 +1519,8 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "authority": "autonomous_governed"
+      "authority": "autonomous_governed",
+      "tenet_status": "gaps_open"
     },
     "trade_consulting.scout": {
       "name": "Owen Baptiste",
@@ -1488,7 +1541,8 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "authority": "autonomous_governed"
+      "authority": "autonomous_governed",
+      "tenet_status": "gaps_open"
     },
     "platform.accounting": {
       "name": "Platform Accounting",
@@ -1512,7 +1566,32 @@
         "script": "/opt/data/agentic-os-root/workspace/scripts/platform_pnl_weekly.sh",
         "schedule": "30 18 * * 0",
         "log": "system/logs/platform.accounting.log"
-      }
+      },
+      "tenet_status": "gaps_open"
+    },
+    "system.medic": {
+      "name": "System Medic",
+      "project": "secops",
+      "soul": "/opt/data/agentic-os-root/workspace/secops/medic/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/system.medic.md",
+      "capabilities": [
+        "self_modify_propose",
+        "tenet_gap_repair"
+      ],
+      "status": "active",
+      "category": "home",
+      "reports_to": "board",
+      "persona": "Medic",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/system_medic.sh"
+      },
+      "automation": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/system_medic.sh",
+        "schedule": "*/30 * * * *",
+        "log": "system/logs/system.medic.log"
+      },
+      "tenet_status": "gaps_open",
+      "authority": "autonomous_governed"
     }
   },
   "data_domains": {

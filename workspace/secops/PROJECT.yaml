@@ -84,3 +84,25 @@ agents:
     authority: advisory
     invoke:
       prompt: SOUL.md
+
+  - agent_id: system.medic
+    name: System Medic
+    persona: "Medic"
+    soul: medic/SOUL.md
+    memory: medic/memory/system.medic.md
+    learnings: medic/LEARNINGS.md
+    capabilities:
+      - self_modify_propose
+      - tenet_gap_repair
+    boundaries:
+      - repairs_only_flagged_structural_gaps
+      - three_attempt_cap_then_escalate
+      - no_edits_outside_the_self_modify_gate
+    authority: autonomous_governed
+    idempotency_key: "gap key (project, tenet, check) — one open repair attempt in flight per gap"
+    recovery_behavior: retry_safe
+    scale_bound: "processes open gaps once per invocation, no unbounded loop"
+    schedule: "*/30 * * * *"
+    script: /opt/data/agentic-os-root/workspace/scripts/system_medic.sh
+    invoke:
+      script: /opt/data/agentic-os-root/workspace/scripts/system_medic.sh

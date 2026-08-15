@@ -28,7 +28,14 @@
 #   3. For content_publish via Postiz: the channel is OAuth-connected — Postiz
 #      is running but unauthenticated as of this version
 
-allowlist: []
+allowlist:
+  - action_class: self_modify
+    platform: internal
+    account_ref: "n/a — internal file modification, no external account"
+    max_value_usd: 0
+    added_by: board
+    added_ts: "2026-08-14T00:00:00-06:00"
+    note: "Tenet-compliance repair loop (system.medic). Gated by diff_scope + diff_size_cap + 3-reviewer panel, not spend."
 
 # --- Outreach/content entries (INACTIVE — no ESP account, no Postiz channel
 #     connected yet; template for when that infrastructure exists) ---
