@@ -63,8 +63,8 @@
       "properties": {
         "class": {
           "type": "string",
-          "enum": ["bid_submit", "deliverable_post", "contract_event", "payment", "registration", "content_publish", "email_send", "outreach_contact", "other"],
-          "description": "Action class for allowlist matching. content_publish/email_send/outreach_contact require consent_basis (v0.3.0)."
+          "enum": ["bid_submit", "deliverable_post", "contract_event", "payment", "registration", "content_publish", "email_send", "outreach_contact", "self_modify", "other"],
+          "description": "Action class for allowlist matching. content_publish/email_send/outreach_contact require consent_basis (v0.3.0). self_modify requires sub_type (v0.4.0)."
         },
         "platform": {
           "type": "string",
@@ -95,14 +95,23 @@
           "type": "string",
           "enum": ["opt_in_confirmed", "casl_business_context"],
           "description": "Required for class=email_send or class=outreach_contact (v0.3.0 CASL gate). Missing/invalid on those classes is a hard deny in secops_review.py — see if/then below."
+        },
+        "sub_type": {
+          "type": "string",
+          "enum": ["soul_edit", "goals_edit", "script_edit", "vera_rule_edit"],
+          "description": "Required for class=self_modify (v0.4.0) — which category of self-modification this diff performs."
         }
       },
-      "if": {
-        "properties": { "class": { "enum": ["email_send", "outreach_contact"] } }
-      },
-      "then": {
-        "required": ["class", "platform", "target_url", "value_usd", "payload_digest", "payload_path", "consent_basis"]
-      }
+      "allOf": [
+        {
+          "if": { "properties": { "class": { "enum": ["email_send", "outreach_contact"] } } },
+          "then": { "required": ["class", "platform", "target_url", "value_usd", "payload_digest", "payload_path", "consent_basis"] }
+        },
+        {
+          "if": { "properties": { "class": { "const": "self_modify" } } },
+          "then": { "required": ["class", "platform", "target_url", "value_usd", "payload_digest", "payload_path", "sub_type"] }
+        }
+      ]
     }
   }
 }
