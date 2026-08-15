@@ -62,6 +62,16 @@
 #   status        OPTIONAL. "active" | "paused" | "workspace_only".
 #                 Defaults to "active" when an agent is defined.
 #                 Use "workspace_only" for the no-agent variant.
+#   idempotency_key  REQUIRED if `schedule`+`script` are both set. One line
+#                 describing the dedup/lock strategy this agent's write path
+#                 uses (e.g. "natural key on ledger row" or "flock on
+#                 output file"). Checked by architecture_audit.py.
+#   recovery_behavior  REQUIRED if `schedule`+`script` are both set. One of
+#                 "retry_safe" | "resume_from_checkpoint" — what happens if
+#                 this run crashes mid-way. Checked by architecture_audit.py.
+#   scale_bound   REQUIRED if `schedule`+`script` are both set. One line
+#                 stating this agent's own cap (e.g. "max 5 requests/run").
+#                 Checked by architecture_audit.py.
 #
 #   --- ORG-CHART FIELDS (frozen schema; flow into the manifest + ORG.md) -----
 #   These five per-agent fields render the organization chart. They are DATA,
@@ -134,6 +144,10 @@ script: /opt/data/agentic-os-root/workspace/scripts/trading_counsel.sh
                                    # /opt/data/agentic-os-root/workspace/scripts/ (which is itself
                                    # excluded from scanning — it is not a project).
 
+idempotency_key: "natural key: (date, stream, source) on ledger append"
+recovery_behavior: retry_safe
+scale_bound: "max 1 report generation per invocation"
+
 tools:                             # OPTIONAL. Identifiers the agent is allowed
   - hermes_web                     # to invoke. Common: hermes_web (web-enabled
   - hermes_plain                   # hermes), hermes_plain (no tools), playwright,
@@ -199,6 +213,9 @@ agents:                            # REQUIRED for the multi-agent form: a LIST.
     boundaries: [advisory]
     schedule: "0 10 * * *"         # Only THIS agent runs on cron (10:00 daily).
     script: /opt/data/agentic-os-root/workspace/scripts/leadgen_market_search.sh
+    idempotency_key: "dedup on (source_url, scraped_date)"
+    recovery_behavior: retry_safe
+    scale_bound: "max 20 sources/run, matches Ren's cap"
     tools: [hermes_web, hermes_plain]
 
   # --- Agent C: advisory, minimal ------------------------------------------
