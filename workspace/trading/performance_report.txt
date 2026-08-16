@@ -1,6 +1,0 @@
-=== STATISTICAL ARBITRAGE PERFORMANCE ===
-Date: 2026-06-28 02:40:51
-Total Equity: $0.00
-Net PnL: $-100,000.00 (-100.00%)
-Total Trades Executed: 1
-=========================================

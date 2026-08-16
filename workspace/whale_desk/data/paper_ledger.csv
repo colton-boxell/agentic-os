@@ -1,1 +1,0 @@
-trade_id,date_opened,date_resolved,market_id,market_title,whale_trader_id,direction,entry_price,exit_price,position_size_usd,simulated_slippage_usd,gross_pnl_usd,net_pnl_usd,verdict_base_rate,verdict_liquidity,verdict_resolution,verdict_thesis,verdict_advocate,notes
