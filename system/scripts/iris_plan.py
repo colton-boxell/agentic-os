@@ -337,7 +337,7 @@ def parse_args(argv):
 def main(argv):
     ns = parse_args(argv)
     os_root = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
-    model = os.environ.get("IRIS_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free")
+    model = os.environ.get("IRIS_MODEL", "os-standard")
     manifest = load_manifest(os_root)
     results = []
     try:
