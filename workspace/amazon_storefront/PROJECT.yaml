@@ -1,4 +1,6 @@
 agent_id: storefront.scout
+# mothballed 2026-08-15 — gym niche pivot, see docs/superpowers/specs/2026-08-15-gym-management-pivot-design.md
+status: deprecated
 name: Storefront Scout
 data_domain: amazon_storefront
 soul: SOUL.md

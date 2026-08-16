@@ -22,7 +22,8 @@ boundaries:
   - consent_basis_required_for_contact
   - free_public_sources_only
 
-status: active
+# mothballed 2026-08-15 — gym niche pivot, see docs/superpowers/specs/2026-08-15-gym-management-pivot-design.md
+status: deprecated
 
 category: business
 division: data-products

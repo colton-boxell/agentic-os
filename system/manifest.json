@@ -267,7 +267,7 @@
         "suggestions_require_human_review",
         "proposals_require_human_review_on_board"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "business",
       "reports_to": "board",
       "division": "audit",
@@ -307,7 +307,7 @@
         "no_brand_modification",
         "human_review_required_before_any_external_action"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "business",
       "reports_to": "board",
       "division": "storefront",
@@ -1030,7 +1030,7 @@
         "earnings_tracking",
         "payout_verification"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "business",
       "division": "cashclaw",
       "reports_to": "board",
@@ -1051,7 +1051,7 @@
         "prior_probability_anchoring",
         "overconfidence_detection"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "business",
       "division": "quant",
       "reports_to": "board",
@@ -1072,7 +1072,7 @@
         "spread_impact_estimation",
         "exit_risk_assessment"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "business",
       "division": "quant",
       "reports_to": "board",
@@ -1093,7 +1093,7 @@
         "counterparty_risk_assessment",
         "platform_rule_review"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "business",
       "division": "quant",
       "reports_to": "board",
@@ -1114,7 +1114,7 @@
         "whale_behavior_analysis",
         "market_signal_synthesis"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "business",
       "division": "quant",
       "reports_to": "board",
@@ -1135,7 +1135,7 @@
         "contrarian_case_construction",
         "consensus_bias_detection"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "business",
       "division": "quant",
       "reports_to": "board",
@@ -1155,7 +1155,7 @@
         "product_documentation",
         "listing_copy_production"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "business",
       "division": "engineering",
       "reports_to": "eng.lead",
@@ -1445,7 +1445,7 @@
         "proposal_drafting",
         "listing_copy"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "business",
       "division": "freelance",
       "reports_to": "board",
@@ -1466,7 +1466,7 @@
         "tenant_call_list_assembly",
         "external_action"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "business",
       "division": "leadgen",
       "reports_to": "board",
@@ -1488,7 +1488,7 @@
         "landing_page_copy",
         "external_action"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "business",
       "division": "products-rnd",
       "reports_to": "board",
@@ -1511,7 +1511,7 @@
         "sample_report_generation",
         "external_action"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "business",
       "division": "data-products",
       "reports_to": "board",

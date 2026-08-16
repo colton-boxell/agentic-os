@@ -1,6 +1,7 @@
 name: trading
 data_domain: trading
 
+# mothballed 2026-08-15 — gym niche pivot, see docs/superpowers/specs/2026-08-15-gym-management-pivot-design.md
 agents:
   - agent_id: trading.counsel
     name: Trading Counsel
@@ -23,6 +24,7 @@ agents:
     division: quant
     reports_to: board
     persona: Trading Counsel
+    status: deprecated
     invoke:
       script: /opt/data/agentic-os-root/workspace/trading/run_cycle.sh
 
@@ -43,6 +45,7 @@ agents:
     division: quant
     reports_to: board
     persona: Quant Engine
+    status: deprecated
     invoke:
       script: /opt/data/agentic-os-root/workspace/trading/run_cycle.sh
 
@@ -62,6 +65,7 @@ agents:
     division: quant
     reports_to: board
     persona: Risk Engine
+    status: deprecated
     invoke:
       script: /opt/data/agentic-os-root/workspace/trading/run_cycle.sh
 
@@ -79,6 +83,7 @@ agents:
     division: quant
     reports_to: board
     persona: Intelligence Engine
+    status: deprecated
     invoke:
       script: /opt/data/agentic-os-root/workspace/trading/run_cycle.sh
 
@@ -97,6 +102,7 @@ agents:
     division: quant
     reports_to: board
     persona: Discovery Engine
+    status: deprecated
     invoke:
       script: /opt/data/agentic-os-root/workspace/trading/run_cycle.sh
 
@@ -120,5 +126,6 @@ agents:
     division: quant
     reports_to: board
     persona: Strategies Engine
+    status: deprecated
     invoke:
       prompt: strategies/SOUL.md

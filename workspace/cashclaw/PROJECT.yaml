@@ -26,7 +26,8 @@ tools:
   - hermes_web
   - hermes_plain
 
-status: backburner
+# mothballed 2026-08-15 — gym niche pivot, see docs/superpowers/specs/2026-08-15-gym-management-pivot-design.md
+status: deprecated
 
 category: business
 division: cashclaw

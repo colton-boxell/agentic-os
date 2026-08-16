@@ -18,7 +18,8 @@ schedule: "0 3 1,15 * *"
 script: /opt/data/agentic-os-root/workspace/scripts/code_audit.sh
 tools:
   - hermes_plain
-status: active
+# mothballed 2026-08-15 — gym niche pivot, see docs/superpowers/specs/2026-08-15-gym-management-pivot-design.md
+status: deprecated
 category: business
 division: audit
 reports_to: board

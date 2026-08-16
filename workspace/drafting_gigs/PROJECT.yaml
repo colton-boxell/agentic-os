@@ -20,7 +20,8 @@ boundaries:
   - no_autonomous_bid_submission
   - no_final_deliverable_without_review
 
-status: active
+# mothballed 2026-08-15 — gym niche pivot, see docs/superpowers/specs/2026-08-15-gym-management-pivot-design.md
+status: deprecated
 
 category: business
 division: freelance

@@ -2,6 +2,7 @@ variant: multi-agent
 name: contracting
 data_domain: contracting
 
+# mothballed 2026-08-15 — gym niche pivot, see docs/superpowers/specs/2026-08-15-gym-management-pivot-design.md
 agents:
 
   # --- Nadia: Daily demand-signal scraping ---
@@ -19,7 +20,7 @@ agents:
     script: /opt/data/agentic-os-root/workspace/contracting/agents/scanner/invoke.sh
     tools:
       - hermes_plain
-    status: active
+    status: deprecated
     authority: advisory
 
   # --- Theo: Daily qualification, digest assembly, delivery logging ---
@@ -35,7 +36,7 @@ agents:
       - All inference through hermes_lite.py (:free models only)
     tools:
       - hermes_plain
-    status: active
+    status: deprecated
     authority: advisory
 
   # --- Grace: Weekly contractor prospecting ---
@@ -53,5 +54,5 @@ agents:
     script: /opt/data/agentic-os-root/workspace/contracting/agents/rainmaker/invoke.sh
     tools:
       - hermes_plain
-    status: active
+    status: deprecated
     authority: advisory

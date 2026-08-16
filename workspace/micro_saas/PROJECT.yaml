@@ -22,7 +22,8 @@ boundaries:
   - no_autonomous_billing_or_support
   - two_week_ship_or_kill_cadence
 
-status: active
+# mothballed 2026-08-15 — gym niche pivot, see docs/superpowers/specs/2026-08-15-gym-management-pivot-design.md
+status: deprecated
 
 category: business
 division: products-rnd
