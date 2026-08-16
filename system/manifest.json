@@ -683,28 +683,33 @@
     },
     "system.network_coordinator": {
       "name": "Ren (Network Coordinator)",
-      "role": "API Rate Limiting & Queue Management",
+      "role": "Web-Fetch Relay & External-Action Enforcement Gate",
       "project": "network_coordinator",
       "soul": "/opt/data/agentic-os-root/workspace/network_coordinator/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/system.network_coordinator.md",
       "capabilities": [
+        "web_search_scrape_relay",
+        "crawl4ai_fallback",
         "api_rate_limiting",
         "payload_fragmentation",
         "exponential_backoff",
         "task_queue_management",
         "crash_recovery",
-        "mtu_compliance"
+        "mtu_compliance",
+        "secops_external_action_enforcement",
+        "verdict_token_consumption"
       ],
       "authority": "relay",
       "data_reads": [],
       "data_writes": [
         "system/logs/network_coordinator.log",
-        "projects/network_coordinator/state.json"
+        "workspace/network_coordinator/state.json"
       ],
       "constraints": [
         "relay_only_no_content_modification",
         "no_autonomous_api_initiation",
-        "no_soul_modification"
+        "no_soul_modification",
+        "inference_excluded_routes_via_hermes_omniroute"
       ],
       "status": "active",
       "category": "business",
