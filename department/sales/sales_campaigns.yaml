@@ -2,7 +2,7 @@ id: sales.campaigns
 name: Campaigns
 version: '1.0'
 project: sales
-soul: null
+soul: /opt/data/agentic-os-root/workspace/sales/agents/campaigns/SOUL.md
 memory: /opt/data/agentic-os-root/memory/agents/sales.campaigns.md
 learnings: /opt/data/agentic-os-root/memory/agents/sales.campaigns.learnings.md
 schedule: 0 10 * * 0,3

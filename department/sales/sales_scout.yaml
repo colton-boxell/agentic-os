@@ -2,7 +2,7 @@ id: sales.scout
 name: Scout
 version: '1.0'
 project: sales
-soul: null
+soul: /opt/data/agentic-os-root/workspace/sales/agents/scout/SOUL.md
 memory: /opt/data/agentic-os-root/memory/agents/sales.scout.md
 learnings: /opt/data/agentic-os-root/memory/agents/sales.scout.learnings.md
 schedule: 0 8 * * 0

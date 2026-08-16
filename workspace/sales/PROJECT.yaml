@@ -10,6 +10,7 @@ agents:
   - agent_id: sales.scout
     name: Scout
     persona: "Scout"
+    soul: agents/scout/SOUL.md
     capabilities:
       - market_research
       - eda
@@ -24,6 +25,7 @@ agents:
   - agent_id: sales.prospector
     name: Prospector
     persona: "Prospector"
+    soul: agents/prospector/SOUL.md
     capabilities:
       - lead_qualification
       - icp_matching
@@ -40,6 +42,7 @@ agents:
   - agent_id: sales.campaigns
     name: Campaigns
     persona: "Campaigns"
+    soul: agents/campaigns/SOUL.md
     capabilities:
       - campaign_brief
       - content_planning
@@ -55,6 +58,7 @@ agents:
   - agent_id: sales.seo
     name: SEO
     persona: "SEO"
+    soul: agents/seo/SOUL.md
     capabilities:
       - keyword_research
       - content_brief

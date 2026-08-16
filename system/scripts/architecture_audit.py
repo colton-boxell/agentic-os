@@ -72,12 +72,49 @@ def check_agent(rec: dict, manifest_entry: dict, project_root: Path) -> list:
             gaps.append({"tenet": "self_improving", "check": "learnings_missing",
                          "detail": f"learnings={learnings_rel!r} does not exist at {learnings_path}"})
 
+    # Self-improving — an agent's SOUL.md must actually exist where declared.
+    # (Catches typos/stale paths; the complementary "file exists but nothing
+    # references it" case is caught project-wide by find_orphaned_souls.)
+    soul_rel = rec.get("soul")
+    if soul_rel:
+        soul_path = project_root / soul_rel
+        if not soul_path.is_file():
+            gaps.append({"tenet": "self_improving", "check": "soul_missing",
+                         "detail": f"soul={soul_rel!r} does not exist at {soul_path}"})
+
     # Extensible
     script = rec.get("script")
     if script and str(Path(script).resolve()).startswith(str((_OS_ROOT / "system" / "scripts").resolve())):
         gaps.append({"tenet": "extensible", "check": "script_in_shared_dir",
                      "detail": f"script={script!r} lives under system/scripts/ — project logic must live in the project's own tree"})
 
+    return gaps
+
+
+def find_orphaned_souls(project_root: Path, records: list) -> list:
+    """A SOUL.md sitting on disk that no agent record references — the
+    inverse of soul_missing. check_agent can only catch a *declared* path
+    that's wrong; this catches a real file nobody wired up at all (the
+    failure mode: an agent gets a SOUL.md written, the PROJECT.yaml record
+    never gets the `soul:` line added). Projects with no registered agent yet
+    (workspace_only stubs, pre-product) have nothing to wire a SOUL.md to —
+    same skip check_agent already applies per-record, applied here project-wide."""
+    if not any(rec.get("agent_id") for rec in records):
+        return []
+    declared = set()
+    for rec in records:
+        soul_rel = rec.get("soul")
+        if soul_rel:
+            declared.add((project_root / soul_rel).resolve())
+    gaps = []
+    for soul_path in project_root.rglob("SOUL.md"):
+        if "kit" in soul_path.relative_to(project_root).parts:
+            continue  # distributable template content (e.g. cto_new/kit/), not this OS's own agents
+        if soul_path.resolve() not in declared:
+            gaps.append({"tenet": "self_improving", "check": "soul_orphaned",
+                         "agent_id": None,
+                         "detail": f"{soul_path} exists but no agent record's "
+                                   f"soul: field references it"})
     return gaps
 
 
@@ -97,6 +134,8 @@ def audit_project(project: str, workspace_dir: Path = _WORKSPACE, manifest: dict
         manifest_entry = manifest_agents.get(agent_id, {})
         for gap in check_agent(rec, manifest_entry, project_root):
             gaps.append({**gap, "project": project, "agent_id": agent_id})
+    for gap in find_orphaned_souls(project_root, records):
+        gaps.append({**gap, "project": project})
     return gaps
 
 

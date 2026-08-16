@@ -2,7 +2,7 @@ id: system.health_report
 name: System Health Sentinel
 version: '1.0'
 project: orchestrator
-soul: null
+soul: /opt/data/agentic-os-root/workspace/orchestrator/health_report/SOUL.md
 memory: /opt/data/agentic-os-root/memory/agents/system.health_report.md
 learnings: /opt/data/agentic-os-root/memory/agents/system.health_report.learnings.md
 schedule: 30 22 * * *

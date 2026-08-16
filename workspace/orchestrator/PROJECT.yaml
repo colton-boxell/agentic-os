@@ -104,6 +104,7 @@ agents:
 
   - agent_id: system.health_report
     name: System Health Sentinel
+    soul: health_report/SOUL.md
     capabilities:
       - disk_space_monitoring
       - vector_index_freshness

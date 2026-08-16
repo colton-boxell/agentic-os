@@ -7,6 +7,7 @@ reports_to: eng.lead
 persona: "Elias Kovac (packaging lead), growth.cmo (copy), finance.cfo (ledger)"
 
 agent_id: cto_new
+soul: SOUL.md
 # mothballed 2026-08-15 — gym niche pivot, see docs/superpowers/specs/2026-08-15-gym-management-pivot-design.md
 status: deprecated
 capabilities:

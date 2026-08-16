@@ -2,7 +2,7 @@ id: sales.prospector
 name: Prospector
 version: '1.0'
 project: sales
-soul: null
+soul: /opt/data/agentic-os-root/workspace/sales/agents/prospector/SOUL.md
 memory: /opt/data/agentic-os-root/memory/agents/sales.prospector.md
 learnings: /opt/data/agentic-os-root/memory/agents/sales.prospector.learnings.md
 schedule: 0 9 * * 0

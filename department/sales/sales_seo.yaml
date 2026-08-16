@@ -2,7 +2,7 @@ id: sales.seo
 name: SEO
 version: '1.0'
 project: sales
-soul: null
+soul: /opt/data/agentic-os-root/workspace/sales/agents/seo/SOUL.md
 memory: /opt/data/agentic-os-root/memory/agents/sales.seo.md
 learnings: /opt/data/agentic-os-root/memory/agents/sales.seo.learnings.md
 schedule: 0 11 * * 0

@@ -83,7 +83,7 @@
       "name": "System Health Sentinel",
       "role": "Nightly infrastructure & connectivity health check \u2192 Telegram HITL",
       "project": "system",
-      "soul": "/opt/data/agentic-os-root/workspace/system/health_report/SOUL.md",
+      "soul": "/opt/data/agentic-os-root/workspace/orchestrator/health_report/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/system.health_report.md",
       "learnings": "/opt/data/agentic-os-root/memory/agents/system.health_report.learnings.md",
       "capabilities": [
@@ -765,7 +765,7 @@
     "sales.scout": {
       "name": "Scout",
       "project": "sales",
-      "soul": null,
+      "soul": "/opt/data/agentic-os-root/workspace/sales/agents/scout/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/sales.scout.md",
       "capabilities": [
         "market_research",
@@ -789,7 +789,7 @@
     "sales.prospector": {
       "name": "Prospector",
       "project": "sales",
-      "soul": null,
+      "soul": "/opt/data/agentic-os-root/workspace/sales/agents/prospector/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/sales.prospector.md",
       "capabilities": [
         "lead_qualification",
@@ -814,7 +814,7 @@
     "sales.campaigns": {
       "name": "Campaigns",
       "project": "sales",
-      "soul": null,
+      "soul": "/opt/data/agentic-os-root/workspace/sales/agents/campaigns/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/sales.campaigns.md",
       "capabilities": [
         "campaign_brief",
@@ -841,7 +841,7 @@
     "sales.seo": {
       "name": "SEO",
       "project": "sales",
-      "soul": null,
+      "soul": "/opt/data/agentic-os-root/workspace/sales/agents/seo/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/sales.seo.md",
       "capabilities": [
         "keyword_research",
