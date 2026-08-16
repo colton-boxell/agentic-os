@@ -106,9 +106,12 @@ two streams already in flight.
 ## The OS's Role
 
 The OS is the business now, not leverage on top of one. It builds automation
-solutions and digital products, and distributes them autonomously at scale —
+products for gym owners — proven against a real design partner before
+generalizing — and keeps two parallel streams running (`website-leads`,
+`research_synthesis`) alongside it. Autonomous distribution at scale is a
+later phase: it activates once the gym wedge product exists to sell,
 governed by the SecOps gate and consent-basis check (`system/policies/global.md`
-v0.3.0), not by one-off human-approved listings.
+v0.3.0) when it does.
 
 | Stream | Agent(s) | Status | Role |
 |---|---|---|---|
