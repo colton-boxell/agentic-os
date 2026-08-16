@@ -20,7 +20,7 @@
 #
 #   1. Create a symlink in  workspace/<project_name>  ->  the project dir
 #   2. Create a data dir     data/<data_domain>/        (if data_domain is set)
-#   3. Write an agent config agents/<agent_id>.yaml     (one per agent)
+#   3. Write an agent config department/<division>/<agent_id>.yaml (one per agent)
 #   4. Patch                 system/manifest.json       (register the agent[s])
 #   5. Stub a memory file    memory/long-term/<project>.md  (if missing)
 #
@@ -42,7 +42,7 @@
 # FIELD SCHEMA (every field the sync understands)
 # -----------------------------------------------------------------------------
 #   agent_id      REQUIRED (per agent). Dot-namespaced string, globally unique.
-#                 e.g. "trading.counsel". Becomes agents/<agent_id>.yaml and the
+#                 e.g. "trading.counsel". Becomes department/<division>/<agent_id>.yaml and the
 #                 manifest key. Convention: "<project>.<role>".
 #   name          REQUIRED (per agent). Human-readable display name.
 #   data_domain   OPTIONAL. Key under data/. e.g. "trading" -> data/trading/.
@@ -188,7 +188,7 @@ data_domain: leadgen                # OPTIONAL, project-level. Shared by ALL age
 
 agents:                            # REQUIRED for the multi-agent form: a LIST.
                                    # Each "- agent_id:" item registers one agent
-                                   # (its own agents/<agent_id>.yaml + manifest
+                                   # (its own department/<division>/<agent_id>.yaml + manifest
                                    # entry). All fields from the schema are valid
                                    # per-item EXCEPT data_domain (inherited).
 

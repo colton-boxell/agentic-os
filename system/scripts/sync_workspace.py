@@ -34,7 +34,7 @@ except ImportError:
 ROOT = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
 WORKSPACE = os.path.join(ROOT, "workspace")
 DATA_DIR = os.path.join(ROOT, "data")
-AGENTS_DIR = os.path.join(ROOT, "agents")
+AGENTS_DIR = os.path.join(ROOT, "department")
 MANIFEST_PATH = os.path.join(ROOT, "system", "manifest.json")
 MEMORY_AGENTS_DIR = os.path.join(ROOT, "memory", "agents")
 LOG_PATH = os.path.join(ROOT, "system", "logs", "sync_workspace.log")
@@ -111,6 +111,10 @@ def extract_agents(pdata):
             rec.setdefault("data_domain", project_domain)
             # Per-agent name falls back to project name.
             rec.setdefault("name", rec.get("agent_id") or project_name)
+            # Org-chart fields are project-level metadata; merge down like data_domain/name.
+            for key in ("category", "division", "reports_to"):
+                if pdata.get(key) is not None:
+                    rec.setdefault(key, pdata[key])
             records.append(rec)
     else:
         # Single-agent or workspace-only stub.
@@ -134,7 +138,15 @@ def abs_from_root(project_root, rel):
 # ---------------------------------------------------------------------------
 # Step implementations
 # ---------------------------------------------------------------------------
+def normalize_data_domain(domain):
+    """Strip a leading 'data/' — PROJECT.yaml's data_domain is already DATA_DIR-relative."""
+    if domain and (domain == "data" or domain.startswith("data/")):
+        domain = domain[len("data/"):] if domain != "data" else ""
+    return domain
+
+
 def ensure_data_dir(domain, counters):
+    domain = normalize_data_domain(domain)
     if not domain:
         return
     d = os.path.join(DATA_DIR, domain)
@@ -151,7 +163,7 @@ def ensure_data_dir(domain, counters):
 
 def build_agent_yaml(rec, project, project_root):
     agent_id = rec["agent_id"]
-    domain = rec.get("data_domain")
+    domain = normalize_data_domain(rec.get("data_domain"))
     soul = abs_from_root(project_root, rec.get("soul"))
     # memory/learnings live in the single consolidated store, not the project tree
     memory = os.path.join(MEMORY_AGENTS_DIR, "{0}.md".format(agent_id))
@@ -182,12 +194,16 @@ def write_agent_yaml(rec, project, project_root, counters):
     agent_id = rec.get("agent_id")
     if not agent_id:
         return  # workspace-only stub
+    if rec.get("status") in ("deprecated", "retired"):
+        return  # archived under archive/agents/ — do not regenerate
     doc = build_agent_yaml(rec, project, project_root)
     # Filename: agent_id with dots -> underscores, matching storefront_scout.yaml.
     fname = agent_id.replace(".", "_") + ".yaml"
-    path = os.path.join(AGENTS_DIR, fname)
+    dept_dir = os.path.join(AGENTS_DIR, rec.get("division") or "unassigned")
+    path = os.path.join(dept_dir, fname)
     text = yaml.safe_dump(doc, default_flow_style=False, sort_keys=False)
     try:
+        os.makedirs(dept_dir, exist_ok=True)
         existing = None
         if os.path.isfile(path):
             with open(path) as fh:

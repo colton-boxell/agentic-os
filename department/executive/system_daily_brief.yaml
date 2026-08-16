@@ -1,0 +1,15 @@
+id: system.daily_brief
+name: Daily Brief Orchestrator
+version: '1.0'
+project: orchestrator
+soul: null
+memory: /opt/data/agentic-os-root/memory/agents/system.daily_brief.md
+learnings: /opt/data/agentic-os-root/memory/agents/system.daily_brief.learnings.md
+schedule: 0 6 * * *
+script: /opt/data/agentic-os-root/workspace/scripts/daily_brief.sh
+output_dir: /opt/data/agentic-os-root/data/vera
+log: /opt/data/agentic-os-root/system/logs/system.daily_brief.log
+capabilities:
+- trading_snapshot
+- telegram_delivery
+boundaries: []

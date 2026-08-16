@@ -1,0 +1,15 @@
+id: system.sync
+name: Workspace Sync
+version: '1.0'
+project: orchestrator
+soul: null
+memory: /opt/data/agentic-os-root/memory/agents/system.sync.md
+learnings: /opt/data/agentic-os-root/memory/agents/system.sync.learnings.md
+schedule: 30 21 * * *
+script: /opt/data/agentic-os-root/system/scripts/sync_workspace.py
+output_dir: /opt/data/agentic-os-root/data/vera
+log: /opt/data/agentic-os-root/system/logs/system.sync.log
+capabilities:
+- workspace_sync
+- project_registration
+boundaries: []

@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Deal",
+  "description": "One record per pipeline opportunity, stamped as it advances through sales -> secops -> legal -> engineering -> devops -> finance. Extends workspace/sales/schemas/opportunity.json with a stage/owner_division pair mirroring workspace/contracting/schemas/job_lead.json's pipeline pattern.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique deal identifier (UUID)"
+    },
+    "lead_id": {
+      "type": "string",
+      "description": "Reference to the source lead that opened this deal"
+    },
+    "product_type": {
+      "type": "string",
+      "enum": ["kit", "content", "service"],
+      "description": "Recommended product fit"
+    },
+    "estimated_value": {
+      "type": "string",
+      "description": "Rough revenue estimate if closed (e.g., '$5k-10k ARR')"
+    },
+    "stage": {
+      "type": "string",
+      "enum": ["lead", "cleared", "compliant", "specced", "built", "deployed", "earning", "lost"],
+      "description": "Current pipeline stage; advanced only forward by crm.py (lost is terminal from any stage)"
+    },
+    "owner_division": {
+      "type": "string",
+      "enum": ["sales", "secops", "legal", "engineering", "devops", "finance"],
+      "description": "Department currently responsible for advancing the deal"
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Key evidence supporting the opportunity"
+    },
+    "assignee": {
+      "type": "string",
+      "description": "Agent ID handling this deal (must exist in manifest['agents'])"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of deal creation"
+    }
+  },
+  "required": ["id", "lead_id", "stage", "owner_division", "assignee", "created_at"]
+}

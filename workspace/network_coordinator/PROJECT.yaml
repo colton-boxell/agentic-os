@@ -25,8 +25,8 @@ tools:
 
 status: active
 category: business
-division: engineering
-reports_to: eng.lead
+division: devops
+reports_to: board
 persona: Ren
 
 # Daemon mode (systemd)

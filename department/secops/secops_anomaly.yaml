@@ -1,0 +1,19 @@
+id: secops.anomaly
+name: Anomaly Analyst
+version: '1.0'
+project: secops
+soul: /opt/data/agentic-os-root/workspace/secops/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/secops.anomaly.md
+learnings: /opt/data/agentic-os-root/memory/agents/secops.anomaly.learnings.md
+schedule: null
+script: null
+output_dir: /opt/data/agentic-os-root/data/secops/
+log: /opt/data/agentic-os-root/system/logs/secops.anomaly.log
+capabilities:
+- behavioral_anomaly_detection
+- rate_analysis
+- requester_history_review
+boundaries:
+- no_network_access
+- read_only_payload
+- read_only_logs

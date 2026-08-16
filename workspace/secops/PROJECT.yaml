@@ -104,5 +104,8 @@ agents:
     scale_bound: "processes open gaps once per invocation, no unbounded loop"
     schedule: "*/30 * * * *"
     script: /opt/data/agentic-os-root/workspace/scripts/system_medic.sh
+    category: business
+    division: devops
+    reports_to: system.network_coordinator
     invoke:
       script: /opt/data/agentic-os-root/workspace/scripts/system_medic.sh

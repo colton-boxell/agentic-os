@@ -1,0 +1,15 @@
+id: system.vectors
+name: Vector Ingest
+version: '1.0'
+project: orchestrator
+soul: null
+memory: /opt/data/agentic-os-root/memory/agents/system.vectors.md
+learnings: /opt/data/agentic-os-root/memory/agents/system.vectors.learnings.md
+schedule: 0 21 * * *
+script: /opt/data/agentic-os-root/system/scripts/ingest_vectors.py
+output_dir: /opt/data/agentic-os-root/data/vera
+log: /opt/data/agentic-os-root/system/logs/system.vectors.log
+capabilities:
+- vector_ingestion
+- index_maintenance
+boundaries: []

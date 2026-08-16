@@ -1,0 +1,18 @@
+id: system.medic
+name: System Medic
+version: '1.0'
+project: secops
+soul: /opt/data/agentic-os-root/workspace/secops/medic/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/system.medic.md
+learnings: /opt/data/agentic-os-root/memory/agents/system.medic.learnings.md
+schedule: '*/30 * * * *'
+script: /opt/data/agentic-os-root/workspace/scripts/system_medic.sh
+output_dir: /opt/data/agentic-os-root/data/secops/
+log: /opt/data/agentic-os-root/system/logs/system.medic.log
+capabilities:
+- self_modify_propose
+- tenet_gap_repair
+boundaries:
+- repairs_only_flagged_structural_gaps
+- three_attempt_cap_then_escalate
+- no_edits_outside_the_self_modify_gate

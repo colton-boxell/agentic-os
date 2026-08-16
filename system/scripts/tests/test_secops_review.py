@@ -548,7 +548,7 @@ class TestPanelFold(unittest.TestCase):
         self.action["sub_type"] = "script_edit"
 
         def fake_reviewer(reviewer_id, lens, msg, action, snippet):
-            v = "deny" if reviewer_id == "secops.regression" else "approve"
+            v = "deny" if reviewer_id == "secops.blast" else "approve"
             return {"verdict": v, "reason": "test"}
 
         with patch.object(self.review_mod, "_call_reviewer", side_effect=fake_reviewer):

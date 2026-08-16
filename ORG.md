@@ -17,39 +17,47 @@ the manifest and are rendered here. Do not hand-edit this file — run
 ### business
 
 - **audit**
-  - `code_audit.cass` — Cass → reports to `board`
+  - `code_audit.cass` — Cass → reports to `board` _(deprecated)_
 
 - **cashclaw**
-  - `cashclaw.scout` — CashClaw Scout → reports to `board`
+  - `cashclaw.scout` — CashClaw Scout → reports to `board` _(deprecated)_
 
 - **data-products**
-  - `permit_data.scout` — Rosa Delgado → reports to `board`
+  - `permit_data.scout` — Rosa Delgado → reports to `board` _(deprecated)_
+
+- **devops**
+  - `hr.curator` — HR Curator → reports to `system.network_coordinator`
+  - `hr.registrar` — HR Registrar → reports to `system.network_coordinator`
+  - `research.dana` — Dana Kowalski → reports to `system.network_coordinator`
+  - `system.health_report` — System Health Sentinel → reports to `system.network_coordinator`
+  - `system.medic` — Medic → reports to `system.network_coordinator`
+  - `system.network_coordinator` — Ren → reports to `board`
 
 - **engineering**
-  - `cto_new` — Elias Kovac (packaging lead), growth.cmo (copy), finance.cfo (ledger) → reports to `eng.lead`
+  - `cto_new` — Elias Kovac (packaging lead), growth.cmo (copy), finance.cfo (ledger) → reports to `eng.lead` _(deprecated)_
   - `eng.automation` — Ruby Tran → reports to `eng.lead`
   - `eng.lead` — Elias Kovac → reports to `board`
   - `eng.platform` — Felix Okafor → reports to `eng.lead`
-  - `system.network_coordinator` — Ren → reports to `eng.lead`
+  - `research.james` — James Okafor → reports to `eng.lead`
 
 - **executive**
-  - `finance.cfo` — CFO → reports to `board`
-  - `growth.cmo` — CMO → reports to `board`
+  - `system.daily_brief` — Daily Brief Orchestrator → reports to `board`
   - `system.iris` — Iris → reports to `board`
+  - `system.sync` — Workspace Sync → reports to `board`
+  - `system.vectors` — Vector Ingest → reports to `board`
   - `system.vera` — Vera → reports to `board`
 
 - **finance**
-  - `platform.accounting` — Platform Accounting → reports to `board`
+  - `finance.cfo` — CFO → reports to `board`
+  - `platform.accounting` — Platform Accounting → reports to `finance.cfo`
+  - `research.marcus` — Marcus Reid → reports to `finance.cfo`
+  - `research.victoria` — Victoria Chen → reports to `finance.cfo`
 
 - **freelance**
-  - `drafting_gigs.scout` — Simone Achebe → reports to `board`
-
-- **hr**
-  - `hr.curator` — HR Curator → reports to `board`
-  - `hr.registrar` — HR Registrar → reports to `board`
+  - `drafting_gigs.scout` — Simone Achebe → reports to `board` _(deprecated)_
 
 - **leadgen**
-  - `leadgen_platform.scout` — Nadia Ferro → reports to `board`
+  - `leadgen_platform.scout` — Nadia Ferro → reports to `board` _(deprecated)_
 
 - **legal**
   - `legal.counsel` — Naomi Reyes → reports to `board`
@@ -57,14 +65,8 @@ the manifest and are rendered here. Do not hand-edit this file — run
   - `legal.regulatory` — Owen Marsh → reports to `legal.counsel`
 
 - **products-rnd**
-  - `micro_saas.scout` — Theo Reyes → reports to `board`
-  - `research.alex` — Alex Reyes → reports to `board`
-  - `research.dana` — Dana Kowalski → reports to `board`
-  - `research.james` — James Okafor → reports to `board`
-  - `research.marcus` — Marcus Reid → reports to `board`
-  - `research.sophia` — Sophia Alvarez → reports to `board`
-  - `research.synthesis` — Research Synthesis → reports to `board`
-  - `research.victoria` — Victoria Chen → reports to `board`
+  - `micro_saas.scout` — Theo Reyes → reports to `board` _(deprecated)_
+  - `research.synthesis` — Research Synthesis → reports to `board` _(deprecated)_
 
 - **quant**
   - `trading.counsel` — Trading Counsel → reports to `board` _(deprecated)_
@@ -73,20 +75,34 @@ the manifest and are rendered here. Do not hand-edit this file — run
   - `trading.risk` — Risk Engine → reports to `board` _(deprecated)_
   - `trading.scanner` — Discovery Engine → reports to `board` _(deprecated)_
   - `trading.strategies` — Strategies Engine → reports to `board` _(deprecated)_
-  - `whale_desk.advocate` — Devil's Advocate → reports to `board`
-  - `whale_desk.base_rate` — Base-Rate Skeptic → reports to `board`
-  - `whale_desk.liquidity` — Liquidity Critic → reports to `board`
-  - `whale_desk.resolution` — Resolution-Risk Lawyer → reports to `board`
-  - `whale_desk.thesis` — Thesis Defender → reports to `board`
+  - `whale_desk.advocate` — Devil's Advocate → reports to `board` _(deprecated)_
+  - `whale_desk.base_rate` — Base-Rate Skeptic → reports to `board` _(deprecated)_
+  - `whale_desk.liquidity` — Liquidity Critic → reports to `board` _(deprecated)_
+  - `whale_desk.resolution` — Resolution-Risk Lawyer → reports to `board` _(deprecated)_
+  - `whale_desk.thesis` — Thesis Defender → reports to `board` _(deprecated)_
+
+- **sales**
+  - `growth.cmo` — CMO → reports to `board`
+  - `research.alex` — Alex Reyes → reports to `growth.cmo`
+  - `research.sophia` — Sophia Alvarez → reports to `growth.cmo`
+  - `sales.campaigns` — Campaigns → reports to `growth.cmo`
+  - `sales.prospector` — Prospector → reports to `growth.cmo`
+  - `sales.scout` — Scout → reports to `growth.cmo`
+  - `sales.seo` — SEO → reports to `growth.cmo`
+  - `website_leads.scout` — Mara Chen → reports to `growth.cmo`
+
+- **secops**
+  - `secops.anomaly` — Anomaly → reports to `board`
+  - `secops.blast` — Blast → reports to `board`
+  - `secops.exfil` — Exfil → reports to `board`
+  - `secops.injection` — Injection → reports to `board`
+  - `secops.lead` — Lead → reports to `board`
 
 - **storefront**
-  - `storefront.scout` — Amazon Storefront Scout → reports to `board`
+  - `storefront.scout` — Amazon Storefront Scout → reports to `board` _(deprecated)_
 
 - **trade-services**
-  - `trade_consulting.scout` — Owen Baptiste → reports to `board`
-
-- **web-services**
-  - `website_leads.scout` — Mara Chen → reports to `board`
+  - `trade_consulting.scout` — Owen Baptiste → reports to `board` _(deprecated)_
 
 ### home
 
@@ -95,19 +111,6 @@ the manifest and are rendered here. Do not hand-edit this file — run
   - `contracting.rainmaker` — Grace → reports to `board` _(deprecated)_
   - `contracting.scanner` — Nadia → reports to `board` _(deprecated)_
   - `petty_cash.scout` — Petty Cash Scout → reports to `board` _(retired)_
-  - `sales.campaigns` — Campaigns → reports to `board`
-  - `sales.prospector` — Prospector → reports to `board`
-  - `sales.scout` — Scout → reports to `board`
-  - `sales.seo` — SEO → reports to `board`
-  - `secops.anomaly` — Anomaly → reports to `board`
-  - `secops.blast` — Blast → reports to `board`
-  - `secops.exfil` — Exfil → reports to `board`
-  - `secops.injection` — Injection → reports to `board`
-  - `secops.lead` — Lead → reports to `board`
-  - `system.daily_brief` — Daily Brief Orchestrator → reports to `board`
-  - `system.health_report` — System Health Sentinel → reports to `board`
-  - `system.sync` — Workspace Sync → reports to `board`
-  - `system.vectors` — Vector Ingest → reports to `board`
 
 ## 2. Persona Roster
 
@@ -123,10 +126,10 @@ the manifest and are rendered here. Do not hand-edit this file — run
 | Ruby Tran | `eng.automation` | business | engineering | `eng.lead` |
 | Elias Kovac | `eng.lead` | business | engineering | `board` |
 | Felix Okafor | `eng.platform` | business | engineering | `eng.lead` |
-| CFO | `finance.cfo` | business | executive | `board` |
-| CMO | `growth.cmo` | business | executive | `board` |
-| HR Curator | `hr.curator` | business | hr | `board` |
-| HR Registrar | `hr.registrar` | business | hr | `board` |
+| CFO | `finance.cfo` | business | finance | `board` |
+| CMO | `growth.cmo` | business | sales | `board` |
+| HR Curator | `hr.curator` | business | devops | `system.network_coordinator` |
+| HR Registrar | `hr.registrar` | business | devops | `system.network_coordinator` |
 | Nadia Ferro | `leadgen_platform.scout` | business | leadgen | `board` |
 | Naomi Reyes | `legal.counsel` | business | legal | `board` |
 | Tessa Lin | `legal.platform` | business | legal | `legal.counsel` |
@@ -134,30 +137,31 @@ the manifest and are rendered here. Do not hand-edit this file — run
 | Theo Reyes | `micro_saas.scout` | business | products-rnd | `board` |
 | Rosa Delgado | `permit_data.scout` | business | data-products | `board` |
 | Petty Cash Scout | `petty_cash.scout` | home | (unassigned) | `board` |
-| Platform Accounting | `platform.accounting` | business | finance | `board` |
-| Alex Reyes | `research.alex` | business | products-rnd | `board` |
-| Dana Kowalski | `research.dana` | business | products-rnd | `board` |
-| James Okafor | `research.james` | business | products-rnd | `board` |
-| Marcus Reid | `research.marcus` | business | products-rnd | `board` |
-| Sophia Alvarez | `research.sophia` | business | products-rnd | `board` |
+| Platform Accounting | `platform.accounting` | business | finance | `finance.cfo` |
+| Alex Reyes | `research.alex` | business | sales | `growth.cmo` |
+| Dana Kowalski | `research.dana` | business | devops | `system.network_coordinator` |
+| James Okafor | `research.james` | business | engineering | `eng.lead` |
+| Marcus Reid | `research.marcus` | business | finance | `finance.cfo` |
+| Sophia Alvarez | `research.sophia` | business | sales | `growth.cmo` |
 | Research Synthesis | `research.synthesis` | business | products-rnd | `board` |
-| Victoria Chen | `research.victoria` | business | products-rnd | `board` |
-| Campaigns | `sales.campaigns` | home | (unassigned) | `board` |
-| Prospector | `sales.prospector` | home | (unassigned) | `board` |
-| Scout | `sales.scout` | home | (unassigned) | `board` |
-| SEO | `sales.seo` | home | (unassigned) | `board` |
-| Anomaly | `secops.anomaly` | home | (unassigned) | `board` |
-| Blast | `secops.blast` | home | (unassigned) | `board` |
-| Exfil | `secops.exfil` | home | (unassigned) | `board` |
-| Injection | `secops.injection` | home | (unassigned) | `board` |
-| Lead | `secops.lead` | home | (unassigned) | `board` |
+| Victoria Chen | `research.victoria` | business | finance | `finance.cfo` |
+| Campaigns | `sales.campaigns` | business | sales | `growth.cmo` |
+| Prospector | `sales.prospector` | business | sales | `growth.cmo` |
+| Scout | `sales.scout` | business | sales | `growth.cmo` |
+| SEO | `sales.seo` | business | sales | `growth.cmo` |
+| Anomaly | `secops.anomaly` | business | secops | `board` |
+| Blast | `secops.blast` | business | secops | `board` |
+| Exfil | `secops.exfil` | business | secops | `board` |
+| Injection | `secops.injection` | business | secops | `board` |
+| Lead | `secops.lead` | business | secops | `board` |
 | Amazon Storefront Scout | `storefront.scout` | business | storefront | `board` |
-| Daily Brief Orchestrator | `system.daily_brief` | home | (unassigned) | `board` |
-| System Health Sentinel | `system.health_report` | home | (unassigned) | `board` |
+| Daily Brief Orchestrator | `system.daily_brief` | business | executive | `board` |
+| System Health Sentinel | `system.health_report` | business | devops | `system.network_coordinator` |
 | Iris | `system.iris` | business | executive | `board` |
-| Ren | `system.network_coordinator` | business | engineering | `eng.lead` |
-| Workspace Sync | `system.sync` | home | (unassigned) | `board` |
-| Vector Ingest | `system.vectors` | home | (unassigned) | `board` |
+| Medic | `system.medic` | business | devops | `system.network_coordinator` |
+| Ren | `system.network_coordinator` | business | devops | `board` |
+| Workspace Sync | `system.sync` | business | executive | `board` |
+| Vector Ingest | `system.vectors` | business | executive | `board` |
 | Vera | `system.vera` | business | executive | `board` |
 | Owen Baptiste | `trade_consulting.scout` | business | trade-services | `board` |
 | Trading Counsel | `trading.counsel` | business | quant | `board` |
@@ -166,7 +170,7 @@ the manifest and are rendered here. Do not hand-edit this file — run
 | Risk Engine | `trading.risk` | business | quant | `board` |
 | Discovery Engine | `trading.scanner` | business | quant | `board` |
 | Strategies Engine | `trading.strategies` | business | quant | `board` |
-| Mara Chen | `website_leads.scout` | business | web-services | `board` |
+| Mara Chen | `website_leads.scout` | business | sales | `growth.cmo` |
 | Devil's Advocate | `whale_desk.advocate` | business | quant | `board` |
 | Base-Rate Skeptic | `whale_desk.base_rate` | business | quant | `board` |
 | Liquidity Critic | `whale_desk.liquidity` | business | quant | `board` |
@@ -182,16 +186,17 @@ the manifest and are rendered here. Do not hand-edit this file — run
 | `contracting.scanner` | (unassigned) | `/opt/data/agentic-os-root/workspace/contracting/agents/scanner/invoke.sh` | `0 7 * * *` |
 | `petty_cash.scout` | (unassigned) | `/opt/data/agentic-os-root/workspace/scripts/ui_watcher.sh` | `0 9 * * 1-5` |
 | `platform.accounting` | finance | `/opt/data/agentic-os-root/workspace/scripts/platform_pnl_weekly.sh` | `30 18 * * 0` |
-| `research.alex` | products-rnd | `/opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh` | `0 4 */2 * *` |
-| `sales.campaigns` | (unassigned) | `—` | `0 10 * * 0,3` |
-| `sales.prospector` | (unassigned) | `—` | `0 9 * * 0` |
-| `sales.scout` | (unassigned) | `—` | `0 8 * * 0` |
-| `sales.seo` | (unassigned) | `—` | `0 11 * * 0` |
+| `research.alex` | sales | `/opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh` | `0 4 */2 * *` |
+| `sales.campaigns` | sales | `—` | `0 10 * * 0,3` |
+| `sales.prospector` | sales | `—` | `0 9 * * 0` |
+| `sales.scout` | sales | `—` | `0 8 * * 0` |
+| `sales.seo` | sales | `—` | `0 11 * * 0` |
 | `storefront.scout` | storefront | `/opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh` | `0 8 * * 0` |
-| `system.daily_brief` | (unassigned) | `/opt/data/agentic-os-root/workspace/scripts/daily_brief.sh` | `0 6 * * *` |
-| `system.health_report` | (unassigned) | `/opt/data/agentic-os-root/workspace/scripts/system_health_report.sh` | `30 22 * * *` |
+| `system.daily_brief` | executive | `/opt/data/agentic-os-root/workspace/scripts/daily_brief.sh` | `0 6 * * *` |
+| `system.health_report` | devops | `/opt/data/agentic-os-root/workspace/scripts/system_health_report.sh` | `30 22 * * *` |
 | `system.iris` | executive | `/opt/data/agentic-os-root/workspace/scripts/iris_plan.sh` | `—` |
-| `system.sync` | (unassigned) | `/opt/data/agentic-os-root/system/scripts/sync_workspace.py` | `30 21 * * *` |
-| `system.vectors` | (unassigned) | `/opt/data/agentic-os-root/system/scripts/ingest_vectors.py` | `0 21 * * *` |
+| `system.medic` | devops | `/opt/data/agentic-os-root/workspace/scripts/system_medic.sh` | `*/30 * * * *` |
+| `system.sync` | executive | `/opt/data/agentic-os-root/system/scripts/sync_workspace.py` | `30 21 * * *` |
+| `system.vectors` | executive | `/opt/data/agentic-os-root/system/scripts/ingest_vectors.py` | `0 21 * * *` |
 | `system.vera` | executive | `/opt/data/agentic-os-root/workspace/scripts/orchestrator.sh` | `*/10 6-14 * * * + 0 0-5,15-23 * * * (heartbeat)` |
 

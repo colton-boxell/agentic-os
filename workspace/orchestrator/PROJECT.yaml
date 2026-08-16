@@ -56,3 +56,66 @@ agents:
     persona: Iris
     invoke:
       script: /opt/data/agentic-os-root/workspace/scripts/iris_plan.sh
+
+  - agent_id: system.daily_brief
+    name: Daily Brief Orchestrator
+    capabilities:
+      - trading_snapshot
+      - telegram_delivery
+    schedule: "0 6 * * *"
+    script: /opt/data/agentic-os-root/workspace/scripts/daily_brief.sh
+    status: active
+    category: business
+    division: executive
+    reports_to: board
+    persona: Daily Brief Orchestrator
+    invoke:
+      script: /opt/data/agentic-os-root/workspace/scripts/daily_brief.sh
+
+  - agent_id: system.sync
+    name: Workspace Sync
+    capabilities:
+      - workspace_sync
+      - project_registration
+    schedule: "30 21 * * *"
+    script: /opt/data/agentic-os-root/system/scripts/sync_workspace.py
+    status: active
+    category: business
+    division: executive
+    reports_to: board
+    persona: Workspace Sync
+    invoke:
+      script: /opt/data/agentic-os-root/system/scripts/sync_workspace.py
+
+  - agent_id: system.vectors
+    name: Vector Ingest
+    capabilities:
+      - vector_ingestion
+      - index_maintenance
+    schedule: "0 21 * * *"
+    script: /opt/data/agentic-os-root/system/scripts/ingest_vectors.py
+    status: active
+    category: business
+    division: executive
+    reports_to: board
+    persona: Vector Ingest
+    invoke:
+      script: /opt/data/agentic-os-root/system/scripts/ingest_vectors.py
+
+  - agent_id: system.health_report
+    name: System Health Sentinel
+    capabilities:
+      - disk_space_monitoring
+      - vector_index_freshness
+      - trading_system_health
+      - api_key_validity
+      - telegram_delivery
+    schedule: "30 22 * * *"
+    script: /opt/data/agentic-os-root/workspace/scripts/system_health_report.sh
+    status: active
+    category: business
+    division: devops
+    reports_to: system.network_coordinator
+    persona: System Health Sentinel
+    invoke:
+      script: /opt/data/agentic-os-root/workspace/scripts/system_health_report.sh

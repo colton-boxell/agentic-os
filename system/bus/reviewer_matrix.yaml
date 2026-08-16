@@ -93,6 +93,20 @@ mandatory_reviewers:
       - "build"
       - "ci"
 
+  - reviewer_id: "growth.cmo"
+    reason: "lead / campaign / outreach / deal mentioned"
+    trigger:
+      - "lead"
+      - "leads"
+      - "campaign"
+      - "outreach"
+      - "prospect"
+      - "deal"
+      - "crm"
+      - "pipeline stage"
+      - "icp"
+      - "market brief"
+
   - reviewer_id: "secops.lead"
     reason: "external action / outbound submission / bid / registration / payout mentioned"
     trigger:

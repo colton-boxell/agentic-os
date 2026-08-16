@@ -342,6 +342,28 @@ except:
       ;;
   esac
 
+  # CRM handoff: if the request names a deal_id, stamp cleared/lost on it.
+  # No-op for requests that don't carry one (most don't yet).
+  local deal_id
+  deal_id=$("$PYTHON" -c "
+import json, sys
+try:
+    msg = json.load(open(sys.argv[1]))
+    print(msg.get('action', {}).get('deal_id', ''))
+except Exception:
+    print('')
+" "$req_file" 2>/dev/null || echo "")
+  if [[ -n "$deal_id" ]]; then
+    if [[ "$decision" == "approved" ]]; then
+      "$PYTHON" "$OS_ROOT/system/scripts/crm.py" advance "$deal_id" --stage cleared --agent secops.lead --ref "$req_id" \
+        >> "$OS_ROOT/system/logs/secops.log" 2>&1 || _log "crm_advance" "error" "deal_id=${deal_id} req_id=${req_id}"
+    elif [[ "$decision" == "denied" ]]; then
+      "$PYTHON" "$OS_ROOT/system/scripts/crm.py" advance "$deal_id" --stage lost --agent secops.lead --ref "$req_id" \
+        --notes "denied: ${escalation_reason}" \
+        >> "$OS_ROOT/system/logs/secops.log" 2>&1 || _log "crm_advance" "error" "deal_id=${deal_id} req_id=${req_id}"
+    fi
+  fi
+
   mkdir -p "$SECOPS_PROCESSED"
   mv "$req_file" "$SECOPS_PROCESSED/"
 }

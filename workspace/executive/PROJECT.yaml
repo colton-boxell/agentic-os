@@ -19,7 +19,7 @@ agents:
     tools:
       - hermes_plain
     category: business
-    division: executive
+    division: finance
     reports_to: board
     persona: CFO
     invoke:
@@ -42,7 +42,7 @@ agents:
     tools:
       - hermes_plain
     category: business
-    division: executive
+    division: sales
     reports_to: board
     persona: CMO
     invoke:

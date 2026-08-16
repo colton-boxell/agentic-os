@@ -17,8 +17,8 @@ agents:
     tools:
       - hermes_plain
     category: business
-    division: hr
-    reports_to: board
+    division: devops
+    reports_to: system.network_coordinator
     persona: HR Registrar
     invoke:
       prompt: SOUL.md
@@ -40,8 +40,8 @@ agents:
     tools:
       - hermes_plain
     category: business
-    division: hr
-    reports_to: board
+    division: devops
+    reports_to: system.network_coordinator
     persona: HR Curator
     invoke:
       prompt: SOUL.md

@@ -93,4 +93,17 @@ LEAD_COUNT=$(python3 -c "import json; print(len(json.loads(open('$LEADS_FILE').r
 }
 
 _log "INFO" "$LEAD_COUNT leads written (source=model-inferred), $HIGH_FIT high-fit"
+
+# CRM handoff: open a deal for each high-fit lead (replaces the dead-end status="new")
+python3 -c "
+import json
+data = json.loads(open('$LEADS_FILE').read())
+for lead in data:
+    if lead.get('icp_fit') == 'high' and lead.get('id'):
+        print(lead['id'])
+" | while read -r LEAD_ID; do
+  python3 "${SCRIPTS_DIR}/crm.py" open "$LEAD_ID" --agent sales.prospector --product-type kit \
+    >> "$LOG_FILE" 2>&1 || _log "WARN" "crm.py open failed for lead $LEAD_ID"
+done
+
 _log "INFO" "Prospector lead generation pass complete"

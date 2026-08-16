@@ -381,7 +381,15 @@
         "schedule": "0 6 * * *",
         "log": "system/logs/daily_brief.log"
       },
-      "status": "active"
+      "status": "active",
+      "category": "business",
+      "division": "executive",
+      "reports_to": "board",
+      "persona": "Daily Brief Orchestrator",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/daily_brief.sh"
+      },
+      "tenet_status": "gaps_open"
     },
     "system.health_report": {
       "name": "System Health Sentinel",
@@ -422,7 +430,15 @@
         "no_cron_analysis",
         "no_failure_diagnosis"
       ],
-      "status": "active"
+      "status": "active",
+      "category": "business",
+      "division": "devops",
+      "reports_to": "system.network_coordinator",
+      "persona": "System Health Sentinel",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/system_health_report.sh"
+      },
+      "tenet_status": "gaps_open"
     },
     "research.victoria": {
       "name": "Victoria Chen",
@@ -446,8 +462,8 @@
       ],
       "status": "active",
       "category": "business",
-      "division": "products-rnd",
-      "reports_to": "board",
+      "division": "finance",
+      "reports_to": "finance.cfo",
       "persona": "Victoria Chen",
       "invoke": {
         "prompt": "strategy/SOUL.md"
@@ -476,8 +492,8 @@
       ],
       "status": "active",
       "category": "business",
-      "division": "products-rnd",
-      "reports_to": "board",
+      "division": "finance",
+      "reports_to": "finance.cfo",
       "persona": "Marcus Reid",
       "invoke": {
         "prompt": "finance/SOUL.md"
@@ -506,8 +522,8 @@
       ],
       "status": "active",
       "category": "business",
-      "division": "products-rnd",
-      "reports_to": "board",
+      "division": "sales",
+      "reports_to": "growth.cmo",
       "persona": "Sophia Alvarez",
       "invoke": {
         "prompt": "marketing/SOUL.md"
@@ -543,8 +559,8 @@
         "log": "system/logs/social_post_pipeline.log"
       },
       "category": "business",
-      "division": "products-rnd",
-      "reports_to": "board",
+      "division": "sales",
+      "reports_to": "growth.cmo",
       "persona": "Alex Reyes",
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh"
@@ -577,8 +593,8 @@
       ],
       "status": "active",
       "category": "business",
-      "division": "products-rnd",
-      "reports_to": "board",
+      "division": "engineering",
+      "reports_to": "eng.lead",
       "persona": "James Okafor",
       "invoke": {
         "prompt": "product/SOUL.md"
@@ -610,8 +626,8 @@
       ],
       "status": "active",
       "category": "business",
-      "division": "products-rnd",
-      "reports_to": "board",
+      "division": "devops",
+      "reports_to": "system.network_coordinator",
       "persona": "Dana Kowalski",
       "invoke": {
         "prompt": "operations/SOUL.md"
@@ -671,7 +687,7 @@
         "pdf_generation",
         "content_pipeline"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "business",
       "division": "products-rnd",
       "reports_to": "board",
@@ -713,8 +729,8 @@
       ],
       "status": "active",
       "category": "business",
-      "reports_to": "eng.lead",
-      "division": "engineering",
+      "reports_to": "board",
+      "division": "devops",
       "persona": "Ren",
       "invoke": {
         "script": "workspace/network_coordinator/watchdog.sh"
@@ -744,7 +760,15 @@
         "schedule": "30 21 * * *",
         "log": "system/logs/sync_workspace.log"
       },
-      "status": "active"
+      "status": "active",
+      "category": "business",
+      "division": "executive",
+      "reports_to": "board",
+      "persona": "Workspace Sync",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/system/scripts/sync_workspace.py"
+      },
+      "tenet_status": "gaps_open"
     },
     "system.vectors": {
       "name": "Vector Ingest",
@@ -769,7 +793,15 @@
         "schedule": "0 21 * * *",
         "log": "system/logs/ingest_vectors.log"
       },
-      "status": "active"
+      "status": "active",
+      "category": "business",
+      "division": "executive",
+      "reports_to": "board",
+      "persona": "Vector Ingest",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/system/scripts/ingest_vectors.py"
+      },
+      "tenet_status": "gaps_open"
     },
     "system.iris": {
       "name": "Iris \u2014 Planner",
@@ -883,7 +915,7 @@
       ],
       "status": "active",
       "category": "business",
-      "division": "executive",
+      "division": "finance",
       "reports_to": "board",
       "persona": "CFO",
       "invoke": {
@@ -906,7 +938,7 @@
       ],
       "status": "active",
       "category": "business",
-      "division": "executive",
+      "division": "sales",
       "reports_to": "board",
       "persona": "CMO",
       "invoke": {
@@ -927,8 +959,8 @@
       ],
       "status": "active",
       "category": "business",
-      "division": "hr",
-      "reports_to": "board",
+      "division": "devops",
+      "reports_to": "system.network_coordinator",
       "persona": "HR Registrar",
       "invoke": {
         "prompt": "SOUL.md"
@@ -948,8 +980,8 @@
       ],
       "status": "active",
       "category": "business",
-      "division": "hr",
-      "reports_to": "board",
+      "division": "devops",
+      "reports_to": "system.network_coordinator",
       "persona": "HR Curator",
       "invoke": {
         "prompt": "SOUL.md"
@@ -1180,8 +1212,8 @@
         "eda"
       ],
       "status": "active",
-      "category": "home",
-      "reports_to": "board",
+      "category": "business",
+      "reports_to": "growth.cmo",
       "persona": "Scout",
       "invoke": {
         "script": "workspace/sales/agents/scout/invoke.sh"
@@ -1191,7 +1223,8 @@
         "schedule": "0 8 * * 0",
         "log": "system/logs/sales.scout.log"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "gaps_open",
+      "division": "sales"
     },
     "sales.prospector": {
       "name": "Prospector",
@@ -1204,8 +1237,8 @@
         "scoring"
       ],
       "status": "active",
-      "category": "home",
-      "reports_to": "board",
+      "category": "business",
+      "reports_to": "growth.cmo",
       "persona": "Prospector",
       "invoke": {
         "script": "workspace/sales/agents/prospector/invoke.sh"
@@ -1215,7 +1248,8 @@
         "schedule": "0 9 * * 0",
         "log": "system/logs/sales.prospector.log"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "gaps_open",
+      "division": "sales"
     },
     "sales.campaigns": {
       "name": "Campaigns",
@@ -1229,8 +1263,8 @@
         "external_action"
       ],
       "status": "active",
-      "category": "home",
-      "reports_to": "board",
+      "category": "business",
+      "reports_to": "growth.cmo",
       "persona": "Campaigns",
       "invoke": {
         "script": "workspace/sales/agents/campaigns/invoke.sh"
@@ -1241,7 +1275,8 @@
         "log": "system/logs/sales.campaigns.log"
       },
       "authority": "autonomous_governed",
-      "tenet_status": "gaps_open"
+      "tenet_status": "gaps_open",
+      "division": "sales"
     },
     "sales.seo": {
       "name": "SEO",
@@ -1254,8 +1289,8 @@
         "gap_analysis"
       ],
       "status": "active",
-      "category": "home",
-      "reports_to": "board",
+      "category": "business",
+      "reports_to": "growth.cmo",
       "persona": "SEO",
       "invoke": {
         "script": "workspace/sales/agents/seo/invoke.sh"
@@ -1265,7 +1300,8 @@
         "schedule": "0 11 * * 0",
         "log": "system/logs/sales.seo.log"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "gaps_open",
+      "division": "sales"
     },
     "secops.lead": {
       "name": "SecOps Lead",
@@ -1279,13 +1315,14 @@
         "tier_a_approval"
       ],
       "status": "active",
-      "category": "home",
+      "category": "business",
       "reports_to": "board",
       "persona": "Lead",
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "gaps_open",
+      "division": "secops"
     },
     "secops.injection": {
       "name": "Injection Analyst",
@@ -1297,13 +1334,14 @@
         "instruction_manipulation_analysis"
       ],
       "status": "active",
-      "category": "home",
+      "category": "business",
       "reports_to": "board",
       "persona": "Injection",
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "gaps_open",
+      "division": "secops"
     },
     "secops.exfil": {
       "name": "Exfil Analyst",
@@ -1316,13 +1354,14 @@
         "secret_pattern_matching"
       ],
       "status": "active",
-      "category": "home",
+      "category": "business",
       "reports_to": "board",
       "persona": "Exfil",
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "gaps_open",
+      "division": "secops"
     },
     "secops.blast": {
       "name": "Blast Analyst",
@@ -1335,13 +1374,14 @@
         "irreversibility_scoring"
       ],
       "status": "active",
-      "category": "home",
+      "category": "business",
       "reports_to": "board",
       "persona": "Blast",
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "gaps_open",
+      "division": "secops"
     },
     "secops.anomaly": {
       "name": "Anomaly Analyst",
@@ -1354,13 +1394,14 @@
         "requester_history_review"
       ],
       "status": "active",
-      "category": "home",
+      "category": "business",
       "reports_to": "board",
       "persona": "Anomaly",
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "gaps_open",
+      "division": "secops"
     },
     "contracting.scanner": {
       "name": "Nadia",
@@ -1431,8 +1472,8 @@
       ],
       "status": "active",
       "category": "business",
-      "division": "web-services",
-      "reports_to": "board",
+      "division": "sales",
+      "reports_to": "growth.cmo",
       "persona": "Mara Chen",
       "invoke": {
         "prompt": "SOUL.md"
@@ -1562,7 +1603,7 @@
       "status": "active",
       "category": "business",
       "division": "finance",
-      "reports_to": "board",
+      "reports_to": "finance.cfo",
       "persona": "Platform Accounting",
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/platform_pnl_weekly.sh"
@@ -1584,8 +1625,8 @@
         "tenet_gap_repair"
       ],
       "status": "active",
-      "category": "home",
-      "reports_to": "board",
+      "category": "business",
+      "reports_to": "system.network_coordinator",
       "persona": "Medic",
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/system_medic.sh"
@@ -1596,7 +1637,8 @@
         "log": "system/logs/system.medic.log"
       },
       "tenet_status": "gaps_open",
-      "authority": "autonomous_governed"
+      "authority": "autonomous_governed",
+      "division": "devops"
     }
   },
   "data_domains": {
@@ -1643,12 +1685,6 @@
         "script": "/opt/data/agentic-os-root/workspace/scripts/daily_brief.sh"
       },
       {
-        "id": "amazon_storefront",
-        "agent": "storefront.scout",
-        "schedule": "0 8 * * 0",
-        "script": "/opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh"
-      },
-      {
         "id": "social_post_pipeline",
         "agent": "research.alex",
         "schedule": "0 4 */2 * *",
@@ -1659,12 +1695,6 @@
         "agent": "research.alex",
         "schedule": "0 7 * * 1",
         "script": "/opt/data/agentic-os-root/workspace/scripts/product_watchdog.sh"
-      },
-      {
-        "id": "ui_watcher",
-        "agent": "petty_cash.scout",
-        "schedule": "0 9 * * 1-5",
-        "script": "/opt/data/agentic-os-root/workspace/scripts/ui_watcher.sh"
       },
       {
         "id": "ingest_vectors",
@@ -1689,12 +1719,6 @@
         "agent": "system.health_report",
         "schedule": "30 22 * * *",
         "script": "/opt/data/agentic-os-root/workspace/scripts/system_health_report.sh"
-      },
-      {
-        "id": "code_audit",
-        "agent": "code_audit.cass",
-        "schedule": "0 8 * * 5",
-        "script": "/opt/data/agentic-os-root/workspace/scripts/code_audit.sh"
       },
       {
         "id": "vera_active",

@@ -13,8 +13,8 @@ agents:
       - no_autonomous_publication
       - human_review_required_before_distribution
     category: business
-    division: products-rnd
-    reports_to: board
+    division: finance
+    reports_to: finance.cfo
     persona: Victoria Chen
     invoke:
       prompt: strategy/SOUL.md
@@ -30,8 +30,8 @@ agents:
       - no_autonomous_publication
       - human_review_required_before_distribution
     category: business
-    division: products-rnd
-    reports_to: board
+    division: finance
+    reports_to: finance.cfo
     persona: Marcus Reid
     invoke:
       prompt: finance/SOUL.md
@@ -47,8 +47,8 @@ agents:
       - no_autonomous_publication
       - human_review_required_before_distribution
     category: business
-    division: products-rnd
-    reports_to: board
+    division: sales
+    reports_to: growth.cmo
     persona: Sophia Alvarez
     invoke:
       prompt: marketing/SOUL.md
@@ -70,8 +70,8 @@ agents:
       - hermes_web
       - hermes_plain
     category: business
-    division: products-rnd
-    reports_to: board
+    division: sales
+    reports_to: growth.cmo
     persona: Alex Reyes
     invoke:
       script: /opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh
@@ -89,8 +89,8 @@ agents:
       - human_review_required_before_distribution
       - citation_integrity_required
     category: business
-    division: products-rnd
-    reports_to: board
+    division: engineering
+    reports_to: eng.lead
     persona: James Okafor
     invoke:
       prompt: product/SOUL.md
@@ -107,8 +107,8 @@ agents:
       - no_credential_storage
       - human_review_required_before_distribution
     category: business
-    division: products-rnd
-    reports_to: board
+    division: devops
+    reports_to: system.network_coordinator
     persona: Dana Kowalski
     invoke:
       prompt: operations/SOUL.md
@@ -117,6 +117,9 @@ agents:
     name: Research Synthesis (legacy)
     soul: SOUL.md
     memory: null
+    status: deprecated
+    # dropped 2026-08-16 department restructure — redundant with the six named
+    # researchers (victoria/marcus/sophia/alex/james/dana)
     capabilities:
       - literature_synthesis
       - pdf_generation

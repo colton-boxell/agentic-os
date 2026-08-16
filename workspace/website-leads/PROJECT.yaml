@@ -30,8 +30,8 @@ tools:
 status: active
 
 category: business
-division: web-services
-reports_to: board
+division: sales
+reports_to: growth.cmo
 persona: Mara Chen
 invoke:
   prompt: SOUL.md

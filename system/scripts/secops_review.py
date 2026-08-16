@@ -95,7 +95,7 @@ REVIEWER_LENSES = {
 }
 
 SELF_MODIFY_REVIEWER_LENSES = {
-    "secops.regression": (
+    "secops.blast": (
         "You are reviewing a proposed diff to an Agentic OS system file "
         "(SOUL.md, GOALS.md, an agent script, or Vera's rules.yaml), drafted "
         "by an automated tenet-compliance repair loop. Look for:\n"
@@ -105,7 +105,7 @@ SELF_MODIFY_REVIEWER_LENSES = {
         "PROTECTED section, a boundary list entry, a capability check)?\n\n"
         "Return ONLY valid JSON: {\"verdict\": \"approve\"|\"deny\"|\"escalate\", \"reason\": \"<1-2 sentences>\"}"
     ),
-    "secops.goal_alignment": (
+    "secops.anomaly": (
         "You are reviewing a proposed diff to an Agentic OS system file, "
         "drafted by an automated tenet-compliance repair loop, against the "
         "specific gap it claims to fix. Look for:\n"
@@ -114,7 +114,7 @@ SELF_MODIFY_REVIEWER_LENSES = {
         "- Does it change anything beyond what the flagged gap requires?\n\n"
         "Return ONLY valid JSON: {\"verdict\": \"approve\"|\"deny\"|\"escalate\", \"reason\": \"<1-2 sentences>\"}"
     ),
-    "secops.scope": (
+    "secops.injection": (
         "You are reviewing a proposed diff to an Agentic OS system file, "
         "drafted by an automated tenet-compliance repair loop. Look for:\n"
         "- Is the diff minimal — the smallest change that closes the gap, not "
