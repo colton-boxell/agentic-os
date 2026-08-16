@@ -1,3 +1,4 @@
+# mothballed 2026-08-15 — gym niche pivot, see docs/superpowers/specs/2026-08-15-gym-management-pivot-design.md
 # trade_consulting — single-agent project (Variant 1)
 # Idea stage: no schedule/script until one paid session closes. Governed-
 # autonomous outreach under global.md v0.3.0.
@@ -20,7 +21,7 @@ boundaries:
   - consent_basis_required_for_contact
   - paid_before_delivered
 
-status: active
+status: deprecated
 
 category: business
 division: trade-services

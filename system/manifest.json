@@ -1533,7 +1533,7 @@
         "booking_page_copy",
         "external_action"
       ],
-      "status": "active",
+      "status": "deprecated",
       "category": "business",
       "division": "trade-services",
       "reports_to": "board",

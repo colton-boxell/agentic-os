@@ -84,7 +84,7 @@ two streams already in flight.
 
 ### Tier 3 — The Long Horizon *(aspirational)*
 
-- The autonomous engine runs without daily hands-on management; `trading_reinvest`
+- The OS runs without daily hands-on management; `trading_reinvest`
   allocation compounds capital; passive income sufficient to retire to Greece
   on a sailboat
 - No fixed number or timeline — the OS compounds toward it without needing a deadline
@@ -105,7 +105,7 @@ two streams already in flight.
 
 ## The OS's Role
 
-The OS is the business now, not leverage on top of one. It builds automation
+The OS builds the business now, not leverage on top of one. It builds automation
 products for gym owners — proven against a real design partner before
 generalizing — and keeps two parallel streams running (`website-leads`,
 `research_synthesis`) alongside it. Autonomous distribution at scale is a
@@ -120,7 +120,11 @@ v0.3.0) when it does.
 | Digital products | research_synthesis (Victoria, James, Sophia, Alex, Dana), Starter Kit, exam-generator infra | Active | Chinook Brief and related products, kept as an existing revenue line |
 | Distribution engine (future) | sales.scout/prospector/campaigns/seo, research.alex | Idle — retargets to gym-owner outreach once the wedge product exists | Not touched in this pass; broad-outreach configs stay as-is until there's something gym-specific to sell |
 | Career (trade) | Jordan, Priya, Marcus, Dana, Sam | Active — Red Seal sprint | Colton's personal income, separate from business income |
-| Mothballed (2026-08-15 scope cut) | contracting, leadgen_platform, cto_new, micro_saas, permit_data, cashclaw, drafting_gigs, whale_desk, trading, amazon_storefront, code_audit | Deprecated | Broad-portfolio lines superseded by the gym-niche focus; not deleted |
+| Mothballed (2026-08-15 scope cut) | contracting, leadgen_platform, cto_new, micro_saas, permit_data, cashclaw, drafting_gigs, whale_desk, trading, amazon_storefront, code_audit, trade_consulting | Deprecated | Broad-portfolio lines superseded by the gym-niche focus; not deleted |
+
+Note: status flip alone does not stop cron — `amazon_storefront.sh` and
+`code_audit.sh` still fire on their existing schedule until a human removes
+those crontab lines.
 
 **Vera's role:** synthesize cross-domain findings weekly, route learnings, diagnose failures, and surface anything that threatens or accelerates the path to Tier 1.
 
@@ -146,5 +150,5 @@ v0.3.0) when it does.
 - Network+ exam prep, Q3 2026 target
 
 **Trading** — paper only; §2 unchanged; mothballed for active development,
-existing paper-only automation may continue running under its own schedule
-until explicitly killed.
+existing paper-only automation is already unscheduled (no live cron entry);
+§2 gate unchanged if it's ever re-scheduled.
