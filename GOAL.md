@@ -12,47 +12,46 @@ The OS exists to build the financial foundation that makes all of this possible.
 
 ---
 
-## The Strategy (revised 2026-08-14 — supersedes the 2026-07-11 trade-first plan)
+## The Strategy (revised 2026-08-15 — supersedes the 2026-08-14 broad-distribution plan)
 
-The business is the OS itself: an autonomous engine that builds and sells
-automation solutions to businesses and digital products to marketplaces.
-Everything else — the trade, the apprenticeship — continues as Colton's
-personal income and professional life, but it is no longer the plan the
-business is built around.
+The business is automation products for gym owners — one vertical, built and
+sold against a real design partner, not a broad blast across the whole
+digital-product portfolio.
 
-**Why the change:** the OS itself is the unfair advantage now — orchestration,
-agent design, and automation-building are the actual skill being sold, not
-just the tooling behind someone else's trade career. Digital streams that were
-previously "harvested or parked, not grown" (the Starter Kit, Chinook Brief,
-research-production service, exam-generation infrastructure, scraping/lead
-tooling, custom agent builds — see `workspace/sales/capabilities.md`) become
-the primary sellable inventory, distributed to marketplaces at scale by
-autonomous agents rather than one-off manual listings.
+**Why the change:** Colton has domain knowledge from years in gym
+environments, and an acquaintance actively scaling her gym is open to being
+a design partner and likely first customer. That's a sharper bet than
+manufacturing traction across a dozen unvalidated product lines: prove the
+model against one real gym, then expand.
 
-**The mechanism:** agents operate governed-autonomously (see
-`system/policies/global.md` v0.3.0) — building outreach lists, publishing
-content, and contacting prospects without per-action human sign-off, gated by
-an automated SecOps review (allowlist + secret scan + payload integrity +
-4-reviewer panel) and, for anything reaching a person, a consent-basis check:
-either confirmed opt-in (the primary lane — landing pages, lead magnets,
-double opt-in email) or CASL's B2B implied-consent carve-out (a parallel,
-narrower lane for direct outreach to publicly-published business contacts on
-a directly relevant matter). No agent sends anything to a person without one
-of those two bases on file — this is mechanical, not discretionary.
+**The mechanism:** wedge, then suite.
+- **Wedge** — ops-automation for gyms that already exist: member CRM /
+  retention, class scheduling, billing/dunning automation, staff
+  scheduling. Built directly against the design partner's gym; which piece
+  ships first depends on her sharpest pain point, not decided in advance.
+- **Suite** — once the wedge has proven traction, expand into
+  growth/marketing automation for gyms (lead-gen, social content, referral
+  funnels, trial-to-membership conversion), leaning on the OS's existing
+  sales/content agent muscle (`sales.*`, `research.alex`) — retargeted from
+  broad outreach to gym-owner outreach once there's a gym product to sell.
 
-**The target:** reach 100,000 people through this engine. At a $750 product
-and even a 1% conversion, that is $750,000 — the funnel math that justifies
-building real distribution infrastructure (consent capture, email sending,
-connected social channels) rather than staying at the scale of a single
-Telegram digest to one person, which is what every previous marketing/lead
-pipeline in this OS has topped out at.
+**What runs in parallel:** `website-leads` (animated demo sites for
+no-website local businesses) is a separate, non-gym stream — kept alive
+because it's mid-validation with a real warm lead already in motion, not
+folded into the gym niche. `research_synthesis`'s existing digital products
+(Chinook Brief, Starter Kit) also continue.
 
 **What doesn't change:** live capital trading still requires the existing
-track record and written approval (§2 of global.md, untouched). New vendor
-accounts (an ESP, ad platforms, marketplace seller accounts) are one-time
-human-approved steps, not autonomous ones. The trade/apprenticeship path
-continues on its own timeline as Colton's personal income and career, tracked
-separately from business income.
+track record and written approval (§2 of global.md, untouched). The
+trade/apprenticeship path continues on its own timeline as Colton's
+personal income and career, tracked separately from business income.
+
+**What stops:** the broad-portfolio approach — contracting, leadgen_platform,
+cto_new, micro_saas, permit_data, cashclaw, drafting_gigs, whale_desk,
+trading, amazon_storefront, code_audit — is mothballed (status: deprecated
+in the manifest). Not deleted, not a judgment on any one of them
+individually — the OS only has attention for one proven vertical plus the
+two streams already in flight.
 
 ---
 
@@ -60,11 +59,14 @@ separately from business income.
 
 ### Tier 1 — The Unlock *(active target)*
 
-- **Business income target:** 100,000 people reached through the autonomous
-  distribution engine; a $750 product at even 1% conversion clears $750k.
-  Tracked separately from wage income in `data/finance/revenue_ledger.csv`
-  (stream taxonomy + an `allocation` field: `trading_reinvest | lifestyle |
-  estate_trust | retained`), claimed as business income.
+- **Business income target:** cumulative business revenue toward **$3.1M** —
+  Colton's financially-free number — treated as a floor, not a ceiling:
+  "as much as possible" is the actual target. No funnel-math formula behind
+  it yet; the gym vertical's own pricing and volume math replaces that once
+  the wedge product is defined. Tracked in
+  `data/finance/revenue_ledger.csv` (stream taxonomy + an `allocation`
+  field: `trading_reinvest | lifestyle | estate_trust | retained`), claimed
+  as business income.
 - **Personal income:** the trade/apprenticeship continues on its own
   timeline (Red Seal Jan 2027, journeyman years after) as Colton's separate
   personal income — no longer the business plan, still real income.
@@ -110,12 +112,12 @@ v0.3.0), not by one-off human-approved listings.
 
 | Stream | Agent(s) | Status | Role |
 |---|---|---|---|
-| Autonomous distribution engine | sales.scout/prospector/campaigns/seo, research.alex (social) | Reform in progress | Governed-autonomous outreach + content publishing toward the 100k-reach target |
-| Digital products | research_synthesis (Victoria, James, Sophia, Alex, Dana), Starter Kit, exam-generator infra | Primary sellable inventory | Products distributed to marketplaces at scale, not harvested/parked |
-| Automation solutions for businesses | custom agent builds, contracting/leadgen tooling | Primary sellable inventory | Sold as a service, same distribution engine |
-| Career (trade) | Jordan, Priya, Marcus, Dana, Sam | Active — Red Seal sprint | Colton's personal income, separate from business income; no longer the business plan |
-| Equity stat arb | Quant, Risk, Intel, Scanner | Paper only, §2 unchanged | Reinvestment destination once business income exists — live deployment still needs its own approval gate |
-| Amazon FBA | Storefront Scout | Backburner | Unchanged pending margin math |
+| Gym management automation | gym_management (not yet registered — pre-product) | Primary — pre-product | Wedge-then-suite automation products for gym owners, built against a design-partner gym |
+| Website lead-gen for local biz | website_leads.scout | Parallel — validating | Animated demo sites for no-website local businesses; independent of the gym niche |
+| Digital products | research_synthesis (Victoria, James, Sophia, Alex, Dana), Starter Kit, exam-generator infra | Active | Chinook Brief and related products, kept as an existing revenue line |
+| Distribution engine (future) | sales.scout/prospector/campaigns/seo, research.alex | Idle — retargets to gym-owner outreach once the wedge product exists | Not touched in this pass; broad-outreach configs stay as-is until there's something gym-specific to sell |
+| Career (trade) | Jordan, Priya, Marcus, Dana, Sam | Active — Red Seal sprint | Colton's personal income, separate from business income |
+| Mothballed (2026-08-15 scope cut) | contracting, leadgen_platform, cto_new, micro_saas, permit_data, cashclaw, drafting_gigs, whale_desk, trading, amazon_storefront, code_audit | Deprecated | Broad-portfolio lines superseded by the gym-niche focus; not deleted |
 
 **Vera's role:** synthesize cross-domain findings weekly, route learnings, diagnose failures, and surface anything that threatens or accelerates the path to Tier 1.
 
@@ -123,27 +125,23 @@ v0.3.0), not by one-off human-approved listings.
 
 ## Current Priorities
 
-*Updated: 2026-08-14. This section changes as milestones are hit.*
+*Updated: 2026-08-15. This section changes as milestones are hit.*
 
-**Policy reform — the critical path**
-- Activate `system/policies/global.md` v0.3.0: governed-autonomous outreach,
-  consent-basis gate, agent boundary updates across the sales/marketing/
-  research agents
-- `action_allowlist.yaml`, bus schema, and manifest authority updates so the
-  SecOps gate actually routes real traffic instead of escalating everything
+**Gym vertical — the critical path**
+- Talk to the design partner about her gym's sharpest operational pain
+  point; that conversation decides the wedge product, not this document
+- Once the wedge is chosen, register `gym_management` as an active project
+  (currently `workspace_only` — skeleton, no agent) and build it against her
+  gym first
 
-**Distribution infrastructure — the next build**
-- Consent-capture pipeline (landing page → opt-in list) wired to the existing
-  Payhip/research_synthesis funnel — the primary, compliant lane
-- CASL business-context tagging for the parallel B2B outreach lane
-- ESP account + sending domain (SPF/DKIM/DMARC), Postiz OAuth channel
-  connections — one-time human-approved steps, then agent-operated
-- Revisit Ren's scale constants and the $25/mo inference cap once real
-  revenue justifies raising them (Board decision, not silent)
+**website-leads — continues independently**
+- Keep validating per its own "done when" bar (5 calls, ≥1 yes to a free
+  demo) — unaffected by the gym pivot
 
 **Career — continues as personal income, not the business plan**
-- Red Seal IP exam Jan 2027 — first-sitting pass still non-negotiable, still
-  Colton's own priority
+- Red Seal IP exam Jan 2027 — first-sitting pass still non-negotiable
 - Network+ exam prep, Q3 2026 target
 
-**Trading** — paper only; §2 unchanged; live deployment gate per docs/TODO.md
+**Trading** — paper only; §2 unchanged; mothballed for active development,
+existing paper-only automation may continue running under its own schedule
+until explicitly killed.
