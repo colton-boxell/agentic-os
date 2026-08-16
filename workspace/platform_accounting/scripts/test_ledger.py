@@ -22,13 +22,13 @@ def run():
     # round-trip: one revenue row (received), one expected, one cost row
     ledger.record_revenue("products", 10, "payhip", status="received",
                            date="2026-08-01", note="sale")
-    ledger.record_revenue("contracting", 500, "acme co", status="expected",
+    ledger.record_revenue("website_leads", 500, "acme co", status="expected",
                            date="2026-08-02", note="invoiced, unpaid")
     ledger.record_cost("products", 2.50, "payhip_fee", date="2026-08-01")
 
     # old-dated row: outside the 30d window relative to "today" but should
     # still land in ytd/lifetime — use a date safely in the past year.
-    ledger.record_revenue("trading", 1, "paper", status="received",
+    ledger.record_revenue("gym_management", 1, "design_partner", status="received",
                            date="2020-01-01", note="ancient")
 
     report = ledger.build_report()
@@ -38,14 +38,14 @@ def run():
     assert products["lifetime"]["cost"] == 2.5, products
     assert products["lifetime"]["net"] == 7.5, products
 
-    contracting = report["streams"]["contracting"]
-    assert contracting["lifetime"]["revenue"] == 0.0, contracting  # expected excluded from net
-    assert contracting["lifetime"]["expected"] == 500.0, contracting
-    assert contracting["lifetime"]["net"] == 0.0, contracting
+    website_leads = report["streams"]["website_leads"]
+    assert website_leads["lifetime"]["revenue"] == 0.0, website_leads  # expected excluded from net
+    assert website_leads["lifetime"]["expected"] == 500.0, website_leads
+    assert website_leads["lifetime"]["net"] == 0.0, website_leads
 
-    trading = report["streams"]["trading"]
-    assert trading["lifetime"]["revenue"] == 1.0, trading
-    assert trading["30d"]["revenue"] == 0.0, "old row must not count in 30d window"
+    gym_management = report["streams"]["gym_management"]
+    assert gym_management["lifetime"]["revenue"] == 1.0, gym_management
+    assert gym_management["30d"]["revenue"] == 0.0, "old row must not count in 30d window"
 
     # empty stream renders at $0, not an error
     other = report["streams"]["other"]
@@ -60,7 +60,7 @@ def run():
     assert platform["lifetime"]["cost"] == 15.0, platform
     assert platform["lifetime"]["net"] == -15.0, platform
 
-    # total row sums correctly (products 7.5 net + trading 1.0 ancient revenue
+    # total row sums correctly (products 7.5 net + gym_management 1.0 ancient revenue
     # - platform 15.0 overhead)
     assert report["total"]["lifetime"]["net"] == -6.5, report["total"]
 
@@ -91,10 +91,10 @@ def run():
     row = ledger.record_revenue("products", 5, "payhip", date="2026-08-04")
     assert row["allocation"] == "retained", row
     row = ledger.record_revenue("products", 5, "payhip", date="2026-08-05",
-                                 allocation="trading_reinvest")
-    assert row["allocation"] == "trading_reinvest", row
+                                 allocation="reinvest")
+    assert row["allocation"] == "reinvest", row
     rows = ledger._read_csv(ledger.REVENUE_FILE)
-    assert any(r["allocation"] == "trading_reinvest" for r in rows)
+    assert any(r["allocation"] == "reinvest" for r in rows)
 
     print("OK — all ledger self-checks passed")
 

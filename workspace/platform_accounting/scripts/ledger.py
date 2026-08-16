@@ -17,8 +17,8 @@ stream — it carries costs only, so it always nets negative and the ledger
 total is the platform's true profit net of what it costs to run.
 
 Usage:
-  ledger.py record-revenue --stream products --amount 10 --source payhip [--status received|expected] [--allocation trading_reinvest|lifestyle|estate_trust|retained] [--date YYYY-MM-DD] [--note ...]
-  ledger.py record-cost    --stream contracting --amount 0 --vendor firecrawl [--date YYYY-MM-DD] [--note ...]
+  ledger.py record-revenue --stream products --amount 10 --source payhip [--status received|expected] [--allocation retained|reinvest] [--date YYYY-MM-DD] [--note ...]
+  ledger.py record-cost    --stream gym_management --amount 0 --vendor firecrawl [--date YYYY-MM-DD] [--note ...]
   ledger.py report [--json]
 """
 import argparse
@@ -43,17 +43,13 @@ TZ = ZoneInfo("America/Edmonton")
 # Fixed stream taxonomy — mirrors GOAL.md's stream table. Free-text streams
 # would fragment the ledger silently and the rollup would quietly
 # under-report, so this is a hard validation boundary, not a suggestion.
-STREAMS = [
-    "contracting", "products", "services", "research_synthesis",
-    "trading", "amazon", "petty_cash", "platform", "other",
-]
+STREAMS = ["website_leads", "gym_management", "products", "platform", "other"]
 
-# Destination for received business income (GOAL.md: "reinvested in trading,
-# fund lifestyle, contribute to estate and trust"). Same hard-validation-
-# boundary reasoning as STREAMS — a free-text field would fragment silently.
+# Destination for received business income. Same hard-validation-boundary
+# reasoning as STREAMS — a free-text field would fragment silently.
 # "retained" is the default: income sits undecided until deliberately
 # allocated, it doesn't get invented a destination at record time.
-ALLOCATIONS = ["trading_reinvest", "lifestyle", "estate_trust", "retained"]
+ALLOCATIONS = ["retained", "reinvest"]
 
 REVENUE_HEADER = ["date", "stream", "source", "amount_cad", "status", "allocation", "note"]
 COST_HEADER = ["date", "stream", "vendor", "amount_cad", "note"]
