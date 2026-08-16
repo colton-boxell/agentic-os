@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Iris — planning & decomposition agent worker.
 
-Reads GOALS.md + current TODO.md + filesystem, audits the gap to autonomy,
+Reads GOAL.md + current TODO.md + filesystem, audits the gap to autonomy,
 and writes an implementation-path TODO at global and per-project altitudes.
 """
 import argparse, json, os, re, subprocess, sys, time
@@ -86,7 +86,7 @@ LOCKED_RE = re.compile(
 
 
 def global_is_stale(os_root, manifest, force):
-    """Global reconciles only when portfolio state changed: force, root GOALS.md
+    """Global reconciles only when portfolio state changed: force, root GOAL.md
     newer than docs/TODO.md, or any project TODO newer than docs/TODO.md."""
     if force:
         return True
@@ -95,7 +95,7 @@ def global_is_stale(os_root, manifest, force):
     if not todo.exists():
         return True
     todo_mtime = todo.stat().st_mtime
-    goals = root / "GOALS.md"
+    goals = root / "GOAL.md"
     if goals.exists() and goals.stat().st_mtime >= todo_mtime:
         return True
     for proj in discover_projects(os_root):
@@ -172,7 +172,7 @@ def build_global_prompt(goals_text, todo_stripped, stream_rollup):
     return (
         "You are Iris, a terse systems-planning analyst. Write the GLOBAL "
         "portfolio docs/TODO.md.\n\n"
-        + "PORTFOLIO GOALS (from GOALS.md):\n{0}\n\n".format(goals_text.strip() or "(undefined)")
+        + "PORTFOLIO GOALS (from GOAL.md):\n{0}\n\n".format(goals_text.strip() or "(undefined)")
         + "PER-STREAM STATUS (verified filesystem roll-up):\n{0}\n\n".format(stream_rollup)
         + "CURRENT TODO (preserve locked-block sentinels verbatim):\n{0}\n\n".format(
             todo_stripped.strip() or "(none)")
@@ -288,7 +288,7 @@ def plan_project(os_root, project, manifest, model, dry_run, force):
 
 
 def plan_global(os_root, manifest, model, dry_run, force):
-    goals_path = Path(os_root) / "GOALS.md"
+    goals_path = Path(os_root) / "GOAL.md"
     todo_path = Path(os_root) / "docs" / "TODO.md"
     if not goals_path.exists() or goals_path.read_text(errors="ignore").strip() == "":
         return "undefined"
