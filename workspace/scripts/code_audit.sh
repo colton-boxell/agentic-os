@@ -45,10 +45,8 @@ import os, sys
 WS = os.environ["WORKSPACE"]
 
 TARGETS = [
-    (f"{WS}/trading",                          [".py", ".sh"], 8000),
     ("/opt/data/agentic-os-root/system/scripts",     [".py", ".sh"], 6000),
     (f"{WS}/scripts",                          [".sh", ".py"], 6000),
-    (f"{WS}/amazon_storefront",                [".py", ".sh"], 4000),
 ]
 
 SKIP_DIRS = {"__pycache__", ".git", ".venv", "node_modules"}
@@ -161,7 +159,7 @@ Produce the full audit report now. Use the output format from your SOUL.md:
 3. Optimization Recommendations
 4. Actionable Tasks as [Task] bullet items
 
-Lead with a one-line overall status. Prioritize trading/ findings above all others.
+Lead with a one-line overall status.
 Today's date: ${TODAY}."
 
 echo "$LOG_TAG Calling hermes for audit analysis..."

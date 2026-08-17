@@ -12,9 +12,9 @@ where it had been living by convenience.
 
 ## Purpose
 
-Every stream in `GOAL.md`'s table (contracting, products, services, research_synthesis,
-trading, amazon, petty_cash) plus platform overhead (VPS, domains, API subscriptions — not
-attributable to a single stream) gets tracked here: revenue in, cost out, net per stream, on
+Every stream in `GOAL.md`'s table (website_leads, gym_management, products) plus platform
+overhead (VPS, domains, API subscriptions — not attributable to a single stream) gets tracked
+here: revenue in, cost out, net per stream, on
 30-day / YTD / lifetime windows. Wage/career income is deliberately excluded — this covers only
 the digital/business streams the portfolio is trying to grow or is deciding whether to park.
 

@@ -1,22 +1,18 @@
 {
-  "last_pass": 1786748401.969258,
+  "last_pass": 1786935601.5843573,
   "audit_last_processed": 1785992524.6860583,
-  "last_synthesis": 1786150923.2327251,
+  "last_synthesis": 1786759502.2684193,
   "last_health_report": 1784880166.0550032,
-  "last_learnings_review": 1786281602.2730212,
+  "last_learnings_review": 1786887001.9717124,
   "throttle": {
-    "system.iris": 1786744802.288778,
-    "sales.prospector": 1786744802.2950392,
-    "secops.lead": 1786748401.969191,
-    "system.sync": 1784326333.2880468,
-    "contracting.dispatcher": 1785542513.052887,
-    "contracting.scanner": 1785502801.7042284,
-    "contracting_silent_failure": 1784764803.0201411,
-    "sales.scout": 1786198201.870818,
-    "sales.campaigns": 1786727401.4617155,
-    "contracting.rainmaker": 1785421802.1845953,
+    "executive.planner": 1786924802.0225234,
+    "sales.prospector": 1786932001.589851,
+    "secops.lead": 1786935601.584326,
+    "devops.registrar": 1784326333.2880468,
+    "sales.analyst": 1786890601.7973065,
+    "sales.campaigns": 1786900801.7100084,
     "ren_daemon_health": 1785549601.8657076,
-    "system.vera": 1785473257.291744,
+    "executive.orchestrator": 1785473257.291744,
     "sales.seo": 1786370401.8067842
   },
   "daily_triggers": {
@@ -25,47 +21,35 @@
       "count": 1
     },
     "cross_agent_synthesis": {
-      "date": "2026-08-08",
+      "date": "2026-08-15",
       "count": 1
     },
     "learnings_implementation": {
-      "date": "2026-08-09",
+      "date": "2026-08-16",
       "count": 1
     },
     "bus_routing": {
-      "date": "2026-08-14",
-      "count": 69
+      "date": "2026-08-17",
+      "count": 4
     },
     "iris_replan": {
-      "date": "2026-08-14",
-      "count": 2
-    },
-    "sales_lead_gen": {
-      "date": "2026-08-14",
-      "count": 17
-    },
-    "secops_inbox_pending": {
-      "date": "2026-08-02",
+      "date": "2026-08-17",
       "count": 1
     },
+    "sales_lead_gen": {
+      "date": "2026-08-17",
+      "count": 2
+    },
+    "secops_inbox_pending": {
+      "date": "2026-08-17",
+      "count": 4
+    },
     "secops_timeout_sweep": {
-      "date": "2026-08-14",
-      "count": 24
+      "date": "2026-08-17",
+      "count": 4
     },
     "sync_stale": {
       "date": "2026-07-17",
-      "count": 1
-    },
-    "contracting_qualify": {
-      "date": "2026-08-01",
-      "count": 1
-    },
-    "contracting_scan": {
-      "date": "2026-07-31",
-      "count": 1
-    },
-    "contracting_silent_failure": {
-      "date": "2026-07-23",
       "count": 1
     },
     "agent_health_report": {
@@ -73,15 +57,11 @@
       "count": 1
     },
     "sales_market_scan": {
-      "date": "2026-08-08",
+      "date": "2026-08-16",
       "count": 1
     },
     "sales_campaigns": {
-      "date": "2026-08-14",
-      "count": 1
-    },
-    "contracting_rainmaker": {
-      "date": "2026-07-30",
+      "date": "2026-08-16",
       "count": 1
     },
     "ren_daemon_health": {
@@ -99,257 +79,257 @@
   },
   "triggers_issued": [
     {
-      "id": "bus_routing",
-      "at": 1786722001.3493679,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+      "id": "secops_inbox_pending",
+      "at": 1786910402.2957983,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
     },
     {
-      "id": "bus_routing",
-      "at": 1786722601.8558118,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786723202.3200731,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "secops_timeout_sweep",
-      "at": 1786723202.3212993,
-      "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786723801.820085,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786724402.120957,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786725001.5075717,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786725601.9700603,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+      "id": "pending_registration",
+      "at": 1786910402.2962172,
+      "reason": "Pending registrations need human attention"
     },
     {
       "id": "sales_lead_gen",
-      "at": 1786725601.9728456,
+      "at": 1786910402.298853,
       "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
     },
     {
       "id": "bus_routing",
-      "at": 1786726201.42171,
+      "at": 1786911001.9091225,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
+      "id": "secops_inbox_pending",
+      "at": 1786911001.9120226,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "pending_registration",
+      "at": 1786911001.9124396,
+      "reason": "Pending registrations need human attention"
+    },
+    {
       "id": "bus_routing",
-      "at": 1786726801.9034514,
+      "at": 1786911601.4007785,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1786911601.4050417,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "pending_registration",
+      "at": 1786911601.4055119,
+      "reason": "Pending registrations need human attention"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786912201.8319302,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1786912201.8343585,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "pending_registration",
+      "at": 1786912201.8349645,
+      "reason": "Pending registrations need human attention"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786912802.3231132,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1786912802.3238182,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "pending_registration",
+      "at": 1786912802.3243122,
+      "reason": "Pending registrations need human attention"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786913401.7236133,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1786913401.724191,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "pending_registration",
+      "at": 1786913401.72451,
+      "reason": "Pending registrations need human attention"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786914002.1386561,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1786914002.1394553,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "pending_registration",
+      "at": 1786914002.1398363,
+      "reason": "Pending registrations need human attention"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786917601.6017878,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1786917601.6024368,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "pending_registration",
+      "at": 1786917601.602818,
+      "reason": "Pending registrations need human attention"
     },
     {
       "id": "secops_timeout_sweep",
-      "at": 1786726801.9070458,
-      "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786727401.4603353,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "sales_campaigns",
-      "at": 1786727401.4617262,
-      "reason": "Bi-weekly campaign brief generation \u2014 Campaigns drafts for high-fit segments"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786728001.8894224,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786728601.3477361,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786729201.9419324,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786729801.4375272,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "sales_lead_gen",
-      "at": 1786729801.4380982,
-      "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786730401.9851384,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "secops_timeout_sweep",
-      "at": 1786730401.988191,
-      "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786731001.4924014,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786731601.9009547,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786732201.3070505,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786732801.6933315,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786733402.016474,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "sales_lead_gen",
-      "at": 1786733402.017225,
-      "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786734001.4449806,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "secops_timeout_sweep",
-      "at": 1786734001.4457207,
-      "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786734601.9143054,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786735201.314202,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786735801.7706683,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786736402.2174497,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786737001.5815408,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786737602.021174,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "secops_timeout_sweep",
-      "at": 1786737602.022822,
+      "at": 1786917601.6033564,
       "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
     },
     {
       "id": "sales_lead_gen",
-      "at": 1786737602.0249453,
+      "at": 1786917601.605565,
       "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
     },
     {
       "id": "bus_routing",
-      "at": 1786738201.6054425,
+      "at": 1786921202.3986049,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
-      "id": "bus_routing",
-      "at": 1786738802.1127205,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+      "id": "secops_inbox_pending",
+      "at": 1786921202.400702,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
     },
     {
-      "id": "bus_routing",
-      "at": 1786739401.4593828,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786740001.9158583,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786740601.2924452,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
-    },
-    {
-      "id": "bus_routing",
-      "at": 1786741201.7398555,
-      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+      "id": "pending_registration",
+      "at": 1786921202.40124,
+      "reason": "Pending registrations need human attention"
     },
     {
       "id": "secops_timeout_sweep",
-      "at": 1786741201.743537,
+      "at": 1786921202.4019465,
       "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
     },
     {
+      "id": "sales_lead_gen",
+      "at": 1786921202.4040134,
+      "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
+    },
+    {
       "id": "bus_routing",
-      "at": 1786744802.28796,
+      "at": 1786924802.016619,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1786924802.0193048,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "pending_registration",
+      "at": 1786924802.0201764,
+      "reason": "Pending registrations need human attention"
     },
     {
       "id": "iris_replan",
-      "at": 1786744802.2887883,
+      "at": 1786924802.0225375,
       "reason": "Daily TODO reconcile \u2014 Iris re-audits goals vs filesystem; no-ops on fresh layers"
     },
     {
       "id": "secops_timeout_sweep",
-      "at": 1786744802.2902498,
+      "at": 1786924802.0246623,
+      "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786928401.4480295,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1786928401.4515667,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "pending_registration",
+      "at": 1786928401.4520526,
+      "reason": "Pending registrations need human attention"
+    },
+    {
+      "id": "secops_timeout_sweep",
+      "at": 1786928401.4526365,
       "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
     },
     {
       "id": "sales_lead_gen",
-      "at": 1786744802.2950501,
+      "at": 1786928401.455158,
       "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
     },
     {
       "id": "bus_routing",
-      "at": 1786748401.967513,
+      "at": 1786932001.5847096,
       "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
     },
     {
+      "id": "secops_inbox_pending",
+      "at": 1786932001.5857172,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "pending_registration",
+      "at": 1786932001.5862763,
+      "reason": "Pending registrations need human attention"
+    },
+    {
       "id": "secops_timeout_sweep",
-      "at": 1786748401.969216,
+      "at": 1786932001.5881443,
+      "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
+    },
+    {
+      "id": "sales_lead_gen",
+      "at": 1786932001.589892,
+      "reason": "Lead gen after market scan \u2014 Prospector scores prospects"
+    },
+    {
+      "id": "bus_routing",
+      "at": 1786935601.5797062,
+      "reason": "Bus pass \u2014 route messages, circulate RFCs, run board gateway"
+    },
+    {
+      "id": "secops_inbox_pending",
+      "at": 1786935601.5821276,
+      "reason": "SecOps inbox has pending requests \u2014 run gate review pipeline"
+    },
+    {
+      "id": "pending_registration",
+      "at": 1786935601.5830245,
+      "reason": "Pending registrations need human attention"
+    },
+    {
+      "id": "secops_timeout_sweep",
+      "at": 1786935601.5843408,
       "reason": "Hourly sweep \u2014 deny SecOps requests older than 6h (safe default)"
     }
   ],
   "iris_last_plan": 1784823258.233414,
-  "bus_last_route": 1786748401.9673877,
+  "bus_last_route": 1786935601.5796058,
   "bus_retry_counts": {}
 }

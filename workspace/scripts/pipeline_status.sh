@@ -60,9 +60,6 @@ check_job() {
 # ── Job registry ──────────────────────────────────────────────────────────────
 check_job "daily_brief"          "$LOGS_DIR/daily_brief.log"           "Sent to Telegram OK"             "*"
 check_job "ingest_vectors"       "$LOGS_DIR/ingest_vectors.log"        "COMPLETE"                        "*"
-# trading mothballed 2026-07-22 (cron removed, systemd disabled, manifest deprecated) — re-add on revival:
-# check_job "trading_close"        "$LOGS_DIR/trading_close.log"         "[trading_close] Done"            "1-5"
-check_job "amazon_storefront"   "$LOGS_DIR/amazon_storefront.log"     "[amazon_storefront] Done"         "7"
 
 # Daemon check: bridge is a long-running process, not a periodic job — test port liveness
 if curl -sf --max-time 3 http://127.0.0.1:8787/api/health > /dev/null 2>&1; then

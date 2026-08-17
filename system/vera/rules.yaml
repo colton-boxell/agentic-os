@@ -44,7 +44,7 @@ rules:
     action:
       type: trigger_script
       script: /opt/data/agentic-os-root/system/scripts/ingest_vectors.py
-      agent: system.vectors
+      agent: devops.archivist
     reason: "Vector index older than 7 days"
     throttle_minutes: 60
 
@@ -67,7 +67,7 @@ rules:
     action:
       type: trigger_script
       script: /opt/data/agentic-os-root/system/scripts/sync_workspace.py
-      agent: system.sync
+      agent: devops.registrar
     reason: "sync_workspace has not run today"
     throttle_minutes: 60
 
@@ -112,7 +112,7 @@ rules:
       max_age_hours: 24
     action:
       type: trigger_script
-      agent: system.iris
+      agent: executive.planner
       script: /opt/data/agentic-os-root/workspace/scripts/iris_plan.sh
     reason: "Daily TODO reconcile — Iris re-audits goals vs filesystem; no-ops on fresh layers"
     throttle_minutes: 720
@@ -155,7 +155,7 @@ rules:
     action:
       type: trigger_script
       script: workspace/sales/agents/scout/invoke.sh
-      agent: sales.scout
+      agent: sales.analyst
     reason: "Weekly market scan — Scout researches ICPs and segments"
     throttle_minutes: 1440
     max_daily_triggers: 1
@@ -203,73 +203,6 @@ rules:
     reason: "Monthly SEO brief refresh — SEO produces keyword clusters and content briefs"
     throttle_minutes: 10080
 
-  # ── Contracting division — mothballed 2026-07-31 (Colton's decision) ──────
-  # Firecrawl free-plan 402s killed the only source with real signal
-  # (reddit search, no fallback); remaining volume was permit data, which is
-  # post-decision (job already awarded) and not a sellable lead. Revival:
-  # BNI Canada access or an equivalent pre-decision lead source. See
-  # workspace/contracting/GOALS.md for the full decision note.
-  # - id: contracting_scan
-  #   priority: 30
-  #   trigger:
-  #     type: data_stale
-  #     path: data/contracting/signals/
-  #     max_age_hours: 20
-  #     time_window: "07:00-09:00"
-  #     timezone: "America/Edmonton"
-  #   action:
-  #     type: trigger_script
-  #     script: workspace/contracting/agents/scanner/invoke.sh
-  #     agent: contracting.scanner
-  #   reason: "Daily demand-signal scan for the contracting niche"
-  #   throttle_minutes: 720
-  #   max_daily_triggers: 1
-  #
-  # - id: contracting_qualify
-  #   priority: 31
-  #   trigger:
-  #     type: state_age
-  #     state_key: contracting_scan_last
-  #     max_age_hours: 1
-  #   action:
-  #     type: trigger_script
-  #     script: workspace/contracting/agents/dispatcher/invoke.sh
-  #     agent: contracting.dispatcher
-  #   reason: "Qualify fresh signals and send Colton the approval digest"
-  #   throttle_minutes: 360
-  #   max_daily_triggers: 2
-  #
-  # - id: contracting_rainmaker
-  #   priority: 32
-  #   trigger:
-  #     type: data_stale
-  #     path: data/contracting/clients/
-  #     max_age_hours: 144
-  #     time_window: "08:30-11:00"
-  #     timezone: "America/Edmonton"
-  #   action:
-  #     type: trigger_script
-  #     script: workspace/contracting/agents/rainmaker/invoke.sh
-  #     agent: contracting.rainmaker
-  #   reason: "Weekly contractor prospecting and outreach drafts"
-  #   throttle_minutes: 1440
-  #   max_daily_triggers: 1
-  #
-  # - id: contracting_silent_failure
-  #   priority: 33
-  #   trigger:
-  #     type: data_stale
-  #     path: data/contracting/signals/
-  #     max_age_hours: 48
-  #   action:
-  #     type: telegram_alert
-  #     agent: contracting.scanner
-  #     message: "contracting: signals/ unwritten >48h — scanner silently failing"
-  #   reason: "Silent failure is a policy violation; surface it"
-  #   throttle_minutes: 1440
-  #   max_daily_triggers: 1
-  #   propose_after_recurrences: 3
-
   # ── SecOps Gate ──────────────────────────────────────────────────────────
   - id: secops_inbox_pending
     priority: 7
@@ -307,7 +240,7 @@ rules:
       pattern: "Heartbeat:|daemon started"
     action:
       type: telegram_alert
-      agent: system.network_coordinator
+      agent: devops.network_coordinator
       message: "🚨 Vera: Ren (network_coordinator) daemon is stale — last log > 5 min ago. Check: systemctl status network-coordinator"
     reason: "Network coordinator daemon health check"
     throttle_minutes: 60

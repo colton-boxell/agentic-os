@@ -1,0 +1,14 @@
+id: executive.chief_of_staff
+name: Daily Brief Orchestrator
+version: '1.0'
+project: orchestrator
+soul: null
+memory: /opt/data/agentic-os-root/memory/agents/executive.chief_of_staff.md
+learnings: /opt/data/agentic-os-root/memory/agents/executive.chief_of_staff.learnings.md
+schedule: 0 6 * * *
+script: /opt/data/agentic-os-root/workspace/scripts/daily_brief.sh
+output_dir: /opt/data/agentic-os-root/data/vera
+log: /opt/data/agentic-os-root/system/logs/executive.chief_of_staff.log
+capabilities:
+- telegram_delivery
+boundaries: []

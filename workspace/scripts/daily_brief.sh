@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Daily brief: synthesizes trading, storefront, social, and lead-gen status → Telegram
+# Daily brief: synthesizes social and lead-gen status → Telegram
 # Uses Hermes (OpenRouter/free) for inference; Telegram via Bot API curl.
 # Usage:    ./daily_brief.sh
 # Testing:  DATE_OVERRIDE=2026-06-15 ./daily_brief.sh
@@ -44,56 +44,7 @@ if [[ -f "${OS_ROOT}/memory/vectors/index.db" ]]; then
   echo "$LOG_TAG Cross-agent context: $(echo "$VECTOR_CONTEXT" | wc -l) lines from vector index"
 fi
 
-# ── Trading opening snapshot ────────────────────────────────────────────────
-TRADING_ENV="${WORKSPACE}/trading/.env"
-TRADING_CONTENT=""
-if [[ -f "$TRADING_ENV" ]]; then
-  source "$TRADING_ENV"
-  TRADING_CONTENT=$(python3 - <<'PYEOF'
-import os, requests, json
-
-key    = os.environ.get('APCA_API_KEY_ID', '')
-secret = os.environ.get('APCA_API_SECRET_KEY', '')
-base   = 'https://paper-api.alpaca.markets'
-hdr    = {'APCA-API-KEY-ID': key, 'APCA-API-SECRET-KEY': secret}
-
-try:
-    acct = requests.get(f"{base}/v2/account", headers=hdr, timeout=10).json()
-    equity     = float(acct.get('equity', 0))
-    last_eq    = float(acct.get('last_equity', equity))
-    day_pnl    = equity - last_eq
-    day_pct    = (day_pnl / last_eq * 100) if last_eq else 0
-    buying_pwr = float(acct.get('buying_power', 0))
-
-    positions = requests.get(f"{base}/v2/positions", headers=hdr, timeout=10).json()
-    if isinstance(positions, list) and positions:
-        pos_lines = []
-        for p in positions:
-            sym    = p.get('symbol', '?')
-            qty    = p.get('qty', '0')
-            side   = p.get('side', '')
-            unreal = float(p.get('unrealized_pl', 0))
-            sign   = '+' if unreal >= 0 else ''
-            pos_lines.append(f"  {sym} {qty} {side}  ({sign}${unreal:.2f} unreal.)")
-        pos_text = '\n'.join(pos_lines)
-    else:
-        pos_text = '  No open positions'
-
-    sign = '+' if day_pnl >= 0 else ''
-    print(f"Equity: ${equity:,.2f}  ({sign}${day_pnl:.2f} / {sign}{day_pct:.2f}% today)")
-    print(f"Buying power: ${buying_pwr:,.2f}")
-    print(f"Open positions:\n{pos_text}")
-except Exception as e:
-    print(f"(Trading data unavailable: {e})")
-PYEOF
-  )
-  echo "$LOG_TAG Trading snapshot fetched"
-else
-  TRADING_CONTENT="(Trading .env not found — skipping)"
-  echo "$LOG_TAG No trading .env found — skipping trading section"
-fi
-
-# ── Amazon Storefront opportunity ───────────────────────────────────────────
+# ── Code audit flag ─────────────────────────────────────────────────────────
 AUDIT_FLAG=""
 AUDIT_FLAG_FILE="${OS_ROOT}/data/audit/.last_run"
 if [[ -f "$AUDIT_FLAG_FILE" ]]; then
@@ -132,20 +83,6 @@ PYEOF
   if [[ -n "$VERA_FLAGS" ]]; then
     echo "$LOG_TAG Vera flags loaded: $(echo "$VERA_FLAGS" | wc -l) item(s)"
   fi
-fi
-
-STOREFRONT_CONTENT=""
-OPPORTUNITY_FILE="${OS_ROOT}/data/amazon_storefront/latest_opportunity.md"
-if [[ -f "$OPPORTUNITY_FILE" ]]; then
-  FILE_AGE=$(( $(date +%s) - $(date -r "$OPPORTUNITY_FILE" +%s) ))
-  if [[ $FILE_AGE -lt 604800 ]]; then  # 7 days in seconds
-    STOREFRONT_CONTENT=$(cat "$OPPORTUNITY_FILE")
-    echo "$LOG_TAG Storefront opportunity loaded (age: ${FILE_AGE}s)"
-  else
-    echo "$LOG_TAG Storefront opportunity stale (age: ${FILE_AGE}s) — omitting"
-  fi
-else
-  echo "$LOG_TAG No storefront opportunity file yet — omitting section"
 fi
 
 # ── website-leads validation call counter (deterministic — no inference) ────
@@ -210,8 +147,6 @@ PYEOF
 fi
 
 # ── Stubs for missing content ────────────────────────────────────────────────
-[[ -z "${TRADING_CONTENT// /}" ]] && TRADING_CONTENT="Trading data unavailable."
-[[ -z "${STOREFRONT_CONTENT// /}" ]] && STOREFRONT_CONTENT="No new product opportunity this week."
 [[ -z "${SOCIAL_POST_CONTENT// /}" ]] && SOCIAL_POST_CONTENT="No post scheduled for today."
 [[ -z "${WEBSITE_LEADS_CONTENT// /}" ]] && WEBSITE_LEADS_CONTENT="0/5 validation calls made."
 SYSTEM_FLAGS="${AUDIT_FLAG}${VERA_FLAGS}"
@@ -223,12 +158,6 @@ Today is $TARGET_DATE ($DOW_LONG). Write a short daily brief for Telegram.
 
 --- STRATEGIC CONTEXT (from agent memory) ---
 $VECTOR_CONTEXT
-
---- TRADING SNAPSHOT ---
-$TRADING_CONTENT
-
---- AMAZON STOREFRONT (new product opportunity — pending your review) ---
-$STOREFRONT_CONTENT
 
 --- SOCIAL MEDIA (LinkedIn post ready for today — copy-paste when you're ready to post) ---
 $SOCIAL_POST_CONTENT
@@ -242,8 +171,6 @@ $SYSTEM_FLAGS
 ---
 Instructions:
 - ALL sections must appear — never omit any section. Use stub text when content is missing.
-- Trading: show equity, day P&L, and open positions exactly as given. If unavailable, say so.
-- Storefront: show the opportunity summary or stub.
 - Social Media: if a post is provided, show full text ready to copy-paste. If stub, say so.
 - Website Leads: show the call progress line exactly as given.
 - System: always show — list flags as bullets, or stub if none.
@@ -251,12 +178,6 @@ Instructions:
 
 Format (plain text, Telegram-friendly):
 📅 [Full date, e.g. Sunday Jun 14]
-
-💰 Trading
-[Equity + day P&L + open positions, or "Trading data unavailable."]
-
-🛒 Storefront
-[Product opportunity summary, or stub]
 
 📱 Social Media
 [Full post text ready to copy-paste, or stub]
@@ -316,8 +237,8 @@ HTTP_STATUS=$(curl -s -o /tmp/daily_brief_tg.json -w "%{http_code}" \
 if [[ "$HTTP_STATUS" == "200" ]]; then
   mkdir -p /opt/data/agentic-os-root/data/system/daily_brief
   TZ=America/Edmonton date +%Y-%m-%dT%H:%M:%S > /opt/data/agentic-os-root/data/system/daily_brief/.last_success
-  mkdir -p "$(dirname ${OS_ROOT}/memory/agents/system.daily_brief.learnings.md)"
-  echo "$(TZ=America/Edmonton date +%Y-%m-%d) — run completed successfully" >> ${OS_ROOT}/memory/agents/system.daily_brief.learnings.md
+  mkdir -p "$(dirname ${OS_ROOT}/memory/agents/executive.chief_of_staff.learnings.md)"
+  echo "$(TZ=America/Edmonton date +%Y-%m-%d) — run completed successfully" >> ${OS_ROOT}/memory/agents/executive.chief_of_staff.learnings.md
   echo "$LOG_TAG Sent to Telegram OK"
 else
   echo "$LOG_TAG ERROR: Telegram API returned HTTP $HTTP_STATUS" >&2

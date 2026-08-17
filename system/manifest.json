@@ -5,12 +5,12 @@
   "description": "Agentic OS \u2014 portable, self-contained agentic environment for Colton Boxell. Serves as the single source of truth across all projects on this VPS. Designed so that copying this directory alone to a live-boot USB provides full access to the complete agentic structure on any machine with computing power.",
   "goal": "/opt/data/agentic-os-root/GOAL.md",
   "agents": {
-    "system.vera": {
+    "executive.orchestrator": {
       "name": "Vera",
       "role": "System Orchestrator",
       "project": "orchestrator",
       "soul": "/opt/data/agentic-os-root/workspace/orchestrator/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/system.vera.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/executive.orchestrator.md",
       "capabilities": [
         "system_orchestration",
         "agent_triggering",
@@ -51,14 +51,13 @@
       },
       "tenet_status": "gaps_open"
     },
-    "system.daily_brief": {
+    "executive.chief_of_staff": {
       "name": "Daily Brief Orchestrator",
       "role": "Cross-domain morning synthesis \u2192 Telegram",
       "project": "system",
       "soul": null,
       "memory": null,
       "capabilities": [
-        "trading_snapshot",
         "telegram_delivery"
       ],
       "authority": "read_only",
@@ -79,24 +78,22 @@
       },
       "tenet_status": "gaps_open"
     },
-    "system.health_report": {
+    "devops.sentinel": {
       "name": "System Health Sentinel",
       "role": "Nightly infrastructure & connectivity health check \u2192 Telegram HITL",
       "project": "system",
       "soul": "/opt/data/agentic-os-root/workspace/orchestrator/health_report/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/system.health_report.md",
-      "learnings": "/opt/data/agentic-os-root/memory/agents/system.health_report.learnings.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/devops.sentinel.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/devops.sentinel.learnings.md",
       "capabilities": [
         "disk_space_monitoring",
         "vector_index_freshness",
-        "trading_system_health",
         "api_key_validity",
         "telegram_delivery"
       ],
       "authority": "read_only",
       "data_reads": [
         "memory/vectors/index.db",
-        "data/trading/portfolio_state.json",
         "/opt/data/.env",
         "/opt/data/config.yaml"
       ],
@@ -121,109 +118,19 @@
       "status": "active",
       "category": "business",
       "division": "devops",
-      "reports_to": "system.network_coordinator",
+      "reports_to": "devops.network_coordinator",
       "persona": "System Health Sentinel",
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/system_health_report.sh"
       },
       "tenet_status": "gaps_open"
     },
-    "research.victoria": {
-      "name": "Victoria Chen",
-      "role": "Business Strategist",
-      "project": "research_synthesis",
-      "soul": "/opt/data/agentic-os-root/workspace/research_synthesis/strategy/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/research.victoria.md",
-      "capabilities": [
-        "business_strategy",
-        "product_positioning",
-        "revenue_modelling"
-      ],
-      "authority": "advisory",
-      "data_reads": [
-        "data/research/"
-      ],
-      "data_writes": [],
-      "constraints": [
-        "no_autonomous_publication",
-        "human_review_required_before_distribution"
-      ],
-      "status": "active",
-      "category": "business",
-      "division": "finance",
-      "reports_to": "finance.cfo",
-      "persona": "Victoria Chen",
-      "invoke": {
-        "prompt": "strategy/SOUL.md"
-      },
-      "tenet_status": "gaps_open"
-    },
-    "research.marcus": {
-      "name": "Marcus Reid",
-      "role": "Financial Advisor",
-      "project": "research_synthesis",
-      "soul": "/opt/data/agentic-os-root/workspace/research_synthesis/finance/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/research.marcus.md",
-      "capabilities": [
-        "financial_modelling",
-        "pricing_strategy",
-        "revenue_forecasting"
-      ],
-      "authority": "advisory",
-      "data_reads": [
-        "data/research/"
-      ],
-      "data_writes": [],
-      "constraints": [
-        "no_autonomous_publication",
-        "human_review_required_before_distribution"
-      ],
-      "status": "active",
-      "category": "business",
-      "division": "finance",
-      "reports_to": "finance.cfo",
-      "persona": "Marcus Reid",
-      "invoke": {
-        "prompt": "finance/SOUL.md"
-      },
-      "tenet_status": "gaps_open"
-    },
-    "research.sophia": {
-      "name": "Sophia Alvarez",
-      "role": "Marketing & Distribution",
-      "project": "research_synthesis",
-      "soul": "/opt/data/agentic-os-root/workspace/research_synthesis/marketing/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/research.sophia.md",
-      "capabilities": [
-        "content_marketing",
-        "distribution_strategy",
-        "linkedin_funnel"
-      ],
-      "authority": "advisory",
-      "data_reads": [
-        "data/research/"
-      ],
-      "data_writes": [],
-      "constraints": [
-        "no_autonomous_publication",
-        "human_review_required_before_distribution"
-      ],
-      "status": "active",
-      "category": "business",
-      "division": "sales",
-      "reports_to": "growth.cmo",
-      "persona": "Sophia Alvarez",
-      "invoke": {
-        "prompt": "marketing/SOUL.md"
-      },
-      "tenet_status": "gaps_open"
-    },
-    "research.alex": {
+    "sales.social": {
       "name": "Alex Reyes",
       "role": "Social Media Strategist",
       "project": "research_synthesis",
       "soul": "/opt/data/agentic-os-root/workspace/research_synthesis/marketing/social_media/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/research.alex.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/sales.social.md",
       "capabilities": [
         "social_media_strategy",
         "linkedin_content",
@@ -248,19 +155,19 @@
       },
       "category": "business",
       "division": "sales",
-      "reports_to": "growth.cmo",
+      "reports_to": "sales.cmo",
       "persona": "Alex Reyes",
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh"
       },
       "tenet_status": "gaps_open"
     },
-    "research.james": {
+    "engineering.editor": {
       "name": "James Okafor",
       "role": "Product & Content Advisor",
       "project": "research_synthesis",
       "soul": "/opt/data/agentic-os-root/workspace/research_synthesis/product/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/research.james.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/engineering.editor.md",
       "capabilities": [
         "content_integrity",
         "pdf_production",
@@ -282,115 +189,19 @@
       "status": "active",
       "category": "business",
       "division": "engineering",
-      "reports_to": "eng.lead",
+      "reports_to": "engineering.lead",
       "persona": "James Okafor",
       "invoke": {
         "prompt": "product/SOUL.md"
       },
       "tenet_status": "gaps_open"
     },
-    "research.dana": {
-      "name": "Dana Kowalski",
-      "role": "Operations & Automation",
-      "project": "research_synthesis",
-      "soul": "/opt/data/agentic-os-root/workspace/research_synthesis/operations/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/research.dana.md",
-      "capabilities": [
-        "pipeline_automation",
-        "tool_integration",
-        "operations_management"
-      ],
-      "authority": "advisory",
-      "data_reads": [
-        "data/research/"
-      ],
-      "data_writes": [
-        "data/research/dana_*.md"
-      ],
-      "constraints": [
-        "no_autonomous_publication",
-        "no_credential_storage",
-        "human_review_required_before_distribution"
-      ],
-      "status": "active",
-      "category": "business",
-      "division": "devops",
-      "reports_to": "system.network_coordinator",
-      "persona": "Dana Kowalski",
-      "invoke": {
-        "prompt": "operations/SOUL.md"
-      },
-      "tenet_status": "gaps_open"
-    },
-    "petty_cash.scout": {
-      "name": "Petty Cash Scout",
-      "role": "Online Earning Opportunity Research & Verification",
-      "project": "petty_cash",
-      "soul": "/opt/data/agentic-os-root/workspace/petty_cash/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/petty_cash.scout.md",
-      "lessons": "/opt/data/agentic-os-root/memory/agents/petty_cash.scout.lessons.md",
-      "capabilities": [
-        "deep_research",
-        "web_scraping",
-        "site_interaction",
-        "opportunity_ranking",
-        "legitimacy_verification",
-        "earnings_tracking"
-      ],
-      "authority": "advisory",
-      "data_reads": [],
-      "data_writes": [
-        "data/petty_cash/opportunities.json",
-        "data/petty_cash/*.md"
-      ],
-      "skills": [
-        "academic-research-skills:deep-research",
-        "firecrawl:firecrawl-cli",
-        "playwright"
-      ],
-      "constraints": [
-        "no_account_creation_without_approval",
-        "no_payment_submission_without_approval",
-        "no_credential_storage",
-        "no_upfront_cost_platforms",
-        "sources_required_for_all_claims"
-      ],
-      "status": "retired",
-      "automation": {
-        "script": "/opt/data/agentic-os-root/workspace/scripts/ui_watcher.sh",
-        "schedule": "0 9 * * 1-5",
-        "log": "system/logs/ui_watcher.log"
-      },
-      "category": "home",
-      "reports_to": "board",
-      "tenet_status": "gaps_open"
-    },
-    "research.synthesis": {
-      "name": "research.synthesis",
-      "project": "research_synthesis",
-      "soul": "/opt/data/agentic-os-root/workspace/research_synthesis/SOUL.md",
-      "memory": null,
-      "capabilities": [
-        "literature_synthesis",
-        "pdf_generation",
-        "content_pipeline"
-      ],
-      "status": "deprecated",
-      "category": "business",
-      "division": "products-rnd",
-      "reports_to": "board",
-      "persona": "Research Synthesis",
-      "invoke": {
-        "prompt": "SOUL.md"
-      },
-      "tenet_status": "gaps_open"
-    },
-    "system.network_coordinator": {
+    "devops.network_coordinator": {
       "name": "Ren (Network Coordinator)",
       "role": "Web-Fetch Relay & External-Action Enforcement Gate",
       "project": "network_coordinator",
       "soul": "/opt/data/agentic-os-root/workspace/network_coordinator/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/system.network_coordinator.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/devops.network_coordinator.md",
       "capabilities": [
         "web_search_scrape_relay",
         "crawl4ai_fallback",
@@ -425,15 +236,19 @@
       },
       "tenet_status": "gaps_open"
     },
-    "system.sync": {
-      "name": "Workspace Sync",
-      "role": "Nightly workspace/projects synchronization",
+    "devops.registrar": {
+      "name": "Registrar",
+      "role": "Workspace sync, agent onboarding, org-chart accuracy",
       "project": "system",
-      "soul": null,
-      "memory": null,
+      "soul": "/opt/data/agentic-os-root/workspace/hr/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/devops.registrar.md",
       "capabilities": [
         "workspace_sync",
-        "project_registration"
+        "project_registration",
+        "persona_registry_maintenance",
+        "agent_onboarding",
+        "self_improvement_compliance_checks",
+        "org_chart_accuracy_review"
       ],
       "authority": "read_write_local",
       "data_reads": [
@@ -450,15 +265,15 @@
       },
       "status": "active",
       "category": "business",
-      "division": "executive",
-      "reports_to": "board",
-      "persona": "Workspace Sync",
+      "division": "devops",
+      "reports_to": "devops.network_coordinator",
+      "persona": "HR Registrar",
       "invoke": {
         "script": "/opt/data/agentic-os-root/system/scripts/sync_workspace.py"
       },
       "tenet_status": "gaps_open"
     },
-    "system.vectors": {
+    "devops.archivist": {
       "name": "Vector Ingest",
       "role": "Nightly memory vector index ingestion",
       "project": "system",
@@ -483,19 +298,19 @@
       },
       "status": "active",
       "category": "business",
-      "division": "executive",
-      "reports_to": "board",
+      "division": "devops",
+      "reports_to": "devops.network_coordinator",
       "persona": "Vector Ingest",
       "invoke": {
         "script": "/opt/data/agentic-os-root/system/scripts/ingest_vectors.py"
       },
       "tenet_status": "gaps_open"
     },
-    "system.iris": {
+    "executive.planner": {
       "name": "Iris \u2014 Planner",
       "project": "orchestrator",
       "soul": "/opt/data/agentic-os-root/workspace/orchestrator/iris/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/system.iris.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/executive.planner.md",
       "capabilities": [
         "goal_decomposition",
         "filesystem_gap_analysis",
@@ -507,7 +322,7 @@
       "automation": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/iris_plan.sh",
         "schedule": null,
-        "log": "system/logs/system.iris.log"
+        "log": "system/logs/executive.planner.log"
       },
       "category": "business",
       "reports_to": "board",
@@ -518,11 +333,11 @@
       },
       "tenet_status": "gaps_open"
     },
-    "eng.lead": {
+    "engineering.lead": {
       "name": "Elias Kovac",
       "project": "engineering",
       "soul": "/opt/data/agentic-os-root/workspace/engineering/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/eng.lead.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/engineering.lead.md",
       "capabilities": [
         "technical_architecture",
         "automations_inventory_ownership",
@@ -540,11 +355,11 @@
       },
       "tenet_status": "gaps_open"
     },
-    "eng.automation": {
+    "engineering.automation": {
       "name": "Ruby Tran",
       "project": "engineering",
       "soul": "/opt/data/agentic-os-root/workspace/engineering/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/eng.automation.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/engineering.automation.md",
       "capabilities": [
         "three_times_rule_enforcement",
         "script_conversion",
@@ -556,18 +371,18 @@
       "status": "active",
       "category": "business",
       "division": "engineering",
-      "reports_to": "eng.lead",
+      "reports_to": "engineering.lead",
       "persona": "Ruby Tran",
       "invoke": {
         "prompt": "SOUL.md"
       },
       "tenet_status": "gaps_open"
     },
-    "eng.platform": {
+    "engineering.platform": {
       "name": "Felix Okafor",
       "project": "engineering",
       "soul": "/opt/data/agentic-os-root/workspace/engineering/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/eng.platform.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/engineering.platform.md",
       "capabilities": [
         "file_bus_ownership",
         "guardrail_suite_ownership",
@@ -581,7 +396,7 @@
       "status": "active",
       "category": "business",
       "division": "engineering",
-      "reports_to": "eng.lead",
+      "reports_to": "engineering.lead",
       "persona": "Felix Okafor",
       "invoke": {
         "prompt": "SOUL.md"
@@ -611,11 +426,11 @@
       },
       "tenet_status": "gaps_open"
     },
-    "growth.cmo": {
+    "sales.cmo": {
       "name": "CMO",
       "project": "executive",
       "soul": "/opt/data/agentic-os-root/workspace/executive/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/growth.cmo.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/sales.cmo.md",
       "capabilities": [
         "distribution_strategy",
         "conversion_optimization",
@@ -629,48 +444,6 @@
       "division": "sales",
       "reports_to": "board",
       "persona": "CMO",
-      "invoke": {
-        "prompt": "SOUL.md"
-      },
-      "tenet_status": "gaps_open"
-    },
-    "hr.registrar": {
-      "name": "HR Registrar",
-      "project": "hr",
-      "soul": "/opt/data/agentic-os-root/workspace/hr/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/hr.registrar.md",
-      "capabilities": [
-        "persona_registry_maintenance",
-        "agent_onboarding",
-        "self_improvement_compliance_checks",
-        "org_chart_accuracy_review"
-      ],
-      "status": "active",
-      "category": "business",
-      "division": "devops",
-      "reports_to": "system.network_coordinator",
-      "persona": "HR Registrar",
-      "invoke": {
-        "prompt": "SOUL.md"
-      },
-      "tenet_status": "gaps_open"
-    },
-    "hr.curator": {
-      "name": "HR Curator",
-      "project": "hr",
-      "soul": "/opt/data/agentic-os-root/workspace/hr/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/hr.curator.md",
-      "capabilities": [
-        "learnings_pruning",
-        "duplicate_detection",
-        "expired_rule_cleanup",
-        "archive_management"
-      ],
-      "status": "active",
-      "category": "business",
-      "division": "devops",
-      "reports_to": "system.network_coordinator",
-      "persona": "HR Curator",
       "invoke": {
         "prompt": "SOUL.md"
       },
@@ -698,33 +471,11 @@
       },
       "tenet_status": "gaps_open"
     },
-    "legal.regulatory": {
-      "name": "Owen Marsh",
-      "project": "legal",
-      "soul": "/opt/data/agentic-os-root/workspace/legal/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/legal.regulatory.md",
-      "capabilities": [
-        "prediction_market_law_analysis",
-        "securities_and_gambling_law_watch",
-        "polymarket_alberta_status_tracking",
-        "alpaca_regulatory_monitoring",
-        "fba_regulatory_monitoring"
-      ],
-      "status": "active",
-      "category": "business",
-      "division": "legal",
-      "reports_to": "legal.counsel",
-      "persona": "Owen Marsh",
-      "invoke": {
-        "prompt": "SOUL.md"
-      },
-      "tenet_status": "gaps_open"
-    },
-    "legal.platform": {
+    "legal.compliance": {
       "name": "Tessa Lin",
       "project": "legal",
       "soul": "/opt/data/agentic-os-root/workspace/legal/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/legal.platform.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/legal.compliance.md",
       "capabilities": [
         "tos_compliance_review",
         "ip_licensing_review",
@@ -742,38 +493,18 @@
       },
       "tenet_status": "gaps_open"
     },
-    "cto_new": {
-      "name": "cto_new",
-      "project": "cto_new",
-      "soul": null,
-      "memory": "/opt/data/agentic-os-root/memory/agents/cto_new.md",
-      "capabilities": [
-        "kit_packaging",
-        "product_documentation",
-        "listing_copy_production"
-      ],
-      "status": "deprecated",
-      "category": "business",
-      "division": "engineering",
-      "reports_to": "eng.lead",
-      "persona": "Elias Kovac (packaging lead), growth.cmo (copy), finance.cfo (ledger)",
-      "invoke": {
-        "prompt": "You are coordinating the Agentic OS Starter Kit project. Route packaging requests\nto engineering.elias and copy requests to growth.cmo. All outputs are advisory;\nno external action without board_gateway approval.\n"
-      },
-      "tenet_status": "gaps_open"
-    },
-    "sales.scout": {
+    "sales.analyst": {
       "name": "Scout",
       "project": "sales",
       "soul": "/opt/data/agentic-os-root/workspace/sales/agents/scout/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/sales.scout.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/sales.analyst.md",
       "capabilities": [
         "market_research",
         "eda"
       ],
       "status": "active",
       "category": "business",
-      "reports_to": "growth.cmo",
+      "reports_to": "sales.cmo",
       "persona": "Scout",
       "invoke": {
         "script": "workspace/sales/agents/scout/invoke.sh"
@@ -781,7 +512,7 @@
       "automation": {
         "script": null,
         "schedule": "0 8 * * 0",
-        "log": "system/logs/sales.scout.log"
+        "log": "system/logs/sales.analyst.log"
       },
       "tenet_status": "gaps_open",
       "division": "sales"
@@ -798,7 +529,7 @@
       ],
       "status": "active",
       "category": "business",
-      "reports_to": "growth.cmo",
+      "reports_to": "sales.cmo",
       "persona": "Prospector",
       "invoke": {
         "script": "workspace/sales/agents/prospector/invoke.sh"
@@ -824,7 +555,7 @@
       ],
       "status": "active",
       "category": "business",
-      "reports_to": "growth.cmo",
+      "reports_to": "sales.cmo",
       "persona": "Campaigns",
       "invoke": {
         "script": "workspace/sales/agents/campaigns/invoke.sh"
@@ -850,7 +581,7 @@
       ],
       "status": "active",
       "category": "business",
-      "reports_to": "growth.cmo",
+      "reports_to": "sales.cmo",
       "persona": "SEO",
       "invoke": {
         "script": "workspace/sales/agents/seo/invoke.sh"
@@ -963,11 +694,11 @@
       "tenet_status": "gaps_open",
       "division": "secops"
     },
-    "website_leads.scout": {
+    "sales.leadgen": {
       "name": "Mara Chen",
       "project": "website-leads",
       "soul": "/opt/data/agentic-os-root/workspace/website-leads/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/website_leads.scout.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/sales.leadgen.md",
       "capabilities": [
         "maps_lead_scraping",
         "no_website_filtering",
@@ -979,7 +710,7 @@
       "status": "active",
       "category": "business",
       "division": "sales",
-      "reports_to": "growth.cmo",
+      "reports_to": "sales.cmo",
       "persona": "Mara Chen",
       "invoke": {
         "prompt": "SOUL.md"
@@ -987,11 +718,11 @@
       "authority": "autonomous_governed",
       "tenet_status": "gaps_open"
     },
-    "platform.accounting": {
+    "finance.controller": {
       "name": "Platform Accounting",
       "project": "platform_accounting",
       "soul": "/opt/data/agentic-os-root/workspace/platform_accounting/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/platform.accounting.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/finance.controller.md",
       "capabilities": [
         "revenue_tracking",
         "cost_tracking",
@@ -1008,22 +739,22 @@
       "automation": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/platform_pnl_weekly.sh",
         "schedule": "30 18 * * 0",
-        "log": "system/logs/platform.accounting.log"
+        "log": "system/logs/finance.controller.log"
       },
       "tenet_status": "gaps_open"
     },
-    "system.medic": {
+    "devops.medic": {
       "name": "System Medic",
       "project": "secops",
       "soul": "/opt/data/agentic-os-root/workspace/secops/medic/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/system.medic.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/devops.medic.md",
       "capabilities": [
         "self_modify_propose",
         "tenet_gap_repair"
       ],
       "status": "active",
       "category": "business",
-      "reports_to": "system.network_coordinator",
+      "reports_to": "devops.network_coordinator",
       "persona": "Medic",
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/system_medic.sh"
@@ -1031,7 +762,7 @@
       "automation": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/system_medic.sh",
         "schedule": "*/30 * * * *",
-        "log": "system/logs/system.medic.log"
+        "log": "system/logs/devops.medic.log"
       },
       "tenet_status": "gaps_open",
       "authority": "autonomous_governed",
@@ -1039,10 +770,8 @@
     }
   },
   "data_domains": {
-    "trading": "/opt/data/agentic-os-root/data/trading/",
     "finance": "/opt/data/agentic-os-root/data/finance/",
     "research": "/opt/data/agentic-os-root/data/research/",
-    "amazon_storefront": "/opt/data/agentic-os-root/data/amazon_storefront/",
     "petty_cash": "/opt/data/agentic-os-root/data/petty_cash/",
     "audit": "/opt/data/agentic-os-root/data/audit/",
     "vera": "/opt/data/agentic-os-root/data/vera/",
@@ -1050,21 +779,13 @@
     "executive": "/opt/data/agentic-os-root/data/executive/",
     "hr": "/opt/data/agentic-os-root/data/hr/",
     "legal": "/opt/data/agentic-os-root/data/legal/",
-    "cashclaw": "/opt/data/agentic-os-root/data/cashclaw/",
-    "whale_desk": "/opt/data/agentic-os-root/data/whale_desk/",
-    "data/sales/campaigns/": "/opt/data/agentic-os-root/data/data/sales/campaigns//",
-    "data/sales/leads/": "/opt/data/agentic-os-root/data/data/sales/leads//",
-    "data/sales/markets/": "/opt/data/agentic-os-root/data/data/sales/markets//",
-    "data/sales/seo/": "/opt/data/agentic-os-root/data/data/sales/seo//",
-    "data/secops/": "/opt/data/agentic-os-root/data/data/secops//",
-    "contracting": "/opt/data/agentic-os-root/data/contracting/",
+    "sales/campaigns/": "/opt/data/agentic-os-root/data/sales/campaigns/",
+    "sales/leads/": "/opt/data/agentic-os-root/data/sales/leads/",
+    "sales/markets/": "/opt/data/agentic-os-root/data/sales/markets/",
+    "sales/seo/": "/opt/data/agentic-os-root/data/sales/seo/",
+    "secops/": "/opt/data/agentic-os-root/data/secops/",
     "calendar": "/opt/data/agentic-os-root/data/calendar/",
-    "website_leads": "/opt/data/agentic-os-root/data/website_leads/",
-    "drafting_gigs": "/opt/data/agentic-os-root/data/drafting_gigs/",
-    "leadgen_platform": "/opt/data/agentic-os-root/data/leadgen_platform/",
-    "micro_saas": "/opt/data/agentic-os-root/data/micro_saas/",
-    "permit_data": "/opt/data/agentic-os-root/data/permit_data/",
-    "trade_consulting": "/opt/data/agentic-os-root/data/trade_consulting/"
+    "website_leads": "/opt/data/agentic-os-root/data/website_leads/"
   },
   "memory": {
     "vectors": "/opt/data/agentic-os-root/memory/vectors/",
@@ -1077,55 +798,55 @@
     "jobs": [
       {
         "id": "daily_brief",
-        "agent": "system.daily_brief",
+        "agent": "executive.chief_of_staff",
         "schedule": "0 6 * * *",
         "script": "/opt/data/agentic-os-root/workspace/scripts/daily_brief.sh"
       },
       {
         "id": "social_post_pipeline",
-        "agent": "research.alex",
+        "agent": "sales.social",
         "schedule": "0 4 */2 * *",
         "script": "/opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh"
       },
       {
         "id": "product_watchdog",
-        "agent": "research.alex",
+        "agent": "sales.social",
         "schedule": "0 7 * * 1",
         "script": "/opt/data/agentic-os-root/workspace/scripts/product_watchdog.sh"
       },
       {
         "id": "ingest_vectors",
-        "agent": "system.vectors",
+        "agent": "devops.archivist",
         "schedule": "0 21 * * *",
         "script": "/opt/data/agentic-os-root/system/scripts/ingest_vectors.py"
       },
       {
         "id": "sync_workspace",
-        "agent": "system.sync",
+        "agent": "devops.registrar",
         "schedule": "30 21 * * *",
         "script": "/opt/data/agentic-os-root/system/scripts/sync_workspace.py"
       },
       {
         "id": "pipeline_status",
-        "agent": "system.health_report",
+        "agent": "devops.sentinel",
         "schedule": "0 22 * * *",
         "script": "/opt/data/agentic-os-root/workspace/scripts/pipeline_status.sh"
       },
       {
         "id": "system_health_report",
-        "agent": "system.health_report",
+        "agent": "devops.sentinel",
         "schedule": "30 22 * * *",
         "script": "/opt/data/agentic-os-root/workspace/scripts/system_health_report.sh"
       },
       {
         "id": "vera_active",
-        "agent": "system.vera",
+        "agent": "executive.orchestrator",
         "schedule": "*/10 6-14 * * *",
         "script": "/opt/data/agentic-os-root/workspace/scripts/orchestrator.sh"
       },
       {
         "id": "vera_heartbeat",
-        "agent": "system.vera",
+        "agent": "executive.orchestrator",
         "schedule": "0 0-5,15-23 * * *",
         "script": "/opt/data/agentic-os-root/workspace/scripts/orchestrator.sh"
       },

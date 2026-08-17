@@ -1,7 +1,7 @@
 name: orchestrator
 data_domain: vera
 agents:
-  - agent_id: system.vera
+  - agent_id: executive.orchestrator
     name: Vera — Orchestrator
     soul: SOUL.md
     memory: MEMORY.md
@@ -29,11 +29,11 @@ agents:
     persona: Vera
     invoke:
       script: /opt/data/agentic-os-root/workspace/scripts/orchestrator.sh
-  - agent_id: system.iris
+  - agent_id: executive.planner
     name: Iris — Planner
     soul: iris/SOUL.md
-    memory: /opt/data/agentic-os-root/memory/agents/system.iris.md
-    learnings: /opt/data/agentic-os-root/memory/agents/system.iris.learnings.md
+    memory: /opt/data/agentic-os-root/memory/agents/executive.planner.md
+    learnings: /opt/data/agentic-os-root/memory/agents/executive.planner.learnings.md
     capabilities:
       - goal_decomposition
       - filesystem_gap_analysis
@@ -57,10 +57,9 @@ agents:
     invoke:
       script: /opt/data/agentic-os-root/workspace/scripts/iris_plan.sh
 
-  - agent_id: system.daily_brief
+  - agent_id: executive.chief_of_staff
     name: Daily Brief Orchestrator
     capabilities:
-      - trading_snapshot
       - telegram_delivery
     schedule: "0 6 * * *"
     script: /opt/data/agentic-os-root/workspace/scripts/daily_brief.sh
@@ -72,22 +71,39 @@ agents:
     invoke:
       script: /opt/data/agentic-os-root/workspace/scripts/daily_brief.sh
 
-  - agent_id: system.sync
-    name: Workspace Sync
+  - agent_id: devops.registrar
+    name: Registrar
+    soul: /opt/data/agentic-os-root/workspace/hr/SOUL.md
     capabilities:
       - workspace_sync
       - project_registration
+      - persona_registry_maintenance
+      - agent_onboarding
+      - self_improvement_compliance_checks
+      - org_chart_accuracy_review
+      - learnings_pruning
+      - duplicate_detection
+      - expired_rule_cleanup
+      - archive_management
+    boundaries:
+      - advisory_only
+      - no_modification_of_soul_content_without_approval
+      - no_deletion_of_protected_sections
+      - auto_promoted_and_expired_and_duplicate_entries_only
+      - never_protected_sections
+      - never_human_approved_rules
+      - every_prune_archived_not_deleted
     schedule: "30 21 * * *"
     script: /opt/data/agentic-os-root/system/scripts/sync_workspace.py
     status: active
     category: business
-    division: executive
-    reports_to: board
-    persona: Workspace Sync
+    division: devops
+    reports_to: devops.network_coordinator
+    persona: HR Registrar
     invoke:
       script: /opt/data/agentic-os-root/system/scripts/sync_workspace.py
 
-  - agent_id: system.vectors
+  - agent_id: devops.archivist
     name: Vector Ingest
     capabilities:
       - vector_ingestion
@@ -96,19 +112,18 @@ agents:
     script: /opt/data/agentic-os-root/system/scripts/ingest_vectors.py
     status: active
     category: business
-    division: executive
-    reports_to: board
+    division: devops
+    reports_to: devops.network_coordinator
     persona: Vector Ingest
     invoke:
       script: /opt/data/agentic-os-root/system/scripts/ingest_vectors.py
 
-  - agent_id: system.health_report
+  - agent_id: devops.sentinel
     name: System Health Sentinel
     soul: health_report/SOUL.md
     capabilities:
       - disk_space_monitoring
       - vector_index_freshness
-      - trading_system_health
       - api_key_validity
       - telegram_delivery
     schedule: "30 22 * * *"
@@ -116,7 +131,7 @@ agents:
     status: active
     category: business
     division: devops
-    reports_to: system.network_coordinator
+    reports_to: devops.network_coordinator
     persona: System Health Sentinel
     invoke:
       script: /opt/data/agentic-os-root/workspace/scripts/system_health_report.sh

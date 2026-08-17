@@ -158,7 +158,7 @@ def learnings_routing(state: Any, vera_state: dict, os_root: str, params: dict) 
             "Registered agent IDs: " + ", ".join(known_ids) + "\n\n"
             f"SUGGESTIONS.md:\n{unmatched_text}\n\n"
             "Return ONLY valid JSON. Example: "
-            '{"trading.counsel": ["Float arithmetic lacks Decimal in strategy.py"]}'
+            '{"sales.leadgen": ["Float arithmetic lacks Decimal in scoring.py"]}'
         )
         try:
             # structured output → os-precision combo (OS convention)
@@ -235,7 +235,7 @@ def _get_agent_log_path(os_root: str, agent_id: str) -> str:
         return str(Path(os_root) / f"system/logs/{agent_id}.log")
 
 
-# eng.platform incident response: known failure signatures with a safe, idempotent,
+# engineering.platform incident response: known failure signatures with a safe, idempotent,
 # non-code-editing remediation. Anything not matched here is NOT deterministic —
 # it escalates to a human/interactive session via Telegram instead of being guessed at.
 # Add entries only for fixes already validated as safe to re-run unattended.
@@ -339,7 +339,7 @@ def failure_diagnosis(state: Any, vera_state: dict, os_root: str, params: dict) 
             vera_state.setdefault("throttle", {})[agent_id] = time.time()
             return f"failed: {e}"
 
-    # eng.platform incident response: try a known-safe fix before escalating.
+    # engineering.platform incident response: try a known-safe fix before escalating.
     fix_result = _attempt_deterministic_fix(os_root, log_tail)
 
     entry_lines = [
@@ -349,7 +349,7 @@ def failure_diagnosis(state: Any, vera_state: dict, os_root: str, params: dict) 
     ]
     if fix_result:
         status = "auto-fixed" if fix_result["success"] else "fix attempted, failed"
-        entry_lines.append(f"- eng.platform: {status} — {fix_result['description']} ({fix_result['id']})")
+        entry_lines.append(f"- engineering.platform: {status} — {fix_result['description']} ({fix_result['id']})")
     _append_to_md(
         MEMORY_PATH,
         f"## [Failure Diagnosis — {today} | Agent: {agent_id}]",
@@ -359,13 +359,13 @@ def failure_diagnosis(state: Any, vera_state: dict, os_root: str, params: dict) 
     vera_state.setdefault("throttle", {})[agent_id] = time.time()
 
     if fix_result and fix_result["success"]:
-        summary = f"eng.platform auto-fixed {agent_id}: {fix_result['description']}"
+        summary = f"engineering.platform auto-fixed {agent_id}: {fix_result['description']}"
         log.info(f"{LOG_TAG} failure_diagnosis: {summary}")
         return summary
 
     # No deterministic fix (or the fix failed) — not safe to guess further. Escalate.
     escalation = (
-        f"🔧 eng.platform: {agent_id} has failed 3+ consecutive runs.\n"
+        f"🔧 engineering.platform: {agent_id} has failed 3+ consecutive runs.\n"
         f"Failure mode: {diagnosis.get('failure_mode', 'unknown')} — {diagnosis.get('likely_cause', 'unknown')}\n"
     )
     if fix_result:
@@ -718,7 +718,7 @@ def _invoke_agent(agent_id: str, entry: dict, msg: dict,
     # recipients too, not just prompt-invoked ones.
     #
     # Age-gated: an agent's own invoke script may still be polling its inbox
-    # for this exact reply (e.g. contracting.scanner's _await_reply loop), so
+    # for this exact reply (an _await_reply loop), so
     # only sweep memo/verdict messages older than an hour — comfortably past
     # any in-process poll window and no faster than Vera's own bus cadence.
     if msg.get("type") in ("memo", "verdict"):
@@ -827,7 +827,7 @@ def bus_routing(state: Any, vera_state: dict, os_root: str, params: dict) -> str
         replies = [p for p in origin_inbox.glob("*.json")
                    if rfc["id"] in p.read_text()] if origin_inbox.exists() else []
         if not replies and originator in agents:
-            _bus_send({"id": f"noobj-{rfc['id']}", "from": "system.vera", "to": originator,
+            _bus_send({"id": f"noobj-{rfc['id']}", "from": "executive.orchestrator", "to": originator,
                        "subject": f"No objection: {rfc.get('subject', '')}",
                        "body": "RFC window closed with no memos — stamped no-objection.",
                        "thread": rfc["id"], "type": "verdict",

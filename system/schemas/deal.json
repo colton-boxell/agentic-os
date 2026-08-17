@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Deal",
-  "description": "One record per pipeline opportunity, stamped as it advances through sales -> secops -> legal -> engineering -> devops -> finance. Extends workspace/sales/schemas/opportunity.json with a stage/owner_division pair mirroring workspace/contracting/schemas/job_lead.json's pipeline pattern.",
+  "description": "One record per pipeline opportunity, stamped as it advances through sales -> secops -> legal -> engineering -> devops -> finance. Extends workspace/sales/schemas/opportunity.json with a stage/owner_division pair.",
   "type": "object",
   "properties": {
     "id": {

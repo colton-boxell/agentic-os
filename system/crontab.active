@@ -3,11 +3,6 @@ TZ=America/Edmonton
 # ── Fixed: must run before all agents produce output ──────────────────────────
 0 6 * * * /opt/data/agentic-os-root/workspace/scripts/daily_brief.sh >> /opt/data/agentic-os-root/system/logs/daily_brief.log 2>&1
 
-# ── Trading: Mon–Fri market hours ────────────────────────────────────────────
-
-# ── Weekly: Sunday storefront ────────────────────────────────────────────────
-0 8 * * 0 /bin/bash /opt/data/agentic-os-root/workspace/scripts/amazon_storefront.sh >> /opt/data/agentic-os-root/system/logs/amazon_storefront.log 2>&1
-
 # ── Continuous: product watchdog ─────────────────────────────────────────────
 
 # ── Vera orchestrator: active hours every 10 min, hourly overnight ────────────

@@ -1,7 +1,7 @@
 # Agentic OS conventions
 
 You are running inside the Agentic OS (`/opt/data/agentic-os-root`), invoked
-as an inference backend for one of its agents (sales, research, contracting,
+as an inference backend for one of its agents (sales, research,
 Telegram replies, etc.), not as an interactive coding assistant.
 
 - **External actions are gated, not self-executed.** Agents with

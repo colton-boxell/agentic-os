@@ -8,32 +8,27 @@
 
 ## Architecture
 
-- **Vera** (`system.vera`) orchestrates: every 10 min 6 AM–2 PM, hourly otherwise (`0 0-5,15-23`). The two schedules are flock-guarded (`system/locks/vera.lock`) so passes never overlap; state writes use unique temp files + atomic rename.
+- **Vera** (`executive.orchestrator`) orchestrates: every 10 min 6 AM–2 PM, hourly otherwise (`0 0-5,15-23`). The two schedules are flock-guarded (`system/locks/vera.lock`) so passes never overlap; state writes use unique temp files + atomic rename.
 - **Shared library** `system/scripts/lib/common.sh` provides `load_env`, `telegram_send`, `hermes_call_with_retry` (discards partial output from failed attempts — never write a failed model call to a data file), and `with_lock`. All new scripts must use it.
 - **Inference:** Hermes routes through the loopback OmniRoute proxy (`os-standard` combo by default; `os-precision` for structured-output agents — scanner, rainmaker, secops). OmniRoute fails over across providers (OpenRouter → NVIDIA NIM → Cerebras) before surfacing a 429 alert. Toggle with `system/scripts/hermes_route.sh {omniroute|direct}`.
 - All scheduled agents log to `system/logs/<job>.log`; `pipeline_status.sh` verifies success signals nightly.
 
-## Scheduled jobs (21, all Edmonton local)
+## Scheduled jobs (12, all Edmonton local)
 
 | Job | Schedule | Agent | Script | Workflow |
 |---|---|---|---|---|
-| `daily_brief` | 0 6 * * * | system.daily_brief | scripts/daily_brief.sh | Trading snapshot + Vera flags **+ Vera workflow proposals (<7 d old)** → Telegram |
-| `trading_cycle` | */5 7-13 * * 1-5 | trading.counsel | trading/run_cycle.sh | Stat-arb paper trading cycle (quant signals, risk limits, sentiment veto) |
-| `trading_close` | 5 14 * * 1-5 | trading.counsel | scripts/trading_close.sh | EOD position handling + equity snapshot |
-| `trading_scanner` | 0 6 * * 0 | trading.scanner | trading/scanner/scanner.py | Weekly cointegrated-pair discovery → `discovered_pairs.json` |
-| `amazon_storefront` | 0 8 * * 0 | storefront.scout | scripts/amazon_storefront.sh | Weekly FBA opportunity pipeline |
-| `social_post_pipeline` | 0 4 */2 * * | research.alex | scripts/social_post_pipeline.sh | Alex selects draft → 5-agent review → queued post → Telegram (send failure now fatal) |
-| `product_watchdog` | 0 */2 * * * | research.alex | scripts/product_watchdog.sh | New `*_APPROVED*` product → fresh 5-draft pool (core shared with generate_social_drafts via `lib/social_drafts_core.sh`) |
+| `daily_brief` | 0 6 * * * | executive.chief_of_staff | scripts/daily_brief.sh | Vera flags **+ Vera workflow proposals (<7 d old)** → Telegram |
+| `social_post_pipeline` | 0 4 */2 * * | sales.social | scripts/social_post_pipeline.sh | Alex selects draft → 5-agent review → queued post → Telegram (send failure now fatal) |
+| `product_watchdog` | 0 */2 * * * | sales.social | scripts/product_watchdog.sh | New `*_APPROVED*` product → fresh 5-draft pool (core shared with generate_social_drafts via `lib/social_drafts_core.sh`) |
 | `ui_watcher` | 0 8,11,14,17,20 * * 1-5 | petty_cash.scout | scripts/ui_watcher.sh | User Interviews study alerts → Telegram |
-| `trading_weekly_report` | 0 18 * * 0 | trading.risk | scripts/trading_weekly_report.sh | **NEW** — weekly P&L, Sharpe (20+ day min), drawdown from EOD snapshots → Telegram; optional free-model narrative, numeric report sent regardless |
 | `finance_weekly_snapshot` | 30 18 * * 0 | finance.pipeline | scripts/finance_weekly_snapshot.sh | **NEW** — net worth / cash / YTD income deltas from the two newest processed statements → Telegram |
-| `ingest_vectors` | 0 21 * * * | system.vectors | system/scripts/ingest_vectors.py | Vector index refresh (flock-guarded) |
-| `sync_workspace` | 30 21 * * * | system.sync | system/scripts/sync_workspace.py | Workspace/projects sync + project registration (flock-guarded) |
-| `pipeline_status` | 0 22 * * * | system.health_report | scripts/pipeline_status.sh | Log-based success check of all jobs **+ scheduler drift check** → Telegram |
-| `system_health_report` | 30 22 * * * | system.health_report | scripts/system_health_report.sh | Disk / vector freshness / API keys / trading health → Telegram |
+| `ingest_vectors` | 0 21 * * * | devops.archivist | system/scripts/ingest_vectors.py | Vector index refresh (flock-guarded) |
+| `sync_workspace` | 30 21 * * * | devops.registrar | system/scripts/sync_workspace.py | Workspace/projects sync + project registration (flock-guarded) |
+| `pipeline_status` | 0 22 * * * | devops.sentinel | scripts/pipeline_status.sh | Log-based success check of all jobs **+ scheduler drift check** → Telegram |
+| `system_health_report` | 30 22 * * * | devops.sentinel | scripts/system_health_report.sh | Disk / vector freshness / API keys → Telegram |
 | `code_audit` | 0 3 1,15 * * | code_audit.cass | scripts/code_audit.sh | Bi-monthly code audit → `data/audit/SUGGESTIONS.md` |
-| `vera_active` | */10 6-14 * * * | system.vera | scripts/orchestrator.sh | Sense → decide → act orchestration pass |
-| `vera_heartbeat` | 0 0-5,15-23 * * * | system.vera | scripts/orchestrator.sh | Off-hours pass (window excludes active hours — no overlap) |
+| `vera_active` | */10 6-14 * * * | executive.orchestrator | scripts/orchestrator.sh | Sense → decide → act orchestration pass |
+| `vera_heartbeat` | 0 0-5,15-23 * * * | executive.orchestrator | scripts/orchestrator.sh | Off-hours pass (window excludes active hours — no overlap) |
 
 ## Vera cross-agent synthesis → workflow proposals
 
@@ -44,7 +39,7 @@
 
 ## On-demand agents (no schedule)
 
-trading.quant/risk*/intel/strategies, finance.pipeline*, research.victoria/marcus/sophia/alex*/james/dana, research.synthesis, petty_cash.scout*, code_audit.cass*, system.network_coordinator (Ren) — invoked by Vera triggers, pipeline handoffs (Scanner→Counsel), or user sessions. Asterisked agents also own a scheduled job above.
+finance.pipeline*, sales.social*, engineering.editor, code_audit.cass*, devops.network_coordinator (Ren) — invoked by Vera triggers, pipeline handoffs, or user sessions. Asterisked agents also own a scheduled job above. (research.victoria/marcus/sophia/dana, research.synthesis, and petty_cash.scout were cut in the 2026-08-16 org prune.)
 
 ## Reliability contract (added 2026-07-03)
 

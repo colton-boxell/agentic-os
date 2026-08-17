@@ -2,7 +2,6 @@
 """telegram_daemon.py — single always-on Telegram consumer.
 
 Long-polls getUpdates, enforces the allowlist, and routes each message:
-  approve outreach <name> -> move data/contracting/outreach/pending -> approved
   approve/no <id>         -> board_gateway.sh   (unchanged board behavior)
   build: <req>            -> headless claude -p on a review branch (BuildManager)
   merge/discard <branch>  -> merge or drop a tg-build/* branch into master
@@ -35,8 +34,6 @@ LOCK_FILE = OS_ROOT / "system" / "locks" / "telegram_daemon.lock"
 MEMORY_FILE = OS_ROOT / "system" / "state" / "telegram_context.json"
 BOARD_GW = OS_ROOT / "system" / "scripts" / "board_gateway.sh"
 HERMES = OS_ROOT / "system" / "scripts" / "hermes_lite.py"
-OUTREACH_PENDING = OS_ROOT / "data" / "contracting" / "outreach" / "pending"
-OUTREACH_APPROVED = OS_ROOT / "data" / "contracting" / "outreach" / "approved"
 LONGPOLL = 25
 _log_fh = None
 
@@ -87,21 +84,6 @@ def run_board_command(cmd):
         return (r.returncode == 0, r.stdout.strip() or r.stderr.strip())
     except Exception as e:
         return (False, str(e))
-
-
-def approve_outreach(name):
-    """Move a pending contracting outreach draft to approved/ — that move is
-    the whole approval (per workspace/contracting/scripts/digest.py's own
-    contract). Nothing is ever sent externally by this; Colton still sends
-    the message by hand afterward. Returns (ok, filename_or_none)."""
-    for candidate in (OUTREACH_PENDING / f"{name}.md",
-                     OUTREACH_PENDING / f"outreach_{name}.md"):
-        if candidate.is_file():
-            OUTREACH_APPROVED.mkdir(parents=True, exist_ok=True)
-            dest = OUTREACH_APPROVED / candidate.name
-            candidate.rename(dest)
-            return True, dest.name
-    return False, None
 
 
 # tg-build/<YYYYMMDDTHHMMSS> exactly, matching tl.build_branch_name() — refuses
@@ -187,13 +169,6 @@ def handle_message(msg, ctx, offset):
     if kind == "build":
         status = ctx["builder"].start(payload, chat_id, ctx["token"])
         _reply(ctx, chat_id, status, offset)
-        return
-    if kind == "approve_outreach":
-        ok, detail = approve_outreach(payload)
-        log(f"outreach approve '{payload}' -> ok={ok} detail={detail}")
-        _reply(ctx, chat_id,
-               f"✅ approved outreach: {detail}" if ok
-               else f"⚠️ no pending outreach draft matching '{payload}'", offset)
         return
     if kind in ("approve", "no"):
         cmd = f"{kind} {payload}"

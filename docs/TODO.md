@@ -4,8 +4,7 @@ Goal of this deployment: wealth creation and lifestyle optimization. This file
 ranks what to build, what to pause, and what to fix. Rewritten 2026-08-15 after
 the strategy pivot: the business is gym-management automation — one vertical,
 built and sold against a real design partner gym. Digital streams
-(`website-leads`, `research_synthesis`) run in parallel. Contracting,
-trading, amazon_storefront, code_audit, and the broad portfolio are mothballed.
+(`website-leads`, `research_synthesis`) run in parallel.
 Re-derive monthly from actual numbers.
 
 ## Ground truth used for this ranking (verify before acting)
@@ -23,14 +22,6 @@ Re-derive monthly from actual numbers.
   gym niche. Validation bar: 5 calls, ≥1 yes to a free demo.
 - Research_synthesis: Chinook Brief pre-revenue (86 Payhip views, 0 sales).
   Starter Kit ready to ship. Exam-generator infra exists.
-- Trading: paper only. 2 trades, both $0 PnL; no-signal counter 84+.
-  Mothballed for active development; §2 gate in global.md unchanged.
-- Amazon storefront: one research run, nothing listed; gate was 2026-07-18.
-  Mothballed.
-- Code audit, cto_new, leadgen_platform, micro_saas, permit_data, cashclaw,
-  drafting_gigs, whale_desk, trade_consulting: all mothballed (deprecated in
-  manifest). Crons for amazon_storefront.sh and code_audit.sh still fire until
-  manually removed.
 - Lifetime business revenue across all digital streams: $0.
 
 ---
@@ -103,11 +94,6 @@ The critical path. One vertical, built against a real design partner gym.
 
 ## P3 — Decision gates (calendar-owned, not effort-owned)
 
-- [ ] **Trading, 2026-08-01:** widened-param experiment either produced paper
-      fills worth evaluating or it didn't. No validated edge → `trading.counsel`
-      drops to weekly scan. No new engine code either way.
-- [ ] **Storefront, gate date 2026-07-18:** if FBA margin math didn't clear,
-      set status `backburner` in PROJECT.yaml with the reason in MEMORY.md.
 - [ ] **Chinook, end of July 2026:** see P2 — pivot or park.
 - [ ] **Gym wedge, 2026-09-30:** design partner actively using wedge product or
       written post-mortem and re-decision.
@@ -123,11 +109,6 @@ The critical path. One vertical, built against a real design partner gym.
   revenue and frees attention.
 - **Petty cash / strategies pipeline** — superseded; do not start new sessions.
 - **USB boot blockers** — ops chore, zero wealth impact.
-- **Contracting lead engine** — mothballed per 2026-08-15 scope cut. Phase 1
-      artifacts (`data/sales/markets/contracting_ev_chargers_brief.md`,
-      `workspace/contracting/`) preserved but no active work.
-- **Trading engine development** — mothballed. Paper-only automation already
-      unscheduled; §2 gate unchanged.
 
 ## Do not touch (working, high value)
 

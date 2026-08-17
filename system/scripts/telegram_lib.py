@@ -12,9 +12,6 @@ OS_ROOT = Path(os.environ.get("OS_ROOT", "/opt/data/agentic-os-root"))
 CHAT_ID_KEYS = ("TELEGRAM_HOME_CHANNEL", "TELEGRAM_CHAT_ID", "TELEGRAM_ALLOWED_USERS")
 
 _BUILD_RE = re.compile(r"^\s*build:\s*(.+)$", re.IGNORECASE | re.DOTALL)
-# Checked before _REPLY_RE: "approve outreach <name>" would otherwise match
-# _REPLY_RE as kind="approve", payload="outreach" and silently drop <name>.
-_OUTREACH_RE = re.compile(r"\bapprove\s+outreach\s+([\w-]+)\b", re.IGNORECASE)
 # merge/discard target only tg-build/* branches (the daemon's own build output) —
 # checked before _REPLY_RE so "merge" is never swallowed as an unmatched "chat".
 _MERGE_RE = re.compile(r"^\s*(merge|discard)\s+(tg-build/\S+)\s*$", re.IGNORECASE)
@@ -51,13 +48,10 @@ def allowed_user_ids():
 
 
 def classify(text):
-    """Return (kind, payload). kind in {build, approve_outreach, approve, no, merge, discard, chat}."""
+    """Return (kind, payload). kind in {build, approve, no, merge, discard, chat}."""
     m = _BUILD_RE.match(text)
     if m:
         return ("build", m.group(1).strip())
-    m = _OUTREACH_RE.search(text)
-    if m:
-        return ("approve_outreach", m.group(1))
     m = _MERGE_RE.match(text)
     if m:
         return (m.group(1).lower(), m.group(2))

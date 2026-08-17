@@ -42,10 +42,10 @@
 # FIELD SCHEMA (every field the sync understands)
 # -----------------------------------------------------------------------------
 #   agent_id      REQUIRED (per agent). Dot-namespaced string, globally unique.
-#                 e.g. "trading.counsel". Becomes agents/<agent_id>.yaml and the
+#                 e.g. "website_leads.scout". Becomes agents/<agent_id>.yaml and the
 #                 manifest key. Convention: "<project>.<role>".
 #   name          REQUIRED (per agent). Human-readable display name.
-#   data_domain   OPTIONAL. Key under data/. e.g. "trading" -> data/trading/.
+#   data_domain   OPTIONAL. Key under data/. e.g. "website_leads" -> data/website_leads/.
 #                 Set at PROJECT level (top of file) so all agents share it; or
 #                 omit entirely if the project writes no data.
 #   soul          OPTIONAL. Path to SOUL.md RELATIVE to the project root, or null.
@@ -94,20 +94,20 @@
 # ===========================================================================
 # One agent, runs on a schedule, has soul/memory/learnings, declares
 # capabilities, boundaries, and tools. This is the most common shape — model a
-# new automated project on it (see the real example: the storefront.scout
-# agent registered from /opt/data/agentic-os-root/workspace/amazon_storefront).
+# new automated project on it (see the real example: the sales.leadgen
+# agent registered from /opt/data/agentic-os-root/workspace/website-leads).
 #
 # Delete Variants 2 and 3 if you use this one.
 
-name: trading                      # REQUIRED. The project name. Should match the
+name: website_leads                # REQUIRED. The project name. Should match the
                                    # directory name under /opt/data/agentic-os-root/workspace/.
                                    # Drives the workspace symlink + memory stub.
 
-data_domain: trading               # OPTIONAL. Creates data/trading/. Omit if the
-                                   # project produces no persistent data output.
+data_domain: website_leads         # OPTIONAL. Creates data/website_leads/. Omit if
+                                   # the project produces no persistent data output.
 
-agent_id: trading.counsel          # REQUIRED. Unique, dot-namespaced.
-name: Trading Counsel              # REQUIRED. Human-readable.
+agent_id: website_leads.scout      # REQUIRED. Unique, dot-namespaced.
+name: Website Leads Scout          # REQUIRED. Human-readable.
 
 soul: SOUL.md                      # OPTIONAL. Relative to project root. Use null
                                    # if there is no SOUL.md.
@@ -116,18 +116,18 @@ learnings: LEARNINGS.md            # OPTIONAL. INCLUDE ONLY IF THE FILE EXISTS.
                                    # If you have no LEARNINGS.md, delete this line.
 
 capabilities:                      # OPTIONAL. Free-form strings; keep them
-  - market_analysis                # snake_case for consistency with the manifest.
-  - risk_assessment
-  - strategy_backtesting
+  - lead_discovery                 # snake_case for consistency with the manifest.
+  - demo_site_generation
+  - validation_call_tracking
 
 boundaries:                        # OPTIONAL but STRONGLY recommended for any
-  - no_live_trades                 # agent with automation. Hard "never do this"
-  - no_capital_commitment          # constraints. Advisory-only agents often just
-  - advisory_only                  # carry "advisory_only".
+  - no_unapproved_outreach         # agent with automation. Hard "never do this"
+  - advisory_only                  # constraints. Advisory-only agents often just
+                                   # carry "advisory_only".
 
 schedule: "0 6 * * 1-5"            # OPTIONAL. Cron (5-field). Here: 06:00 Mon-Fri.
                                    # OMIT both schedule + script for no automation.
-script: /opt/data/agentic-os-root/workspace/scripts/trading_counsel.sh
+script: /opt/data/agentic-os-root/workspace/scripts/website_leads_scout.sh
                                    # OPTIONAL. ABSOLUTE path. Required when
                                    # `schedule` is set. Note: shared automation
                                    # scripts conventionally live in
@@ -144,11 +144,11 @@ status: active                     # OPTIONAL. "active" | "paused" | "workspace_
                                    # registration but skip the schedule.
 
 category: business                 # OPTIONAL. "business" | "home". Default "home".
-division: quant                    # OPTIONAL. kebab-case division for ORG.md.
+division: sales                    # OPTIONAL. kebab-case division for ORG.md.
 reports_to: board                  # OPTIONAL. agent_id or "board". Default "board".
-persona: Trading Counsel           # OPTIONAL. Display name in the ORG.md roster.
+persona: Website Leads Scout       # OPTIONAL. Display name in the ORG.md roster.
 invoke:                            # OPTIONAL. How Vera wakes the agent — exactly
-  script: /opt/data/agentic-os-root/workspace/scripts/trading_counsel.sh
+  script: /opt/data/agentic-os-root/workspace/scripts/website_leads_scout.sh
                                    # one of `script` (scheduled) or `prompt`
                                    # (bus-invoked, path relative to project root).
 

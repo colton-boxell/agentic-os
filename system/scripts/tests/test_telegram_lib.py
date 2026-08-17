@@ -30,14 +30,6 @@ class TestClassify(unittest.TestCase):
         self.assertEqual(tl.classify("no listing-001"),
                          ("no", "listing-001"))
 
-    def test_approve_outreach(self):
-        self.assertEqual(tl.classify("approve outreach sparks_ltd"),
-                         ("approve_outreach", "sparks_ltd"))
-
-    def test_approve_outreach_beats_generic_approve(self):
-        # bare "approve <id>" must still work once outreach parsing exists
-        self.assertEqual(tl.classify("approve listing-001")[0], "approve")
-
     def test_build_beats_approve(self):
         # a build request that happens to mention approve stays a build
         self.assertEqual(tl.classify("build: approve the staging deploy")[0],

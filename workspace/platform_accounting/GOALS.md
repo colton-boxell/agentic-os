@@ -1,10 +1,9 @@
-# GOALS — platform.accounting
+# GOALS — finance.controller
 
 ## Goal
 Track what the Agentic OS platform earns and what it costs to run, per income stream
-(contracting, products, services, research_synthesis, trading, amazon, petty_cash, platform
-overhead) — turning ad hoc revenue claims into a real, auditable ledger the portfolio allocator
-can rank streams against.
+(website_leads, gym_management, products, platform overhead) — turning ad hoc revenue claims
+into a real, auditable ledger the portfolio allocator can rank streams against.
 
 ## The automation loop is "done" when
 Every real sale and real cost is recorded in the ledger within a day of occurring, the weekly

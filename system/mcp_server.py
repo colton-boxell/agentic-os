@@ -13,6 +13,7 @@ Tools exposed:
     get_agent              — single agent detail by id
     query_memory           — FTS5 keyword search across all agent memory
     get_logs               — tail a system log file
+    list_project_skills    — list installed Claude Code skills for a workspace project
     list_data_files        — list files in a data domain
     read_data_file         — read a specific data file
     session_create         — create a short-term session buffer
@@ -23,6 +24,7 @@ Tools exposed:
 
 import json
 import os
+import re
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -56,7 +58,7 @@ def _get_db() -> sqlite3.Connection:
 def list_agents(project: str = '') -> str:
     """
     List all registered agents in the Agentic OS.
-    Optionally filter by project name (trading, finance, research, system).
+    Optionally filter by project name (website_leads, finance, research, system).
     """
     manifest = _load_manifest()
     agents = manifest.get('agents', {})
@@ -74,7 +76,7 @@ def list_agents(project: str = '') -> str:
 def get_agent(agent_id: str) -> str:
     """
     Get full configuration for a specific agent by id.
-    Example ids: trading.counsel, research.victoria, system.daily_brief
+    Example ids: finance.cfo, sales.social, executive.chief_of_staff
     """
     manifest = _load_manifest()
     agent = manifest.get('agents', {}).get(agent_id)
@@ -125,7 +127,7 @@ def query_memory(query: str, collection: str = '', n_results: int = 5) -> str:
 def get_logs(job: str = 'daily_brief', lines: int = 50) -> str:
     """
     Tail a system log file.
-    Jobs: daily_brief, trading, trading_close, ingest_vectors
+    Jobs: daily_brief, ingest_vectors, sync_workspace
     """
     log_file = LOGS_DIR / f'{job}.log'
     if not log_file.exists():
@@ -168,13 +170,59 @@ def get_system_status() -> str:
     ])
 
 
+# ── Skills ────────────────────────────────────────────────────────────────────
+
+_PROJECT_NAME_RE = re.compile(r'^[A-Za-z0-9_-]+$')
+
+
+@mcp.tool()
+def list_project_skills(project: str) -> str:
+    """
+    List Claude Code skills installed for a workspace project (its
+    .claude/skills/ directory), with each skill's description from SKILL.md.
+    Example: project='research_synthesis'
+    """
+    if not _PROJECT_NAME_RE.fullmatch(project):
+        return "Invalid project name."
+    workspace_root = (OS_ROOT / 'workspace').resolve()
+    project_root = (workspace_root / project).resolve()
+    try:
+        project_root.relative_to(workspace_root)
+    except ValueError:
+        return "Invalid project name."
+    skills_dir = project_root / '.claude' / 'skills'
+    if not skills_dir.exists():
+        return f"No skills installed for project '{project}' ({skills_dir} not found)."
+    rows = []
+    for entry in sorted(skills_dir.iterdir()):
+        skill_md = entry / 'SKILL.md' if entry.is_dir() else None
+        if skill_md and skill_md.exists():
+            # Symlinked skill dirs legitimately resolve outside skills_dir
+            # (e.g. ../../.agents/skills/<name>) but must stay inside the
+            # project root — reject anything that escapes further.
+            try:
+                skill_md.resolve().relative_to(project_root)
+            except ValueError:
+                continue
+            text = skill_md.read_text(encoding='utf-8', errors='ignore')
+            desc = ''
+            for line in text.splitlines():
+                if line.strip().startswith('description:'):
+                    desc = line.split(':', 1)[1].strip()
+                    break
+            rows.append(f'{entry.name}: {desc}')
+        elif entry.is_symlink() or entry.is_dir():
+            rows.append(entry.name)
+    return '\n'.join(rows) if rows else f"No skills installed for project '{project}'."
+
+
 # ── Data Layer ────────────────────────────────────────────────────────────────
 
 @mcp.tool()
 def list_data_files(domain: str = 'finance') -> str:
     """
     List files in a data domain.
-    Domains: trading, finance, research, sales, contracting
+    Domains: finance, research, sales, website_leads
     """
     domain_path = DATA_DIR / domain
     if not domain_path.exists():

@@ -147,21 +147,17 @@ Then open `http://127.0.0.1:20128/` in your browser.
 ## Task 5 — Point structured agents at the precision tier (repo commit)
 
 > Do this **only after Task 2** — it references the `os-precision` combo, which
-> does not exist until the combo is created. Doing it earlier breaks the three
-> structured agents.
+> does not exist until the combo is created. Doing it earlier breaks the
+> structured agent.
 
-Append `--tier precision` to the single `hermes_lite.py -q ...` call in each of:
-- `workspace/contracting/agents/scanner/invoke.sh`
-- `workspace/contracting/agents/rainmaker/invoke.sh`
+Append `--tier precision` to the single `hermes_lite.py -q ...` call in:
 - `system/scripts/secops_review.py` (add `"--tier", "precision"` to the argv list)
 
 ```bash
-grep -n "hermes_lite" workspace/contracting/agents/scanner/invoke.sh \
-  workspace/contracting/agents/rainmaker/invoke.sh system/scripts/secops_review.py
-# edit each, then confirm the parsing contract is unchanged:
-python3 -m pytest workspace/contracting/scripts/tests/test_signals.py -v
-git add workspace/contracting/agents/scanner/invoke.sh \
-        workspace/contracting/agents/rainmaker/invoke.sh system/scripts/secops_review.py
+grep -n "hermes_lite" system/scripts/secops_review.py
+# edit, then confirm the parsing contract is unchanged:
+python3 -m pytest system/scripts/tests/test_secops_review.py -v
+git add system/scripts/secops_review.py
 git commit -m "feat(omniroute): route structured-output agents to os-precision tier"
 ```
 

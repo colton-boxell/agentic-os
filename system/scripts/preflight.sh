@@ -10,7 +10,6 @@
 #
 # Examples:
 #   /opt/data/agentic-os-root/system/scripts/preflight.sh daily_brief
-#   /opt/data/agentic-os-root/system/scripts/preflight.sh trading_close
 
 set -euo pipefail
 
@@ -46,16 +45,6 @@ fi
 
 # ── 2. Job-specific precondition checks ──────────────────────────────────────
 case "$JOB_ID" in
-
-  trading_close)
-    # Requires: trading state files exist
-    TRADING_DATA="$OS_ROOT/data/trading"
-    if [[ ! -f "$TRADING_DATA/portfolio_state.json" ]]; then
-      echo "$LOG_TAG WARN: portfolio_state.json not found — trading may not have run today"
-    else
-      pass "Trading state files present"
-    fi
-    ;;
 
   ingest_vectors)
     # Always safe to run — just verify source files exist

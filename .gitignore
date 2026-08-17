@@ -7,7 +7,6 @@ node_modules/
 archive/
 *.sqlite*
 *.db
-data/contracting/job_leads/
 system/state/telegram_context.json
 system/vera/telegram_poll_offset
 system/locks/telegram_daemon.lock

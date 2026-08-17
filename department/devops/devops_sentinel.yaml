@@ -1,0 +1,17 @@
+id: devops.sentinel
+name: System Health Sentinel
+version: '1.0'
+project: orchestrator
+soul: /opt/data/agentic-os-root/workspace/orchestrator/health_report/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/devops.sentinel.md
+learnings: /opt/data/agentic-os-root/memory/agents/devops.sentinel.learnings.md
+schedule: 30 22 * * *
+script: /opt/data/agentic-os-root/workspace/scripts/system_health_report.sh
+output_dir: /opt/data/agentic-os-root/data/vera
+log: /opt/data/agentic-os-root/system/logs/devops.sentinel.log
+capabilities:
+- disk_space_monitoring
+- vector_index_freshness
+- api_key_validity
+- telegram_delivery
+boundaries: []

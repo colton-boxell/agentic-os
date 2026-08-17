@@ -107,44 +107,6 @@ class TestDispatch(unittest.TestCase):
         self.assertEqual(offsets_written, [])
 
 
-class TestApproveOutreach(unittest.TestCase):
-    def setUp(self):
-        self.sent = []
-        td.send_message = lambda token, chat_id, text: self.sent.append((chat_id, text)) or True
-        root = Path(tempfile.mkdtemp())
-        self._pending = td.OUTREACH_PENDING
-        self._approved = td.OUTREACH_APPROVED
-        td.OUTREACH_PENDING = root / "pending"
-        td.OUTREACH_APPROVED = root / "approved"
-        td.OUTREACH_PENDING.mkdir(parents=True)
-        self.ctx = {
-            "token": "T",
-            "allowed": {123},
-            "memory": tl.ChatMemory(root / "c.json"),
-            "builder": None,
-        }
-
-    def tearDown(self):
-        td.OUTREACH_PENDING = self._pending
-        td.OUTREACH_APPROVED = self._approved
-
-    def test_approve_outreach_moves_file(self):
-        (td.OUTREACH_PENDING / "outreach_sparks_ltd.md").write_text("draft body")
-        td.handle_message(_msg("approve outreach sparks_ltd"), self.ctx, 1)
-        self.assertFalse((td.OUTREACH_PENDING / "outreach_sparks_ltd.md").exists())
-        self.assertTrue((td.OUTREACH_APPROVED / "outreach_sparks_ltd.md").exists())
-        self.assertIn("approved outreach", self.sent[-1][1])
-
-    def test_approve_outreach_matches_stem_without_prefix(self):
-        (td.OUTREACH_PENDING / "outreach_sparks_ltd.md").write_text("draft body")
-        td.handle_message(_msg("approve outreach outreach_sparks_ltd"), self.ctx, 1)
-        self.assertTrue((td.OUTREACH_APPROVED / "outreach_sparks_ltd.md").exists())
-
-    def test_approve_outreach_missing_file_reports_failure(self):
-        td.handle_message(_msg("approve outreach nonexistent"), self.ctx, 1)
-        self.assertIn("no pending outreach draft", self.sent[-1][1])
-
-
 class TestSeedOffset(unittest.TestCase):
     def setUp(self):
         self._api_get = td.api_get

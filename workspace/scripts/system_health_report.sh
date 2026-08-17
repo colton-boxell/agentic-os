@@ -67,36 +67,6 @@ print(json.dumps(results))
 PYEOF
 API_KEYS=$(cat "$TMPDIR/api_keys.json")
 
-# 4. Trading System Health (Alpaca paper API)
-TRADING_HEALTH=""
-if [[ -f "${WORKSPACE}/trading/.env" ]]; then
-    source "${WORKSPACE}/trading/.env"
-    python3 - <<'PYEOF' > "$TMPDIR/trading_health.txt"
-import os, requests, json, time
-key = os.environ.get('APCA_API_KEY_ID', '')
-secret = os.environ.get('APCA_API_SECRET_KEY', '')
-base = 'https://paper-api.alpaca.markets'
-hdr = {'APCA-API-KEY-ID': key, 'APCA-API-SECRET-KEY': secret}
-start = time.time()
-try:
-    acct = requests.get(f"{base}/v2/account", headers=hdr, timeout=10).json()
-    elapsed = time.time() - start
-    equity = float(acct.get('equity', 0))
-    status = acct.get('status', 'UNKNOWN')
-    if elapsed < 5 and equity > 0 and status == 'ACTIVE':
-        print(f"OK: equity=${equity:,.2f}, status={status}, latency={elapsed:.1f}s")
-    elif elapsed < 15:
-        print(f"DEGRADED: equity=${equity:,.2f}, status={status}, latency={elapsed:.1f}s")
-    else:
-        print(f"CRITICAL: latency={elapsed:.1f}s")
-except Exception as e:
-    print(f"CRITICAL: {e}")
-PYEOF
-    TRADING_HEALTH=$(cat "$TMPDIR/trading_health.txt")
-else
-    TRADING_HEALTH="SKIP: no trading .env"
-fi
-
 # 5. Telegram Daemon Process (Hermes poller)
 if ps -eo pid,cmd | grep 'telegram_daemon.py' | grep 'hermes/venv/bin/python' | grep -qv grep; then
     TG_DAEMON="OK: daemon running"
@@ -122,7 +92,7 @@ elif ! echo "$TELEGRAM_BOT_TOKEN" | grep -qE '^[0-9]+:[A-Za-z0-9_-]{30,}$'; then
 fi
 
 # Export all variables for Python scripts
-export API_KEYS DISK_FREE_MB DISK_USE_PCT VECTOR_AGE_DAYS TRADING_HEALTH TG_DELIVERY TARGET_DATE OS_ROOT TG_DAEMON OMNIROUTE_HEALTH
+export API_KEYS DISK_FREE_MB DISK_USE_PCT VECTOR_AGE_DAYS TG_DELIVERY TARGET_DATE OS_ROOT TG_DAEMON OMNIROUTE_HEALTH
 
 # ── Build Report ───────────────────────────────────────────────────────────
 python3 - <<'PYEOF' > "$TMPDIR/report_body.txt"
@@ -134,7 +104,6 @@ os_root = os.environ.get('OS_ROOT', '/opt/data/agentic-os-root')
 disk_free_mb = int(os.environ.get('DISK_FREE_MB', '0'))
 disk_use_pct = int(os.environ.get('DISK_USE_PCT', '0'))
 vector_age_days = int(os.environ.get('VECTOR_AGE_DAYS', '0'))
-trading_health = os.environ.get('TRADING_HEALTH', '')
 tg_delivery = os.environ.get('TG_DELIVERY', '')
 tg_daemon = os.environ.get('TG_DAEMON', '')
 omniroute_health = os.environ.get('OMNIROUTE_HEALTH', '')
@@ -211,7 +180,6 @@ tg_status = classify_tg(tg_delivery)
 tg_daemon_status = classify_tg(tg_daemon)
 omniroute_status = classify_tg(omniroute_health)
 
-# Overall status — trading is mothballed, excluded from health scoring
 statuses = [disk_status, vector_status, keys_status, tg_status,
             tg_daemon_status, omniroute_status, vera_status, ren_status, errors_status]
 if "🔴 CRITICAL" in statuses:
@@ -238,8 +206,6 @@ for k, v in api_keys.items():
     emoji = "✅" if v == "SET" else "❌"
     lines.append(f"  {emoji} {k}: {v}")
 lines.append(f"  {keys_status}")
-lines.append("")
-lines.append(f"📈 Trading: mothballed 2026-07-22, not counted in health ({trading_health})")
 lines.append("")
 lines.append("📱 Telegram")
 lines.append(f"  Delivery: {tg_delivery} — {tg_status}")

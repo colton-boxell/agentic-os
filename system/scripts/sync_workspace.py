@@ -247,7 +247,7 @@ def apply_org_fields(entry, rec):
 def patch_manifest(records, counters):
     """Additively patch manifest.json with new agents and data_domains."""
     new_agents = [r for r in records if r.get("agent_id")]
-    new_domains = {r["data_domain"] for r in records if r.get("data_domain")}
+    new_domains = {normalize_data_domain(r["data_domain"]) for r in records if r.get("data_domain")}
     if not new_agents and not new_domains:
         return
 
