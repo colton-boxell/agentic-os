@@ -1,30 +1,8 @@
 name: petty_cash
-data_domain: petty_cash
 
-agent_id: petty_cash.scout
-name: Petty Cash Scout
+status: workspace_only
 
-soul: SOUL.md
-memory: MEMORY.md
-lessons: LESSONS.md
-
-capabilities:
-  - deep_research
-  - web_scraping
-  - site_interaction
-  - opportunity_ranking
-  - legitimacy_verification
-  - earnings_tracking
-
-boundaries:
-  - advisory_only
-  - no_account_creation_without_approval
-  - no_payment_submission_without_approval
-  - no_credential_storage
-
-tools:
-  - deep_research
-  - playwright
-  - firecrawl
-
-status: retired
+# petty_cash.scout was retired and cut 2026-08-16 (org prune) — not a stream
+# under GOAL.md, no capability left to register. This file exists solely to
+# register the workspace directory and silence Vera's pending_registration
+# trigger.

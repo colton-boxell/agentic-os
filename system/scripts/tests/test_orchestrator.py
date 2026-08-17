@@ -20,7 +20,7 @@ def make_os_root(tmp_path):
     # minimal manifest
     manifest = {
         "agents": {
-            "sales.scout": {
+            "sales.analyst": {
                 "project": "sales",
                 "automation": {"log": "system/logs/sales_scout_run.log"}
             }
@@ -47,21 +47,21 @@ def test_save_and_load_vera_state_roundtrip(tmp_path):
         "audit_last_processed": 1234567800.0,
         "last_synthesis": None,
         "last_health_report": None,
-        "throttle": {"sales.scout": 1234567000.0},
+        "throttle": {"sales.analyst": 1234567000.0},
         "triggers_issued": []
     }
     orch.save_vera_state(root, data)
     loaded = orch.load_vera_state(root)
     assert loaded["last_pass"] == 1234567890.0
-    assert loaded["throttle"]["sales.scout"] == 1234567000.0
+    assert loaded["throttle"]["sales.analyst"] == 1234567000.0
 
 
 def test_sense_returns_system_state(tmp_path):
     root = make_os_root(tmp_path)
     state = orch.sense(root)
     assert isinstance(state, orch.SystemState)
-    assert "sales.scout" in state.agents
-    assert state.agents["sales.scout"].last_outcome in ("success", "failure", "unknown")
+    assert "sales.analyst" in state.agents
+    assert state.agents["sales.analyst"].last_outcome in ("success", "failure", "unknown")
 
 
 def test_sense_detects_pending_registration(tmp_path):
@@ -105,7 +105,7 @@ def test_sense_consecutive_failures_from_log(tmp_path):
         "[2026-06-24 11:01:00] [ERROR] hermes returned empty response\n"
     )
     state = orch.sense(root)
-    assert state.agents["sales.scout"].consecutive_failures == 3
+    assert state.agents["sales.analyst"].consecutive_failures == 3
 
 
 # ── Task 3: Rules Engine Tests ────────────────────────────────────────────────
@@ -116,8 +116,8 @@ import yaml
 def make_state(tmp_path, **overrides):
     """Build a minimal SystemState for testing."""
     agents = overrides.pop("agents", {
-        "sales.scout": orch.AgentState(
-            agent_id="sales.scout",
+        "sales.analyst": orch.AgentState(
+            agent_id="sales.analyst",
             last_run=time.time() - 90000,  # 25h ago
             last_outcome="success",
             output_age_seconds=90000,
@@ -229,7 +229,7 @@ def test_decide_skips_throttled_agent(tmp_path):
                      "max_age_hours": 25},
          "action": {"type": "trigger_script",
                     "script": "/opt/data/agentic-os-root/workspace/scripts/sales_scout_run.sh",
-                    "agent": "sales.scout"},
+                    "agent": "sales.analyst"},
          "reason": "Scout output stale",
          "throttle_minutes": 30}
     ])
@@ -240,7 +240,7 @@ def test_decide_skips_throttled_agent(tmp_path):
     os.utime(stale_file, (time.time() - 90000, time.time() - 90000))
     # mark as recently throttled
     vera_state = {**orch.DEFAULT_VERA_STATE,
-                  "throttle": {"sales.scout": time.time() - 60}}  # 1 min ago
+                  "throttle": {"sales.analyst": time.time() - 60}}  # 1 min ago
     state = make_state(tmp_path, vera_state=vera_state)
     rules = orch.load_rules(root)
     actions = orch.decide(state, rules, root)
@@ -255,19 +255,19 @@ def test_decide_agent_failure_triggers_diagnosis(tmp_path):
          "reason": "Agent failed 3 consecutive times"}
     ])
     failing_agent = orch.AgentState(
-        agent_id="sales.scout",
+        agent_id="sales.analyst",
         last_run=time.time() - 3600,
         last_outcome="failure",
         output_age_seconds=3600,
         consecutive_failures=3,
     )
-    state = make_state(tmp_path, agents={"sales.scout": failing_agent})
+    state = make_state(tmp_path, agents={"sales.analyst": failing_agent})
     rules = orch.load_rules(root)
     actions = orch.decide(state, rules, root)
     assert any(a.id == "agent_failure" for a in actions)
     # params must identify the failing agent
     failure_actions = [a for a in actions if a.id == "agent_failure"]
-    assert failure_actions[0].params.get("agent_id") == "sales.scout"
+    assert failure_actions[0].params.get("agent_id") == "sales.analyst"
 
 
 # ── Task 4: Action Executor Tests ─────────────────────────────────────────────
@@ -408,7 +408,7 @@ def test_trigger_script_passes_run_id_and_agent_id_in_env(tmp_path):
     root = make_os_root(tmp_path)
     action = orch.Action(
         id="test_rule", action_type="trigger_script",
-        params={"script": "system/scripts/does_not_run.sh", "agent": "sales.scout"},
+        params={"script": "system/scripts/does_not_run.sh", "agent": "sales.analyst"},
         reason="test",
     )
     state = orch.SystemState(
@@ -428,14 +428,14 @@ def test_trigger_script_passes_run_id_and_agent_id_in_env(tmp_path):
         orch.act([action], state, root)
 
     assert "AOS_RUN_ID" in captured_env and len(captured_env["AOS_RUN_ID"]) > 0
-    assert captured_env["AOS_AGENT_ID"] == "sales.scout"
+    assert captured_env["AOS_AGENT_ID"] == "sales.analyst"
 
 
 def test_trigger_script_mints_a_fresh_run_id_each_call(tmp_path):
     root = make_os_root(tmp_path)
     action = orch.Action(
         id="test_rule", action_type="trigger_script",
-        params={"script": "system/scripts/does_not_run.sh", "agent": "sales.scout"},
+        params={"script": "system/scripts/does_not_run.sh", "agent": "sales.analyst"},
         reason="test",
     )
     state = orch.SystemState(
@@ -462,7 +462,7 @@ def test_trigger_script_mints_a_fresh_run_id_each_call(tmp_path):
 def _recurring_action(propose_after=2):
     return orch.Action(
         id="sales_scout_failed_alert", action_type="telegram_alert",
-        params={"agent_id": "sales.scout", "message": "scout stale"},
+        params={"agent_id": "sales.analyst", "message": "scout stale"},
         reason="Scout repeated failure", throttle_minutes=0,
         propose_after_recurrences=propose_after,
     )
@@ -490,7 +490,7 @@ def test_act_proposes_kanban_task_at_recurrence_threshold(tmp_path):
         propose_calls = [c for c in mock_sub.run.call_args_list if "propose" in c.args[0]]
         assert len(propose_calls) == 1
         argv = propose_calls[0].args[0]
-        assert "--from" in argv and "system.vera" in argv
+        assert "--from" in argv and "executive.orchestrator" in argv
         assert "--project" in argv and "sales" in argv
         assert state.vera_state["proposed"]["sales_scout_failed_alert"]
 

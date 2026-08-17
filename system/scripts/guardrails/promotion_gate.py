@@ -41,7 +41,7 @@ PROMO_LOG = os.path.join(OS_ROOT, "system", "logs", "promotions.log")
 MAX_LINES = 15
 RATE_DAYS = 7
 TTL_DAYS = 30
-GUARD_AGENT = "eng.platform"
+GUARD_AGENT = "engineering.platform"
 
 # A promotion event line in PROMO_LOG:
 #   <iso_ts>\t<agent_id>\tpromotion\tapproved\tslug=<slug>\tlines=<n>\tttl=30d

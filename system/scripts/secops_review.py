@@ -200,7 +200,7 @@ def _extract_diff_touched_paths(payload_text: str) -> set[str]:
         return {b_path for _, b_path in git_headers}
 
     # Fall back to '+++ <prefix>/<path>' lines (plain unified diff with no
-    # 'diff --git' header, e.g. system.medic's own generated diffs) --
+    # 'diff --git' header, e.g. devops.medic's own generated diffs) --
     # strip everything up to and including the first '/', whatever the
     # prefix component is actually named.
     touched = set()
@@ -334,7 +334,7 @@ def run_deterministic_checks(msg: dict, action: dict) -> tuple[str, list[dict]]:
             target_path = action.get("target_url", "")
 
             # Rename/create/delete/copy are definitionally out of scope for
-            # this action class -- system.medic only ever appends a field to
+            # this action class -- devops.medic only ever appends a field to
             # an existing PROJECT.yaml. Deny outright regardless of path
             # matching, before even looking at touched paths.
             deny_headers = ("rename to ", "new file mode", "deleted file mode", "copy to ")

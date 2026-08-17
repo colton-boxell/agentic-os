@@ -38,7 +38,7 @@ OS_ROOT = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
 GUARD_LOG = os.path.join(OS_ROOT, "system", "logs", "guardrails.log")
 PROMO_LOG = os.path.join(OS_ROOT, "system", "logs", "promotions.log")
 ARCHIVE_DIR = os.path.join(OS_ROOT, "memory", "archive")
-GUARD_AGENT = "eng.platform"
+GUARD_AGENT = "engineering.platform"
 
 STAMP_RE = re.compile(
     r"<!--\s*promoted:\s*(?P<date>\d{4}-\d{2}-\d{2})\s+ttl:\s*(?P<ttl>\d+)d"

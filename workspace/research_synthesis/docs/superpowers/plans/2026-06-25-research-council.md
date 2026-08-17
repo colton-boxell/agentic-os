@@ -76,13 +76,13 @@ FAKE_MANIFEST = {
             "soul": "/fake/marketing/SOUL.md",
             "project": "research_synthesis",
         },
-        "research.alex": {
+        "sales.social": {
             "name": "Alex Reyes",
             "role": "Social Media Strategist",
             "soul": "/fake/social/SOUL.md",
             "project": "research_synthesis",
         },
-        "research.james": {
+        "engineering.editor": {
             "name": "James Okafor",
             "role": "Product & Content Advisor",
             "soul": "/fake/product/SOUL.md",
@@ -143,9 +143,9 @@ def test_load_agents_model_assignments():
     by_id = {a.id: a for a in agents}
     assert by_id["research.victoria"].model == "claude-opus-4-8"
     assert by_id["research.marcus"].model == "claude-opus-4-8"
-    assert by_id["research.james"].model == "claude-opus-4-8"
+    assert by_id["engineering.editor"].model == "claude-opus-4-8"
     assert by_id["research.sophia"].model == "claude-sonnet-4-6"
-    assert by_id["research.alex"].model == "claude-sonnet-4-6"
+    assert by_id["sales.social"].model == "claude-sonnet-4-6"
     assert by_id["research.dana"].model == "claude-sonnet-4-6"
 
 
@@ -205,9 +205,9 @@ OUTPUT_ROOT = _RESEARCH_ROOT / 'product'
 MODEL_ASSIGNMENTS = {
     'research.victoria': 'claude-opus-4-8',
     'research.marcus':   'claude-opus-4-8',
-    'research.james':    'claude-opus-4-8',
+    'engineering.editor':    'claude-opus-4-8',
     'research.sophia':   'claude-sonnet-4-6',
-    'research.alex':     'claude-sonnet-4-6',
+    'sales.social':     'claude-sonnet-4-6',
     'research.dana':     'claude-sonnet-4-6',
 }
 
@@ -215,8 +215,8 @@ COUNCIL_ORDER = [
     'research.victoria',
     'research.marcus',
     'research.sophia',
-    'research.alex',
-    'research.james',
+    'sales.social',
+    'engineering.editor',
     'research.dana',
 ]
 
@@ -309,8 +309,8 @@ def make_agent(agent_id: str, model: str = "claude-opus-4-8") -> council.Council
         "research.victoria": ("Victoria Chen", "Business Strategist"),
         "research.marcus":   ("Marcus Reid", "Financial Advisor"),
         "research.sophia":   ("Sophia Alvarez", "Marketing & Distribution"),
-        "research.alex":     ("Alex Reyes", "Social Media Strategist"),
-        "research.james":    ("James Okafor", "Product & Content Advisor"),
+        "sales.social":     ("Alex Reyes", "Social Media Strategist"),
+        "engineering.editor":    ("James Okafor", "Product & Content Advisor"),
         "research.dana":     ("Dana Kowalski", "Operations & Automation"),
     }
     name, role = name_map[agent_id]
@@ -512,7 +512,7 @@ def test_build_questions_block_excludes_errors():
 
 
 def test_round2_system_prompt_contains_soul():
-    agent = make_agent("research.james")
+    agent = make_agent("engineering.editor")
     system, _ = council.build_round2_messages(agent, "test topic", "Q block")
     assert "Soul of James Okafor" in system
 
@@ -524,7 +524,7 @@ def test_round2_victoria_gets_framing_instruction():
 
 
 def test_round2_james_gets_verdict_instruction():
-    agent = make_agent("research.james")
+    agent = make_agent("engineering.editor")
     system, _ = council.build_round2_messages(agent, "test topic", "Q block")
     assert "Quality verdict" in system
     assert "PASS" in system
@@ -589,7 +589,7 @@ def build_round2_messages(agent: CouncilAgent, topic: str,
     if agent.id == 'research.victoria':
         extra = (' Open with a single sentence that frames the meeting for the council'
                  ' before delivering your brief.')
-    elif agent.id == 'research.james':
+    elif agent.id == 'engineering.editor':
         extra = (' After your brief, append on a new line: '
                  '"Quality verdict: PASS | CONDITIONAL | HOLD — [one-sentence reason]"')
 
@@ -1032,7 +1032,7 @@ def main() -> None:
 
     # Extract James's quality verdict from his Round 2 turn
     for turn in round2_turns:
-        if turn.agent_id == 'research.james' and not turn.error:
+        if turn.agent_id == 'engineering.editor' and not turn.error:
             match = re.search(r'Quality verdict:\s*(PASS|CONDITIONAL|HOLD)[^\n]*', turn.content)
             if match:
                 metadata['james_verdict'] = match.group(0)

@@ -213,7 +213,7 @@ class TestRunMedicCycle(unittest.TestCase):
         files = list(inbox.glob("*.json"))
         self.assertEqual(len(files), 1)
         msg = json.loads(files[0].read_text())
-        self.assertEqual(msg["from"], "system.medic")
+        self.assertEqual(msg["from"], "devops.medic")
         self.assertEqual(msg["to"], "board")
         self.assertEqual(msg["type"], "memo")
         self.assertIn("demo/idempotency_key_missing", msg["body"])

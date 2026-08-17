@@ -3,11 +3,11 @@ project_name: sales
 description: "Autonomous sales funnel: market search, lead gen, campaign drafting, handoff to production"
 category: business
 division: sales
-reports_to: growth.cmo
+reports_to: sales.cmo
 data_domain: data/sales/
 
 agents:
-  - agent_id: sales.scout
+  - agent_id: sales.analyst
     name: Scout
     persona: "Scout"
     soul: agents/scout/SOUL.md

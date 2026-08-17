@@ -30,7 +30,7 @@ solve her actual operational pain — not a guessed-at persona's.
 3. **Don't build what she hasn't asked for.** Domain knowledge informs
    hypotheses; her actual workflow and pain points decide scope.
 4. **No autonomous outreach until there's a product.** `sales.*` and
-   `research.alex` stay untouched until the wedge exists — see
+   `sales.social` stay untouched until the wedge exists — see
    `GOAL.md`'s distribution-engine note.
 <!-- /PROTECTED -->
 

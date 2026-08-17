@@ -24,4 +24,4 @@ The Sales Division orchestrates four autonomous agents to discover market opport
 2. Lead quality over quantity — each prospect in the handoff must have documented ICP fit and contact evidence
 3. Campaign briefs are templates for human review, not ready-to-deploy assets
 4. All agents stop and report when blocked by contract constraints rather than improvising
-5. Handoff to production staff (eng.lead, growth.cmo) happens only after human review of opportunity evidence
+5. Handoff to production staff (engineering.lead, sales.cmo) happens only after human review of opportunity evidence

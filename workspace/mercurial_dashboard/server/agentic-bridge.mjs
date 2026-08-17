@@ -214,7 +214,7 @@ async function emitNewLogLines() {
         /trigger/i.test(text) ? 'trigger' :
         /error|alert|fail/i.test(text) ? 'alert' :
         /pass/i.test(text) ? 'pass' : 'job';
-      // Resolve to an agent node id. Agent ids are dotted (sales.scout,
+      // Resolve to an agent node id. Agent ids are dotted (sales.analyst,
       // secops.lead); grab the first dotted token that isn't a filename so
       // lines like "skipping sales.prospector" or "Triggering secops.lead via
       // .../gateway.sh" still map to a node (the .sh path is skipped).
@@ -275,7 +275,7 @@ async function emitBusLogAsToolCalls() {
   } catch { /* bus.log may not exist yet */ }
 }
 
-// agent id (manifest dotted id, e.g. "sales.scout") -> project dir name
+// agent id (manifest dotted id, e.g. "sales.analyst") -> project dir name
 // (e.g. "sales"). Built fresh per call from manifest.json, matching this
 // file's existing pattern of re-reading small JSON state files per event
 // (getRenQuota, emitVeraState) rather than caching.

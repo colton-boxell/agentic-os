@@ -70,11 +70,11 @@ test('listProposals returns only task_proposal messages, ignores others', async 
   const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), 'proposals_list_'));
   const inbox = path.join(tmp, 'inbox');
   await writeInboxMsg(inbox, {
-    id: 'p1', from: 'system.vera', to: 'board', subject: 'Do X', body: '',
+    id: 'p1', from: 'executive.orchestrator', to: 'board', subject: 'Do X', body: '',
     thread: null, type: 'task_proposal', project: 'contracting', ts: '2026-07-23T10:00:00-06:00',
   });
   await writeInboxMsg(inbox, {
-    id: 'm1', from: 'system.vera', to: 'board', subject: 'Just a memo', body: '',
+    id: 'm1', from: 'executive.orchestrator', to: 'board', subject: 'Just a memo', body: '',
     thread: null, type: 'memo', ts: '2026-07-23T10:00:01-06:00',
   });
   const proposals = await listProposals(inbox);
@@ -116,7 +116,7 @@ async function makeTmpBusAndProject() {
 test('decideProposal reject moves the file and writes nothing', async () => {
   const { osRoot, inbox, processed } = await makeTmpBusAndProject();
   await writeInboxMsg(inbox, {
-    id: 'rej1', from: 'system.vera', to: 'board', subject: 'Reject me', body: '',
+    id: 'rej1', from: 'executive.orchestrator', to: 'board', subject: 'Reject me', body: '',
     thread: null, type: 'task_proposal', project: 'contracting', ts: '2026-07-23T10:00:00-06:00',
   });
   const result = await decideProposal(osRoot, inbox, processed, 'rej1', 'reject');
@@ -130,13 +130,13 @@ test('decideProposal reject moves the file and writes nothing', async () => {
 test('decideProposal approve writes the intake block and moves the file', async () => {
   const { osRoot, inbox, processed } = await makeTmpBusAndProject();
   await writeInboxMsg(inbox, {
-    id: 'app1', from: 'system.vera', to: 'board', subject: 'Approve me', body: '',
+    id: 'app1', from: 'executive.orchestrator', to: 'board', subject: 'Approve me', body: '',
     thread: null, type: 'task_proposal', project: 'contracting', ts: '2026-07-23T10:00:00-06:00',
   });
   const result = await decideProposal(osRoot, inbox, processed, 'app1', 'approve');
   assert.equal(result.written, true);
   assert.equal(result.project, 'contracting');
-  assert.equal(result.from, 'system.vera');
+  assert.equal(result.from, 'executive.orchestrator');
   const todo = await fsp.readFile(path.join(osRoot, 'workspace', 'contracting', 'TODO.md'), 'utf8');
   assert.match(todo, /- \[ \] Approve me \*\(from system\.vera, 2026-07-23\)\*/);
   assert.match(todo, /<!-- human-locked -->/);
@@ -147,12 +147,12 @@ test('decideProposal approve writes the intake block and moves the file', async 
 test('decideProposal approving two proposals for the same project appends into one shared block', async () => {
   const { osRoot, inbox, processed } = await makeTmpBusAndProject();
   await writeInboxMsg(inbox, {
-    id: 'app2a', from: 'system.vera', to: 'board', subject: 'First task', body: '',
+    id: 'app2a', from: 'executive.orchestrator', to: 'board', subject: 'First task', body: '',
     thread: null, type: 'task_proposal', project: 'contracting', ts: '2026-07-23T10:00:00-06:00',
   });
   await decideProposal(osRoot, inbox, processed, 'app2a', 'approve');
   await writeInboxMsg(inbox, {
-    id: 'app2b', from: 'system.vera', to: 'board', subject: 'Second task', body: '',
+    id: 'app2b', from: 'executive.orchestrator', to: 'board', subject: 'Second task', body: '',
     thread: null, type: 'task_proposal', project: 'contracting', ts: '2026-07-23T10:00:01-06:00',
   });
   await decideProposal(osRoot, inbox, processed, 'app2b', 'approve');
@@ -168,13 +168,13 @@ test('decideProposal approving two proposals for the same project appends into o
 test('decideProposal approving a duplicate subject twice is caught by the dedup guard', async () => {
   const { osRoot, inbox, processed } = await makeTmpBusAndProject();
   await writeInboxMsg(inbox, {
-    id: 'dup2a', from: 'system.vera', to: 'board', subject: 'Duplicate task', body: '',
+    id: 'dup2a', from: 'executive.orchestrator', to: 'board', subject: 'Duplicate task', body: '',
     thread: null, type: 'task_proposal', project: 'contracting', ts: '2026-07-23T10:00:00-06:00',
   });
   const first = await decideProposal(osRoot, inbox, processed, 'dup2a', 'approve');
   assert.equal(first.written, true);
   await writeInboxMsg(inbox, {
-    id: 'dup2b', from: 'system.vera', to: 'board', subject: 'Duplicate task', body: '',
+    id: 'dup2b', from: 'executive.orchestrator', to: 'board', subject: 'Duplicate task', body: '',
     thread: null, type: 'task_proposal', project: 'contracting', ts: '2026-07-23T10:05:00-06:00',
   });
   const second = await decideProposal(osRoot, inbox, processed, 'dup2b', 'approve');
@@ -188,7 +188,7 @@ test('decideProposal approve skips the write but still processes when the task a
   const { osRoot, inbox, processed } = await makeTmpBusAndProject();
   const key = taskKey('contracting', 'existing task');
   await writeInboxMsg(inbox, {
-    id: 'dup1', from: 'system.vera', to: 'board', subject: 'existing task', body: '',
+    id: 'dup1', from: 'executive.orchestrator', to: 'board', subject: 'existing task', body: '',
     thread: null, type: 'task_proposal', project: 'contracting', ts: '2026-07-23T10:00:00-06:00',
   });
   const result = await decideProposal(osRoot, inbox, processed, 'dup1', 'approve');
@@ -202,7 +202,7 @@ test('decideProposal approve skips the write but still processes when the task a
 test('decideProposal approve rejects project: "global" with status 400', async () => {
   const { osRoot, inbox, processed } = await makeTmpBusAndProject();
   await writeInboxMsg(inbox, {
-    id: 'glob1', from: 'system.vera', to: 'board', subject: 'Global task', body: '',
+    id: 'glob1', from: 'executive.orchestrator', to: 'board', subject: 'Global task', body: '',
     thread: null, type: 'task_proposal', project: 'global', ts: '2026-07-23T10:00:00-06:00',
   });
   await assert.rejects(
@@ -214,7 +214,7 @@ test('decideProposal approve rejects project: "global" with status 400', async (
 test('decideProposal approve rejects a project with no TODO.md with status 400', async () => {
   const { osRoot, inbox, processed } = await makeTmpBusAndProject();
   await writeInboxMsg(inbox, {
-    id: 'nop1', from: 'system.vera', to: 'board', subject: 'No project', body: '',
+    id: 'nop1', from: 'executive.orchestrator', to: 'board', subject: 'No project', body: '',
     thread: null, type: 'task_proposal', project: 'no_such_project', ts: '2026-07-23T10:00:00-06:00',
   });
   await assert.rejects(
@@ -234,7 +234,7 @@ test('decideProposal on unknown id throws 404', async () => {
 test('decideProposal approve rejects a path-traversal project id with 400, never escapes osRoot', async () => {
   const { osRoot, inbox, processed } = await makeTmpBusAndProject();
   await writeInboxMsg(inbox, {
-    id: 'trav1', from: 'system.vera', to: 'board', subject: 'Escape attempt', body: '',
+    id: 'trav1', from: 'executive.orchestrator', to: 'board', subject: 'Escape attempt', body: '',
     thread: null, type: 'task_proposal', project: '../../etc', ts: '2026-07-23T10:00:00-06:00',
   });
   await assert.rejects(

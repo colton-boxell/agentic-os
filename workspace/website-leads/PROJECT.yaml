@@ -6,7 +6,7 @@
 name: website-leads
 data_domain: website_leads
 
-agent_id: website_leads.scout
+agent_id: sales.leadgen
 name: Mara Chen
 
 soul: SOUL.md
@@ -31,7 +31,7 @@ status: active
 
 category: business
 division: sales
-reports_to: growth.cmo
+reports_to: sales.cmo
 persona: Mara Chen
 invoke:
   prompt: SOUL.md

@@ -418,10 +418,10 @@ class TestDeterministicChecks(unittest.TestCase):
         self.assertFalse(any(c["name"] in ("diff_scope", "diff_size_cap") for c in checks))
 
     def test_self_modify_propose_capability_passes_requester_check(self):
-        # A requester whose only capability is self_modify_propose (e.g. system.medic)
+        # A requester whose only capability is self_modify_propose (e.g. devops.medic)
         # must not fail the requester_capability check.
         manifest = json.loads((self.os_root / "system" / "manifest.json").read_text())
-        manifest["agents"]["system.medic"] = {"capabilities": ["self_modify_propose"]}
+        manifest["agents"]["devops.medic"] = {"capabilities": ["self_modify_propose"]}
         (self.os_root / "system" / "manifest.json").write_text(json.dumps(manifest))
         self._add_allowlist_entry(action_class="self_modify", platform="internal")
         diff = (
@@ -432,7 +432,7 @@ class TestDeterministicChecks(unittest.TestCase):
             "+idempotency_key: fixed\n"
         )
         msg = self._make_self_modify_msg(diff, target_url="workspace/demo/PROJECT.yaml")
-        msg["from"] = "system.medic"
+        msg["from"] = "devops.medic"
         decision, checks = self.review_mod.run_deterministic_checks(msg, msg["action"])
         self.assertEqual(decision, "pass")
         self.assertFalse(any(c["name"] == "requester_capability" and c["result"] == "fail" for c in checks))

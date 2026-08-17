@@ -1,0 +1,11 @@
+{
+  "id": "campaigns-1786900976",
+  "from": "sales.campaigns",
+  "to": "growth.cmo",
+  "subject": "Campaign briefs ready for review",
+  "body": "4 campaign briefs drafted and written to /opt/data/agentic-os-root/data/sales/campaigns. Each brief includes target segment, channel strategy, key messages, CTA, and SEO keywords. Please review for brand alignment and approve for publication.",
+  "thread": null,
+  "type": "request",
+  "ts": "2026-08-16T11:22:56-06:00",
+  "run_id": "27ddb537-f98e-4187-8b13-14f8d11125a2"
+}

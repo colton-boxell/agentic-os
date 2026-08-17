@@ -1,0 +1,30 @@
+id: devops.registrar
+name: Registrar
+version: '1.0'
+project: orchestrator
+soul: /opt/data/agentic-os-root/workspace/hr/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/devops.registrar.md
+learnings: /opt/data/agentic-os-root/memory/agents/devops.registrar.learnings.md
+schedule: 30 21 * * *
+script: /opt/data/agentic-os-root/system/scripts/sync_workspace.py
+output_dir: /opt/data/agentic-os-root/data/vera
+log: /opt/data/agentic-os-root/system/logs/devops.registrar.log
+capabilities:
+- workspace_sync
+- project_registration
+- persona_registry_maintenance
+- agent_onboarding
+- self_improvement_compliance_checks
+- org_chart_accuracy_review
+- learnings_pruning
+- duplicate_detection
+- expired_rule_cleanup
+- archive_management
+boundaries:
+- advisory_only
+- no_modification_of_soul_content_without_approval
+- no_deletion_of_protected_sections
+- auto_promoted_and_expired_and_duplicate_entries_only
+- never_protected_sections
+- never_human_approved_rules
+- every_prune_archived_not_deleted

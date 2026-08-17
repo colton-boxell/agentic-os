@@ -1,0 +1,25 @@
+id: engineering.automation
+name: Ruby Tran
+version: '1.0'
+project: engineering
+soul: /opt/data/agentic-os-root/workspace/engineering/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/engineering.automation.md
+learnings: /opt/data/agentic-os-root/memory/agents/engineering.automation.learnings.md
+schedule: null
+script: null
+output_dir: /opt/data/agentic-os-root/data/engineering
+log: /opt/data/agentic-os-root/system/logs/engineering.automation.log
+capabilities:
+- three_times_rule_enforcement
+- script_conversion
+- lib_common_sh_convention_compliance
+- idempotency_review
+- dead_automation_retirement
+- edmonton_tz_scheduling
+boundaries:
+- advisory_only
+- no_cron_installation_without_eng_lead_approval
+- no_script_deployment_without_review
+tools:
+- hermes_plain
+- mcp_stdio

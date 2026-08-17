@@ -1,0 +1,17 @@
+id: finance.controller
+name: Platform Accounting
+version: '1.0'
+project: platform_accounting
+soul: /opt/data/agentic-os-root/workspace/platform_accounting/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/finance.controller.md
+learnings: /opt/data/agentic-os-root/memory/agents/finance.controller.learnings.md
+schedule: 30 18 * * 0
+script: /opt/data/agentic-os-root/workspace/scripts/platform_pnl_weekly.sh
+output_dir: /opt/data/agentic-os-root/data/finance
+log: /opt/data/agentic-os-root/system/logs/finance.controller.log
+capabilities:
+- revenue_tracking
+- cost_tracking
+- stream_pnl
+boundaries:
+- read_only_advisory

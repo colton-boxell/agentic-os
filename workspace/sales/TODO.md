@@ -8,7 +8,7 @@ Establish an autonomous sales funnel that discovers ICP-matched opportunities in
 - [✓] GOALS.md present
 - [✗] TODO.md present (this file creates it)
 - [✗] All agents have executable scripts (`script_executable: true`)
-  - sales.scout: script_path=null, script_executable=false
+  - sales.analyst: script_path=null, script_executable=false
   - sales.prospector: script_path=null, script_executable=false
   - sales.campaigns: script_path=null, script_executable=false
   - sales.seo: script_path=null, script_executable=false
@@ -18,7 +18,7 @@ Establish an autonomous sales funnel that discovers ICP-matched opportunities in
 - [✗] All agents produce fresh outputs on cadence (`output_fresh: true`)
   - All four agents: output_fresh=false
 - [✗] All agents have clean recent logs (`log_recent_success: true`)
-  - sales.scout: false
+  - sales.analyst: false
   - sales.prospector: true
   - sales.campaigns: false
   - sales.seo: false
@@ -37,7 +37,7 @@ Establish an autonomous sales funnel that discovers ICP-matched opportunities in
 6. Verify Scout writes first `market_brief_*.json` to `data/sales/markets/`
 7. Verify Prospector writes first `leads_*.json` with ≥1 high-fit lead to `data/sales/leads/`
 8. Verify Campaigns writes first `campaign_brief_*.json` to `data/sales/campaigns/`
-9. Verify handoff bus message delivered to `eng.lead` or `growth.cmo`
+9. Verify handoff bus message delivered to `engineering.lead` or `sales.cmo`
 10. Verify Vera rules fire correctly and appear in `vera.log`
 
 ## Blockers
@@ -46,4 +46,4 @@ Establish an autonomous sales funnel that discovers ICP-matched opportunities in
 - No output directories configured — all `output_dir: null`
 - No soul files or memory stores for any agent
 - Vera rules for sales pipeline not yet implemented
-- Handoff bus integration to `eng.lead`/`growth.cmo` not built
+- Handoff bus integration to `engineering.lead`/`sales.cmo` not built

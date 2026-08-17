@@ -69,7 +69,7 @@
 - No findings routed
 
 ## [2026-07-22] learnings_routing
-- Routed 8 agent(s): trading.strategies, trading.quant, trading.risk, trading.intel, trading.scanner, system.vera, code_audit.cass, growth.cmo
+- Routed 8 agent(s): trading.strategies, trading.quant, trading.risk, trading.intel, trading.scanner, executive.orchestrator, code_audit.cass, sales.cmo
 
 ## [2026-07-22] learnings_routing
 - Routed 1 agent(s): trading.counsel
@@ -107,7 +107,7 @@
 ## [2026-07-30] learnings_routing
 - No findings routed
 
-## [Failure Diagnosis — 2026-07-30 | Agent: system.vera]
+## [Failure Diagnosis — 2026-07-30 | Agent: executive.orchestrator]
 - Failure mode: timeout
 - Likely cause: Operation exceeded time limit
 - Recommended action: Increase timeout or reduce payload size
@@ -116,7 +116,7 @@
 - Synthesis complete — 3 finding(s), 3 workflow proposal(s) → synthesis_2026-07-31.md
 
 ## [2026-08-01] learnings_routing
-- Routed 14 agent(s): trading.quant, trading.intel, trading.risk, trading.scanner, trading.strategies, system.vera, system.health_report, storefront.scout, career.jordan, career.priya, career.marcus, career.dana, career.sam, code_audit.cass
+- Routed 14 agent(s): trading.quant, trading.intel, trading.risk, trading.scanner, trading.strategies, executive.orchestrator, devops.sentinel, storefront.scout, career.jordan, career.priya, career.marcus, career.dana, career.sam, code_audit.cass
 
 ## [2026-08-01] learnings_routing
 - Routed 1 agent(s): trading.counsel
@@ -125,13 +125,13 @@
 - No findings routed
 
 ## [2026-08-01] learnings_routing
-- Routed 14 agent(s): trading.quant, trading.risk, trading.intel, trading.scanner, trading.strategies, system.vera, system.health_report, storefront.scout, career.jordan, career.priya, career.marcus, career.dana, career.sam, code_audit.cass
+- Routed 14 agent(s): trading.quant, trading.risk, trading.intel, trading.scanner, trading.strategies, executive.orchestrator, devops.sentinel, storefront.scout, career.jordan, career.priya, career.marcus, career.dana, career.sam, code_audit.cass
 
 ## [2026-08-02] learnings_implementation
 - LEARNINGS review: 1 agent(s) have promotable entries → proposed_changes_2026-08-02.md — human approval required before any change.
 
 ## [2026-08-05] learnings_routing
-- Routed 8 agent(s): trading.quant, trading.risk, trading.scanner, trading.intel, system.vera, storefront.scout, career.jordan, code_audit.cass
+- Routed 8 agent(s): trading.quant, trading.risk, trading.scanner, trading.intel, executive.orchestrator, storefront.scout, career.jordan, code_audit.cass
 
 ## [2026-08-07] cross_agent_synthesis
 - Synthesis complete — 3 finding(s), 3 workflow proposal(s) → synthesis_2026-08-07.md
@@ -209,4 +209,103 @@
 - Routed 1 agent(s): trading.counsel
 
 ## [2026-08-14] learnings_routing
+- No findings routed
+
+## [2026-08-14] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-14] learnings_routing
+- No findings routed
+
+## [2026-08-14] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-14] learnings_routing
+- No findings routed
+
+## [2026-08-14] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-14] learnings_routing
+- No findings routed
+
+## [2026-08-14] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-14] learnings_routing
+- No findings routed
+
+## [2026-08-15] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-15] learnings_routing
+- No findings routed
+
+## [2026-08-15] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-15] learnings_routing
+- No findings routed
+
+## [2026-08-15] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-15] learnings_routing
+- No findings routed
+
+## [2026-08-15] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-15] learnings_routing
+- No findings routed
+
+## [2026-08-15] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-15] learnings_routing
+- No findings routed
+
+## [2026-08-15] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-15] learnings_routing
+- No findings routed
+
+## [2026-08-16] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-16] learnings_routing
+- No findings routed
+
+## [2026-08-16] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-16] learnings_routing
+- No findings routed
+
+## [2026-08-16] learnings_implementation
+- LEARNINGS review: 1 agent(s) have promotable entries → proposed_changes_2026-08-16.md — human approval required before any change.
+
+## [2026-08-16] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-16] learnings_routing
+- No findings routed
+
+## [2026-08-16] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-16] learnings_routing
+- No findings routed
+
+## [2026-08-16] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-16] learnings_routing
+- No findings routed
+
+## [2026-08-16] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-16] learnings_routing
 - No findings routed

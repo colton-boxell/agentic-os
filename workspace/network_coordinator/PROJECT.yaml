@@ -1,6 +1,6 @@
 name: network_coordinator
 
-agent_id: system.network_coordinator
+agent_id: devops.network_coordinator
 name: Ren (Network Coordinator)
 
 soul: SOUL.md

@@ -2,7 +2,7 @@ name: engineering
 data_domain: engineering
 
 agents:
-  - agent_id: eng.lead
+  - agent_id: engineering.lead
     name: Elias Kovac
     soul: SOUL.md
     capabilities:
@@ -17,6 +17,7 @@ agents:
       - no_new_external_dependencies_without_approval
     tools:
       - hermes_plain
+      - mcp_stdio
     category: business
     division: engineering
     reports_to: board
@@ -24,7 +25,7 @@ agents:
     invoke:
       prompt: SOUL.md
 
-  - agent_id: eng.automation
+  - agent_id: engineering.automation
     name: Ruby Tran
     soul: SOUL.md
     capabilities:
@@ -40,14 +41,15 @@ agents:
       - no_script_deployment_without_review
     tools:
       - hermes_plain
+      - mcp_stdio
     category: business
     division: engineering
-    reports_to: eng.lead
+    reports_to: engineering.lead
     persona: Ruby Tran
     invoke:
       prompt: SOUL.md
 
-  - agent_id: eng.platform
+  - agent_id: engineering.platform
     name: Felix Okafor
     soul: SOUL.md
     capabilities:
@@ -65,9 +67,10 @@ agents:
       - no_killswitch_activation_without_board_authorization
     tools:
       - hermes_plain
+      - mcp_stdio
     category: business
     division: engineering
-    reports_to: eng.lead
+    reports_to: engineering.lead
     persona: Felix Okafor
     invoke:
       prompt: SOUL.md

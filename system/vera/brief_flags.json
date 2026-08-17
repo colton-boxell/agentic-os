@@ -1,4 +1,6 @@
 {
-  "flags": [],
-  "generated_at": ""
+  "flags": [
+    "Unregistered projects detected \u2014 PROJECT.yaml required"
+  ],
+  "generated_at": "2026-08-16T21:00:01.582655-06:00"
 }

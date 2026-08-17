@@ -52,18 +52,18 @@ repoint to `memory/agents/`. WP9 deletes the workspace-side copies after repoint
 | `trading.strategies` | lessons | `/opt/data/projects/trading/strategies/LESSONS.md` | `memory/agents/trading.strategies.lessons.md` |
 | `code_audit.cass` | memory | `/opt/data/projects/code_audit/MEMORY.md` | `memory/agents/code_audit.cass.md` |
 | `storefront.scout` | memory | `/opt/data/projects/amazon_storefront/MEMORY.md` | `memory/agents/storefront.scout.md` |
-| `system.vera` | memory | `/opt/data/projects/orchestrator/MEMORY.md` | `memory/agents/system.vera.md` |
-| `system.health_report` | memory | `/opt/data/projects/system/health_report/MEMORY.md` | `memory/agents/system.health_report.md` |
-| `system.health_report` | learnings | `/opt/data/projects/system/health_report/LEARNINGS.md` | `memory/agents/system.health_report.learnings.md` |
+| `executive.orchestrator` | memory | `/opt/data/projects/orchestrator/MEMORY.md` | `memory/agents/executive.orchestrator.md` |
+| `devops.sentinel` | memory | `/opt/data/projects/system/health_report/MEMORY.md` | `memory/agents/devops.sentinel.md` |
+| `devops.sentinel` | learnings | `/opt/data/projects/system/health_report/LEARNINGS.md` | `memory/agents/devops.sentinel.learnings.md` |
 | `research.victoria` | memory | `/opt/data/projects/research_synthesis/strategy/MEMORY.md` | `memory/agents/research.victoria.md` |
 | `research.marcus` | memory | `/opt/data/projects/research_synthesis/finance/MEMORY.md` | `memory/agents/research.marcus.md` |
 | `research.sophia` | memory | `/opt/data/projects/research_synthesis/marketing/MEMORY.md` | `memory/agents/research.sophia.md` |
-| `research.alex` | memory | `/opt/data/projects/research_synthesis/marketing/social_media/MEMORY.md` | `memory/agents/research.alex.md` |
-| `research.james` | memory | `/opt/data/projects/research_synthesis/product/MEMORY.md` | `memory/agents/research.james.md` |
+| `sales.social` | memory | `/opt/data/projects/research_synthesis/marketing/social_media/MEMORY.md` | `memory/agents/sales.social.md` |
+| `engineering.editor` | memory | `/opt/data/projects/research_synthesis/product/MEMORY.md` | `memory/agents/engineering.editor.md` |
 | `research.dana` | memory | `/opt/data/projects/research_synthesis/operations/MEMORY.md` | `memory/agents/research.dana.md` |
 | `petty_cash.scout` | memory | `/opt/data/projects/petty_cash/MEMORY.md` | `memory/agents/petty_cash.scout.md` |
 | `petty_cash.scout` | lessons | `/opt/data/projects/petty_cash/LESSONS.md` | `memory/agents/petty_cash.scout.lessons.md` |
-| `system.network_coordinator` | memory | `/opt/data/projects/network_coordinator/MEMORY.md` | `memory/agents/system.network_coordinator.md` |
+| `devops.network_coordinator` | memory | `/opt/data/projects/network_coordinator/MEMORY.md` | `memory/agents/devops.network_coordinator.md` |
 
 ## 3. Archived / dropped
 Moved to `archive/` (out of live tree, retained): `accounting_and_forecast` (stale),

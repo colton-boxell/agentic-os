@@ -20,10 +20,10 @@ at least one business has paid for a site delivered through this pipeline.
 
 ## Automation to build once the thesis is proven
 Triggered by: 5 validation calls made, ≥1 business says yes to a free demo.
-Until then, `website_leads.scout` stays advisory with no schedule/script.
+Until then, `sales.leadgen` stays advisory with no schedule/script.
 
 1. **Scrape step** — Playwright Maps scrape, per category + town, on a
-   schedule (weekly, rotating town). Becomes `website_leads.scout`'s
+   schedule (weekly, rotating town). Becomes `sales.leadgen`'s
    `script:` entry in PROJECT.yaml. Writes raw JSON to `leads/` same as the
    manual run.
 2. **No-website filter + call-list assembly** — pure data transform (dedupe,

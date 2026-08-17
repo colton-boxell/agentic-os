@@ -50,7 +50,7 @@ Loaded dynamically from `system/manifest.json` at startup. No hardcoded agent da
 ```python
 @dataclass
 class CouncilAgent:
-    id: str        # e.g. "research.james"
+    id: str        # e.g. "engineering.editor"
     name: str      # "James Okafor"
     role: str      # "Product & Content Advisor"
     model: str     # resolved from MODEL_ASSIGNMENTS
@@ -60,9 +60,9 @@ class CouncilAgent:
 MODEL_ASSIGNMENTS = {
     'research.victoria': 'claude-opus-4-8',   # strategic positioning — high-stakes judgment
     'research.marcus':   'claude-opus-4-8',   # financial viability — multi-variable reasoning
-    'research.james':    'claude-opus-4-8',   # quality gate — must catch depth failures
+    'engineering.editor':    'claude-opus-4-8',   # quality gate — must catch depth failures
     'research.sophia':   'claude-sonnet-4-6', # distribution angles — creative fluency
-    'research.alex':     'claude-sonnet-4-6', # hook lines + post formats — speed + punch
+    'sales.social':     'claude-sonnet-4-6', # hook lines + post formats — speed + punch
     'research.dana':     'claude-sonnet-4-6', # production checklist — structured output
 }
 ```

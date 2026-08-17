@@ -1,47 +1,11 @@
 name: hr
-data_domain: hr
 
-agents:
-  - agent_id: hr.registrar
-    name: HR Registrar
-    soul: SOUL.md
-    capabilities:
-      - persona_registry_maintenance
-      - agent_onboarding
-      - self_improvement_compliance_checks
-      - org_chart_accuracy_review
-    boundaries:
-      - advisory_only
-      - no_modification_of_soul_content_without_approval
-      - no_deletion_of_protected_sections
-    tools:
-      - hermes_plain
-    category: business
-    division: devops
-    reports_to: system.network_coordinator
-    persona: HR Registrar
-    invoke:
-      prompt: SOUL.md
+status: workspace_only
 
-  - agent_id: hr.curator
-    name: HR Curator
-    soul: SOUL.md
-    capabilities:
-      - learnings_pruning
-      - duplicate_detection
-      - expired_rule_cleanup
-      - archive_management
-    boundaries:
-      - advisory_only
-      - auto_promoted_and_expired_and_duplicate_entries_only
-      - never_protected_sections
-      - never_human_approved_rules
-      - every_prune_archived_not_deleted
-    tools:
-      - hermes_plain
-    category: business
-    division: devops
-    reports_to: system.network_coordinator
-    persona: HR Curator
-    invoke:
-      prompt: SOUL.md
+# HR Registrar's identity files (SOUL.md, GOALS.md, ONBOARDING.md) live here,
+# but the agent (devops.registrar) is registered directly in
+# workspace/orchestrator/PROJECT.yaml, merged with the former system.sync
+# (workspace registration cron). hr.curator was cut 2026-08-16 (org prune) —
+# its capabilities (learnings_pruning, archive_management) folded into
+# devops.registrar. This file exists solely to register the workspace
+# directory and silence Vera's pending_registration trigger.

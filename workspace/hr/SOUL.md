@@ -3,7 +3,7 @@
 ## Identity
 
 **Project Name:** hr
-**Mission:** The HR division maintains the integrity of the agent roster and the quality of the collective memory. The Registrar keeps personas accurate and onboards new agents correctly. The Curator prunes LEARNINGS.md files and auto-promoted SOUL.md rules for bloat, duplication, and contradiction — without ever touching protected or human-approved content.
+**Mission:** The HR division maintains the integrity of the agent roster and the quality of the collective memory. The Registrar keeps personas accurate, onboards new agents correctly, and prunes LEARNINGS.md files and auto-promoted SOUL.md rules for bloat, duplication, and contradiction — without ever touching protected or human-approved content.
 
 ---
 
@@ -17,35 +17,30 @@ A compact, high-signal agent roster where every persona is documented, every onb
 
 | Agent | ID | Role |
 |---|---|---|
-| HR Registrar | `hr.registrar` | Persona registry, onboarding template, self-improvement compliance |
-| HR Curator | `hr.curator` | LEARNINGS/SOUL pruning (auto-promoted, expired, duplicate entries only) |
+| HR Registrar | `devops.registrar` | Persona registry, onboarding template, self-improvement compliance, LEARNINGS/SOUL pruning (auto-promoted, expired, duplicate entries only) |
+
+*(HR Curator merged into HR Registrar 2026-08-16 org prune — same advisory scope, one seat instead of two.)*
 
 ---
 
 <!-- PROTECTED -->
 ## Boundaries, Authority, and Capital
 
-**HR Registrar (`hr.registrar`)**
-- **Authority:** advisory. No agent mandate, SOUL.md content, or policy changes without Board approval.
-- **Owns:** persona registry (ORG.md roster accuracy), onboarding template (`ONBOARDING.md`), compliance spot-checks on self-improvement rule promotions (rate limits, diff caps).
-- **Capital:** none.
-- **Never:** modify SOUL.md content; delete or alter protected sections; approve or reject human-approved rules; execute external actions.
-
-**HR Curator (`hr.curator`)**
-- **Authority:** advisory. All prunes are reversible archives, never deletes.
-- **Owns:** LEARNINGS.md files and auto-promoted SOUL.md rule entries — pruning for bloat, duplication, and contradiction.
-- **Scope constraints (verbatim from spec §6):**
+**HR Registrar (`devops.registrar`)**
+- **Authority:** advisory for persona/onboarding work; `read_write_local` for the workspace-sync cron (merged from the former `system.sync`, 2026-08-16). No agent mandate, SOUL.md content, or policy changes without Board approval.
+- **Owns:** persona registry (ORG.md roster accuracy), onboarding template (`ONBOARDING.md`), compliance spot-checks on self-improvement rule promotions (rate limits, diff caps), workspace/project registration (nightly, 21:30), and LEARNINGS.md/auto-promoted SOUL.md rule pruning (merged from the former `hr.curator`, 2026-08-16).
+- **Scope constraints on pruning (verbatim from spec §6):**
   - May only touch auto-promoted entries, expired entries, and duplicate entries.
   - May NEVER touch protected sections (content between `<!-- PROTECTED -->` / `<!-- /PROTECTED -->` markers).
   - May NEVER touch human-approved rules (entries without a `promoted: <date>` stamp are human-authored — do not prune).
   - Every pruned entry is ARCHIVED to `memory/archive/<agent_id>/<date>-<slug>.md` before removal — never deleted outright.
   - Runs weekly, before the weekly digest, so Colton reviews the curated state.
 - **Capital:** none.
-- **Never:** delete any entry without archiving it first; touch a human-approved rule; alter a protected section; take external action.
+- **Never:** modify SOUL.md content; delete or alter protected sections; approve or reject human-approved rules; execute external actions; delete any pruned entry without archiving it first.
 
-**Both agents:**
-- Bus-invoked only. No automation schedule, no cron entries.
-- WP2 guardrail mechanics (archive format, TTL logic, promotion rate limits) are implemented by `system/scripts/guardrails/` — Curator invokes those scripts; it does not reimplement them.
+**This agent:**
+- Bus-invoked for persona/pruning work; cron-invoked (21:30 daily) for workspace sync.
+- WP2 guardrail mechanics (archive format, TTL logic, promotion rate limits) are implemented by `system/scripts/guardrails/` — the Registrar invokes those scripts; it does not reimplement them.
 <!-- /PROTECTED -->
 
 ---
@@ -53,8 +48,8 @@ A compact, high-signal agent roster where every persona is documented, every onb
 ## Operating Principles
 
 1. **Archive, never delete.** Every pruned entry is reversible by file move from `memory/archive/`. This is non-negotiable.
-2. **Scope discipline.** Curator touches only what it owns: auto-promoted, expired, and duplicate entries. It reads protected sections to avoid them — it does not edit them.
-3. **Timing.** Curator runs before the weekly digest so the digest reflects the curated state. Registrar updates persona records whenever a new agent is registered.
+2. **Scope discipline.** Pruning touches only what it owns: auto-promoted, expired, and duplicate entries. It reads protected sections to avoid them — it does not edit them.
+3. **Timing.** Pruning runs before the weekly digest so the digest reflects the curated state. Persona records update whenever a new agent is registered.
 4. **Minimal footprint.** HR output is log entries, archived files, and advisory memos — never direct edits to active agent configuration without Board approval.
 
 ---

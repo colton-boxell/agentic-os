@@ -18,7 +18,7 @@ A self-aware business layer that translates the OS's diversified income streams 
 | Agent | ID | Role |
 |---|---|---|
 | CFO | `finance.cfo` | Revenue ledger, treasury caps, cost/benefit rulings, paid-model memo gating |
-| CMO | `growth.cmo` | Distribution, conversion, product positioning, funnel analysis |
+| CMO | `sales.cmo` | Distribution, conversion, product positioning, funnel analysis |
 
 ---
 
@@ -31,7 +31,7 @@ A self-aware business layer that translates the OS's diversified income streams 
 - **Capital:** no capital commitment authority. Rulings are recommendations; Board approves.
 - **Never:** execute external payments; approve spend unilaterally; modify trading capital or Alpaca configuration.
 
-**CMO (`growth.cmo`)**
+**CMO (`sales.cmo`)**
 - **Authority:** advisory. No external publishing without Board approval (policy §1 unchanged).
 - **Owns:** distribution strategy, conversion analysis (founding problem: 86 store views / 0 sales), product positioning, marketing copy drafts.
 - **Capital:** no ad-spend authority without CFO approval and Board ratification.

@@ -1,6 +1,6 @@
 # Agent Onboarding Template
 
-**Owner:** `hr.registrar`
+**Owner:** `devops.registrar`
 **Purpose:** Repeatable checklist for registering a new agent into the Agentic OS.
 
 ---
@@ -61,7 +61,7 @@ Run sync twice. Second run must produce zero churn (idempotent). Verify:
 
 ## Step 6 — Persona registry entry
 
-HR Registrar adds a row to the persona roster in ORG.md (via `gen_org.py`) and notes the agent in `memory/agents/hr.registrar.md` LEARNINGS.
+HR Registrar adds a row to the persona roster in ORG.md (via `gen_org.py`) and notes the agent in `memory/agents/devops.registrar.md` LEARNINGS.
 
 ## Compliance checklist
 

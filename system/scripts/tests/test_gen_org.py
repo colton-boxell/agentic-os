@@ -74,7 +74,7 @@ def test_all_five_fields_pass_through(tmp_path):
         "name: Quant Desk\n"
         "category: business\n"
         "division: quant\n"
-        "reports_to: eng.lead\n"
+        "reports_to: engineering.lead\n"
         "persona: Ada Quant\n"
         "invoke:\n"
         "  prompt: SOUL.md\n",
@@ -83,7 +83,7 @@ def test_all_five_fields_pass_through(tmp_path):
     entry = _read_manifest(root)["agents"]["quant.desk"]
     assert entry["category"] == "business"
     assert entry["division"] == "quant"
-    assert entry["reports_to"] == "eng.lead"
+    assert entry["reports_to"] == "engineering.lead"
     assert entry["persona"] == "Ada Quant"
     assert entry["invoke"] == {"prompt": "SOUL.md"}
 
@@ -95,7 +95,7 @@ def test_multi_agent_fields_pass_through(tmp_path):
         "eng",
         "name: eng\n"
         "agents:\n"
-        "  - agent_id: eng.lead\n"
+        "  - agent_id: engineering.lead\n"
         "    name: Elias Kovac\n"
         "    category: business\n"
         "    division: engineering\n"
@@ -103,20 +103,20 @@ def test_multi_agent_fields_pass_through(tmp_path):
         "    persona: Elias Kovac\n"
         "    invoke:\n"
         "      prompt: lead/SOUL.md\n"
-        "  - agent_id: eng.automation\n"
+        "  - agent_id: engineering.automation\n"
         "    name: Ruby Tran\n"
         "    category: business\n"
         "    division: engineering\n"
-        "    reports_to: eng.lead\n"
+        "    reports_to: engineering.lead\n"
         "    persona: Ruby Tran\n"
         "    invoke:\n"
         "      prompt: automation/SOUL.md\n",
     )
     assert _run_sync() == 0
     agents = _read_manifest(root)["agents"]
-    assert agents["eng.lead"]["reports_to"] == "board"
-    assert agents["eng.automation"]["reports_to"] == "eng.lead"
-    assert agents["eng.automation"]["division"] == "engineering"
+    assert agents["engineering.lead"]["reports_to"] == "board"
+    assert agents["engineering.automation"]["reports_to"] == "engineering.lead"
+    assert agents["engineering.automation"]["division"] == "engineering"
 
 
 # ---------------------------------------------------------------------------
@@ -145,14 +145,14 @@ def test_existing_manifest_agent_without_project_gets_defaults_in_org(tmp_path):
     root = _make_root(tmp_path)
     # Agent that lives only in the manifest (no workspace PROJECT.yaml).
     manifest = _read_manifest(root)
-    manifest["agents"]["system.daily_brief"] = {
+    manifest["agents"]["executive.chief_of_staff"] = {
         "name": "Daily Brief",
         "status": "active",
     }
     (root / "system" / "manifest.json").write_text(json.dumps(manifest) + "\n")
     # gen_org must default category/reports_to when rendering, never crash.
     content = gen_org.generate()
-    assert "system.daily_brief" in content
+    assert "executive.chief_of_staff" in content
     assert "home" in content  # defaulted category appears in the roster
     assert "board" in content
 

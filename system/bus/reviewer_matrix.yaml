@@ -11,7 +11,7 @@
 #
 # Ground rule: division lead is ALWAYS a mandatory reviewer (see "always" entry).
 # Spec §5.1 deterministic keywords: finance.cfo if money; legal.counsel if
-# external platform; eng.lead if new automation.
+# external platform; engineering.lead if new automation.
 
 mandatory_reviewers:
 
@@ -72,7 +72,7 @@ mandatory_reviewers:
       - "intellectual property"
       - "license"
 
-  - reviewer_id: "eng.lead"
+  - reviewer_id: "engineering.lead"
     reason: "new automation / script / cron / infrastructure mentioned"
     trigger:
       - "new automation"
@@ -93,7 +93,7 @@ mandatory_reviewers:
       - "build"
       - "ci"
 
-  - reviewer_id: "growth.cmo"
+  - reviewer_id: "sales.cmo"
     reason: "lead / campaign / outreach / deal mentioned"
     trigger:
       - "lead"

@@ -5,7 +5,7 @@ Provide financial governance and growth leadership across all Agentic OS cash st
 Done when:
 - CFO: Revenue ledger exists and is updated each time a new income row or spend event occurs; treasury cap policy is documented; at least one cost/benefit ruling has been produced for a real operational decision and logged.
 - CMO: Funnel diagnosis report exists identifying the specific drop-off between views and purchase; at least one A/B copy or CTA hypothesis documented and Board-ready.
-- Both: All agents registered in manifest; `gen_org.py` shows executive division with finance.cfo and growth.cmo reporting to board; every output advisory and Board-gated.
+- Both: All agents registered in manifest; `gen_org.py` shows executive division with finance.cfo and sales.cmo reporting to board; every output advisory and Board-gated.
 
 ---
 
@@ -24,14 +24,14 @@ Done when:
 | finance.cfo recent log success | ✗ | log_recent_success: false |
 | finance.cfo soul present | ✓ | soul_present: true |
 | finance.cfo memory present | ✗ | memory_present: false |
-| growth.cmo script exists | ✗ | script_path: null |
-| growth.cmo script executable | ✗ | script_executable: false |
-| growth.cmo scheduled | ✗ | scheduled: false |
-| growth.cmo output dir configured | ✗ | output_dir: null |
-| growth.cmo output fresh on cadence | ✗ | output_fresh: false |
-| growth.cmo recent log success | ✗ | log_recent_success: false |
-| growth.cmo soul present | ✓ | soul_present: true |
-| growth.cmo memory present | ✗ | memory_present: false |
+| sales.cmo script exists | ✗ | script_path: null |
+| sales.cmo script executable | ✗ | script_executable: false |
+| sales.cmo scheduled | ✗ | scheduled: false |
+| sales.cmo output dir configured | ✗ | output_dir: null |
+| sales.cmo output fresh on cadence | ✗ | output_fresh: false |
+| sales.cmo recent log success | ✗ | log_recent_success: false |
+| sales.cmo soul present | ✓ | soul_present: true |
+| sales.cmo memory present | ✗ | memory_present: false |
 | gen_org.py shows executive division | ? | not verified in facts |
 | Agents registered in manifest | ? | not verified in facts |
 
@@ -45,7 +45,7 @@ Done when:
    - Make both scripts executable (`chmod +x`)
 
 2. **Register agents in manifest**
-   - Add `finance.cfo` and `growth.cmo` to agent manifest with correct `script_path`, `schedule`, `output_dir`
+   - Add `finance.cfo` and `sales.cmo` to agent manifest with correct `script_path`, `schedule`, `output_dir`
    - Verify `gen_org.py` renders executive division reporting to board
 
 3. **Define output directories and schedules**
@@ -57,7 +57,7 @@ Done when:
    - CMO: Ingest current Payhip/Chinook data; publish funnel diagnosis identifying view→purchase drop-off; draft one A/B CTA hypothesis
 
 5. **Add memory files for each agent**
-   - Create `memory/finance.cfo.md` and `memory/growth.cmo.md` with operational context
+   - Create `memory/finance.cfo.md` and `memory/sales.cmo.md` with operational context
 
 6. **Verify end-to-end autonomy**
    - Run both scripts manually; confirm outputs land in configured dirs

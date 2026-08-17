@@ -8,4 +8,4 @@ Provide financial governance and growth leadership across all Agentic OS cash st
 
 - **CFO:** Revenue ledger exists and is updated each time a new income row or spend event occurs; treasury cap policy is documented; at least one cost/benefit ruling has been produced for a real operational decision (e.g. a Ren paid-model memo) and logged.
 - **CMO:** A funnel diagnosis report exists for the current Payhip/Chinook product line identifying the specific drop-off point between views and purchase; at least one A/B copy or CTA hypothesis is documented and ready for Board review before any external publish.
-- **Both:** All agents registered in manifest; `gen_org.py` shows executive division with finance.cfo and growth.cmo reporting to board; every output is advisory and Board-gated before any external action.
+- **Both:** All agents registered in manifest; `gen_org.py` shows executive division with finance.cfo and sales.cmo reporting to board; every output is advisory and Board-gated before any external action.

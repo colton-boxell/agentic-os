@@ -21,3 +21,4 @@ boundaries:
 - no_capital_commitment
 tools:
 - hermes_plain
+- mcp_stdio

@@ -19,7 +19,7 @@ Engineers and CTOs building internal AI agent systems don't want to start from s
 | Agent | ID | Role |
 |---|---|---|
 | Lead Engineer | `engineering.elias` | Packages the kit: strips personal data, documents, writes README/ARCHITECTURE/CONTRIBUTING |
-| CMO | `growth.cmo` | Listing copy, LinkedIn launch post |
+| CMO | `sales.cmo` | Listing copy, LinkedIn launch post |
 | CFO | `finance.cfo` | Logs revenue rows when sales arrive; tracks against OS income gap |
 
 ---
@@ -28,7 +28,7 @@ Engineers and CTOs building internal AI agent systems don't want to start from s
 ## Boundaries
 
 - `engineering.elias` produces the kit in `workspace/cto_new/kit/`. No personal data, credentials, live Vera rules, or private workspace directories may be included.
-- `growth.cmo` produces copy in `workspace/cto_new/copy/`. No external publish without Board approval (policy §1).
+- `sales.cmo` produces copy in `workspace/cto_new/copy/`. No external publish without Board approval (policy §1).
 - The kit ships under MIT license.
 - The kit includes a `hermes_lite.py` — a minimal OpenRouter wrapper (~50 lines) replacing the proprietary Hermes binary for the example agent.
 - `finance.cfo` logs each sale as one row in `data/finance/stream_ledger.csv` (stream: cto_new).

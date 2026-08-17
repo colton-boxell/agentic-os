@@ -102,7 +102,7 @@ class TestRenExternalActionEnforcement(unittest.TestCase):
         return {
             "id": f"exec-{req_id}",
             "from": "cashclaw.scout",
-            "to": "system.network_coordinator",
+            "to": "devops.network_coordinator",
             "subject": "Execute bid",
             "body": json.dumps({"verdict_token": body_verdict_token}),
             "thread": req_id,

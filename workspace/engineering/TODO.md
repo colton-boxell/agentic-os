@@ -6,7 +6,7 @@ Build and maintain the automation infrastructure, file bus, and guardrail suite 
 
 ## Autonomy checklist
 
-### eng.lead
+### engineering.lead
 - ✗ script_path: null (no script assigned)
 - ✗ script_executable: false
 - ✗ scheduled: false (no cron entry)
@@ -16,7 +16,7 @@ Build and maintain the automation infrastructure, file bus, and guardrail suite 
 - ✓ soul_present: true
 - ✗ memory_present: false
 
-### eng.automation
+### engineering.automation
 - ✗ script_path: null (no script assigned)
 - ✗ script_executable: false
 - ✗ scheduled: false (no cron entry)
@@ -26,7 +26,7 @@ Build and maintain the automation infrastructure, file bus, and guardrail suite 
 - ✓ soul_present: true
 - ✗ memory_present: false
 
-### eng.platform
+### engineering.platform
 - ✗ script_path: null (no script assigned)
 - ✗ script_executable: false
 - ✗ scheduled: false (no cron entry)
@@ -43,7 +43,7 @@ Build and maintain the automation infrastructure, file bus, and guardrail suite 
 
 ## Next actions
 
-1. Create executable scripts for all three agents (eng.lead, eng.automation, eng.platform) with proper shebang and `lib/common.sh` conventions
+1. Create executable scripts for all three agents (engineering.lead, engineering.automation, engineering.platform) with proper shebang and `lib/common.sh` conventions
 2. Register each agent in the manifest with script_path, schedule (or explicit null with rationale), and output_dir
 3. Implement file bus at `system/bus/` with schema validation
 4. Implement guardrail suite at `system/scripts/guardrails/` (protected sections, TTL sweep, promotion rate limits)
@@ -52,7 +52,7 @@ Build and maintain the automation infrastructure, file bus, and guardrail suite 
 7. Run `gen_org.py` to verify ORG.md shows engineering division with correct reporting lines
 8. Produce first incident-response log entry via guardrails
 9. File at least one RFC review via bus from another division
-10. Document one three-times-rule conversion proposal (eng.automation)
+10. Document one three-times-rule conversion proposal (engineering.automation)
 
 ## Blockers
 

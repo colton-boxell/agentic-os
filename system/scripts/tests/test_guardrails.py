@@ -123,7 +123,7 @@ def test_second_same_week_promotion_rejected(tmp_path):
     plog = tmp_path / "promotions.log"
     glog = tmp_path / "guardrails.log"
     common = ["--promo-log", str(plog), "--guard-log", str(glog),
-              "--agent", "growth.cmo", "--lines", "3"]
+              "--agent", "sales.cmo", "--lines", "3"]
     rc1 = pg.main(common + ["--rule", "first rule", "--now", "2026-07-08"])
     assert rc1 == 0
     # 3 days later — inside the 7-day window
@@ -139,7 +139,7 @@ def test_promotion_stamps_ttl(tmp_path):
     glog = tmp_path / "guardrails.log"
     soul = tmp_path / "SOUL.md"
     soul.write_text("# soul\n")
-    rc = pg.main(["--agent", "eng.lead", "--lines", "2",
+    rc = pg.main(["--agent", "engineering.lead", "--lines", "2",
                   "--rule", "cache results for 5 minutes",
                   "--now", "2026-07-08", "--apply-to", str(soul),
                   "--promo-log", str(plog), "--guard-log", str(glog)])
@@ -330,7 +330,7 @@ def test_killswitch_comments_business_cron_and_memos_csuite(tmp_path):
     assert not home_line.startswith("#")
 
     # memo delivered to every C-suite inbox with valid schema
-    for csuite in ("finance.cfo", "growth.cmo", "eng.lead"):
+    for csuite in ("finance.cfo", "sales.cmo", "engineering.lead"):
         inbox = bus / csuite / "inbox"
         assert inbox.exists()
         files = list(inbox.glob("*.json"))
@@ -340,7 +340,7 @@ def test_killswitch_comments_business_cron_and_memos_csuite(tmp_path):
                             "thread", "type", "ts"}
         assert msg["type"] == "memo"
         assert msg["to"] == csuite
-        assert msg["from"] == "eng.platform"
+        assert msg["from"] == "engineering.platform"
 
 
 def test_killswitch_dry_run_touches_nothing(tmp_path):

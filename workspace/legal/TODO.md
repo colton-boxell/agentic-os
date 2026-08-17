@@ -9,20 +9,20 @@ Provide pre-launch compliance coverage for every Agentic OS cash stream. Naomi R
 - TODO.md present ✗ (this file)
 - legal.counsel: soul present ✓, script exists ✗, executable ✗, scheduled ✗, output dir ✗, fresh output ✗, recent log success ✗
 - legal.regulatory: soul present ✓, script exists ✗, executable ✗, scheduled ✗, output dir ✗, fresh output ✗, recent log success ✗
-- legal.platform: soul present ✓, script exists ✗, executable ✗, scheduled ✗, output dir ✗, fresh output ✗, recent log success ✗
+- legal.compliance: soul present ✓, script exists ✗, executable ✗, scheduled ✗, output dir ✗, fresh output ✗, recent log success ✗
 - Compliance note template in workspace/legal/ ✗
 - Pre-launch note for Chinook Brief / Payhip stream ✗
 - Pre-launch note for any new approved stream ✗
 - Polymarket Alberta standing file in workspace/legal/ ✗
 - All three agents registered in manifest ✗
-- gen_org.py shows legal division with legal.counsel → board, legal.regulatory → legal.counsel, legal.platform → legal.counsel ✗
+- gen_org.py shows legal division with legal.counsel → board, legal.regulatory → legal.counsel, legal.compliance → legal.counsel ✗
 
 ## Next actions
 1. Create workspace/legal/compliance_note_template.md with required sections
 2. Create workspace/legal/polymarket_alberta_standing.md with current status and gating conditions
 3. Write legal.counsel script (Naomi Reyes — compliance review, Board sign-off)
 4. Write legal.regulatory script (Owen Marsh — Polymarket Alberta status, jurisdictional review)
-5. Write legal.platform script (Tessa Lin — ToS/IP/privacy review for AI products)
+5. Write legal.compliance script (Tessa Lin — ToS/IP/privacy review for AI products)
 6. Make all three scripts executable
 7. Register all three agents in manifest (gen_org.py or agent registry)
 8. Update gen_org.py to show legal division hierarchy

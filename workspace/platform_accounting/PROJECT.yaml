@@ -2,7 +2,7 @@ name: platform_accounting
 data_domain: finance
 
 agents:
-  - agent_id: platform.accounting
+  - agent_id: finance.controller
     name: Platform Accounting
     soul: SOUL.md
     memory: null

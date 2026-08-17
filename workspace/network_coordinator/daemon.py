@@ -203,7 +203,7 @@ class RateLimiter:
 
 def find_inbox_messages():
     """Find all pending messages in network_coordinator inbox."""
-    inbox = BUS_DIR / "system.network_coordinator" / "inbox"
+    inbox = BUS_DIR / "devops.network_coordinator" / "inbox"
     if not inbox.exists():
         return []
     return sorted(inbox.glob("*.json"))
@@ -222,7 +222,7 @@ def send_reply(originator_id: str, request_msg: dict, response_body: str, run_id
     """Send a reply back to the originating agent."""
     reply = {
         "id": f"re-{request_msg['id']}-{int(time.time())}",
-        "from": "system.network_coordinator",
+        "from": "devops.network_coordinator",
         "to": originator_id,
         "subject": f"Re: {request_msg.get('subject', 'Request')}",
         "body": response_body,

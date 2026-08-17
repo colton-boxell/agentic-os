@@ -71,7 +71,7 @@ All of the following require a Board verdict via `system/bus/board/inbox` →
 
 Two channels remain pre-approved for autonomous external delivery without a
 per-action verdict, both to Colton's personal Telegram only:
-1. `system.daily_brief` — daily digest
+1. `executive.chief_of_staff` — daily digest
 2. `board_gateway` — delivers Board approval requests *to* Colton — never
    content to anyone else
 
@@ -131,7 +131,7 @@ executes real Tier A actions, not just logs them.
 ## 3. Data Integrity
 
 - Agents must not fabricate, hallucinate, or infer data they have not retrieved from a verifiable source.
-- Any agent doing web search (`sales.scout`, research agents) must apply URL integrity rules: only include URLs actually retrieved during search. Search page fallback over hallucinated direct links.
+- Any agent doing web search (`sales.analyst`, research agents) must apply URL integrity rules: only include URLs actually retrieved during search. Search page fallback over hallucinated direct links.
 - `finance.pipeline` must validate pipeline outputs against source documents before writing to processed/.
 
 ## 4. Agent Boundaries
@@ -144,7 +144,7 @@ executes real Tier A actions, not just logs them.
 
 - Inference must route through Hermes, which fans out across free-tier providers via the loopback OmniRoute proxy (`127.0.0.1:20128`). OmniRoute is Ren-exempt infrastructure — it is loopback-only and holds free-tier provider keys (OpenRouter, NVIDIA NIM, Cerebras). Ren still gates all other agent-initiated external network. No agent may call a provider directly or bypass the Hermes/OmniRoute layer.
 - No agent may add new paid API dependencies without human approval.
-- **Paid-model access (v0.2.0):** Ren (`system.network_coordinator`) may request paid-model access via a cost/benefit memo to `finance.cfo`. Approval requires CFO sign-off AND fit within the Board-set monthly inference budget line of **$25 CAD/month** (all paid inference combined). Rulings are logged as bus `verdict` messages. Exceeding the line requires a new Board decision, not a memo.
+- **Paid-model access (v0.2.0):** Ren (`devops.network_coordinator`) may request paid-model access via a cost/benefit memo to `finance.cfo`. Approval requires CFO sign-off AND fit within the Board-set monthly inference budget line of **$25 CAD/month** (all paid inference combined). Rulings are logged as bus `verdict` messages. Exceeding the line requires a new Board decision, not a memo.
 
 ## 6. Observability
 
@@ -157,7 +157,7 @@ executes real Tier A actions, not just logs them.
 - **Tier 1 — autonomous, self-scoped changes only**, inside deterministic guardrails (`system/scripts/guardrails/`): protected SOUL.md sections may never be auto-edited (regex-enforced, `protected_sections.py`); auto-promoted rules carry a 30-day TTL and expire to `memory/archive/` unless re-earned by log evidence (`ttl_sweep.py`); max 1 promotion per agent per 7 days, ≤15 changed lines (`promotion_gate.py`); everything appears in the weekly digest with per-rule kill switch.
 - **Tier 2 — human gate survives** for anything touching money, external actions, another agent's domain, or policy. No such rule becomes active without Colton's approval.
 - The 3-instance threshold applies universally; critical bypass categories are defined per-agent in their SOUL.md.
-- `hr.curator` may prune auto-promoted/expired/duplicate LEARNINGS entries only — never protected sections, never human-approved rules; every prune is archived and reversible.
+- `devops.registrar` (merged with the former `hr.curator`, 2026-08-16) may prune auto-promoted/expired/duplicate LEARNINGS entries only — never protected sections, never human-approved rules; every prune is archived and reversible.
 
 ## 8. Whale Desk Charter (v0.2.0)
 
@@ -180,7 +180,7 @@ The six OS architecture tenets (autonomous, scalable, idempotent,
 self-improving, self-healing, extensible) are defined and mechanically
 checked per `ARCHITECTURE.md`. Registration-time and on-demand audits
 (`system/scripts/architecture_audit.py`) flag gaps without blocking
-registration; the `system.medic` agent repairs flagged gaps through a
+registration; the `devops.medic` agent repairs flagged gaps through a
 dedicated `self_modify` SecOps gate action class (internal-facing
 counterpart to the external-action gate in §1), capped at 3 attempts before
 escalating to the human digest. See

@@ -134,7 +134,7 @@ _log "INFO" "$BRIEF_COUNT campaign briefs written, notifying CMO"
 CMO_MSG="{
   \"id\": \"campaigns-$(date +%s)\",
   \"from\": \"sales.campaigns\",
-  \"to\": \"growth.cmo\",
+  \"to\": \"sales.cmo\",
   \"subject\": \"Campaign briefs ready for review\",
   \"body\": \"$BRIEF_COUNT campaign briefs drafted and written to $CAMPAIGNS_DIR. Each brief includes target segment, channel strategy, key messages, CTA, and SEO keywords. Please review for brand alignment and approve for publication.\",
   \"thread\": null,

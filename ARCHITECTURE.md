@@ -9,7 +9,7 @@ Every requirement below is mechanically checked by
 (`sync_workspace.py`, nightly) and on demand (`architecture_audit.py
 --project <name>` / `--all`). A failed check does not block registration —
 it flags (`system/logs/architecture_gaps.jsonl`) and the tenet-compliance
-repair loop (`system.medic`, via the `self_modify` SecOps gate) attempts to
+repair loop (`devops.medic`, via the `self_modify` SecOps gate) attempts to
 close it automatically, capped at 3 attempts before escalating to the human
 digest. See `docs/superpowers/specs/2026-08-14-architecture-tenets-design.md`
 for the full design rationale.
@@ -50,7 +50,7 @@ for the full design rationale.
   log by construction of the SecOps gate; new autonomous loops must log the
   same way, not invent a separate channel.
 - **Cost-aware** — every new autonomous loop declares its own retry/attempt
-  bound (see `system.medic`'s 3-attempt cap) on top of the existing $25/mo
+  bound (see `devops.medic`'s 3-attempt cap) on top of the existing $25/mo
   inference cap and Ren's rate limits.
 - **Reversible** — every autonomous change has a defined undo path. Git
   revert covers file changes. External actions (a sent email, a published
@@ -68,7 +68,7 @@ Today, the only thing that can be autonomously proposed and applied through
 the `self_modify` SecOps gate is a single-agent-form `workspace/<project>/
 PROJECT.yaml` structural-field append (`idempotency_key`,
 `recovery_behavior`, or `scale_bound`), authored exclusively by
-`system.medic` (`secops_review.py` reviews). The gate is designed to extend
+`devops.medic` (`secops_review.py` reviews). The gate is designed to extend
 to SOUL.md, GOALS.md, agent scripts, and Vera's rules — the bus schema
 already carries `soul_edit`/`goals_edit`/`vera_rule_edit` `sub_type` values
 for this — but no fixer emits them yet; those files are not currently

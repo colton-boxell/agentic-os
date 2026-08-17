@@ -1,0 +1,22 @@
+id: sales.social
+name: Alex Reyes
+version: '1.0'
+project: research_synthesis
+soul: /opt/data/agentic-os-root/workspace/research_synthesis/marketing/social_media/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/sales.social.md
+learnings: /opt/data/agentic-os-root/memory/agents/sales.social.learnings.md
+schedule: 0 4 */2 * *
+script: /opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh
+output_dir: /opt/data/agentic-os-root/data/research
+log: /opt/data/agentic-os-root/system/logs/sales.social.log
+capabilities:
+- social_media_strategy
+- linkedin_content
+- engagement_optimization
+boundaries:
+- no_autonomous_publication
+- human_review_required_before_distribution
+- linkedin_approved_tools_only
+tools:
+- hermes_web
+- hermes_plain

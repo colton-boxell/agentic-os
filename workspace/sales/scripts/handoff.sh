@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Handoff — Route qualified leads to production staff
-# Reads qualified leads, packages as opportunities, sends to eng.lead or growth.cmo
+# Reads qualified leads, packages as opportunities, sends to engineering.lead or sales.cmo
 
 OS_ROOT="${OS_ROOT:-/opt/data/agentic-os-root}"
 SCRIPTS_DIR="${OS_ROOT}/system/scripts"
@@ -104,9 +104,9 @@ for lead in leads:
 
   # Infer assignee based on product fit (simplified heuristic)
   # In real impl, would have more sophisticated logic
-  assignee = "eng.lead"  # Default to engineer for kit/product evaluation
+  assignee = "engineering.lead"  # Default to engineer for kit/product evaluation
   if "content" in segment.lower() or "research" in segment.lower():
-    assignee = "growth.cmo"
+    assignee = "sales.cmo"
 
   # Derive product_type from segment keyword
   segment_lower = segment.lower()

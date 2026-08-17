@@ -85,11 +85,11 @@ agents:
     invoke:
       prompt: SOUL.md
 
-  - agent_id: system.medic
+  - agent_id: devops.medic
     name: System Medic
     persona: "Medic"
     soul: medic/SOUL.md
-    memory: medic/memory/system.medic.md
+    memory: medic/memory/devops.medic.md
     learnings: medic/LEARNINGS.md
     capabilities:
       - self_modify_propose
@@ -106,6 +106,6 @@ agents:
     script: /opt/data/agentic-os-root/workspace/scripts/system_medic.sh
     category: business
     division: devops
-    reports_to: system.network_coordinator
+    reports_to: devops.network_coordinator
     invoke:
       script: /opt/data/agentic-os-root/workspace/scripts/system_medic.sh

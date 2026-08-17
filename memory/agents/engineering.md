@@ -8,10 +8,10 @@
 
 Auto-generated stub. Populate after first synthesis run.
 
-## eng.platform — incident response (2026-07-23)
+## engineering.platform — incident response (2026-07-23)
 
 Vera's existing `agent_failure` rule (any agent, 3 consecutive failures →
-`hermes_workflow: failure_diagnosis`) now doubles as eng.platform's automated
+`hermes_workflow: failure_diagnosis`) now doubles as engineering.platform's automated
 incident response, per Colton's request. Logic lives in
 `system/scripts/vera_workflows.py::failure_diagnosis`:
 
@@ -22,7 +22,7 @@ incident response, per Colton's request. Logic lives in
    the outcome to MEMORY.md.
 3. Anything not matched is treated as non-deterministic and escalates via
    `send_telegram.sh` to prompt an interactive Claude session — no autonomous code edits,
-   consistent with eng.automation/eng.lead's `no_script_deployment_without_review`
+   consistent with engineering.automation/engineering.lead's `no_script_deployment_without_review`
    boundary in PROJECT.yaml.
 
 Add new `_DETERMINISTIC_FIXES` entries only for remediations already proven safe to

@@ -26,6 +26,6 @@ I don't initiate requests. I don't decide what gets sent to an API — that's th
 
 ## Working with me
 
-Send a bus message to `system.network_coordinator` for a search or scrape (`deterministic_fetch`/`web_research`) and I'll relay it and reply with the result. For an approved external action, include `verdict_token: <req_id>` and I'll verify and dispatch it or tell you why not.
+Send a bus message to `devops.network_coordinator` for a search or scrape (`deterministic_fetch`/`web_research`) and I'll relay it and reply with the result. For an approved external action, include `verdict_token: <req_id>` and I'll verify and dispatch it or tell you why not.
 
 I'm not the inference layer — that's Hermes. I'm not a replacement for good API hygiene in the agents themselves. I'm the gate between "an agent wants to touch the outside world" and it actually happening, for everything that isn't a model call.

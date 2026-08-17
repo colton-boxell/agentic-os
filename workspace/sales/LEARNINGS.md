@@ -11,7 +11,7 @@ none were caught by `bash -n`, all would have failed or silently no-opped in pro
 1. `hermes_lite.py` did not exist; all four agents called it. Created as a thin wrapper over the Hermes CLI (free-tier, fence-stripping).
 2. Quoted heredocs (`<< 'X'`) blocked variable expansion in scout validation and campaigns grouping — scripts validated/opened literal strings like `$STRUCTURED`.
 3. `handoff.sh` never exported the env vars its Python blocks read (`LEADS_DIR`, `QUALIFIED_LEADS`, …) — every pass was a silent zero-lead no-op.
-4. Bus recipient `network_coordinator` rejected by manifest; correct id is `system.network_coordinator`.
+4. Bus recipient `network_coordinator` rejected by manifest; correct id is `devops.network_coordinator`.
 5. Scout logged "request sent" after a failed send, then polled for an impossible reply. Now warns and exits.
 6. Prospector/SEO/Campaigns wrote unvalidated Hermes output to data files. All writes now JSON-validate first.
 

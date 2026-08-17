@@ -22,3 +22,4 @@ boundaries:
 - no_capital_commitment_without_board_approval
 tools:
 - hermes_plain
+- mcp_stdio

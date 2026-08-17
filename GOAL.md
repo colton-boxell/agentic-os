@@ -39,11 +39,11 @@ checked in `ARCHITECTURE.md` / `system/scripts/architecture_audit.py`:
 
 A tenet gap doesn't block registration — it's logged
 (`system/logs/architecture_gaps.jsonl`) and either closed by the
-`system.medic` repair loop or surfaced to the human digest.
+`devops.medic` repair loop or surfaced to the human digest.
 
 ## How the OS serves the goal
 
-Vera (`system.vera`) orchestrates on schedule; Iris (`system.iris`) plans —
+Vera (`executive.orchestrator`) orchestrates on schedule; Iris (`executive.planner`) plans —
 regenerating `docs/TODO.md` from this file plus filesystem state. Registered
 agents are `advisory` by default: they produce output for human review, not
 external action, unless the manifest states otherwise. Inference runs
@@ -52,9 +52,8 @@ free-tier only, through Hermes via the loopback OmniRoute proxy.
 ## Standing constraints
 
 - No agent output reaches an external platform or person without human
-  approval (sole exception: `system.daily_brief` → Telegram).
+  approval (sole exception: `executive.chief_of_staff` → Telegram).
 - Never fabricate or infer data — read it from source files.
 - Free-tier (`:free`) models only. No new paid API dependency without
   explicit human approval.
-- Trading, if ever re-activated, operates on paper capital only; live capital
-  requires explicit written approval (`system/policies/global.md` §2).
+

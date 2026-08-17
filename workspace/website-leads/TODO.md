@@ -9,7 +9,7 @@ qualify, pre-build a personalized demo per top lead, hand Colton a call list.
 - [ ] Get at least 1 business to say yes to seeing a free demo site
 
 ## Automation to build once validation passes
-- [ ] Scrape step — Playwright Maps scrape, scheduled, becomes website_leads.scout's script:
+- [ ] Scrape step — Playwright Maps scrape, scheduled, becomes sales.leadgen's script:
 - [ ] No-website filter + call-list assembly (deterministic transform)
 - [ ] Verification pass (one search per lead, catches ~10% false positives)
 - [ ] Demo-site generator (design-dna + GSAP stack, human review before send)

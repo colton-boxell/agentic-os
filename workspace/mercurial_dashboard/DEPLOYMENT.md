@@ -287,7 +287,7 @@ kill -9 <PID>
 
 ## Related Files
 
-- Manifest entry: `/opt/data/agentic-os-root/system/manifest.json` (agents: `system.vera`, `system.health_report`)
+- Manifest entry: `/opt/data/agentic-os-root/system/manifest.json` (agents: `executive.orchestrator`, `devops.sentinel`)
 - Policy docs: `/opt/data/agentic-os-root/system/policies/global.md`
 - Vera logs: `/opt/data/agentic-os-root/system/logs/vera.log`
 
@@ -309,4 +309,4 @@ kill -9 <PID>
 
 - **Monitor**: Tail logs daily for first week to ensure stability
 - **Observe**: Check system health report (runs 22:30 daily) for bridge/frontend status
-- **Iterate**: Any issues found should be logged in `/opt/data/agentic-os-root/memory/agents/system.health_report.learnings.md`
+- **Iterate**: Any issues found should be logged in `/opt/data/agentic-os-root/memory/agents/devops.sentinel.learnings.md`

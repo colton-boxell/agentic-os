@@ -135,8 +135,8 @@ def _apply_diff(diff_text: str, os_root: Path, target_rel: str) -> str:
                 f"medic staged {staged!r}, expected exactly [{target_rel!r}] — refusing to commit")
 
         subprocess.run(
-            ["git", "commit", "-m", "fix(architecture): system.medic tenet-compliance repair",
-             "--author", "system.medic <noreply@agentic-os>"],
+            ["git", "commit", "-m", "fix(architecture): devops.medic tenet-compliance repair",
+             "--author", "devops.medic <noreply@agentic-os>"],
             cwd=os_root, check=True, capture_output=True, text=True,
         )
         commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=os_root, check=True,
@@ -162,7 +162,7 @@ def _build_request(gap: dict, diff_text: str, os_root: Path) -> dict:
     payload_path.write_bytes(payload_bytes)
     target_rel = f"workspace/{gap['project']}/PROJECT.yaml"
     return {
-        "id": req_id, "from": "system.medic", "to": "secops",
+        "id": req_id, "from": "devops.medic", "to": "secops",
         "subject": f"repair: {gap['project']}/{gap['check']}",
         "body": gap.get("detail", ""), "thread": None, "type": "request",
         "ts": datetime.now(_EDMONTON).isoformat(),
@@ -206,8 +206,8 @@ def _notify_escalations(records: list, os_root: Path) -> None:
         ]
         msg = {
             "id": f"medic-escalation-{uuid.uuid4().hex[:8]}",
-            "from": "system.medic", "to": "board",
-            "subject": f"system.medic: {len(records)} architecture gap(s) escalated",
+            "from": "devops.medic", "to": "board",
+            "subject": f"devops.medic: {len(records)} architecture gap(s) escalated",
             "body": "\n".join(lines),
             "thread": None, "type": "memo",
             "ts": datetime.now(_EDMONTON).isoformat(),

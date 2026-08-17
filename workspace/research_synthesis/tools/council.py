@@ -2,7 +2,7 @@
 """
 council.py — Research Council facilitated round-table.
 
-Convenes all 6 research agents in a two-round executive meeting to
+Convenes all 5 research agents in a two-round executive meeting to
 deliberate on a proposed PDF topic, then synthesizes a partial content.json
 brief (executive_summary, key_takeaways, section_outline).
 
@@ -38,23 +38,38 @@ HERMES_BIN = os.environ.get('HERMES_BIN', '/opt/hermes/.venv/bin/hermes')
 HERMES_TIMEOUT_S = 300
 
 MODEL_ASSIGNMENTS = {
-    'research.victoria': 'os-standard',
-    'research.marcus':   'os-standard',
-    'research.james':    'os-standard',
-    'research.sophia':   'os-standard',
-    'research.alex':     'os-standard',
-    'research.dana':     'os-standard',
+    'sales.cmo':             'os-standard',
+    'finance.cfo':           'os-standard',
+    'engineering.editor':    'os-standard',
+    'sales.social':          'os-standard',
+    'engineering.automation': 'os-standard',
 }
 SYNTHESIS_MODEL = 'os-precision'
 
+# 2026-08-16 org prune cut research.victoria/marcus/sophia/dana as duplicate
+# registered agents — their capabilities were already covered by the agents
+# below. One seat per capability, not two: victoria -> sales.cmo (product
+# positioning, CMO territory — marcus already covers the financial angle),
+# marcus -> finance.cfo (direct), sophia -> sales.social (same territory
+# Alex already owned, this is why sophia was cut as her duplicate),
+# dana -> engineering.automation (direct — this is why dana was cut as
+# Ruby Tran's duplicate).
 COUNCIL_ORDER = [
-    'research.victoria',
-    'research.marcus',
-    'research.sophia',
-    'research.alex',
-    'research.james',
-    'research.dana',
+    'sales.cmo',
+    'finance.cfo',
+    'sales.social',
+    'engineering.editor',
+    'engineering.automation',
 ]
+
+# finance.cfo/sales.cmo/engineering.automation carry no `role` field in
+# manifest.json (org-chart display uses `persona` only) — sales.social and
+# engineering.editor already have one and use it via the fallback below.
+ROLE_LABELS = {
+    'finance.cfo': 'Chief Financial Officer',
+    'sales.cmo': 'Chief Marketing Officer',
+    'engineering.automation': 'Automation Engineer',
+}
 
 
 @dataclass
@@ -77,7 +92,7 @@ class AgentTurn:
 
 
 def load_agents() -> list[CouncilAgent]:
-    """Load the 6 research council agents from manifest.json."""
+    """Load the 5 research council agents from manifest.json."""
     manifest = json.loads(MANIFEST_PATH.read_text())
     all_agents = manifest.get('agents', {})
     agents = []
@@ -91,7 +106,7 @@ def load_agents() -> list[CouncilAgent]:
         agents.append(CouncilAgent(
             id=agent_id,
             name=cfg['name'],
-            role=cfg['role'],
+            role=ROLE_LABELS.get(agent_id) or cfg.get('role') or cfg['name'],
             model=MODEL_ASSIGNMENTS[agent_id],
             soul_path=soul_path,
             soul_text=soul_path.read_text(encoding='utf-8'),
@@ -178,10 +193,10 @@ def build_questions_block(round1_turns: list[AgentTurn]) -> str:
 def build_round2_messages(agent: CouncilAgent, topic: str,
                           questions_block: str) -> tuple[str, list[dict]]:
     extra = ''
-    if agent.id == 'research.victoria':
+    if agent.id == 'sales.cmo':
         extra = (' Open with a single sentence that frames the meeting for the council'
                  ' before delivering your brief.')
-    elif agent.id == 'research.james':
+    elif agent.id == 'engineering.editor':
         extra = (' After your brief, append on a new line: '
                  '"Quality verdict: PASS | CONDITIONAL | HOLD — [one-sentence reason]"')
 
@@ -391,7 +406,7 @@ def main() -> None:
 
     # Extract James's quality verdict from his Round 2 turn
     for turn in round2_turns:
-        if turn.agent_id == 'research.james' and not turn.error:
+        if turn.agent_id == 'engineering.editor' and not turn.error:
             match = re.search(r'Quality verdict:\s*(PASS|CONDITIONAL|HOLD)[^\n]*', turn.content)
             if match:
                 metadata['james_verdict'] = match.group(0)

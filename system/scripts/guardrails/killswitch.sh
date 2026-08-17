@@ -9,7 +9,7 @@
 #      A timestamped backup of the pre-kill crontab is written to
 #      system/logs/killswitch/ so the change is fully reversible.
 #   3. Writes a `memo` bus message (ground-rule-3 schema) into every C-suite
-#      inbox (finance.cfo, growth.cmo, eng.lead) announcing the kill.
+#      inbox (finance.cfo, sales.cmo, engineering.lead) announcing the kill.
 #
 # Does NOT import any WP3 code — it writes the JSON memo files directly with
 # mkdir -p. Deterministic, structured logging, TZ America/Edmonton, idempotent
@@ -34,8 +34,8 @@ MANIFEST="${OS_ROOT}/system/manifest.json"
 BUS_DIR="${OS_ROOT}/system/bus"
 LOG="${OS_ROOT}/system/logs/guardrails.log"
 BACKUP_DIR="${OS_ROOT}/system/logs/killswitch"
-AGENT_ID="eng.platform"
-CSUITE=("finance.cfo" "growth.cmo" "eng.lead")
+AGENT_ID="engineering.platform"
+CSUITE=("finance.cfo" "sales.cmo" "engineering.lead")
 
 DRY_RUN=0
 CRONTAB_FILE=""
@@ -158,7 +158,7 @@ write_memo() {
 import json, os, sys
 msg = {
     "id": os.environ["MEMO_ID"],
-    "from": "eng.platform",
+    "from": "engineering.platform",
     "to": os.environ["MEMO_TO"],
     "subject": "KILL SWITCH ACTIVATED — business automation halted",
     "body": os.environ["MEMO_BODY"],

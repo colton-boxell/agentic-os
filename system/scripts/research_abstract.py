@@ -34,11 +34,13 @@ Be specific, not generic. Do not use hedging phrases like "this document discuss
 
 
 def infer_agent_id(filename: str) -> str:
-    """Infer agent_id from filename prefix (e.g. 'james_foo.md' -> 'research.james')."""
+    """Infer agent_id from filename prefix (e.g. 'james_foo.md' -> 'engineering.editor').
+    victoria/marcus/sophia/dana were cut in the 2026-08-16 org prune — no longer
+    have an agent to attribute to."""
     stem = Path(filename).stem
-    for prefix in ('james', 'victoria', 'marcus', 'sophia', 'alex', 'dana'):
+    for prefix, agent_id in (('james', 'engineering.editor'), ('alex', 'sales.social')):
         if stem.startswith(f'{prefix}_') or stem == prefix:
-            return f'research.{prefix}'
+            return agent_id
     return 'research.unknown'
 
 

@@ -1,6 +1,6 @@
 # cto_new — Consolidated Memory
 
-*Compiled: 2026-07-08 | Source: cto_new/PROJECT.yaml (auto-stub)*
+*Compiled: 2026-08-16 | Source: cto_new/PROJECT.yaml (auto-stub)*
 
 ---
 

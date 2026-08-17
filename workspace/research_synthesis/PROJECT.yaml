@@ -2,58 +2,7 @@ name: research_synthesis
 data_domain: research
 
 agents:
-  - agent_id: research.victoria
-    name: Victoria Chen
-    soul: strategy/SOUL.md
-    capabilities:
-      - business_strategy
-      - product_positioning
-      - revenue_modelling
-    boundaries:
-      - no_autonomous_publication
-      - human_review_required_before_distribution
-    category: business
-    division: finance
-    reports_to: finance.cfo
-    persona: Victoria Chen
-    invoke:
-      prompt: strategy/SOUL.md
-
-  - agent_id: research.marcus
-    name: Marcus Reid
-    soul: finance/SOUL.md
-    capabilities:
-      - financial_modelling
-      - pricing_strategy
-      - revenue_forecasting
-    boundaries:
-      - no_autonomous_publication
-      - human_review_required_before_distribution
-    category: business
-    division: finance
-    reports_to: finance.cfo
-    persona: Marcus Reid
-    invoke:
-      prompt: finance/SOUL.md
-
-  - agent_id: research.sophia
-    name: Sophia Alvarez
-    soul: marketing/SOUL.md
-    capabilities:
-      - content_marketing
-      - distribution_strategy
-      - linkedin_funnel
-    boundaries:
-      - no_autonomous_publication
-      - human_review_required_before_distribution
-    category: business
-    division: sales
-    reports_to: growth.cmo
-    persona: Sophia Alvarez
-    invoke:
-      prompt: marketing/SOUL.md
-
-  - agent_id: research.alex
+  - agent_id: sales.social
     name: Alex Reyes
     soul: marketing/social_media/SOUL.md
     capabilities:
@@ -71,12 +20,12 @@ agents:
       - hermes_plain
     category: business
     division: sales
-    reports_to: growth.cmo
+    reports_to: sales.cmo
     persona: Alex Reyes
     invoke:
       script: /opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh
 
-  - agent_id: research.james
+  - agent_id: engineering.editor
     name: James Okafor
     soul: product/SOUL.md
     capabilities:
@@ -88,49 +37,13 @@ agents:
       - no_autonomous_publication
       - human_review_required_before_distribution
       - citation_integrity_required
+    tools:
+      - hermes_plain
+      - mcp_stdio
     category: business
     division: engineering
-    reports_to: eng.lead
+    reports_to: engineering.lead
     persona: James Okafor
     invoke:
       prompt: product/SOUL.md
 
-  - agent_id: research.dana
-    name: Dana Kowalski
-    soul: operations/SOUL.md
-    capabilities:
-      - pipeline_automation
-      - tool_integration
-      - operations_management
-    boundaries:
-      - no_autonomous_publication
-      - no_credential_storage
-      - human_review_required_before_distribution
-    category: business
-    division: devops
-    reports_to: system.network_coordinator
-    persona: Dana Kowalski
-    invoke:
-      prompt: operations/SOUL.md
-
-  - agent_id: research.synthesis
-    name: Research Synthesis (legacy)
-    soul: SOUL.md
-    memory: null
-    status: deprecated
-    # dropped 2026-08-16 department restructure — redundant with the six named
-    # researchers (victoria/marcus/sophia/alex/james/dana)
-    capabilities:
-      - literature_synthesis
-      - pdf_generation
-      - content_pipeline
-    boundaries:
-      - advisory
-      - no_autonomous_publication
-      - human_review_required_before_distribution
-    category: business
-    division: products-rnd
-    reports_to: board
-    persona: Research Synthesis
-    invoke:
-      prompt: SOUL.md

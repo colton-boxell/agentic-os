@@ -48,8 +48,8 @@ def _now_ts() -> str:
 def _valid_msg(**overrides) -> dict:
     base = {
         "id": "test-msg-001",
-        "from": "system.vera",
-        "to": "system.iris",
+        "from": "executive.orchestrator",
+        "to": "executive.planner",
         "subject": "Test message",
         "body": "Hello from test",
         "thread": None,
@@ -88,14 +88,14 @@ def _setup_fake_root(tmp: Path) -> Path:
     # Minimal manifest: two agents in different divisions
     manifest = {
         "agents": {
-            "system.vera": {
+            "executive.orchestrator": {
                 "division": "engineering",
                 "reports_to": "board",
                 "soul": str(root / "workspace" / "vera" / "SOUL.md"),
             },
-            "system.iris": {
+            "executive.planner": {
                 "division": "engineering",
-                "reports_to": "system.vera",
+                "reports_to": "executive.orchestrator",
             },
             "storefront.scout": {
                 "division": "storefront",
@@ -105,7 +105,7 @@ def _setup_fake_root(tmp: Path) -> Path:
                 "division": "cashclaw",
                 "reports_to": "board",
             },
-            "research.james": {
+            "engineering.editor": {
                 "division": "products-rnd",
                 "reports_to": "board",
             },
@@ -113,7 +113,7 @@ def _setup_fake_root(tmp: Path) -> Path:
                 "division": "finance",
                 "reports_to": "board",
             },
-            "eng.lead": {
+            "engineering.lead": {
                 "division": "engineering",
                 "reports_to": "board",
             },
@@ -482,7 +482,7 @@ class TestBusPropose(unittest.TestCase):
             pass
         a = Args()
         a.__dict__.update({
-            "from_": kwargs.get("from_", "system.vera"),
+            "from_": kwargs.get("from_", "executive.orchestrator"),
             "project": kwargs.get("project", "contracting"),
             "subject": kwargs.get("subject", "Draft outreach email"),
             "body": kwargs.get("body", ""),
@@ -490,7 +490,7 @@ class TestBusPropose(unittest.TestCase):
         return self.bus.cmd_propose(a)
 
     def test_propose_delivers_task_proposal_to_board_inbox(self):
-        rc = self._propose(from_="system.vera", project="contracting",
+        rc = self._propose(from_="executive.orchestrator", project="contracting",
                             subject="Draft outreach email")
         self.assertEqual(rc, 0)
         inbox = self.root / "system" / "bus" / "board" / "inbox"
@@ -499,7 +499,7 @@ class TestBusPropose(unittest.TestCase):
         msg = json.loads(files[0].read_text())
         self.assertEqual(msg["type"], "task_proposal")
         self.assertEqual(msg["to"], "board")
-        self.assertEqual(msg["from"], "system.vera")
+        self.assertEqual(msg["from"], "executive.orchestrator")
         self.assertEqual(msg["project"], "contracting")
         self.assertEqual(msg["subject"], "Draft outreach email")
         self.assertEqual(msg["thread"], None)
@@ -576,17 +576,17 @@ class TestConsultRouter(unittest.TestCase):
             "collection. Scraping reliability and anti-bot detection are recurring challenges.",
             now
         ))
-        # research.james — products-rnd division, knows about data reliability
+        # engineering.editor — products-rnd division, knows about data reliability
         conn.execute("INSERT INTO docs VALUES (?,?,?,?,?,?,?,?)", (
-            "james_soul", "agent_souls", "research.james",
+            "james_soul", "agent_souls", "engineering.editor",
             "research_synthesis", "soul", "/fake/SOUL.md",
             "Academic research synthesis. Data reliability, systematic review methodology, "
             "evidence-based analysis. Systematic scraping of academic databases.",
             now
         ))
-        # system.vera — engineering, unrelated to scraping
+        # executive.orchestrator — engineering, unrelated to scraping
         conn.execute("INSERT INTO docs VALUES (?,?,?,?,?,?,?,?)", (
-            "vera_soul", "agent_souls", "system.vera",
+            "vera_soul", "agent_souls", "executive.orchestrator",
             "system", "soul", "/fake/SOUL.md",
             "Vera is the orchestration engine and rule engine. I schedule cron jobs and "
             "coordinate agent passes. I do not do web scraping.",
@@ -598,7 +598,7 @@ class TestConsultRouter(unittest.TestCase):
     def _write_rfc(self, **kwargs) -> Path:
         rfc = {
             "id": "rfc-scraping-001",
-            "from": "system.vera",  # engineering division
+            "from": "executive.orchestrator",  # engineering division
             "to": "_open",
             "subject": "RFC: scraping reliability improvements",
             "body": "Our web scraping pipelines have been unreliable. Proposing a retry "
@@ -614,7 +614,7 @@ class TestConsultRouter(unittest.TestCase):
 
     def test_rfc_routes_to_adjacent_agent_outside_division(self):
         """Fixture RFC about 'scraping reliability' should route to agents outside
-        the sender's division (system.vera is in 'engineering')."""
+        the sender's division (executive.orchestrator is in 'engineering')."""
         rfc_path = self._write_rfc()
         rc = self.router.route_rfc(rfc_path, dry_run=True)
         # route_rfc returns 0 on success (even with no recipients if index is empty)
@@ -624,11 +624,11 @@ class TestConsultRouter(unittest.TestCase):
         # (all outside 'engineering' division)
         semantic = self.router._query_fts5(
             "scraping reliability improvements web pipelines",
-            exclude_agent="system.vera",
+            exclude_agent="executive.orchestrator",
             top_n=3
         )
         # At least one result should be outside engineering
-        non_engineering_agents = {"storefront.scout", "petty_cash.scout", "research.james"}
+        non_engineering_agents = {"storefront.scout", "petty_cash.scout", "engineering.editor"}
         hits_outside = [a for a in semantic if a in non_engineering_agents]
         self.assertTrue(
             len(hits_outside) > 0,
@@ -636,7 +636,7 @@ class TestConsultRouter(unittest.TestCase):
         )
 
     def test_mandatory_reviewer_eng_lead_for_automation(self):
-        """RFC mentioning 'new automation' or 'pipeline' triggers eng.lead."""
+        """RFC mentioning 'new automation' or 'pipeline' triggers engineering.lead."""
         rfc = {
             "id": "rfc-auto-001",
             "from": "storefront.scout",
@@ -649,7 +649,7 @@ class TestConsultRouter(unittest.TestCase):
         }
         manifest = json.loads((self.root / "system" / "manifest.json").read_text())
         mandatory = self.router._get_mandatory_reviewers(rfc, manifest)
-        self.assertIn("eng.lead", mandatory, f"eng.lead expected in mandatory: {mandatory}")
+        self.assertIn("engineering.lead", mandatory, f"engineering.lead expected in mandatory: {mandatory}")
 
     def test_mandatory_reviewer_finance_cfo_for_money(self):
         """RFC mentioning 'budget' triggers finance.cfo."""
@@ -693,7 +693,7 @@ class TestConsultRouter(unittest.TestCase):
 
     def test_rejects_wrong_to_field(self):
         """consult_router should reject RFC not addressed to _open."""
-        bad_rfc = _valid_msg(type="rfc", to="system.iris")
+        bad_rfc = _valid_msg(type="rfc", to="executive.planner")
         p = self.root / "system" / "bus" / "_open" / "bad_rfc.json"
         p.write_text(json.dumps(bad_rfc))
         rc = self.router.route_rfc(p, dry_run=True)
@@ -702,7 +702,7 @@ class TestConsultRouter(unittest.TestCase):
     def test_delivers_copies_to_inboxes(self):
         """route_rfc (non-dry) writes copies to recipient inboxes."""
         rfc_path = self._write_rfc()
-        # Add eng.lead keyword to body to trigger mandatory reviewer
+        # Add engineering.lead keyword to body to trigger mandatory reviewer
         rfc = json.loads(rfc_path.read_text())
         rfc["body"] += " This requires new automation infrastructure."
         rfc_path.write_text(json.dumps(rfc))
@@ -710,10 +710,10 @@ class TestConsultRouter(unittest.TestCase):
         rc = self.router.route_rfc(rfc_path, dry_run=False)
         self.assertEqual(rc, 0)
 
-        # eng.lead inbox should have a copy
-        eng_lead_inbox = self.root / "system" / "bus" / "eng.lead" / "inbox"
+        # engineering.lead inbox should have a copy
+        eng_lead_inbox = self.root / "system" / "bus" / "engineering.lead" / "inbox"
         files = list(eng_lead_inbox.glob("*.json")) if eng_lead_inbox.exists() else []
-        self.assertTrue(len(files) >= 1, "eng.lead inbox should have the RFC copy")
+        self.assertTrue(len(files) >= 1, "engineering.lead inbox should have the RFC copy")
 
 
 # ---------------------------------------------------------------------------

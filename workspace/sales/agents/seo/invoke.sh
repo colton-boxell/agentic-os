@@ -41,7 +41,7 @@ _log "INFO" "Researching keywords for: $STREAMS"
 REN_MSG="{
   \"id\": \"seo-keywords-$(date +%s)\",
   \"from\": \"sales.seo\",
-  \"to\": \"system.network_coordinator\",
+  \"to\": \"devops.network_coordinator\",
   \"subject\": \"Keyword research: top 20 long-tail, high-intent, low-competition\",
   \"body\": \"Research the top 20 long-tail keywords with high search intent and low competition for these products: $STREAMS. Include search volume estimates and SERP competitor analysis. Focus on keywords indicating: evaluation phase (vs. top-of-funnel awareness), specific problem-solving, and technical decision-making.\",
   \"thread\": null,

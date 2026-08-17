@@ -17,6 +17,7 @@ agents:
       - no_capital_commitment
     tools:
       - hermes_plain
+      - mcp_stdio
     category: business
     division: legal
     reports_to: board
@@ -24,29 +25,7 @@ agents:
     invoke:
       prompt: SOUL.md
 
-  - agent_id: legal.regulatory
-    name: Owen Marsh
-    soul: SOUL.md
-    capabilities:
-      - prediction_market_law_analysis
-      - securities_and_gambling_law_watch
-      - polymarket_alberta_status_tracking
-      - alpaca_regulatory_monitoring
-      - fba_regulatory_monitoring
-    boundaries:
-      - advisory_only
-      - no_external_filings_without_counsel_approval
-      - no_capital_commitment
-    tools:
-      - hermes_plain
-    category: business
-    division: legal
-    reports_to: legal.counsel
-    persona: Owen Marsh
-    invoke:
-      prompt: SOUL.md
-
-  - agent_id: legal.platform
+  - agent_id: legal.compliance
     name: Tessa Lin
     soul: SOUL.md
     capabilities:
@@ -61,6 +40,7 @@ agents:
       - no_capital_commitment
     tools:
       - hermes_plain
+      - mcp_stdio
     category: business
     division: legal
     reports_to: legal.counsel

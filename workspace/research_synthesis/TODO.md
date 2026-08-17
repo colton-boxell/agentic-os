@@ -43,22 +43,22 @@ Generate, package, and sell AI-assisted deep-research synthesis PDFs to professi
 | Agent `research.sophia` recent log success | ✗ | `log_recent_success: false` |
 | Agent `research.sophia` soul present | ✓ | `soul_present: true` |
 | Agent `research.sophia` memory present | ✓ | `memory_present: true` |
-| Agent `research.alex` script exists | ✓ | `script_path: /opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh` |
-| Agent `research.alex` script executable | ✓ | `script_executable: true` |
-| Agent `research.alex` scheduled | ✓ | `scheduled: true` |
-| Agent `research.alex` output dir configured | ✗ | `output_dir: null` |
-| Agent `research.alex` output fresh | ✗ | `output_fresh: false` |
-| Agent `research.alex` recent log success | ✗ | `log_recent_success: false` |
-| Agent `research.alex` soul present | ✓ | `soul_present: true` |
-| Agent `research.alex` memory present | ✓ | `memory_present: true` |
-| Agent `research.james` script exists | ✗ | `script_path: null` |
-| Agent `research.james` script executable | ✗ | `script_executable: false` |
-| Agent `research.james` scheduled | ✗ | `scheduled: false` |
-| Agent `research.james` output dir configured | ✗ | `output_dir: null` |
-| Agent `research.james` output fresh | ✗ | `output_fresh: false` |
-| Agent `research.james` recent log success | ✗ | `log_recent_success: false` |
-| Agent `research.james` soul present | ✓ | `soul_present: true` |
-| Agent `research.james` memory present | ✓ | `memory_present: true` |
+| Agent `sales.social` script exists | ✓ | `script_path: /opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh` |
+| Agent `sales.social` script executable | ✓ | `script_executable: true` |
+| Agent `sales.social` scheduled | ✓ | `scheduled: true` |
+| Agent `sales.social` output dir configured | ✗ | `output_dir: null` |
+| Agent `sales.social` output fresh | ✗ | `output_fresh: false` |
+| Agent `sales.social` recent log success | ✗ | `log_recent_success: false` |
+| Agent `sales.social` soul present | ✓ | `soul_present: true` |
+| Agent `sales.social` memory present | ✓ | `memory_present: true` |
+| Agent `engineering.editor` script exists | ✗ | `script_path: null` |
+| Agent `engineering.editor` script executable | ✗ | `script_executable: false` |
+| Agent `engineering.editor` scheduled | ✗ | `scheduled: false` |
+| Agent `engineering.editor` output dir configured | ✗ | `output_dir: null` |
+| Agent `engineering.editor` output fresh | ✗ | `output_fresh: false` |
+| Agent `engineering.editor` recent log success | ✗ | `log_recent_success: false` |
+| Agent `engineering.editor` soul present | ✓ | `soul_present: true` |
+| Agent `engineering.editor` memory present | ✓ | `memory_present: true` |
 | Agent `research.dana` script exists | ✗ | `script_path: null` |
 | Agent `research.dana` script executable | ✗ | `script_executable: false` |
 | Agent `research.dana` scheduled | ✗ | `scheduled: false` |
@@ -125,7 +125,7 @@ Dana audits Payhip developer documentation and reports:
 - [ ] Write executable script for `research.victoria` (research agent) with output dir + schedule
 - [ ] Write executable script for `research.marcus` (finance/ops agent) with output dir + schedule
 - [ ] Write executable script for `research.sophia` (synthesis agent) with output dir + schedule
-- [ ] Write executable script for `research.james` (editor/publisher agent) with output dir + schedule
+- [ ] Write executable script for `engineering.editor` (editor/publisher agent) with output dir + schedule
 - [ ] Write executable script for `research.dana` (operations agent) with output dir + schedule
 - [ ] Write executable script for `research.synthesis` (pipeline orchestrator) with output dir + schedule + memory file
 - [ ] Register all scripts in Agentic OS registry with schedules
@@ -136,7 +136,7 @@ Dana audits Payhip developer documentation and reports:
 ## Blockers
 
 1. **Conversion blocker (primary):** 86 store views → 0 sales (early July 2026). Funnel leaks at purchase decision — no automation can fix product-market fit.
-2. **No executable research pipeline:** Only `research.alex` (social posting) has an executable script + schedule. Six of seven agents lack scripts, schedules, output dirs, and fresh logs.
+2. **No executable research pipeline:** Only `sales.social` (social posting) has an executable script + schedule. Six of seven agents lack scripts, schedules, output dirs, and fresh logs.
 3. **`research.synthesis` has no memory file:** `memory_present: false` — orchestrator cannot persist cross-run context.
 4. **LinkedIn launch assets pending:** About section, headline, Creator Mode, Featured section, first post, baseline metrics — all manual steps blocking funnel activation.
 4. **Payhip API unknown:** Automation scope undefined until Dana audits developer docs (free vs paid tier capabilities).

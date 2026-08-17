@@ -156,7 +156,7 @@ def test_cross_agent_synthesis_writes_report(tmp_path):
     hermes_response = json.dumps([
         {
             "finding": "Drawdown weeks align with thin prospect-signal weeks",
-            "agents_implicated": ["trading.counsel", "sales.scout"],
+            "agents_implicated": ["trading.counsel", "sales.analyst"],
             "recommended_action": "Scout to note market-week correlation"
         }
     ])
@@ -166,7 +166,7 @@ def test_cross_agent_synthesis_writes_report(tmp_path):
 
     agent_memories = {
         "trading.counsel": str(trading_memory),
-        "sales.scout": str(sales_memory),
+        "sales.analyst": str(sales_memory),
     }
 
     with patch("vera_workflows.call_hermes", return_value=hermes_response), \
@@ -280,7 +280,7 @@ def test_invoke_agent_resolves_relative_script_against_os_root(tmp_path, monkeyp
     monkeypatch.setattr(wf, "OS_ROOT", str(tmp_path))
     entry = {"invoke": {"script": "workspace/sales/agents/scout/invoke.sh"}}
     msg = {"id": "m1", "from": "sales.lead", "subject": "test"}
-    assert wf._invoke_agent("sales.scout", entry, msg) is True
+    assert wf._invoke_agent("sales.analyst", entry, msg) is True
 
 
 def test_invoke_agent_missing_script_skips_without_raising(tmp_path, monkeypatch):
@@ -305,7 +305,7 @@ def test_invoke_agent_sweeps_old_memo_to_automation_only_entry(tmp_path, monkeyp
     monkeypatch.setattr(wf, "OS_ROOT", str(tmp_path))
     entry = {"automation": {"script": "workspace/contracting/agents/scanner/invoke.sh"}}
     old_ts = (wf.datetime.now(wf.EDMONTON) - timedelta(hours=2)).isoformat()
-    msg = {"id": "m4", "from": "system.network_coordinator", "subject": "Re: demand signals",
+    msg = {"id": "m4", "from": "devops.network_coordinator", "subject": "Re: demand signals",
            "type": "memo", "ts": old_ts}
     assert wf._invoke_agent("contracting.scanner", entry, msg) is True
 
@@ -313,7 +313,7 @@ def test_invoke_agent_sweeps_old_memo_to_automation_only_entry(tmp_path, monkeyp
 def test_invoke_agent_leaves_fresh_memo_in_place(tmp_path, monkeypatch):
     monkeypatch.setattr(wf, "OS_ROOT", str(tmp_path))
     entry = {"automation": {"script": "workspace/contracting/agents/scanner/invoke.sh"}}
-    msg = {"id": "m5", "from": "system.network_coordinator", "subject": "Re: demand signals",
+    msg = {"id": "m5", "from": "devops.network_coordinator", "subject": "Re: demand signals",
            "type": "memo", "ts": wf.datetime.now(wf.EDMONTON).isoformat()}
     assert wf._invoke_agent("contracting.scanner", entry, msg) is False
 
@@ -321,7 +321,7 @@ def test_invoke_agent_leaves_fresh_memo_in_place(tmp_path, monkeypatch):
 def test_invoke_agent_sweeps_memo_with_naive_ts_instead_of_raising(tmp_path, monkeypatch):
     monkeypatch.setattr(wf, "OS_ROOT", str(tmp_path))
     entry = {"automation": {"script": "workspace/contracting/agents/scanner/invoke.sh"}}
-    msg = {"id": "m6", "from": "system.network_coordinator", "subject": "Re: demand signals",
+    msg = {"id": "m6", "from": "devops.network_coordinator", "subject": "Re: demand signals",
            "type": "memo", "ts": wf.datetime.now().isoformat()}  # no tzinfo
     assert wf._invoke_agent("contracting.scanner", entry, msg) is True
 

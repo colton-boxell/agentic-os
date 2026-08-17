@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "agentic-os": {
+      "type": "stdio",
+      "command": "/opt/data/agentic-os-root/system/mcp_server.py",
+      "args": [],
+      "env": {
+        "OS_ROOT": "/opt/data/agentic-os-root"
+      }
+    }
+  }
+}

@@ -26,7 +26,7 @@ def _base_msg(action_overrides=None):
     if action_overrides:
         action.update(action_overrides)
     return {
-        "id": "test-001", "from": "system.medic", "to": "secops",
+        "id": "test-001", "from": "devops.medic", "to": "secops",
         "subject": "repair", "body": "repair body", "thread": None,
         "type": "request", "ts": "2026-08-14T12:00:00-06:00",
         "action": action,

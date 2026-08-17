@@ -5,7 +5,8 @@
 # under system/logs/digests/. Four event classes are reported:
 #   1. promotions  — auto-promoted rules that passed the gate
 #   2. expiries    — rules swept out past TTL and archived by ttl_sweep
-#   3. prunes      — curator (hr.curator) removals via WP2 archive mechanics
+#   3. prunes      — registrar (devops.registrar, merged with former hr.curator
+#                    2026-08-16) removals via WP2 archive mechanics
 #   4. rejected    — protected-section edit attempts blocked by the enforcer
 #
 # Sources: system/logs/guardrails.log + system/logs/promotions.log (structured,
@@ -28,7 +29,7 @@ GUARD_LOG="${OS_ROOT}/system/logs/guardrails.log"
 PROMO_LOG="${OS_ROOT}/system/logs/promotions.log"
 DIGEST_DIR="${OS_ROOT}/system/logs/digests"
 SELF_LOG="${OS_ROOT}/system/logs/guardrails.log"
-AGENT_ID="eng.platform"
+AGENT_ID="engineering.platform"
 
 NOW=""
 DAYS=7

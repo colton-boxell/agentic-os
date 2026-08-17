@@ -30,7 +30,7 @@ A lead factory that can now speak, within limits. Agents do everything that scal
 
 | Agent | Persona | Role | Status |
 |---|---|---|---|
-| `website_leads.scout` | Mara Chen | Lead sourcing, verification, scoring, call-list assembly | Advisory, no schedule (validation stage) |
+| `sales.leadgen` | Mara Chen | Lead sourcing, verification, scoring, call-list assembly | Advisory, no schedule (validation stage) |
 
 Planned (post-validation, human approval required to add): demo-site generator agent, follow-up drafter.
 

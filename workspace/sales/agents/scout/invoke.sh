@@ -7,7 +7,7 @@ set -euo pipefail
 
 OS_ROOT="${OS_ROOT:-/opt/data/agentic-os-root}"
 SCRIPTS_DIR="${OS_ROOT}/system/scripts"
-LOG_FILE="${OS_ROOT}/system/logs/sales.scout.log"
+LOG_FILE="${OS_ROOT}/system/logs/sales.analyst.log"
 MARKETS_DIR="${OS_ROOT}/data/sales/markets"
 BUS_DIR="${OS_ROOT}/system/bus"
 
@@ -18,14 +18,14 @@ source "${SCRIPTS_DIR}/lib/common.sh"
 mkdir -p "$MARKETS_DIR" "$(dirname "$LOG_FILE")"
 
 # Single-instance guard
-with_lock sales.scout
+with_lock sales.analyst
 
 _log() {
   local level="${1:-INFO}"
   local msg="$2"
   local ts
   ts=$(date -Iseconds)
-  echo "[$ts] [$level] [sales.scout] $msg" | tee -a "$LOG_FILE"
+  echo "[$ts] [$level] [sales.analyst] $msg" | tee -a "$LOG_FILE"
 }
 
 _log "INFO" "Scout market research pass started"
@@ -50,8 +50,8 @@ fi
 SCOUT_ID="scout-$(date +%s)"
 REN_MSG="{
   \"id\": \"$SCOUT_ID\",
-  \"from\": \"sales.scout\",
-  \"to\": \"system.network_coordinator\",
+  \"from\": \"sales.analyst\",
+  \"to\": \"devops.network_coordinator\",
   \"subject\": \"Market research: ICPs, gaps, underserved segments, new channels\",
   \"body\": \"Research demand for these product streams AND deployable capabilities. Return: top 5 ICPs per stream, 3 competitor gaps, 5 underserved market segments, plus demand signals for new channels (content-audience traffic plays, freelance/automation marketplaces) matched to a capability. Streams: $STREAMS. Capabilities: $CAPABILITIES\",
   \"thread\": null,
@@ -59,7 +59,7 @@ REN_MSG="{
   \"ts\": \"$(date -Iseconds)\"
 }"
 
-REN_INBOX="${BUS_DIR}/sales.scout/inbox"
+REN_INBOX="${BUS_DIR}/sales.analyst/inbox"
 mkdir -p "$REN_INBOX"
 
 # Save and send the message

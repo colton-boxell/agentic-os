@@ -1,0 +1,18 @@
+id: sales.analyst
+name: Scout
+version: '1.0'
+project: sales
+soul: /opt/data/agentic-os-root/workspace/sales/agents/scout/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/sales.analyst.md
+learnings: /opt/data/agentic-os-root/memory/agents/sales.analyst.learnings.md
+schedule: 0 8 * * 0
+script: null
+output_dir: /opt/data/agentic-os-root/data/sales/markets/
+log: /opt/data/agentic-os-root/system/logs/sales.analyst.log
+capabilities:
+- market_research
+- eda
+boundaries:
+- "Research-only by design \u2014 outbound contact happens via sales.campaigns, not\
+  \ this agent"
+- Reads product streams, writes market briefs only

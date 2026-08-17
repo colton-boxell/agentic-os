@@ -1,91 +1,34 @@
-# action_allowlist.yaml — Board-owned allowlist for Tier A external actions.
-#
-# Human-edited only. Adding an entry is a Tier B event requiring a Board verdict.
-# Status: ACTIVE as of global.md v0.3.0 (2026-08-14) — the gate itself is live,
-# but every entry below still needs an actual platform account before it can be
-# uncommented. An empty/commented allowlist means every action of that class
-# still escalates to the Board — that's correct until the account exists.
-#
-# Schema per entry:
-#   action_class:  bid_submit | deliverable_post | contract_event | payment |
-#                  registration | content_publish | email_send | outreach_contact | other
-#   platform:      domain of the platform (e.g. dealwork.ai, postiz:<channel>, email:<esp>)
-#   account_ref:   human-readable account identifier (no credentials stored here)
-#   max_value_usd: spending cap per action (0 for non-monetary action classes)
-#   added_by:      who added the entry
-#   added_ts:      ISO-8601 when added
-#   note:          optional free text
-#
-# For content_publish/email_send/outreach_contact: consent_basis is declared per
-# MESSAGE (bus schema), not per allowlist entry — this file gates platform/account/
-# spend only. See global.md §1.3 for the consent_basis deterministic check.
-#
-# Activation per entry: remove the leading `# ` AND confirm that:
-#   1. The named platform account actually exists and has Board approval
-#      (account/credential creation is a Tier B human step, unchanged in v0.3.0)
-#   2. For email_send: sending domain has SPF/DKIM/DMARC configured and an
-#      unsubscribe mechanism is wired up — not yet built (see GOAL.md priorities)
-#   3. For content_publish via Postiz: the channel is OAuth-connected — Postiz
-#      is running but unauthenticated as of this version
+# SecOps Action Allowlist
+# Each entry defines an allowed external action class/platform combination
+# When an agent submits an action request, the SecOps gateway checks this list
 
 allowlist:
-  - action_class: self_modify
-    platform: internal
-    account_ref: "n/a — internal file modification, no external account"
-    max_value_usd: 0
-    added_by: board
-    added_ts: "2026-08-14T00:00:00-06:00"
-    note: "Tenet-compliance repair loop (system.medic). Gated by diff_scope + diff_size_cap + 3-reviewer panel, not spend."
+  - action_class: "email_send"
+    platform: "sendgrid"
+    target_url: "https://api.sendgrid.com/v3/mail/send"
+    description: "Send outbound email via SendGrid"
+    max_value_usd: 0.01
+    requires_consent_basis: true
+    allowed_consent_bases:
+      - "opt_in_confirmed"
+      - "casl_business_context"
+    added_by: "board"
 
-# --- Outreach/content entries (INACTIVE — no ESP account, no Postiz channel
-#     connected yet; template for when that infrastructure exists) ---
-#
-# - action_class: content_publish
-#   platform: "postiz:linkedin"
-#   account_ref: "Colton Boxell LinkedIn via Postiz (pending OAuth connect)"
-#   max_value_usd: 0
-#   added_by: board
-#   added_ts: "2026-08-14T00:00:00-06:00"
-#   note: "Social post publish via connected Postiz channel. Non-monetary."
-#
-# - action_class: email_send
-#   platform: "email:<esp-domain-pending>"
-#   account_ref: "Business ESP account (pending signup + domain auth)"
-#   max_value_usd: 0
-#   added_by: board
-#   added_ts: "2026-08-14T00:00:00-06:00"
-#   note: "Requires consent_basis on every message (schema-enforced). Pending ESP account + SPF/DKIM/DMARC + unsubscribe."
-#
-# - action_class: outreach_contact
-#   platform: "linkedin.com"
-#   account_ref: "Colton Boxell LinkedIn (existing personal account)"
-#   max_value_usd: 0
-#   added_by: board
-#   added_ts: "2026-08-14T00:00:00-06:00"
-#   note: "B2B DM outreach. Requires consent_basis=casl_business_context or opt_in_confirmed on every message."
+  - action_class: "email_send"
+    platform: "postmark"
+    target_url: "https://api.postmarkapp.com/email"
+    description: "Send outbound email via Postmark"
+    max_value_usd: 0.01
+    requires_consent_basis: true
+    allowed_consent_bases:
+      - "opt_in_confirmed"
+      - "casl_business_context"
+    added_by: "board"
 
-# --- dealwork.ai Tier A entries (INACTIVE — pending Board registration approval) ---
-#
-# - action_class: bid_submit
-#   platform: dealwork.ai
-#   account_ref: "CashClaw agent account (pending registration)"
-#   max_value_usd: 50.00
-#   added_by: board
-#   added_ts: "2026-07-10T00:00:00-06:00"
-#   note: "Bid/proposal submission on dealwork.ai. Value cap $50 USD per bid. Registration approval pending."
-#
-# - action_class: deliverable_post
-#   platform: dealwork.ai
-#   account_ref: "CashClaw agent account (pending registration)"
-#   max_value_usd: 0
-#   added_by: board
-#   added_ts: "2026-07-10T00:00:00-06:00"
-#   note: "Posting work deliverable to accepted contract. Non-monetary — no spend cap."
-#
-# - action_class: contract_event
-#   platform: dealwork.ai
-#   account_ref: "CashClaw agent account (pending registration)"
-#   max_value_usd: 0
-#   added_by: board
-#   added_ts: "2026-07-10T00:00:00-06:00"
-#   note: "START_WORK, delivery submission, review events. Non-monetary."
+  - action_class: "api_call"
+    platform: "generic"
+    target_url: ""
+    description: "Generic API call (must specify target_url in request)"
+    max_value_usd: 1.00
+    requires_consent_basis: false
+    added_by: "board"

@@ -1,0 +1,25 @@
+id: executive.orchestrator
+name: "Vera \u2014 Orchestrator"
+version: '1.0'
+project: orchestrator
+soul: /opt/data/agentic-os-root/workspace/orchestrator/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/executive.orchestrator.md
+learnings: /opt/data/agentic-os-root/memory/agents/executive.orchestrator.learnings.md
+schedule: '*/10 6-14 * * *'
+script: /opt/data/agentic-os-root/workspace/scripts/orchestrator.sh
+output_dir: /opt/data/agentic-os-root/data/vera
+log: /opt/data/agentic-os-root/system/logs/executive.orchestrator.log
+capabilities:
+- system_orchestration
+- agent_triggering
+- failure_diagnosis
+- cross_agent_synthesis
+- health_reporting
+- learnings_routing
+boundaries:
+- no_soul_modification
+- no_script_modification
+- no_external_platform_triggers
+- no_live_capital_triggers
+tools:
+- hermes_plain

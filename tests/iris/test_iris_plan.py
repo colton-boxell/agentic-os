@@ -181,7 +181,7 @@ def test_agent_intake_block_is_actually_protected():
         "## P1\n\n"
         "<!-- human-locked -->\n"
         "<!-- agentic-os:agent-intake -->\n"
-        "- [ ] some task *(from system.vera, 2026-07-23)*\n"
+        "- [ ] some task *(from executive.orchestrator, 2026-07-23)*\n"
         "<!-- /human-locked -->\n"
     )
     stripped, blocks = iris_plan.extract_locked(md)
@@ -190,7 +190,7 @@ def test_agent_intake_block_is_actually_protected():
     assert len(blocks) == 1, f"expected exactly 1 locked block, got {len(blocks)}"
     block_text = blocks[0]
     assert "agentic-os:agent-intake" in block_text
-    assert "some task *(from system.vera, 2026-07-23)*" in block_text
+    assert "some task *(from executive.orchestrator, 2026-07-23)*" in block_text
     # Secondary check: round-trip is still valid, in addition to (not instead
     # of) the block-count assertion above.
     restored = iris_plan.restore_locked(stripped, blocks)

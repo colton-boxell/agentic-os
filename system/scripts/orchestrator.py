@@ -289,13 +289,13 @@ def _maybe_propose_recurring(action: Action, vera_state: dict, os_root: str) -> 
     if last_proposed and (time.time() - last_proposed) < 24 * 3600:
         return  # already raised a card for this recurring issue in the last day
 
-    agent_id = action.params.get("agent") or action.params.get("agent_id") or "system.vera"
+    agent_id = action.params.get("agent") or action.params.get("agent_id") or "executive.orchestrator"
     project = _project_for_agent(agent_id, os_root)
     subject = f"Recurring alert '{action.id}' fired {occurrences}x — {action.reason}"
     try:
         result = subprocess.run(
             [sys.executable, str(Path(os_root) / "system" / "scripts" / "bus.py"), "propose",
-             "--from", "system.vera", "--project", project,
+             "--from", "executive.orchestrator", "--project", project,
              "--subject", subject[:200],
              "--body", action.params.get("message", action.reason)],
             capture_output=True, timeout=15, cwd=os_root,
@@ -587,7 +587,7 @@ def act(actions: list[Action], state: SystemState, os_root: str) -> None:
             write_brief_flag(os_root, msg)
 
         elif action.action_type == "memory_flag":
-            memory_path = str(Path(OS_ROOT) / "memory" / "agents" / "system.vera.md")
+            memory_path = str(Path(OS_ROOT) / "memory" / "agents" / "executive.orchestrator.md")
             today = datetime.now(EDMONTON).strftime("%Y-%m-%d")
             append_to_md(
                 memory_path,

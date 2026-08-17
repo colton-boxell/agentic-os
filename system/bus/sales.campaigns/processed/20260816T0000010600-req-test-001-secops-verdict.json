@@ -1,0 +1,10 @@
+{
+  "id": "req-test-001-secops-verdict",
+  "from": "secops.lead",
+  "to": "sales.campaigns",
+  "subject": "SecOps verdict: denied \u2014 req-test-001",
+  "body": "Decision: denied\nRequest ID: req-test-001\nRequest aged out after 23101s (>21600s) \u2014 safe default: deny",
+  "thread": "req-test-001",
+  "type": "verdict",
+  "ts": "2026-08-16T00:00:01-06:00"
+}

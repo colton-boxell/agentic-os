@@ -24,7 +24,7 @@ Provide at-a-glance observability into the agentic OS — agent state, output fr
 
 ## Pending ops
 - [x] **Alerts tab** — 2026-07-23. Surface `system/vera/state.json` triggers_issued (esp.
-      `failure_diagnosis` escalations from eng.platform's incident-response logic in
+      `failure_diagnosis` escalations from engineering.platform's incident-response logic in
       `vera_workflows.py`) and MEMORY.md "Failure Diagnosis" entries as a graphical tab —
       status per agent, deterministic-vs-escalated, links to the Telegram alert. Deferred as
       a larger investment; for now escalation is Telegram-only (see

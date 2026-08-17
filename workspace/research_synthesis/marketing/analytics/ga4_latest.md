@@ -1,16 +1,17 @@
-# GA4 Analytics — 2026-08-09 08:30 MDT (last 30 days)
+# GA4 Analytics — 2026-08-16 08:30 MDT (last 30 days)
 
 ## Overview
-- **Sessions**: 6
-- **Pageviews**: 8
-- **Users**: 2
+- **Sessions**: 10
+- **Pageviews**: 15
+- **Users**: 5
 
 ## Top Referrers
 | Source | Sessions |
 |--------|----------|
-| (direct) | 6 |
+| (direct) | 10 |
 
 ## Countries
 | Country | Sessions |
 |---------|----------|
-| Canada | 6 |
+| Canada | 9 |
+| Panama | 1 |

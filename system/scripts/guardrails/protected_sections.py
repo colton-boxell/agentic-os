@@ -31,7 +31,7 @@ import sys
 
 OS_ROOT = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
 LOG_PATH = os.path.join(OS_ROOT, "system", "logs", "guardrails.log")
-AGENT_ID = "eng.platform"  # guardrail suite owner (spec Engineering division)
+AGENT_ID = "engineering.platform"  # guardrail suite owner (spec Engineering division)
 
 OPEN_MARK = "<!-- PROTECTED -->"
 CLOSE_MARK = "<!-- /PROTECTED -->"

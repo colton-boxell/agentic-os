@@ -33,7 +33,7 @@
     },
     "assignee": {
       "type": "string",
-      "description": "Agent ID or team to handle this opportunity (e.g., 'eng.lead', 'growth.cmo')"
+      "description": "Agent ID or team to handle this opportunity (e.g., 'engineering.lead', 'sales.cmo')"
     },
     "created_at": {
       "type": "string",

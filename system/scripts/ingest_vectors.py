@@ -156,12 +156,14 @@ def ingest_agent_memory(conn, dry_run=False):
 
 
 def _agent_id_from_filename(name: str) -> str:
-    """Infer agent_id from filename prefix (e.g. 'james_foo.md' -> 'research.james')."""
+    """Infer agent_id from filename prefix (e.g. 'james_foo.md' -> 'engineering.editor').
+    victoria/marcus/sophia/dana were cut in the 2026-08-16 org prune — no longer
+    have an agent to attribute to."""
     stem = Path(name).stem.split('.')[0]  # strip .abstract suffix too
-    for prefix in ('james', 'victoria', 'marcus', 'sophia', 'alex', 'dana'):
+    for prefix, agent_id in (('james', 'engineering.editor'), ('alex', 'sales.social')):
         if stem.startswith(f'{prefix}_') or stem == prefix:
-            return f'research.{prefix}'
-    return 'research.synthesis'
+            return agent_id
+    return 'research.unknown'
 
 
 def _agent_id_from_abstract_frontmatter(path: Path) -> str:
