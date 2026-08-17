@@ -1,1 +1,0 @@
-45 11 * * * /usr/bin/python3 /opt/data/projects/scripts/morning_briefing.py
