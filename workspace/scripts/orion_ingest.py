@@ -6,8 +6,18 @@ Fetches nothing directly: every network access is a bus message to Ren
 logic plus the bus/Hermes orchestration built up over Tasks 2-4.
 """
 
+import json
+import os
 import re
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+_EDMONTON = ZoneInfo("America/Edmonton")
 
 _LINK_RE = re.compile(r"\[([^\]]+)\]\((https?://[^\)]+)\)")
 _BLOCK_HEADER_RE = re.compile(r"^=== (\S+) ===\s*$", re.MULTILINE)
@@ -77,5 +87,152 @@ def build_fetch_message(urls: list[str], msg_id: str, ts: str) -> dict:
     }
 
 
+def send_fetch_request(msg: dict, os_root: Path) -> bool:
+    fd, tmp_path = tempfile.mkstemp(suffix=".json")
+    try:
+        with os.fdopen(fd, "w") as f:
+            json.dump(msg, f)
+        result = subprocess.run(
+            [sys.executable, str(os_root / "system" / "scripts" / "bus.py"), "send", tmp_path],
+            capture_output=True, text=True, timeout=30,
+        )
+        return result.returncode == 0 and result.stdout.startswith("SENT:")
+    finally:
+        os.unlink(tmp_path)
+
+
+def poll_for_reply(thread_id: str, os_root: Path, timeout_s: int = 600, interval_s: int = 20) -> str | None:
+    inbox = os_root / "system" / "bus" / "engineering.orion" / "inbox"
+    deadline = time.time() + timeout_s
+    while time.time() < deadline:
+        if inbox.exists():
+            for f in sorted(inbox.glob("*.json")):
+                try:
+                    reply = json.loads(f.read_text())
+                except (json.JSONDecodeError, OSError):
+                    continue
+                if reply.get("thread") == thread_id:
+                    return reply.get("body")
+        time.sleep(interval_s)
+    return None
+
+
+def synthesize_batch(items: list[dict], category_by_url: dict[str, str], hermes_bin: str) -> list[dict]:
+    if not items:
+        return []
+    numbered = "\n".join(
+        f"{i}. TITLE: {it['title']}\n   URL: {it['link']}\n   SNIPPET: {it['snippet']}"
+        for i, it in enumerate(items, 1)
+    )
+    prompt = (
+        "You are Orion, a technical news analyst for an AI/infra automation platform. "
+        "For each numbered item below, return one JSON object with keys: "
+        "\"index\" (int, matching the item number), \"takeaway\" (1-2 sentence executive "
+        "synthesis of the technical content), \"integration_relevance\" (1-2 sentences on "
+        "how this affects backend automated workflows or digital infrastructure), "
+        "\"platform_relevant\" (bool: true only if this suggests a concrete upgrade this "
+        "platform itself should adopt), \"platform_rationale\" (1 line, empty string if "
+        "platform_relevant is false). Return ONLY a JSON array of these objects, no prose.\n\n"
+        f"{numbered}"
+    )
+    result = subprocess.run(
+        [hermes_bin, "chat", "-Q", "-q", prompt, "-m", "os-precision"],
+        capture_output=True, text=True, timeout=300,
+        env={**os.environ, "HERMES_HOME": "/opt/data"},
+    )
+    if result.returncode != 0 or not result.stdout.strip():
+        return []
+    try:
+        parsed = json.loads(result.stdout.strip())
+    except json.JSONDecodeError:
+        return []
+
+    enriched = []
+    for entry in parsed:
+        idx = entry.get("index")
+        if not isinstance(idx, int) or not (1 <= idx <= len(items)):
+            continue  # drop malformed item, keep the rest (spec: error handling)
+        item = dict(items[idx - 1])
+        item["category"] = category_by_url.get(item["source_url"], "Infrastructure")
+        item["takeaway"] = entry.get("takeaway", "")
+        item["integration_relevance"] = entry.get("integration_relevance", "")
+        item["platform_relevant"] = bool(entry.get("platform_relevant", False))
+        item["platform_rationale"] = entry.get("platform_rationale", "")
+        enriched.append(item)
+    return enriched[:40]  # scale_bound: max 40 digest items/day
+
+
+def write_digest(date_str: str, os_root: Path, synthesized: list[dict]) -> Path:
+    path = digest_path(date_str, os_root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lines = [f"# Orion Daily Digest — {date_str}\n"]
+    for it in synthesized:
+        lines.append(f"## {it['title']}\n")
+        lines.append(f"- **Source:** {it['link']}")
+        lines.append(f"- **Category:** {it['category']}")
+        lines.append(f"- **Core Technical Takeaway:** {it['takeaway']}")
+        lines.append(f"- **Integration Relevance:** {it['integration_relevance']}\n")
+    path.write_text("\n".join(lines))
+    return path
+
+
+def emit_proposals(synthesized: list[dict], os_root: Path) -> int:
+    count = 0
+    for it in synthesized:
+        if not it.get("platform_relevant"):
+            continue
+        result = subprocess.run(
+            [sys.executable, str(os_root / "system" / "scripts" / "bus.py"), "propose",
+             "--from", "engineering.orion", "--project", "research_synthesis",
+             "--subject", it["title"][:120], "--body", it.get("platform_rationale", "")],
+            capture_output=True, text=True, timeout=30,
+        )
+        if result.returncode == 0:
+            count += 1
+    return count
+
+
+def run(os_root: Path) -> None:
+    import yaml
+
+    date_str = datetime.now(_EDMONTON).strftime("%Y-%m-%d")
+    if digest_exists(date_str, os_root):
+        print(f"[orion] skip: digest already exists for {date_str}")
+        return
+
+    feeds_cfg = yaml.safe_load((os_root / "workspace" / "research_synthesis" / "intel" / "feeds.yaml").read_text())
+    urls = [f["url"] for f in feeds_cfg["feeds"]]
+    category_by_url = {f["url"]: f["category"] for f in feeds_cfg["feeds"]}
+    keywords = feeds_cfg["keywords"]
+
+    msg_id = f"orion-fetch-{int(time.time())}"
+    ts = datetime.now(_EDMONTON).isoformat()
+    msg = build_fetch_message(urls, msg_id, ts)
+
+    if not send_fetch_request(msg, os_root):
+        print("[orion] skip: fetch request send failed")
+        return
+
+    reply_body = poll_for_reply(msg_id, os_root)
+    if not reply_body:
+        print("[orion] skip: no reply from Ren within timeout")
+        return
+
+    items = parse_reply(reply_body)
+    filtered = filter_by_keywords(items, keywords)
+    if not filtered:
+        print("[orion] skip: no items matched keyword filter")
+        return
+
+    synthesized = synthesize_batch(filtered, category_by_url, os.environ.get("HERMES_BIN", "/opt/hermes/.venv/bin/hermes"))
+    if not synthesized:
+        print("[orion] skip: synthesis failed or returned nothing")
+        return
+
+    path = write_digest(date_str, os_root, synthesized)
+    n_proposals = emit_proposals(synthesized, os_root)
+    print(f"[orion] wrote {path} ({len(synthesized)} items, {n_proposals} proposals filed)")
+
+
 if __name__ == "__main__":
-    pass
+    run(Path(os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")))
