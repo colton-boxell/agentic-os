@@ -20,6 +20,44 @@ def test_feeds_yaml_loads():
         assert f["category"] in ("Infrastructure", "Frontier Lab", "Open-Source Tooling"), f"bad category: {f}"
 
 
+def test_parse_reply_extracts_links_per_block():
+    from orion_ingest import parse_reply
+    reply = (
+        "=== https://blog.cloudflare.com/rss/ ===\n"
+        "# Cloudflare Blog\n\n"
+        "[New serverless inference runtime ships today](https://blog.cloudflare.com/serverless-inference)\n"
+        "A short description of the new runtime and its latency characteristics.\n\n"
+        "[Unrelated marketing post](https://blog.cloudflare.com/marketing-post)\n"
+        "Nothing technical here.\n\n"
+        "=== https://openai.com/news/rss.xml ===\n"
+        "[New embedding model released](https://openai.com/news/embedding-model)\n"
+        "Benchmarks and API pricing details.\n"
+    )
+    items = parse_reply(reply)
+    assert len(items) == 3, f"expected 3 links parsed, got {len(items)}"
+    assert items[0]["source_url"] == "https://blog.cloudflare.com/rss/"
+    assert items[0]["title"] == "New serverless inference runtime ships today"
+    assert items[0]["link"] == "https://blog.cloudflare.com/serverless-inference"
+    assert "latency" in items[0]["snippet"]
+    assert items[2]["source_url"] == "https://openai.com/news/rss.xml"
+
+
+def test_filter_by_keywords_keeps_matches_only():
+    from orion_ingest import filter_by_keywords
+    items = [
+        {"title": "New serverless inference runtime", "snippet": "latency drops 40%"},
+        {"title": "Unrelated marketing post", "snippet": "Nothing technical here."},
+        {"title": "New embedding model released", "snippet": "Benchmarks and API pricing."},
+    ]
+    kept = filter_by_keywords(items, ["serverless", "embedding"])
+    assert len(kept) == 2
+    assert {i["title"] for i in kept} == {"New serverless inference runtime", "New embedding model released"}
+
+
 if __name__ == "__main__":
     test_feeds_yaml_loads()
     print("OK: test_feeds_yaml_loads")
+    test_parse_reply_extracts_links_per_block()
+    print("OK: test_parse_reply_extracts_links_per_block")
+    test_filter_by_keywords_keeps_matches_only()
+    print("OK: test_filter_by_keywords_keeps_matches_only")
