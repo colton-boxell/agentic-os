@@ -10,6 +10,7 @@ agent_id: sales.leadgen
 name: Mara Chen
 
 soul: SOUL.md
+learnings: /opt/data/agentic-os-root/memory/agents/sales.leadgen.learnings.md
 
 capabilities:
   - maps_lead_scraping

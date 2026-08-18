@@ -12,6 +12,7 @@ agents:
     persona: "Lead"
     soul: SOUL.md
     memory: memory/secops.lead.md
+    learnings: /opt/data/agentic-os-root/memory/agents/secops.lead.learnings.md
     capabilities:
       - verdict_synthesis
       - panel_coordination
@@ -29,6 +30,7 @@ agents:
     name: Injection Analyst
     persona: "Injection"
     soul: SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/secops.injection.learnings.md
     capabilities:
       - prompt_injection_detection
       - instruction_manipulation_analysis
@@ -43,6 +45,7 @@ agents:
     name: Exfil Analyst
     persona: "Exfil"
     soul: SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/secops.exfil.learnings.md
     capabilities:
       - credential_leak_detection
       - pii_scan
@@ -58,6 +61,7 @@ agents:
     name: Blast Analyst
     persona: "Blast"
     soul: SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/secops.blast.learnings.md
     capabilities:
       - spend_cap_enforcement
       - blast_radius_assessment
@@ -73,6 +77,7 @@ agents:
     name: Anomaly Analyst
     persona: "Anomaly"
     soul: SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/secops.anomaly.learnings.md
     capabilities:
       - behavioral_anomaly_detection
       - rate_analysis

@@ -5,6 +5,7 @@ agents:
   - agent_id: finance.cfo
     name: CFO
     soul: SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/finance.cfo.learnings.md
     capabilities:
       - revenue_ledger_ownership
       - treasury_cap_enforcement
@@ -29,6 +30,7 @@ agents:
   - agent_id: sales.cmo
     name: CMO
     soul: SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/sales.cmo.learnings.md
     capabilities:
       - distribution_strategy
       - conversion_optimization

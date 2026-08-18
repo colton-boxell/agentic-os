@@ -59,6 +59,7 @@ agents:
 
   - agent_id: executive.chief_of_staff
     name: Daily Brief Orchestrator
+    learnings: /opt/data/agentic-os-root/memory/agents/executive.chief_of_staff.learnings.md
     capabilities:
       - telegram_delivery
     schedule: "0 6 * * *"
@@ -74,6 +75,7 @@ agents:
   - agent_id: devops.registrar
     name: Registrar
     soul: /opt/data/agentic-os-root/workspace/hr/SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/devops.registrar.learnings.md
     capabilities:
       - workspace_sync
       - project_registration
@@ -105,6 +107,7 @@ agents:
 
   - agent_id: devops.archivist
     name: Vector Ingest
+    learnings: /opt/data/agentic-os-root/memory/agents/devops.archivist.learnings.md
     capabilities:
       - vector_ingestion
       - index_maintenance
@@ -121,6 +124,7 @@ agents:
   - agent_id: devops.sentinel
     name: System Health Sentinel
     soul: health_report/SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/devops.sentinel.learnings.md
     capabilities:
       - disk_space_monitoring
       - vector_index_freshness

@@ -5,6 +5,7 @@ name: Ren (Network Coordinator)
 
 soul: SOUL.md
 memory: MEMORY.md
+learnings: /opt/data/agentic-os-root/memory/agents/devops.network_coordinator.learnings.md
 
 capabilities:
   - api_rate_limiting

@@ -11,6 +11,7 @@ agents:
     name: Scout
     persona: "Scout"
     soul: agents/scout/SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/sales.analyst.learnings.md
     capabilities:
       - market_research
       - eda
@@ -26,6 +27,7 @@ agents:
     name: Prospector
     persona: "Prospector"
     soul: agents/prospector/SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/sales.prospector.learnings.md
     capabilities:
       - lead_qualification
       - icp_matching
@@ -43,6 +45,7 @@ agents:
     name: Campaigns
     persona: "Campaigns"
     soul: agents/campaigns/SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/sales.campaigns.learnings.md
     capabilities:
       - campaign_brief
       - content_planning
@@ -59,6 +62,7 @@ agents:
     name: SEO
     persona: "SEO"
     soul: agents/seo/SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/sales.seo.learnings.md
     capabilities:
       - keyword_research
       - content_brief

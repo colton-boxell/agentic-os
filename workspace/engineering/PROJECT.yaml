@@ -5,6 +5,7 @@ agents:
   - agent_id: engineering.lead
     name: Elias Kovac
     soul: SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/engineering.lead.learnings.md
     capabilities:
       - technical_architecture
       - automations_inventory_ownership
@@ -28,6 +29,7 @@ agents:
   - agent_id: engineering.automation
     name: Ruby Tran
     soul: SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/engineering.automation.learnings.md
     capabilities:
       - three_times_rule_enforcement
       - script_conversion
@@ -52,6 +54,7 @@ agents:
   - agent_id: engineering.platform
     name: Felix Okafor
     soul: SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/engineering.platform.learnings.md
     capabilities:
       - file_bus_ownership
       - guardrail_suite_ownership

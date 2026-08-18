@@ -5,6 +5,7 @@ agents:
   - agent_id: legal.counsel
     name: Naomi Reyes
     soul: SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/legal.counsel.learnings.md
     capabilities:
       - legal_opinion_drafting
       - pre_launch_compliance_notes
@@ -28,6 +29,7 @@ agents:
   - agent_id: legal.compliance
     name: Tessa Lin
     soul: SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/legal.compliance.learnings.md
     capabilities:
       - tos_compliance_review
       - ip_licensing_review

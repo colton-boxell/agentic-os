@@ -11,6 +11,7 @@
       "project": "orchestrator",
       "soul": "/opt/data/agentic-os-root/workspace/orchestrator/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/executive.orchestrator.md",
+      "learnings": "/opt/data/agentic-os-root/workspace/orchestrator/LEARNINGS.md",
       "capabilities": [
         "system_orchestration",
         "agent_triggering",
@@ -57,6 +58,7 @@
       "project": "system",
       "soul": null,
       "memory": null,
+      "learnings": "/opt/data/agentic-os-root/memory/agents/executive.chief_of_staff.learnings.md",
       "capabilities": [
         "telegram_delivery"
       ],
@@ -131,6 +133,7 @@
       "project": "research_synthesis",
       "soul": "/opt/data/agentic-os-root/workspace/research_synthesis/marketing/social_media/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/sales.social.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/sales.social.learnings.md",
       "capabilities": [
         "social_media_strategy",
         "linkedin_content",
@@ -168,6 +171,7 @@
       "project": "research_synthesis",
       "soul": "/opt/data/agentic-os-root/workspace/research_synthesis/product/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/engineering.editor.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/engineering.editor.learnings.md",
       "capabilities": [
         "content_integrity",
         "pdf_production",
@@ -202,6 +206,7 @@
       "project": "network_coordinator",
       "soul": "/opt/data/agentic-os-root/workspace/network_coordinator/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/devops.network_coordinator.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/devops.network_coordinator.learnings.md",
       "capabilities": [
         "web_search_scrape_relay",
         "crawl4ai_fallback",
@@ -242,6 +247,7 @@
       "project": "system",
       "soul": "/opt/data/agentic-os-root/workspace/hr/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/devops.registrar.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/devops.registrar.learnings.md",
       "capabilities": [
         "workspace_sync",
         "project_registration",
@@ -279,6 +285,7 @@
       "project": "system",
       "soul": null,
       "memory": null,
+      "learnings": "/opt/data/agentic-os-root/memory/agents/devops.archivist.learnings.md",
       "capabilities": [
         "vector_ingestion",
         "index_maintenance"
@@ -311,6 +318,7 @@
       "project": "orchestrator",
       "soul": "/opt/data/agentic-os-root/workspace/orchestrator/iris/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/executive.planner.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/executive.planner.learnings.md",
       "capabilities": [
         "goal_decomposition",
         "filesystem_gap_analysis",
@@ -339,6 +347,7 @@
       "project": "engineering",
       "soul": "/opt/data/agentic-os-root/workspace/engineering/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/engineering.lead.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/engineering.lead.learnings.md",
       "capabilities": [
         "technical_architecture",
         "automations_inventory_ownership",
@@ -362,6 +371,7 @@
       "project": "engineering",
       "soul": "/opt/data/agentic-os-root/workspace/engineering/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/engineering.automation.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/engineering.automation.learnings.md",
       "capabilities": [
         "three_times_rule_enforcement",
         "script_conversion",
@@ -386,6 +396,7 @@
       "project": "engineering",
       "soul": "/opt/data/agentic-os-root/workspace/engineering/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/engineering.platform.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/engineering.platform.learnings.md",
       "capabilities": [
         "file_bus_ownership",
         "guardrail_suite_ownership",
@@ -412,6 +423,7 @@
       "project": "executive",
       "soul": "/opt/data/agentic-os-root/workspace/executive/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/finance.cfo.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/finance.cfo.learnings.md",
       "capabilities": [
         "revenue_ledger_ownership",
         "treasury_cap_enforcement",
@@ -436,6 +448,7 @@
       "project": "executive",
       "soul": "/opt/data/agentic-os-root/workspace/executive/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/sales.cmo.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/sales.cmo.learnings.md",
       "capabilities": [
         "distribution_strategy",
         "conversion_optimization",
@@ -460,6 +473,7 @@
       "project": "legal",
       "soul": "/opt/data/agentic-os-root/workspace/legal/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/legal.counsel.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/legal.counsel.learnings.md",
       "capabilities": [
         "legal_opinion_drafting",
         "pre_launch_compliance_notes",
@@ -483,6 +497,7 @@
       "project": "legal",
       "soul": "/opt/data/agentic-os-root/workspace/legal/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/legal.compliance.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/legal.compliance.learnings.md",
       "capabilities": [
         "tos_compliance_review",
         "ip_licensing_review",
@@ -506,6 +521,7 @@
       "project": "sales",
       "soul": "/opt/data/agentic-os-root/workspace/sales/agents/scout/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/sales.analyst.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/sales.analyst.learnings.md",
       "capabilities": [
         "market_research",
         "eda"
@@ -531,6 +547,7 @@
       "project": "sales",
       "soul": "/opt/data/agentic-os-root/workspace/sales/agents/prospector/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/sales.prospector.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/sales.prospector.learnings.md",
       "capabilities": [
         "lead_qualification",
         "icp_matching",
@@ -557,6 +574,7 @@
       "project": "sales",
       "soul": "/opt/data/agentic-os-root/workspace/sales/agents/campaigns/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/sales.campaigns.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/sales.campaigns.learnings.md",
       "capabilities": [
         "campaign_brief",
         "content_planning",
@@ -584,6 +602,7 @@
       "project": "sales",
       "soul": "/opt/data/agentic-os-root/workspace/sales/agents/seo/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/sales.seo.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/sales.seo.learnings.md",
       "capabilities": [
         "keyword_research",
         "content_brief",
@@ -610,6 +629,7 @@
       "project": "secops",
       "soul": "/opt/data/agentic-os-root/workspace/secops/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/secops.lead.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/secops.lead.learnings.md",
       "capabilities": [
         "verdict_synthesis",
         "panel_coordination",
@@ -632,6 +652,7 @@
       "project": "secops",
       "soul": "/opt/data/agentic-os-root/workspace/secops/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/secops.injection.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/secops.injection.learnings.md",
       "capabilities": [
         "prompt_injection_detection",
         "instruction_manipulation_analysis"
@@ -652,6 +673,7 @@
       "project": "secops",
       "soul": "/opt/data/agentic-os-root/workspace/secops/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/secops.exfil.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/secops.exfil.learnings.md",
       "capabilities": [
         "credential_leak_detection",
         "pii_scan",
@@ -673,6 +695,7 @@
       "project": "secops",
       "soul": "/opt/data/agentic-os-root/workspace/secops/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/secops.blast.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/secops.blast.learnings.md",
       "capabilities": [
         "spend_cap_enforcement",
         "blast_radius_assessment",
@@ -694,6 +717,7 @@
       "project": "secops",
       "soul": "/opt/data/agentic-os-root/workspace/secops/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/secops.anomaly.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/secops.anomaly.learnings.md",
       "capabilities": [
         "behavioral_anomaly_detection",
         "rate_analysis",
@@ -715,6 +739,7 @@
       "project": "website-leads",
       "soul": "/opt/data/agentic-os-root/workspace/website-leads/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/sales.leadgen.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/sales.leadgen.learnings.md",
       "capabilities": [
         "maps_lead_scraping",
         "no_website_filtering",
@@ -739,6 +764,7 @@
       "project": "platform_accounting",
       "soul": "/opt/data/agentic-os-root/workspace/platform_accounting/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/finance.controller.md",
+      "learnings": "/opt/data/agentic-os-root/memory/agents/finance.controller.learnings.md",
       "capabilities": [
         "revenue_tracking",
         "cost_tracking",
@@ -765,6 +791,7 @@
       "project": "secops",
       "soul": "/opt/data/agentic-os-root/workspace/secops/medic/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/devops.medic.md",
+      "learnings": "/opt/data/agentic-os-root/workspace/secops/medic/LEARNINGS.md",
       "capabilities": [
         "self_modify_propose",
         "tenet_gap_repair"

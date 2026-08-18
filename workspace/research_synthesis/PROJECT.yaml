@@ -5,6 +5,7 @@ agents:
   - agent_id: sales.social
     name: Alex Reyes
     soul: marketing/social_media/SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/sales.social.learnings.md
     capabilities:
       - social_media_strategy
       - linkedin_content
@@ -28,6 +29,7 @@ agents:
   - agent_id: engineering.editor
     name: James Okafor
     soul: product/SOUL.md
+    learnings: /opt/data/agentic-os-root/memory/agents/engineering.editor.learnings.md
     capabilities:
       - content_integrity
       - pdf_production
