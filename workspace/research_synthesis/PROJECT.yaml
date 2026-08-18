@@ -66,7 +66,7 @@ agents:
     script: /opt/data/agentic-os-root/workspace/scripts/orion_ingest.sh
     idempotency_key: "one digest per calendar day; skip run if data/research/orion/<date>.md exists"
     recovery_behavior: retry_safe
-    scale_bound: "8 fixed feed URLs, 1 Ren fetch + 1 Hermes call/run, max 40 digest items/day"
+    scale_bound: "8 fixed feed URLs, 2 Ren fetches + 1 Hermes call/run, max 40 digest items/day"
     tools:
       - hermes_plain
     category: business

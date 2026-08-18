@@ -258,7 +258,10 @@ def run(os_root: Path) -> None:
     for batch in batches:
         body = _fetch_urls(batch, os_root)
         if body:
-            combined_body += body
+            if combined_body:
+                combined_body += "\n\n" + body
+            else:
+                combined_body = body
             any_batch_ok = True
 
     if not any_batch_ok:
