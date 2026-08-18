@@ -72,6 +72,7 @@ agents:
     category: business
     division: engineering
     reports_to: engineering.lead
+    authority: advisory
     persona: Orion
     invoke:
       script: /opt/data/agentic-os-root/workspace/scripts/orion_ingest.sh
