@@ -19,3 +19,5 @@ system/locks/telegram_daemon.lock
 system/hermes_lite_home/*
 !system/hermes_lite_home/config.yaml
 exports/
+
+.superpowers/
