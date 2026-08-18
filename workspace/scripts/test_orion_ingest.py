@@ -54,10 +54,46 @@ def test_filter_by_keywords_keeps_matches_only():
     assert {i["title"] for i in kept} == {"New serverless inference runtime", "New embedding model released"}
 
 
+def test_digest_path_and_exists(tmp_path):
+    from orion_ingest import digest_path, digest_exists
+    p = digest_path("2026-08-17", tmp_path)
+    assert p == tmp_path / "data" / "research" / "orion" / "2026-08-17.md"
+    assert digest_exists("2026-08-17", tmp_path) is False
+    p.parent.mkdir(parents=True)
+    p.write_text("# digest\n")
+    assert digest_exists("2026-08-17", tmp_path) is True
+
+
+def test_build_fetch_message_is_schema_valid():
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).parent.parent.parent / "system" / "scripts"))
+    import bus as _bus
+    from orion_ingest import build_fetch_message
+
+    msg = build_fetch_message(
+        urls=["https://blog.cloudflare.com/rss/", "https://openai.com/news/rss.xml"],
+        msg_id="orion-fetch-test-001",
+        ts="2026-08-17T06:00:00-06:00",
+    )
+    errors = _bus._validate_message(msg)
+    assert errors == [], f"bus message failed schema validation: {errors}"
+    assert "SCRAPE_URLS:" in msg["body"]
+    assert "https://blog.cloudflare.com/rss/" in msg["body"]
+    assert msg["to"] == "devops.network_coordinator"
+    assert msg["thread"] is None
+
+
 if __name__ == "__main__":
-    test_feeds_yaml_loads()
-    print("OK: test_feeds_yaml_loads")
+    import tempfile
     test_parse_reply_extracts_links_per_block()
     print("OK: test_parse_reply_extracts_links_per_block")
     test_filter_by_keywords_keeps_matches_only()
     print("OK: test_filter_by_keywords_keeps_matches_only")
+    with tempfile.TemporaryDirectory() as td:
+        test_digest_path_and_exists(Path(td))
+    print("OK: test_digest_path_and_exists")
+    test_build_fetch_message_is_schema_valid()
+    print("OK: test_build_fetch_message_is_schema_valid")
+    test_feeds_yaml_loads()
+    print("OK: test_feeds_yaml_loads")

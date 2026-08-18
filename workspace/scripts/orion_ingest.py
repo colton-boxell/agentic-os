@@ -7,6 +7,7 @@ logic plus the bus/Hermes orchestration built up over Tasks 2-4.
 """
 
 import re
+from pathlib import Path
 
 _LINK_RE = re.compile(r"\[([^\]]+)\]\((https?://[^\)]+)\)")
 _BLOCK_HEADER_RE = re.compile(r"^=== (\S+) ===\s*$", re.MULTILINE)
@@ -52,6 +53,28 @@ def filter_by_keywords(items: list[dict], keywords: list[str]) -> list[dict]:
         if any(k in haystack for k in lowered_keywords):
             kept.append(item)
     return kept
+
+
+def digest_path(date_str: str, os_root: Path) -> Path:
+    return Path(os_root) / "data" / "research" / "orion" / f"{date_str}.md"
+
+
+def digest_exists(date_str: str, os_root: Path) -> bool:
+    return digest_path(date_str, os_root).exists()
+
+
+def build_fetch_message(urls: list[str], msg_id: str, ts: str) -> dict:
+    body = "SCRAPE_URLS:\n" + "\n".join(urls)
+    return {
+        "id": msg_id,
+        "from": "engineering.orion",
+        "to": "devops.network_coordinator",
+        "subject": "Orion daily feed fetch",
+        "body": body,
+        "thread": None,
+        "type": "request",
+        "ts": ts,
+    }
 
 
 if __name__ == "__main__":
