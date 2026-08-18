@@ -318,6 +318,7 @@
         "autonomy_wiring_audit",
         "portfolio_milestone_tracking"
       ],
+      "authority": "advisory",
       "status": "active",
       "automation": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/iris_plan.sh",
@@ -345,6 +346,7 @@
         "division_backlog_prioritization",
         "hermes_and_ren_oversight"
       ],
+      "authority": "advisory",
       "status": "active",
       "category": "business",
       "division": "engineering",
@@ -368,6 +370,7 @@
         "dead_automation_retirement",
         "edmonton_tz_scheduling"
       ],
+      "authority": "advisory",
       "status": "active",
       "category": "business",
       "division": "engineering",
@@ -393,6 +396,7 @@
         "log_health_monitoring",
         "incident_response"
       ],
+      "authority": "advisory",
       "status": "active",
       "category": "business",
       "division": "engineering",
@@ -416,6 +420,7 @@
         "budget_tracking",
         "financial_forecasting"
       ],
+      "authority": "advisory",
       "status": "active",
       "category": "business",
       "division": "finance",
@@ -439,6 +444,7 @@
         "funnel_analysis",
         "audience_research"
       ],
+      "authority": "advisory",
       "status": "active",
       "category": "business",
       "division": "sales",
@@ -461,6 +467,7 @@
         "tax_flag_routing_to_cfo",
         "board_legal_liaison"
       ],
+      "authority": "advisory",
       "status": "active",
       "category": "business",
       "division": "legal",
@@ -483,6 +490,7 @@
         "privacy_review",
         "platform_policy_monitoring"
       ],
+      "authority": "advisory",
       "status": "active",
       "category": "business",
       "division": "legal",
@@ -514,6 +522,7 @@
         "schedule": "0 8 * * 0",
         "log": "system/logs/sales.analyst.log"
       },
+      "authority": "advisory",
       "tenet_status": "gaps_open",
       "division": "sales"
     },
@@ -539,6 +548,7 @@
         "schedule": "0 9 * * 0",
         "log": "system/logs/sales.prospector.log"
       },
+      "authority": "advisory",
       "tenet_status": "gaps_open",
       "division": "sales"
     },
@@ -591,6 +601,7 @@
         "schedule": "0 11 * * 0",
         "log": "system/logs/sales.seo.log"
       },
+      "authority": "advisory",
       "tenet_status": "gaps_open",
       "division": "sales"
     },
@@ -605,6 +616,7 @@
         "board_escalation",
         "tier_a_approval"
       ],
+      "authority": "gate_tier_a",
       "status": "active",
       "category": "business",
       "reports_to": "board",
@@ -624,6 +636,7 @@
         "prompt_injection_detection",
         "instruction_manipulation_analysis"
       ],
+      "authority": "advisory",
       "status": "active",
       "category": "business",
       "reports_to": "board",
@@ -644,6 +657,7 @@
         "pii_scan",
         "secret_pattern_matching"
       ],
+      "authority": "advisory",
       "status": "active",
       "category": "business",
       "reports_to": "board",
@@ -664,6 +678,7 @@
         "blast_radius_assessment",
         "irreversibility_scoring"
       ],
+      "authority": "advisory",
       "status": "active",
       "category": "business",
       "reports_to": "board",
@@ -684,6 +699,7 @@
         "rate_analysis",
         "requester_history_review"
       ],
+      "authority": "advisory",
       "status": "active",
       "category": "business",
       "reports_to": "board",
@@ -741,6 +757,7 @@
         "schedule": "30 18 * * 0",
         "log": "system/logs/finance.controller.log"
       },
+      "authority": "advisory",
       "tenet_status": "gaps_open"
     },
     "devops.medic": {
