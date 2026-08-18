@@ -49,3 +49,30 @@ agents:
     invoke:
       prompt: product/SOUL.md
 
+  - agent_id: engineering.orion
+    name: Orion
+    soul: intel/SOUL.md
+    memory: intel/MEMORY.md
+    learnings: intel/LEARNINGS.md
+    capabilities:
+      - technical_news_monitoring
+      - infra_trend_filtration
+      - research_input_synthesis
+    boundaries:
+      - advisory_only
+      - no_autonomous_publication
+      - no_direct_network_access
+    schedule: "0 6 * * *"
+    script: /opt/data/agentic-os-root/workspace/scripts/orion_ingest.sh
+    idempotency_key: "one digest per calendar day; skip run if data/research/orion/<date>.md exists"
+    recovery_behavior: retry_safe
+    scale_bound: "8 fixed feed URLs, 1 Ren fetch + 1 Hermes call/run, max 40 digest items/day"
+    tools:
+      - hermes_plain
+    category: business
+    division: engineering
+    reports_to: engineering.lead
+    persona: Orion
+    invoke:
+      script: /opt/data/agentic-os-root/workspace/scripts/orion_ingest.sh
+

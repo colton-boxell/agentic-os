@@ -1,0 +1,31 @@
+keywords:
+  - orchestration
+  - pipeline
+  - latency
+  - inference
+  - scaling
+  - agent
+  - vector database
+  - embedding
+  - self-hosted
+  - serverless
+  - compute
+  - api update
+
+feeds:
+  - url: "https://aws.amazon.com/blogs/machine-learning/feed/"
+    category: "Infrastructure"
+  - url: "https://cloud.google.com/blog/topics/ai-ml/rss"
+    category: "Infrastructure"
+  - url: "https://azure.microsoft.com/en-us/blog/topics/artificial-intelligence/feed/"
+    category: "Infrastructure"
+  - url: "https://blog.cloudflare.com/rss/"
+    category: "Infrastructure"
+  - url: "https://huggingface.co/blog/feed.xml"
+    category: "Open-Source Tooling"
+  - url: "https://news.ycombinator.com/rss"
+    category: "Open-Source Tooling"
+  - url: "https://openai.com/news/rss.xml"
+    category: "Frontier Lab"
+  - url: "https://deepmind.google/blog/rss.xml"
+    category: "Frontier Lab"
