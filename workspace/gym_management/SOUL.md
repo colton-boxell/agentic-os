@@ -40,3 +40,10 @@ solve her actual operational pain — not a guessed-at persona's.
 
 None yet. This project is `workspace_only` per `PROJECT.yaml` — no agent is
 registered until the wedge product is chosen (see `GOALS.md`).
+
+No Tools list or Architecture-tenets section exists here yet for the same
+reason: both only mean something once an agent is registered. When that
+happens, PROJECT.yaml gets `tools:` plus (if `schedule`+`script` are set)
+`idempotency_key`/`recovery_behavior`/`scale_bound`, matching the pattern
+used elsewhere in the OS — and this SOUL.md should be updated to name them
+explicitly, not carry a placeholder in the meantime.

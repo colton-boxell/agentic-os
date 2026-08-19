@@ -45,3 +45,31 @@ the digital/business streams the portfolio is trying to grow or is deciding whet
 - The weekly stream P&L Telegram report and the dashboard's finance panel both read live,
   non-empty data — not a soft-fail placeholder.
 - `docs/TODO.md`'s monthly portfolio re-derive can cite this ledger's numbers directly.
+
+## Tools
+
+No `tools:` field is declared in PROJECT.yaml for `finance.controller` —
+`ledger.py` runs as a plain script invocation, not through a tool-calling
+agent loop. This is worth confirming is intentional rather than an omission.
+
+## Architecture tenets
+
+- **Idempotent — open gap.** `schedule: "30 18 * * 0"` and
+  `script: workspace/scripts/platform_pnl_weekly.sh` are both set, which
+  requires a declared `idempotency_key` per ARCHITECTURE.md — PROJECT.yaml
+  declares none. `ledger.py` is append-only per stream/date, so a natural key
+  likely exists; it should be stated explicitly, not left implicit.
+- **Self-healing — open gap.** No `recovery_behavior` declared. "Fail loud,
+  not soft, at the data layer" above covers write-time validation, not
+  crash-mid-run recovery.
+- **Autonomous** — authority is `read_only_advisory`, matching the
+  `revenue_tracking` / `cost_tracking` / `stream_pnl` capabilities — no
+  write-external or self-modify capability is claimed, none is used.
+- **Scalable — open gap.** No `scale_bound` declared. The ledger grows with
+  every sale/cost row; a one-line ceiling (e.g. max rows processed per weekly
+  run) is missing.
+- **Self-improving** — `LEARNINGS.md` at
+  `memory/agents/finance.controller.learnings.md` (exists on disk).
+- **Extensible** — a new revenue/cost stream is added by a one-line edit to
+  `STREAMS` in `ledger.py` plus mirroring `GOAL.md`'s table (Core Principle 2
+  above), not by editing the weekly report script.

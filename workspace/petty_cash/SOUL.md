@@ -1,5 +1,7 @@
 # Petty Cash Scout — Soul
 
+> **Status: retired and cut from the org 2026-08-16 (org prune).** Per `PROJECT.yaml`, petty_cash is not a stream under the current `GOAL.md` and has no capability left to register. The content below describes the agent's prior active state and is kept for reference.
+
 ## Identity
 
 **Agent Name:** Petty Cash Scout

@@ -40,3 +40,22 @@ Enforces the six architecture tenets (see `ARCHITECTURE.md`) that make the
 OS's automation-solutions business actually autonomous, scalable, and
 self-healing at the 100k-reach target, rather than those being stated
 intent with no mechanism behind them.
+
+---
+
+## Tools
+
+None declared. `devops.medic` has no `tools:` field in `secops/PROJECT.yaml` — worth flagging plainly since Medic is the one agent whose entire job is closing other agents' tenet gaps, so its own undeclared tool access is a gap of the same shape it exists to repair. In practice its mechanism is reading `system/logs/architecture_gaps.jsonl` and writing a scoped diff through the `self_modify` gate, not an external tool call.
+
+---
+
+## Architecture tenets
+
+Medic *is* tenet enforcement for the rest of the OS — every other agent's gaps in this section exist because Medic hasn't closed them yet (or a fixer for that check doesn't exist yet). Applying the six tenets to Medic itself:
+
+1. **Idempotent** — declared in `secops/PROJECT.yaml`: `"gap key (project, tenet, check) — one open repair attempt in flight per gap"`. Re-running Medic against the same gap doesn't double-fix it.
+2. **Self-healing** — declared: `recovery_behavior: retry_safe`. A crashed repair attempt can simply be re-run against the same gap key.
+3. **Autonomous** — authority is `autonomous_governed` per `manifest.json`, matching the declared capability `self_modify_propose` and the `self_modify` SecOps gate that actually exists to approve its proposals. Label matches real capability, and Medic never applies unapproved diffs (see Decision Authority above).
+4. **Scalable** — declared: `scale_bound: "processes open gaps once per invocation, no unbounded loop"`, plus the independent 3-attempt-then-escalate cap per gap.
+5. **Self-improving** — `LEARNINGS.md` at `workspace/secops/medic/LEARNINGS.md`, confirmed present on disk.
+6. **Extensible** — a new fixable gap type is added by registering a new deterministic fixer for that check, not by widening Medic's diff scope or bypassing the gate.

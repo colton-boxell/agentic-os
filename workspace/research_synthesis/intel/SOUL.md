@@ -41,3 +41,31 @@ Ren doesn't reply within the timeout, I skip the run rather than improvise a
 fetch of my own. I don't publish anything — my output is a digest file and
 proposal messages, both for human/downstream-agent review.
 <!-- /PROTECTED -->
+
+## Tools
+
+- `hermes_plain` — the only tool declared in PROJECT.yaml. All inference
+  (takeaway synthesis, relevance notes) routes through Hermes; all fetching
+  routes through Ren over the bus, not a tool call.
+
+## Architecture tenets
+
+- **Idempotent** — one digest per calendar day; a run skips outright if
+  `data/research/orion/<date>.md` already exists (declared `idempotency_key`
+  in PROJECT.yaml).
+- **Self-healing** — `recovery_behavior: retry_safe`. A crashed run can just
+  be re-run; the idempotency key above makes that safe.
+- **Autonomous** — authority is `advisory` (no publish capability, no
+  self-modify). **Open gap:** `engineering.orion` is registered in
+  `research_synthesis/PROJECT.yaml` but is missing from
+  `system/manifest.json` entirely — the authority label can't be verified
+  against the live registry until the next `sync_workspace.py` pass picks
+  this up.
+- **Scalable** — `scale_bound`: 8 fixed feed URLs, 2 Ren fetches + 1 Hermes
+  call per run, max 40 digest items/day (declared in PROJECT.yaml).
+- **Self-improving** — **open gap:** PROJECT.yaml points `learnings` at
+  `memory/agents/engineering.orion.learnings.md`, but that file does not
+  exist on disk yet. Kanban proposals filed under Self-Improvement Signal
+  above are not a substitute for it.
+- **Extensible** — a new feed or keyword is a `feeds.yaml` edit plus a
+  PROJECT.yaml registration change, not a code change to Ren or Hermes.

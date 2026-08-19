@@ -23,3 +23,15 @@ Scout orchestrates market research via Ren and Hermes to synthesize public signa
 3. Competitor gaps are relative to existing tools, not speculation about future needs
 4. When Ren fails or returns insufficient data, exit cleanly with a log warning, not empty/corrupted output
 5. New-market and channel discovery (audience traffic, freelance/automation demand) carries the same evidence bar as ICP research — a signal must cite a source, never a hunch
+
+## Tools
+No `tools:` field is declared for this agent (`sales.analyst`, persona "Scout") in `workspace/sales/PROJECT.yaml`. In practice it reaches Ren for public-signal research and `hermes_lite.py` for synthesis (see Boundaries above), but neither is registered as a formal tool grant. Gap: register explicitly. Note: this file lives at `workspace/sales/agents/scout/` but the registered `agent_id` is `sales.analyst` — a directory/id naming mismatch worth reconciling, not a functional problem.
+
+## Architecture tenets
+This agent's place in the OS's six tenets (`ARCHITECTURE.md`):
+- **Idempotent** — not declared. `schedule: "0 8 * * 0"` is set with a real write path (market briefs to `data/sales/markets/`) but no `idempotency_key`. Gap.
+- **Self-healing** — not declared: no `recovery_behavior`.
+- **Autonomous** — authority is `advisory` (manifest), matching a capability set with no external-action grant — research-only, writes briefs locally. Claim and capability match.
+- **Scalable** — not declared: no `scale_bound` on the weekly research loop.
+- **Self-improving** — `memory/agents/sales.analyst.learnings.md` exists.
+- **Extensible** — new capability here is added by editing this PROJECT.yaml record, not shared code.

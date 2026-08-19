@@ -25,3 +25,18 @@ The Sales Division orchestrates four autonomous agents to discover market opport
 3. Campaign briefs are templates for human review, not ready-to-deploy assets
 4. All agents stop and report when blocked by contract constraints rather than improvising
 5. Handoff to production staff (engineering.lead, sales.cmo) happens only after human review of opportunity evidence
+
+---
+
+## Tools
+
+`PROJECT.yaml` declares no `tools:` field for `sales.analyst`, `sales.prospector`, `sales.campaigns`, or `sales.seo` — capabilities and boundaries only. All four route inference through `hermes_lite.py` per the Boundaries block above and network access exclusively through Ren; neither is listed as a discrete tool entry. Flagged as a registration gap to close alongside HR/SecOps.
+
+---
+
+## Architecture tenets
+
+- **Idempotent / Self-healing / Scalable:** `sales.analyst` (0 8 * * 0), `sales.prospector` (0 9 * * 0), `sales.campaigns` (0 10 * * 0,3), and `sales.seo` (0 11 * * 0) all have `schedule`+`script` set but none declares `idempotency_key`, `recovery_behavior`, or `scale_bound` in `workspace/sales/PROJECT.yaml` — a real, open tenet gap for all four scheduled Sales agents, logged for `devops.medic`'s repair loop rather than papered over here.
+- **Autonomous:** `sales.campaigns` carries `authority: autonomous_governed`, matching its declared "governed-autonomous outreach and content publishing via the SecOps gate" capability plus the hard `consent_basis_required` boundary — claimed authority matches granted capability. `sales.analyst`, `sales.prospector`, `sales.seo` are `advisory`, matching their research-only capabilities.
+- **Self-improving:** `memory/agents/sales.analyst.learnings.md`, `sales.prospector.learnings.md`, `sales.campaigns.learnings.md`, `sales.seo.learnings.md` all exist.
+- **Extensible:** a new Sales capability is added by registering a new agent in `workspace/sales/PROJECT.yaml`, not by editing another agent's script.

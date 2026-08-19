@@ -68,6 +68,30 @@ whether this stream is real.
 
 ---
 
+## Tools
+
+- `playwright` — Google Maps scraping (lead sourcing).
+- `hermes_plain` — lead verification search, scoring, call-list drafting.
+
+## Architecture tenets
+
+- **Idempotent / Self-healing / Scalable — not yet applicable.** PROJECT.yaml
+  sets no `schedule`/`script` for `sales.leadgen` by design ("Validation
+  stage: no schedule/script until 5-call validation passes") — these three
+  tenets apply once this agent runs on a cron, not before. Track them the
+  moment `schedule`/`script` are added.
+- **Autonomous** — authority is `autonomous_governed`, matching the declared
+  `governed_autonomous_outreach` capability (SecOps-gated, consent-basis
+  required) — label and capability agree. Phone calling stays human-only, no
+  telephony automation capability exists to claim.
+- **Self-improving** — `LEARNINGS.md` at
+  `memory/agents/sales.leadgen.learnings.md` (exists on disk).
+- **Extensible** — the planned demo-site generator and follow-up drafter
+  (Agent Roster above) are added as new registered agents, not by expanding
+  `sales.leadgen`'s own scope.
+
+---
+
 ## Revision History
 
 | Date | Event |

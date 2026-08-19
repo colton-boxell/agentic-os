@@ -57,3 +57,20 @@ A compact, high-signal agent roster where every persona is documented, every onb
 ## Contribution to GOAL.md
 
 HR prevents prompt rot from degrading the OS's collective intelligence. A curated, accurate roster ensures Vera can route correctly and every agent operates from clean, non-contradictory rules.
+
+---
+
+## Tools
+
+`workspace/orchestrator/PROJECT.yaml` (where `devops.registrar` is actually registered) declares no `tools:` field for this agent — capabilities/boundaries only, no MCP/inference tool list. This is a real gap against the pattern other scheduled agents follow (e.g. `hermes_plain` for Vera) — flagged for `devops.medic`/HR self-repair to close.
+
+---
+
+## Architecture tenets
+
+- **Idempotent:** the nightly `sync_workspace.py` run (30 21 * * *) is additive — it writes each agent to `department/<division>/<agent>.yaml` and patches `system/manifest.json` without clobbering existing entries, so rerunning it is safe.
+- **Self-healing:** a crashed sync is `retry_safe` — the next cron firing (or a manual rerun) reconciles `workspace/` against `department/`/`manifest.json` from scratch; no partial-state cleanup is needed because writes are additive.
+- **Autonomous:** authority is `read_write_local` for the workspace-sync cron and `advisory` for persona/pruning work, matching the `workspace_sync`/`project_registration` capabilities and the hard boundary `no_modification_of_soul_content_without_approval` — claimed authority matches granted capability.
+- **Scalable:** bounded by the number of directories under `workspace/` — a one-pass scan per run, not an unbounded or growing-resource loop. No explicit `scale_bound` line is declared in PROJECT.yaml yet; flagged for `devops.medic`.
+- **Self-improving:** `memory/agents/devops.registrar.learnings.md` exists and is this agent's own domain — HR is literally the tenet-5 enforcer for every other agent's LEARNINGS.md.
+- **Extensible:** new HR capability is added by registering it in `workspace/orchestrator/PROJECT.yaml` (where this agent lives) or a new agent, not by editing `sync_workspace.py`'s shared logic.

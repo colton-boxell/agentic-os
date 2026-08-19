@@ -61,3 +61,19 @@ Deliberate omission: no tax lawyer — tax is the CFO's domain; Naomi routes tax
 ## Contribution to GOAL.md
 
 Legal is the pre-launch gate that prevents revenue-generating activities from creating legal exposure. Every cash stream the OS charters is cleaner, lower-risk, and more defensible for having a compliance note on file.
+
+---
+
+## Tools
+
+- **General Counsel (`legal.counsel`):** `hermes_plain`, `mcp_stdio`
+- **Platform & IP Compliance (`legal.compliance`):** `hermes_plain`, `mcp_stdio`
+
+---
+
+## Architecture tenets
+
+- **Idempotent / Self-healing / Scalable:** N/A — neither agent has `schedule`+`script` set (bus-invoked only, no autonomous write path).
+- **Autonomous:** both carry `authority: advisory` in `system/manifest.json`, matching the `advisory_only` capability declared for each — no gap.
+- **Self-improving:** `memory/agents/legal.counsel.learnings.md` and `legal.compliance.learnings.md` exist for each seat.
+- **Extensible:** new Legal capability is added by registering a new agent in `workspace/legal/PROJECT.yaml`, not by editing shared code.

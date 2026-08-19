@@ -57,3 +57,19 @@ A self-aware business layer that translates the OS's diversified income streams 
 ## Contribution to GOAL.md
 
 The Executive division is the financial and commercial nervous system: CFO tracks whether the OS is moving toward its combined income threshold; CMO attacks the conversion gap that separates products from revenue.
+
+---
+
+## Tools
+
+- **CFO (`finance.cfo`):** `hermes_plain`, `mcp_stdio`
+- **CMO (`sales.cmo`):** `hermes_plain`, `mcp_stdio`
+
+---
+
+## Architecture tenets
+
+- **Idempotent / Self-healing / Scalable:** N/A — neither agent has `schedule`+`script` set (bus-invoked only, no autonomous write path).
+- **Autonomous:** both agents carry `authority: advisory` in `system/manifest.json`, matching the `advisory_only` capability declared for each — no gap between claimed and granted authority.
+- **Self-improving:** `memory/agents/finance.cfo.learnings.md` and `memory/agents/sales.cmo.learnings.md` exist and are the record of validated lessons for each seat.
+- **Extensible:** new Executive capability is added by registering a new agent in `workspace/executive/PROJECT.yaml`, not by editing shared scripts.

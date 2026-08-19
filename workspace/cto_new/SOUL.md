@@ -1,5 +1,7 @@
 # cto_new — Project Soul
 
+> **Status: mothballed 2026-08-15 (gym niche pivot), cut from the org 2026-08-16 (org prune).** Per `PROJECT.yaml`, cto_new is not a stream under the current `GOAL.md` and has no registered agent. The content below describes the project's prior active state and is kept for reference; `kit/` and `copy/` outputs are preserved as archived work.
+
 ## Identity
 
 **Project Name:** cto_new

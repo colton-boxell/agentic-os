@@ -35,3 +35,18 @@ Autonomous agents act faster than a human can approve every action. The SecOps g
 4. Inference failures, malformed responses, and empty outputs count as `escalate` — never as approve
 5. Telegram digest is notify-only — one batched line per auto-approval; no reply required
 6. Every decision is logged to `system/logs/secops.log` with full memo trail in `system/bus/secops/verdicts/`
+
+---
+
+## Tools
+
+`PROJECT.yaml` declares no `tools:` field for any of the five SecOps agents — each is deliberately payload-in/verdict-out with `no_network_access` and `read_only_payload` as hard capabilities, so there is no external tool surface to list. This is a design choice for the review panel, not a gap the way it would be for an agent that needs to act.
+
+---
+
+## Architecture tenets
+
+- **Idempotent / Self-healing / Scalable:** the four reviewer analysts (injection, exfil, blast, anomaly) have no `schedule`+`script` — bus-invoked per outbound request, N/A. `secops.lead`/`devops.medic`'s repair loop (this file's sibling `medic/SOUL.md`) is the one part of SecOps that IS scheduled — see that file for its idempotency key, retry-safe recovery, and scale bound.
+- **Autonomous:** `secops.lead` carries `authority: gate_tier_a`, matching its `tier_a_approval` capability; the four analysts carry `advisory`, matching `advisory_only` — no gap between claimed and granted authority anywhere in the panel.
+- **Self-improving:** `memory/agents/secops.lead.learnings.md`, `secops.injection.learnings.md`, `secops.exfil.learnings.md`, `secops.blast.learnings.md`, `secops.anomaly.learnings.md` all exist.
+- **Extensible:** a new review lens is added as a new agent registered in `workspace/secops/PROJECT.yaml`, not as a new branch inside an existing reviewer's logic.

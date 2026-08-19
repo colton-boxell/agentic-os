@@ -85,3 +85,22 @@ I ONLY check: infrastructure, connectivity, keys, delivery.
 ## Contribution to GOAL.md
 
 Monitors OS reliability — a system that fails silently can't earn. Nightly health checks protect the uptime of every income-generating agent.
+
+---
+
+## Tools
+
+None declared. `devops.sentinel` is registered in `workspace/orchestrator/PROJECT.yaml` with no `tools:` field — a real gap, since it has to read disk/vector-index/key state and deliver to Telegram, both of which require some capability. Should be closed by declaring the actual mechanism (shell/filesystem read + Telegram tool) in `PROJECT.yaml`, not invented here.
+
+---
+
+## Architecture tenets
+
+Sentinel runs on a cron schedule (`30 22 * * *`, `workspace/scripts/system_health_report.sh`), so all six tenets apply:
+
+1. **Idempotent** — not declared in `PROJECT.yaml` (no `idempotency_key`). In practice each run reads current state and produces a fresh report (no accumulating writes), but that property isn't stated machine-checkably.
+2. **Self-healing** — not declared (no `recovery_behavior`). A crashed run has no stated recovery path; the "3 consecutive all-healthy → reduce verbosity" pattern implies statelessness, but that isn't the same as a declared `retry_safe`.
+3. **Autonomous** — authority is `read_only` per `manifest.json`, matching capabilities (`disk_space_monitoring`, `vector_index_freshness`, `api_key_validity`, `telegram_delivery`) and the Decision Authority table above, which reserves all remediation for humans/Vera. Label matches real capability.
+4. **Scalable** — not declared (no `scale_bound`). The check set is fixed (disk, vector index, 5 keys, Telegram), so it's implicitly bounded, but no explicit ceiling is stated.
+5. **Self-improving** — `LEARNINGS.md` at `/opt/data/agentic-os-root/memory/agents/devops.sentinel.learnings.md`, confirmed present on disk.
+6. **Extensible** — a new health check is added by extending this project's own script, not by editing a shared health-check library.

@@ -22,3 +22,15 @@ Prospector transforms abstract ICP profiles into concrete, scored prospects via 
 2. High-fit leads have 3+ matching pain points AND company characteristics aligned to ICP
 3. When source market brief is absent, exit with warning; do not guess or hallucinate prospects
 4. Lead ID is UUID; status defaults to `new` on creation; only handoff step updates status
+
+## Tools
+No `tools:` field is declared for `sales.prospector` in `workspace/sales/PROJECT.yaml`. In practice this agent reaches Ren for public-signal research and `hermes_lite.py` for scoring (see Boundaries above) — neither is registered as a formal tool grant. Gap: register explicitly.
+
+## Architecture tenets
+This agent's place in the OS's six tenets (`ARCHITECTURE.md`):
+- **Idempotent** — not declared. `schedule: "0 9 * * 0"` is set with a real write path (leads written to `data/sales/leads/`) but no `idempotency_key`. Gap.
+- **Self-healing** — not declared: no `recovery_behavior`.
+- **Autonomous** — authority is `advisory` (manifest), matching a capability set with no external-action grant — research-only, writes leads locally. Claim and capability match.
+- **Scalable** — not declared: no `scale_bound` on the weekly research loop.
+- **Self-improving** — `memory/agents/sales.prospector.learnings.md` exists.
+- **Extensible** — new capability here is added by editing this PROJECT.yaml record, not shared code.

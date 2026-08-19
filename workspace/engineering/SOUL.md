@@ -69,3 +69,20 @@ Deliberate omissions: no dedicated SRE (folded into Felix); no QA agent (Cass au
 ## Contribution to GOAL.md
 
 Engineering is the force multiplier: every repeated action Ruby converts to a script compounds the OS's leverage. Every guardrail Felix enforces preserves the integrity that makes autonomous operation trustworthy.
+
+---
+
+## Tools
+
+- **CTO (`engineering.lead`):** `hermes_plain`, `mcp_stdio`
+- **Automation Engineer (`engineering.automation`):** `hermes_plain`, `mcp_stdio`
+- **Platform & Reliability Engineer (`engineering.platform`):** `hermes_plain`, `mcp_stdio`
+
+---
+
+## Architecture tenets
+
+- **Idempotent / Self-healing / Scalable:** N/A for the three Engineering agents themselves — none has `schedule`+`script` set (bus-invoked only). These three tenets are what Ruby and Felix *enforce on the scripts other agents run* (three-times rule, `lib/common.sh` idempotency, guardrail suite) — the division's job is holding other agents to these tenets, not carrying its own scheduled write path.
+- **Autonomous:** all three carry `authority: advisory` in `system/manifest.json`, matching each agent's `advisory_only` capability — no gap.
+- **Self-improving:** `memory/agents/engineering.lead.learnings.md`, `engineering.automation.learnings.md`, `engineering.platform.learnings.md` exist for each seat.
+- **Extensible:** Ruby's own three-times rule *is* tenet 6 in practice — new capability becomes a registered script/project, never an edit to shared engine code. New Engineering agents register the same way, via `workspace/engineering/PROJECT.yaml`.
