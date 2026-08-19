@@ -19,11 +19,49 @@ should contradict it.*
 |---|---|---|---|
 | Website building | `website_leads` | `workspace/website-leads` | Validating — animated demo sites for no-website local businesses |
 | Gym management automation | `gym_management` | `workspace/gym_management` | Pre-product — wedge-then-suite automation built against a design-partner gym |
-| Digital research products | `products` | `workspace/research_synthesis` | Earning — Chinook Brief, Starter Kit |
+| Digital research products | `products` | `workspace/research_synthesis` | Earning — Chinook Brief, Starter Kit; blocked on distribution (GA4 last 30d: 10 sessions, 100% direct, $0 sales) |
 
 No stream is grown or funded outside this table. A stream stalling silently
 between "built" and "running end-to-end on its own" is the one failure mode
 the OS exists to prevent.
+
+## The content engine
+
+One shared pipe, not a separate pipeline per stream: `Orion (ingest) → drafts
+pool → human review → Postiz → one connected channel`. Both content lines that
+need distribution — Chinook Brief research and, later, gym-automation
+marketing — run through this same pipe. A new content line is added by
+registering a project against the existing pipe, not by standing up a second
+one (tenet 6).
+
+Cadence is a funnel shape, unlocked by measured signal, not by calendar date:
+
+- **Daily** (reach, free) — Orion digest → one short social post. Ships first.
+- **Weekly** (trust, free) — longform article. Unlocks once 30-day GA4 referral
+  sessions are non-zero and the daily line has run 14 consecutive days.
+- **Monthly** (paid artifact) — research brief on Payhip. Unlocks once the
+  weekly line shows measurable click-through to a product page.
+
+Ceiling (tenet 4): daily cadence only, ≤1 post/day, drawn from the Orion-fed
+drafts pool. An empty pool pauses the line — it does not publish unreviewed
+content. All three tiers run on `:free` models; the monthly tier's quality bar
+is what free-tier inference plus human review can actually produce.
+
+## Sequencing
+
+Gates, in order, that keep this a distribution plan rather than a production
+plan:
+
+1. Orion runs on schedule with a non-empty log — nothing downstream starts
+   until its digest exists daily.
+2. One allowlisted Postiz channel is connected and one post has gone out
+   through the human-approval path end to end.
+3. GA4 30-day referral sessions are non-zero — the one number that says
+   distribution exists. Until then: no new cadence, no new product, no site
+   build.
+4. The gym stream advertises nothing until the design-partner conversation
+   picks a wedge and `gym_management` promotes out of `workspace_only`. Its
+   slot on the shared content pipe stays reserved and empty until then.
 
 ## The ship
 
@@ -56,4 +94,7 @@ free-tier only, through Hermes via the loopback OmniRoute proxy.
 - Never fabricate or infer data — read it from source files.
 - Free-tier (`:free`) models only. No new paid API dependency without
   explicit human approval.
+- Content cadence expands only on measured signal (see Sequencing), never on a
+  fixed schedule alone. A stream at 90+ days and $0 revenue gets a written
+  re-decision, not more content volume.
 

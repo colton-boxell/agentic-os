@@ -1,130 +1,99 @@
-# TODO — Portfolio priorities (rewritten 2026-08-15)
+# TODO — Portfolio priorities (rewritten 2026-08-18)
 
 Goal of this deployment: wealth creation and lifestyle optimization. This file
-ranks what to build, what to pause, and what to fix. Rewritten 2026-08-15 after
-the strategy pivot: the business is gym-management automation — one vertical,
-built and sold against a real design partner gym. Digital streams
-(`website-leads`, `research_synthesis`) run in parallel.
-Re-derive monthly from actual numbers.
+ranks what to build, what to pause, and what to fix. Re-derived from GOAL.md
+north star and filesystem state.
 
-## Ground truth used for this ranking (verify before acting)
+## Goal
 
-- Career: 4th-year apprentice, Period 4 complete July 2026, Red Seal IP exam
-  Jan 2027 — dominant personal income line, separate from business income.
-- Alberta regulatory gates (verified 2026-07-11, Safety Codes Council): Master
-  Electrician requires 3 years as a certified journeyman within the previous 5,
-  then the ME exam. Earliest eligibility ~Jan 2030. Contracting under Colton's
-  own ticket is impossible before then; lead generation requires no license.
-- Gym vertical: pre-product. Design partner identified (acquaintance scaling
-  her gym), open to being first customer. No code written; `gym_management`
-  project is `workspace_only` skeleton, no agent registered.
-- Website-leads: mid-validation with a real warm lead in motion. Independent of
-  gym niche. Validation bar: 5 calls, ≥1 yes to a free demo.
-- Research_synthesis: Chinook Brief pre-revenue (86 Payhip views, 0 sales).
-  Starter Kit ready to ship. Exam-generator infra exists.
-- Lifetime business revenue across all digital streams: $0.
+$3.1M cumulative revenue across three streams tracked in
+`data/finance/revenue_ledger.csv` (taxonomy in
+`workspace/platform_accounting/scripts/ledger.py`), reported via
+`workspace/platform_accounting` weekly cron `finance.pipeline` (Sun 18:30).
 
----
+| Stream | Canonical id | Workspace | Stage |
+|---|---|---|---|
+| Website building | `website_leads` | `workspace/website-leads` | Validating — animated demo sites for no-website local businesses |
+| Gym management automation | `gym_management` | `workspace/gym_management` | Pre-product — wedge-then-suite against design-partner gym |
+| Digital research products | `products` | `workspace/research_synthesis` | Earning — Chinook Brief, Starter Kit; blocked on distribution (GA4 30d: 10 sessions, 100% direct, $0 sales) |
 
-## P1 — Build next
+Content engine: one shared pipe `Orion (ingest) → drafts pool → human review → Postiz → one connected channel`. Cadence funnel: Daily (reach) → Weekly (trust, unlocks at 30d GA4 referral ≠ 0 + 14 consecutive daily) → Monthly (paid artifact, unlocks at weekly click-through to product). Ceiling: daily only, ≤1 post/day, free-tier models only.
 
-### 1. Red Seal exam engine (protects the personal income line)
+Sequencing gates (in order):
+1. Orion runs on schedule with non-empty log
+2. One allowlisted Postiz channel connected, one post shipped end-to-end
+3. GA4 30-day referral sessions non-zero
+4. Gym stream advertises nothing until design-partner picks wedge and `gym_management` promotes from `workspace_only`
 
-A failed January sitting delays the Red Seal → Master → shop chain by months.
-Highest-ROI use of frontier models available.
+Six architecture tenets (mechanically checked in `ARCHITECTURE.md` / `system/scripts/architecture_audit.py`):
+1. Idempotent — every scheduled write path states rerun safety
+2. Self-healing — every scheduled process states mid-crash behavior
+3. Autonomous — agent authority matches declared capability
+4. Scalable — every scheduled loop states its ceiling
+5. Self-improving — every agent has real `LEARNINGS.md`
+6. Extensible — new capability via project registration, not shared code edits
 
-- [x] Extend the exam-generator skill from the Period 3 bank (NAIT A03C0304) to
-      full Red Seal IP scope: question banks per CEC section + all four periods,
-      answer keys, weakness tracking per topic.
-- [x] Add a spaced-repetition drill cadence (weekly cron acceptable) with results
-      logged so weak areas are measurable, not felt.
-- [x] Same infrastructure, second target: Network+ drill bank for the Q3 exam.
-- Done when: Colton is drilling generated exams weekly and per-topic scores are
-  being recorded somewhere greppable.
+Standing constraints: free-tier (`:free`) models only; advisory agents default; human approval for external actions (except `executive.chief_of_staff` → Telegram); no fabrication; content cadence expands only on measured signal; 90+ days at $0 revenue → written re-decision.
+
+## Autonomy checklist
+
+| Item | Status | Fact |
+|---|---|---|
+| Orion runs on schedule with non-empty log | ✗ | No evidence of scheduled Orion runs in cron or logs |
+| One Postiz channel connected, one post shipped end-to-end | ✗ | `sales.social` agent exists (0 wired); no Postiz connection verified |
+| GA4 30-day referral sessions non-zero | ✗ | GA4 shows 10 sessions, 100% direct, $0 sales |
+| Gym stream: design-partner wedge chosen, project promoted from `workspace_only` | ✗ | `gym_management`: 0 agents, 0 wired, `workspace_only` skeleton |
+| Revenue ledger per stream (P&L rows per stream/month) | ✗ | `stream_ledger.csv` location defined but file missing; finance pipeline runs weekly but no per-stream P&L |
+| All 6 architecture tenets mechanically audited | ✗ | `architecture_audit.py` exists but no recent run logged; gaps logged to `system/logs/architecture_gaps.jsonl` |
+| Every registered agent has real `LEARNINGS.md` | ✗ | 15 agents reviewed; all promotable entry lists empty |
+| Free-tier inference only, via Hermes/OmniRoute | ✓ | Config shows OpenRouter free tier (Nemotron-3-Ultra) |
+| Human approval gate for external actions | ✓ | `secops_review.py` + `action_allowlist.yaml` governs; only `executive.chief_of_staff` → Telegram exempt |
+
+## Next actions (ordered path to end-to-end autonomy)
+
+### 1. Orion + Postiz + GA4 referral (unlocks content cadence)
+- [ ] Verify Orion ingest runs on schedule; ensure non-empty daily digest log exists
+- [ ] Connect one allowlisted Postiz channel; ship one post through human-approval path end-to-end
+- [ ] Achieve GA4 30-day referral sessions ≠ 0 (current: 0 referral, 100% direct)
 
 ### 2. Gym vertical — wedge product discovery and build
+- [ ] Talk to design partner; identify sharpest operational pain point (decides wedge: member CRM/retention, class scheduling, billing/dunning, staff scheduling)
+- [ ] Register `gym_management` as active project (promote from `workspace_only`), register agent(s)
+- [ ] Build wedge against design-partner gym; ship; iterate to proven traction
+- Validation bar: design partner actively using wedge and confirming it solves the pain point
 
-The critical path. One vertical, built against a real design partner gym.
+### 3. Revenue ledger per stream (measurement layer)
+- [ ] Create `/opt/data/agentic-os-root/data/finance/stream_ledger.csv` with columns `month,stream,revenue,cost_estimate,notes`
+- [ ] Seed four streams from day one: `career`, `gym_management`, `website_leads`, `research_synthesis`
+- [ ] Extend `finance.pipeline` cron to append per-stream P&L rows (manual entries acceptable initially)
+- [ ] Vera rule (staging): flag any stream with 90+ days of $0 revenue (requires approval before apply)
 
-- [ ] Talk to the design partner about her gym's sharpest operational pain
-      point; that conversation decides the wedge product (member CRM/retention,
-      class scheduling, billing/dunning automation, staff scheduling), not this
-      document.
-- [ ] Once the wedge is chosen, register `gym_management` as an active project
-      (currently `workspace_only` — skeleton, no agent) and build it against her
-      gym first.
-- [ ] Ship the wedge to the design partner; iterate to proven traction before
-      any generalization or suite expansion.
-- Validation bar: design partner actively using the wedge product and confirming
-      it solves the pain point. No external sales until this bar clears.
+### 4. Architecture audit loop
+- [ ] Run `system/scripts/architecture_audit.py` on all scheduled paths; log gaps to `system/logs/architecture_gaps.jsonl`
+- [ ] Close gaps via `devops.medic` repair loop or surface to human digest
 
-### 3. Revenue ledger per stream (measurement gap — carried over)
+### 5. Agent LEARNINGS.md activation
+- [ ] Ensure all 15 registered agents have non-empty promotable entries in `LEARNINGS.md`
+- [ ] Wire `devops.medic` to propose promotions from actual runtime evidence
 
-- [ ] Extend the finance pipeline (`workspace/accounting_and_forecast` domain,
-      weekly cron `finance.pipeline`, Sun 18:30) with a per-stream P&L file —
-      one row per income stream per month, manual entries acceptable at first.
-- [x] Location: `/opt/data/agentic-os-root/data/finance/stream_ledger.csv`,
-      columns `month,stream,revenue,cost_estimate,notes`. Include `career`,
-      `gym_management`, `website_leads`, `research_synthesis` as streams from
-      day one.
-- [ ] Vera rule idea (staging only, do NOT apply without approval): flag any
-      stream with 90+ days of $0 revenue.
+### 6. Research_synthesis — Chinook gate (P2)
+- [ ] Execute lead magnet (Paper 1 free) + listing rewrite once
+- [ ] End-of-July funnel review: person-branded trade/AI niche pivot or park
 
----
+### 7. Website-leads validation
+- [ ] Complete 5 calls; achieve ≥1 yes to free demo or written post-mortem by 2026-09-30
 
-## P2 — Harvest and hygiene (bounded effort, then hands off)
+### 8. Social post pipeline hygiene
+- [ ] Disable automated Hermes reviewer calls in `workspace/scripts/social_post_pipeline.sh` (fragile extraction)
+- [ ] Manual draft review + copy; drafts pool already works
 
-- [x] **Starter Kit — ship it.** Payhip (Option A, decided). Paste
-      `workspace/cto_new/copy/listing_draft.md`, publish, fill the URL into
-      `copy/linkedin_post.md`, post (board-approved). Then done — no v2; treat
-      revenue as found money in the ledger.
-- [ ] **Chinook — one play, then the gate.** Execute the lead magnet (Paper 1
-      free) and the listing rewrite once. End-of-July funnel review decides:
-      person-branded trade/AI niche pivot or park. No third option, no further
-      listing iterations on a zero-signal funnel.
-- [x] **`career_priya_stale` trigger spam.** Vera firing hourly for days —
-      either `career_market_search.sh` (cron 10:00 daily) fails silently or the
-      staleness window is miscalibrated. Diagnose which; fix that one thing.
-      Matters: Priya's tooling feeds the gym vertical's market intel if needed.
-- [ ] **Social post pipeline — disable automated Hermes reviewer calls** (known
-      fragile extraction). Manual draft review + copy; drafts pool already works.
-      Script: `workspace/scripts/social_post_pipeline.sh`.
+## Blockers
 
----
-
-## P3 — Decision gates (calendar-owned, not effort-owned)
-
-- [ ] **Chinook, end of July 2026:** see P2 — pivot or park.
-- [ ] **Gym wedge, 2026-09-30:** design partner actively using wedge product or
-      written post-mortem and re-decision.
-- [ ] **Website-leads, 2026-09-30:** 5 calls completed, ≥1 yes to free demo or
-      written post-mortem and re-decision.
-
----
-
-## Backburner (deliberate, not neglect)
-
-- **Mercurial dashboard** — complete 2026-07-04. Observability, not income.
-- **Martial arts wiki / BJJ course** — revisit only when a stream produces
-  revenue and frees attention.
-- **Petty cash / strategies pipeline** — superseded; do not start new sessions.
-- **USB boot blockers** — ops chore, zero wealth impact.
-
-## Do not touch (working, high value)
-
-- Career agents (Jordan/Priya/Marcus/Dana/Sam) — highest ROI per token; Red
-  Seal sprint is the personal income critical path.
-- Finance pipeline — the measurement layer; P1.3 builds on it.
-- Grocery/meal planning, daily brief — lifestyle optimization that already works.
-
----
-
-## Standing constraints for any agent acting on this file
-
-- Free-tier (`:free`) OpenRouter models only; all inference through Hermes.
-- Manifest (`system/manifest.json`) is agent-list truth; Vera's log is task
-  truth. Read `system/policies/global.md` before any external action.
-- Canvas/workflow edits stage only; never auto-apply. No SOUL.md edits.
-- Anything spending money or publishing externally: propose, don't execute.
-- Master Electrician timeline facts above were verified 2026-07-11; re-verify
-  against the Safety Codes Council before any incorporation decision.
+- **No Orion schedule verified** — nothing downstream starts until digest exists daily
+- **No Postiz channel connected** — content pipe dead-ended at draft stage
+- **GA4 referral = 0** — hard gate; no new cadence, no new product, no site build until non-zero
+- **Gym project in `workspace_only`** — no agent registered, no code written, wedge undefined
+- **`stream_ledger.csv` missing** — measurement layer incomplete; finance pipeline runs but produces no per-stream P&L
+- **Architecture audit not run recently** — tenet gaps unmeasured; `architecture_gaps.jsonl` may be stale
+- **All 15 agents show empty promotable LEARNINGS** — self-improving tenet unmet
+- **`career_priya_stale` trigger spam** — Vera firing hourly; either `career_market_search.sh` (cron 10:00) fails silently or staleness window miscalibrated
