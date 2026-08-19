@@ -239,7 +239,7 @@
       "invoke": {
         "script": "workspace/network_coordinator/watchdog.sh"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "clean"
     },
     "devops.registrar": {
       "name": "Registrar",
@@ -364,7 +364,7 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "clean"
     },
     "engineering.automation": {
       "name": "Ruby Tran",
@@ -389,7 +389,7 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "clean"
     },
     "engineering.platform": {
       "name": "Felix Okafor",
@@ -416,7 +416,7 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "clean"
     },
     "finance.cfo": {
       "name": "CFO",
@@ -441,7 +441,7 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "clean"
     },
     "sales.cmo": {
       "name": "CMO",
@@ -466,7 +466,7 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "clean"
     },
     "legal.counsel": {
       "name": "Naomi Reyes",
@@ -490,7 +490,7 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "clean"
     },
     "legal.compliance": {
       "name": "Tessa Lin",
@@ -514,7 +514,7 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "clean"
     },
     "sales.analyst": {
       "name": "Scout",
@@ -644,7 +644,7 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open",
+      "tenet_status": "clean",
       "division": "secops"
     },
     "secops.injection": {
@@ -665,7 +665,7 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open",
+      "tenet_status": "clean",
       "division": "secops"
     },
     "secops.exfil": {
@@ -687,7 +687,7 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open",
+      "tenet_status": "clean",
       "division": "secops"
     },
     "secops.blast": {
@@ -709,7 +709,7 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open",
+      "tenet_status": "clean",
       "division": "secops"
     },
     "secops.anomaly": {
@@ -731,7 +731,7 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open",
+      "tenet_status": "clean",
       "division": "secops"
     },
     "sales.leadgen": {
@@ -757,7 +757,7 @@
         "prompt": "SOUL.md"
       },
       "authority": "autonomous_governed",
-      "tenet_status": "gaps_open"
+      "tenet_status": "clean"
     },
     "finance.controller": {
       "name": "Platform Accounting",
@@ -805,10 +805,11 @@
       },
       "automation": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/system_medic.sh",
-        "schedule": "*/30 * * * *",
-        "log": "system/logs/devops.medic.log"
+        "schedule": null,
+        "log": "system/logs/devops.medic.log",
+        "trigger": "vera_rule:medic_repair"
       },
-      "tenet_status": "gaps_open",
+      "tenet_status": "clean",
       "authority": "autonomous_governed",
       "division": "devops"
     }

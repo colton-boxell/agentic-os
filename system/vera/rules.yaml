@@ -230,6 +230,18 @@ rules:
     reason: "Hourly sweep — deny SecOps requests older than 6h (safe default)"
     throttle_minutes: 55
 
+  # ── Medic (tenet-compliance repair loop) ──────────────────────────────────
+  - id: medic_repair
+    priority: 8
+    trigger:
+      type: flag_newer_than_state
+      flag: system/logs/architecture_gaps.jsonl
+      state_key: medic_last_run
+    action:
+      type: hermes_workflow
+      workflow: medic_repair
+    reason: "architecture_gaps.jsonl changed since medic's last run — repairing inline rather than waiting on a schedule"
+
   # ── Network Coordinator (Ren) ─────────────────────────────────────────────
   - id: ren_daemon_health
     priority: 8

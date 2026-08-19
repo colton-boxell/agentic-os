@@ -872,6 +872,43 @@ def bus_routing(state: Any, vera_state: dict, os_root: str, params: dict) -> str
     return summary
 
 
+def medic_repair(state: Any, vera_state: dict, os_root: str, params: dict) -> str:
+    """Reactive tenet-compliance repair — runs devops.medic's cycle inline
+    the moment architecture_gaps.jsonl changes, instead of waiting on a
+    fixed cron interval. Shares system_medic's own file lock so a manual
+    `system_medic.sh` run can never race an in-process Vera call."""
+    import sys
+    sys.path.insert(0, os.path.join(os_root, "system", "scripts"))
+    import system_medic  # noqa: E402
+
+    os_root_path = Path(os_root)
+    lock_dir = os_root_path / "system" / "locks"
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    lock_fh = open(lock_dir / "system_medic.lock", "w")
+    try:
+        fcntl.flock(lock_fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        summary = "medic_repair: another system_medic run is in progress — skipped, will retry next pass"
+        log.info(f"{LOG_TAG} {summary}")
+        return summary
+    try:
+        result = system_medic.run_medic_cycle(
+            os_root_path / "system" / "logs" / "architecture_gaps.jsonl",
+            os_root_path,
+            os_root_path / "system" / "manifest.json",
+        )
+    finally:
+        fcntl.flock(lock_fh, fcntl.LOCK_UN)
+        lock_fh.close()
+
+    vera_state["medic_last_run"] = time.time()
+    summary = (f"medic_repair: {result['applied']} applied, "
+               f"{result['denied_or_escalated']} denied/escalated, "
+               f"{result['escalated_final']} escalated final")
+    log.info(f"{LOG_TAG} {summary}")
+    return summary
+
+
 WORKFLOW_HANDLERS: dict = {
     "learnings_routing": learnings_routing,
     "failure_diagnosis": failure_diagnosis,
@@ -879,4 +916,5 @@ WORKFLOW_HANDLERS: dict = {
     "learnings_implementation": learnings_implementation,
     "agent_health_report": agent_health_report,
     "bus_routing": bus_routing,
+    "medic_repair": medic_repair,
 }
