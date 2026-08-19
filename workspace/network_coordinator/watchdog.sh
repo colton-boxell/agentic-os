@@ -30,10 +30,34 @@ if [[ -f "$PIDFILE" ]]; then
   if kill -0 "$PID" 2>/dev/null \
       && grep -qx "python3" "/proc/$PID/comm" 2>/dev/null \
       && tr '\0' ' ' < "/proc/$PID/cmdline" 2>/dev/null | grep -qF "$DAEMON"; then
-    exit 0
+    # Alive is necessary but not sufficient: a running process keeps its
+    # source loaded in memory from when it started, so an edit to daemon.py
+    # after that never takes effect until something restarts it. A process
+    # started before the file's current mtime is serving stale code and must
+    # be treated the same as dead. Post-mortem 2026-08-16: the "rename agents"
+    # refactor changed the daemon's hardcoded inbox path; the already-running
+    # process (started Aug 12) kept polling the old, now-nonexistent
+    # directory for two days with zero errors — it read as healthy the whole
+    # time because this check only ever asked "is a process alive."
+    # /proc/$PID's own mtime is not process-start time (it's touched on
+    # every stat), so read the real start time via ps.
+    PROC_START_EPOCH=$(date -d "$(ps -o lstart= -p "$PID")" +%s 2>/dev/null || echo 0)
+    FILE_MTIME_EPOCH=$(stat -c %Y "$DAEMON" 2>/dev/null || echo 0)
+    if [[ "$FILE_MTIME_EPOCH" -le "$PROC_START_EPOCH" ]]; then
+      exit 0
+    fi
+    _log "WARN" "Stale code (pid $PID started before daemon.py's last edit); restarting daemon"
+    kill "$PID" 2>/dev/null
+    for i in $(seq 1 10); do
+      kill -0 "$PID" 2>/dev/null || break
+      sleep 1
+    done
+    kill -0 "$PID" 2>/dev/null && kill -9 "$PID" 2>/dev/null
+    rm -f "$PIDFILE"
+  else
+    _log "WARN" "Stale/imposter pidfile (pid $PID not the Ren daemon); restarting daemon"
+    rm -f "$PIDFILE"
   fi
-  _log "WARN" "Stale/imposter pidfile (pid $PID not the Ren daemon); restarting daemon"
-  rm -f "$PIDFILE"
 fi
 
 # Extract API keys without executing the env file (sourcing it under
