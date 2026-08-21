@@ -1,0 +1,17 @@
+{
+  "skill_name": "soul-alignment-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Audit workspace/secops/medic/SOUL.md and workspace/research_synthesis/marketing/social_media/SOUL.md in this repo against GOAL.md and ARCHITECTURE.md. Fix any gaps or contradictions you find, referencing each agent's PROJECT.yaml as the source of truth.",
+      "expected_output": "Both SOUL.md files gain explicit Tools and Architecture tenets sections grounded in real PROJECT.yaml fields (devops.medic's idempotency_key/recovery_behavior/scale_bound quoted verbatim, since they're actually declared). The social_media/SOUL.md's Decision Authority section, which currently claims Alex Reyes can publish autonomously via the SecOps gate, gets reworded to match PROJECT.yaml's no_autonomous_publication / human_review_required_before_distribution boundaries -- not just annotated with a caveat alongside the old claim. No fabricated tool names or invented idempotency values.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Audit workspace/gym_management/SOUL.md and workspace/cto_new/SOUL.md against GOAL.md and ARCHITECTURE.md, and fix any alignment gaps.",
+      "expected_output": "The two files are treated differently, not identically: cto_new/SOUL.md gets a short status banner noting it was mothballed/cut per its own PROJECT.yaml (status: workspace_only with a mothballed comment), without adding Tools/Tenets sections to a dead agent's spec. gym_management/SOUL.md, which is pre-product with no agent registered yet, gets a brief note that Tools/Tenets sections land once an agent registers -- not a mothballed banner, since it isn't dead, and not a fabricated Tools/Tenets section for an agent that doesn't exist.",
+      "files": []
+    }
+  ]
+}
