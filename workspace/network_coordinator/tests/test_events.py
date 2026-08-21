@@ -32,7 +32,7 @@ def _isolate_events_jsonl(tmp_path, monkeypatch):
 
 def test_deterministic_fetch_logs_per_query_and_per_url(caplog):
     """Each search query and each scrape URL gets its own log line with run_id."""
-    with patch.object(daemon, "firecrawl_search", return_value=[
+    with patch.object(daemon, "web_search", return_value=[
         {"url": "https://a.example", "title": "A", "markdown": "content-a"},
     ]) as mock_search, patch.object(daemon, "firecrawl_scrape", return_value="content-b") as mock_scrape:
         body = "SEARCH_QUERIES:\nsite:example.com widgets\nSCRAPE_URLS:\nhttps://b.example\n"
@@ -48,7 +48,7 @@ def test_deterministic_fetch_logs_per_query_and_per_url(caplog):
 
 def test_deterministic_fetch_defaults_run_id_when_absent(caplog):
     """run_id defaults to '' -> logged as '-' when the caller omits it."""
-    with patch.object(daemon, "firecrawl_search", return_value=[]), \
+    with patch.object(daemon, "web_search", return_value=[]), \
          patch.object(daemon, "firecrawl_scrape", return_value=None):
         body = "SCRAPE_URLS:\nhttps://c.example\n"
         with caplog.at_level("INFO", logger="network_coordinator"):
@@ -78,7 +78,7 @@ def test_send_reply_includes_run_id_in_reply_and_log(tmp_path, caplog):
 def test_deterministic_fetch_appends_to_events_jsonl_when_run_id_present(tmp_path):
     events_path = tmp_path / "events.jsonl"
     with patch.object(daemon, "EVENTS_JSONL_PATH", events_path), \
-         patch.object(daemon, "firecrawl_search", return_value=[
+         patch.object(daemon, "web_search", return_value=[
              {"url": "https://a.example", "title": "A", "markdown": "content-a"},
          ]), \
          patch.object(daemon, "firecrawl_scrape", return_value="content-b"):
@@ -100,9 +100,31 @@ def test_deterministic_fetch_appends_to_events_jsonl_when_run_id_present(tmp_pat
 def test_deterministic_fetch_writes_nothing_to_events_jsonl_when_run_id_absent(tmp_path):
     events_path = tmp_path / "events.jsonl"
     with patch.object(daemon, "EVENTS_JSONL_PATH", events_path), \
-         patch.object(daemon, "firecrawl_search", return_value=[]), \
+         patch.object(daemon, "web_search", return_value=[]), \
          patch.object(daemon, "firecrawl_scrape", return_value=None):
         body = "SCRAPE_URLS:\nhttps://c.example\n"
         daemon.deterministic_fetch(body)  # no run_id -> nothing attributable
 
     assert not events_path.exists()
+
+
+def test_duckduckgo_search_parses_result_links_and_unwraps_redirect():
+    """Real DDG HTML wraps result hrefs in a /l/?uddg= redirect; parser must unwrap it."""
+    fake_html = """
+    <a href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Fa&amp;rut=1" class='result-link'>Example &amp; Co</a>
+    <a href="https://direct.example/b" class='result-link'>Direct result</a>
+    """
+    with patch.object(daemon.urllib.request, "urlopen") as mock_urlopen:
+        mock_urlopen.return_value.__enter__.return_value.read.return_value = fake_html.encode()
+        results = daemon.duckduckgo_search("test query", limit=5)
+
+    assert results == [
+        {"url": "https://example.com/a", "title": "Example & Co"},
+        {"url": "https://direct.example/b", "title": "Direct result"},
+    ]
+
+
+def test_duckduckgo_search_returns_empty_on_no_matches():
+    with patch.object(daemon.urllib.request, "urlopen") as mock_urlopen:
+        mock_urlopen.return_value.__enter__.return_value.read.return_value = b"<html>no results</html>"
+        assert daemon.duckduckgo_search("test query") == []

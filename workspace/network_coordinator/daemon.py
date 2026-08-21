@@ -16,11 +16,13 @@ Environment variables (required):
 """
 
 import asyncio
+import html
 import ipaddress
 import json
 import logging
 import logging.handlers
 import os
+import re
 import signal
 import socket
 import subprocess
@@ -55,6 +57,11 @@ API_URL = "https://openrouter.ai/api/v1/chat/completions"
 FIRECRAWL_API_KEY = os.environ.get("FIRECRAWL_API_KEY", "")
 FIRECRAWL_SEARCH_URL = "https://api.firecrawl.dev/v1/search"
 FIRECRAWL_SCRAPE_URL = "https://api.firecrawl.dev/v1/scrape"
+# DuckDuckGo lite search — free, no API key, no credits. Primary search lane;
+# Firecrawl is the paid fallback for when DDG is stonewalled (rate-limited/blocked).
+# The html.duckduckgo.com endpoint serves a bot-detection captcha to non-browser
+# UAs from this host; lite.duckduckgo.com/lite/ does not (verified empirically).
+DDG_HTML_URL = "https://lite.duckduckgo.com/lite/"
 MAX_SEARCH_QUERIES = 3
 RESULTS_PER_QUERY = 3
 MAX_SOURCES = 8
@@ -304,6 +311,61 @@ def llm(prompt: str, rate_limiter: RateLimiter) -> str:
 # ─────────────────────────────────────────────────────────────────────────────
 
 
+def duckduckgo_search(query: str, limit: int = RESULTS_PER_QUERY) -> list:
+    """Free web search via DuckDuckGo's HTML endpoint — no API key, no credits.
+
+    Returns [{url, title}] (no content; caller scrapes separately). Empty
+    list means stonewalled (blocked/rate-limited) or no results — caller
+    falls back to Firecrawl."""
+    req = urllib.request.Request(
+        f"{DDG_HTML_URL}?{urllib.parse.urlencode({'q': query})}",
+        headers={
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+            )
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            body = resp.read().decode("utf-8", errors="replace")
+    except Exception as e:
+        log.warning(f"DuckDuckGo search failed for '{query[:60]}': {e}")
+        return []
+    results = []
+    for m in re.finditer(r'''<a[^>]+href=["']([^"']+)["'][^>]*class=["']result-link["'][^>]*>(.*?)</a>''', body, re.S):
+        url, title_html = m.groups()
+        url = html.unescape(url)
+        # DDG wraps result links in a redirect: //duckduckgo.com/l/?uddg=<encoded>
+        parsed = urllib.parse.urlparse(url)
+        if parsed.path == "/l/":
+            url = urllib.parse.parse_qs(parsed.query).get("uddg", [url])[0]
+        title = html.unescape(re.sub(r"<[^>]+>", "", title_html)).strip()
+        if url.startswith("http"):
+            results.append({"url": url, "title": title})
+        if len(results) >= limit:
+            break
+    if not results:
+        log.warning(f"DuckDuckGo search stonewalled/empty for '{query[:60]}'")
+    return results
+
+
+def web_search(query: str, limit: int = RESULTS_PER_QUERY) -> list:
+    """Search the web and return [{url, title, markdown}] with page content.
+
+    DuckDuckGo + local Crawl4AI scraping is the free primary lane. Falls back
+    to Firecrawl (paid credits) only when DDG is stonewalled or none of its
+    results scrape locally."""
+    sources = []
+    for r in duckduckgo_search(query, limit):
+        markdown = crawl4ai_scrape(r["url"])
+        if markdown:
+            sources.append({"url": r["url"], "title": r["title"], "markdown": markdown})
+    if sources:
+        return sources
+    return firecrawl_search(query, limit)
+
+
 def firecrawl_search(query: str, limit: int = RESULTS_PER_QUERY) -> list:
     """Search the web and return [{url, title, markdown}] with page content."""
     payload = {
@@ -470,7 +532,7 @@ def deterministic_fetch(request_body: str, run_id: str = "", msg_id: str = "", a
     rid = run_id or "-"
     blocks = []
     for query in queries[:MAX_SEARCH_QUERIES]:
-        results = firecrawl_search(query)
+        results = web_search(query)
         n_with_content = sum(1 for src in results if src["markdown"])
         outcome = "ok" if n_with_content else "empty"
         log.info(
@@ -518,7 +580,7 @@ def web_research(request_body: str, rate_limiter: RateLimiter) -> str:
     sources = []
     seen = set()
     for query in queries:
-        for src in firecrawl_search(query):
+        for src in web_search(query):
             if src["url"] not in seen and src["markdown"]:
                 seen.add(src["url"])
                 sources.append(src)
