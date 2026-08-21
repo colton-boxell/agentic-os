@@ -42,7 +42,12 @@ for the full design rationale.
    file to exist.
 6. **Extensible** — a project's `script` path never lives under
    `system/scripts/` (the shared, generic script directory). New capability
-   is added by registering a project, not by editing shared code.
+   is added by registering a project, not by editing shared code. Exception:
+   an agent record may declare `core_agent: true` when it *is* the shared
+   machinery itself (e.g. `devops.registrar` running `sync_workspace.py`,
+   `devops.archivist` running `ingest_vectors.py`) — the check exists to
+   catch new capability bolted onto `system/scripts/` instead of registered
+   as its own project, not to flag the OS's own plumbing forever.
 
 ## Supporting qualities
 

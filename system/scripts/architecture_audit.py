@@ -82,9 +82,13 @@ def check_agent(rec: dict, manifest_entry: dict, project_root: Path) -> list:
             gaps.append({"tenet": "self_improving", "check": "soul_missing",
                          "detail": f"soul={soul_rel!r} does not exist at {soul_path}"})
 
-    # Extensible
+    # Extensible — core agents ARE the shared machinery (sync_workspace,
+    # ingest_vectors, ...); tenet 6 targets new capability being bolted onto
+    # system/scripts/ instead of registered as its own project, not the OS's
+    # own plumbing. Opt out explicitly via `core_agent: true` in PROJECT.yaml
+    # rather than silently exempting anything.
     script = rec.get("script")
-    if script and str(Path(script).resolve()).startswith(str((_OS_ROOT / "system" / "scripts").resolve())):
+    if script and not rec.get("core_agent") and str(Path(script).resolve()).startswith(str((_OS_ROOT / "system" / "scripts").resolve())):
         gaps.append({"tenet": "extensible", "check": "script_in_shared_dir",
                      "detail": f"script={script!r} lives under system/scripts/ — project logic must live in the project's own tree"})
 
@@ -139,32 +143,52 @@ def audit_project(project: str, workspace_dir: Path = _WORKSPACE, manifest: dict
     return gaps
 
 
-def write_gaps(project: str, gaps: list, gaps_path: Path = _GAPS_PATH) -> dict:
-    """Append new open gaps; dedupe against already-open (project, tenet, check).
-    Returns {"opened": n, "already_open": n}."""
+def _gap_key(record: dict) -> tuple:
+    return (record["project"], record.get("agent_id"), record["tenet"], record["check"])
+
+
+def write_gaps(project: str, gaps: list, gaps_path: Path = _GAPS_PATH, reconcile: bool = False) -> dict:
+    """Append new open gaps; dedupe against already-open (project, agent_id,
+    tenet, check). If reconcile=True, `gaps` is treated as the COMPLETE live
+    set for `project` this run: any existing open/escalated record for this
+    project whose key isn't in `gaps` gets closed (status="closed",
+    closed_by="audit") — a fixed gap must stop reading as open, not just
+    become un-appendable. Returns {"opened": n, "already_open": n, "closed": n}."""
     gaps_path.parent.mkdir(parents=True, exist_ok=True)
-    existing_open = set()
+    now = datetime.now(_EDMONTON).isoformat()
+    live_keys = {_gap_key(gap) for gap in gaps}
+
+    all_records = []
     if gaps_path.exists():
         for line in gaps_path.read_text().splitlines():
-            if not line.strip():
-                continue
-            record = json.loads(line)
-            if record.get("status") in ("open", "escalated"):
-                existing_open.add((record["project"], record["tenet"], record["check"]))
+            if line.strip():
+                all_records.append(json.loads(line))
+
+    existing_open = {_gap_key(r) for r in all_records if r.get("status") in ("open", "escalated")}
+
+    closed = 0
+    if reconcile:
+        for record in all_records:
+            if (record.get("status") in ("open", "escalated")
+                    and record["project"] == project
+                    and _gap_key(record) not in live_keys):
+                record["status"] = "closed"
+                record["closed_by"] = "audit"
+                record["closed_ts"] = now
+                closed += 1
 
     opened = 0
     already_open = 0
-    now = datetime.now(_EDMONTON).isoformat()
-    with gaps_path.open("a") as f:
-        for gap in gaps:
-            key = (gap["project"], gap["tenet"], gap["check"])
-            if key in existing_open:
-                already_open += 1
-                continue
-            record = {**gap, "first_seen": now, "attempts": 0, "status": "open"}
-            f.write(json.dumps(record) + "\n")
-            opened += 1
-    return {"opened": opened, "already_open": already_open}
+    for gap in gaps:
+        key = _gap_key(gap)
+        if key in existing_open:
+            already_open += 1
+            continue
+        all_records.append({**gap, "first_seen": now, "attempts": 0, "status": "open"})
+        opened += 1
+
+    gaps_path.write_text("".join(json.dumps(r) + "\n" for r in all_records))
+    return {"opened": opened, "already_open": already_open, "closed": closed}
 
 
 def audit_all(workspace_dir: Path = _WORKSPACE, manifest: dict = None, gaps_path: Path = _GAPS_PATH) -> dict:
@@ -174,17 +198,33 @@ def audit_all(workspace_dir: Path = _WORKSPACE, manifest: dict = None, gaps_path
         except Exception:
             manifest = {}
     results = {}
-    if not workspace_dir.is_dir():
-        return results
-    for entry in sorted(os.listdir(workspace_dir)):
-        if entry.startswith("."):
-            continue
-        project_root = workspace_dir / entry
-        if not project_root.is_dir():
-            continue
-        gaps = audit_project(entry, workspace_dir, manifest)
-        if gaps:
-            write_gaps(entry, gaps, gaps_path)
+
+    live_projects = set()
+    if workspace_dir.is_dir():
+        for entry in sorted(os.listdir(workspace_dir)):
+            if entry.startswith("."):
+                continue
+            if (workspace_dir / entry).is_dir():
+                live_projects.add(entry)
+
+    # Projects named in the ledger but no longer under workspace/ (e.g. a
+    # mothballed/purged domain — see memory/project_dead_domain_purge) never
+    # get reconciled if we only iterate existing directories: their open
+    # gaps would stay "open" forever even though the project — and whatever
+    # violated a tenet — is simply gone. Reconcile those too, with an empty
+    # live-gap set (nothing to audit_project against a deleted PROJECT.yaml).
+    logged_projects = set()
+    if gaps_path.exists():
+        for line in gaps_path.read_text().splitlines():
+            if line.strip():
+                logged_projects.add(json.loads(line)["project"])
+
+    for entry in sorted(live_projects | logged_projects):
+        if entry in live_projects:
+            gaps = audit_project(entry, workspace_dir, manifest)
+        else:
+            gaps = []
+        write_gaps(entry, gaps, gaps_path, reconcile=True)
         results[entry] = len(gaps)
     return results
 
@@ -210,8 +250,7 @@ def main():
         print(f"TOTAL: {total} gap(s) across {len(results)} project(s)")
     else:
         gaps = audit_project(args.project, manifest=manifest)
-        if gaps:
-            write_gaps(args.project, gaps)
+        write_gaps(args.project, gaps, reconcile=True)
         print(json.dumps(gaps, indent=2))
         print(f"{len(gaps)} gap(s)")
 

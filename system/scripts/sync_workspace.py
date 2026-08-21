@@ -461,8 +461,8 @@ def main():
                     fresh_manifest = json.load(fh)
                 gaps = architecture_audit.audit_project(
                     project, workspace_dir=Path(WORKSPACE), manifest=fresh_manifest)
+                architecture_audit.write_gaps(project, gaps, Path(GAPS_PATH), reconcile=True)
                 if gaps:
-                    architecture_audit.write_gaps(project, gaps, Path(GAPS_PATH))
                     log("architecture audit: {0} gap(s) flagged for {1}".format(len(gaps), project))
                 agent_ids = [r["agent_id"] for r in manifest_records if r.get("agent_id")]
                 set_tenet_status(agent_ids, has_gaps=bool(gaps))

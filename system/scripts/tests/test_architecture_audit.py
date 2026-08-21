@@ -125,7 +125,7 @@ class TestWriteGaps(unittest.TestCase):
         gaps = [{"project": "demo", "tenet": "idempotent", "check": "idempotency_key_missing",
                  "detail": "x"}]
         result = aa.write_gaps("demo", gaps, self.gaps_path)
-        self.assertEqual(result, {"opened": 1, "already_open": 0})
+        self.assertEqual(result, {"opened": 1, "already_open": 0, "closed": 0})
         lines = self.gaps_path.read_text().splitlines()
         self.assertEqual(len(lines), 1)
         record = json.loads(lines[0])
@@ -137,7 +137,7 @@ class TestWriteGaps(unittest.TestCase):
                  "detail": "x"}]
         aa.write_gaps("demo", gaps, self.gaps_path)
         result = aa.write_gaps("demo", gaps, self.gaps_path)
-        self.assertEqual(result, {"opened": 0, "already_open": 1})
+        self.assertEqual(result, {"opened": 0, "already_open": 1, "closed": 0})
         lines = self.gaps_path.read_text().splitlines()
         self.assertEqual(len(lines), 1)
 
@@ -152,7 +152,7 @@ class TestWriteGaps(unittest.TestCase):
         record["closed_commit"] = "abc123"
         self.gaps_path.write_text(json.dumps(record) + "\n")
         result = aa.write_gaps("demo", gaps, self.gaps_path)
-        self.assertEqual(result, {"opened": 1, "already_open": 0})
+        self.assertEqual(result, {"opened": 1, "already_open": 0, "closed": 0})
         lines = self.gaps_path.read_text().splitlines()
         self.assertEqual(len(lines), 2)
 
@@ -172,7 +172,7 @@ class TestWriteGaps(unittest.TestCase):
         self.gaps_path.write_text(json.dumps(record) + "\n")
 
         result = aa.write_gaps("demo", gaps, self.gaps_path)
-        self.assertEqual(result, {"opened": 0, "already_open": 1})
+        self.assertEqual(result, {"opened": 0, "already_open": 1, "closed": 0})
         lines = self.gaps_path.read_text().splitlines()
         self.assertEqual(len(lines), 1)
         record = json.loads(lines[0])

@@ -76,6 +76,7 @@ agents:
     name: Registrar
     soul: /opt/data/agentic-os-root/workspace/hr/SOUL.md
     learnings: /opt/data/agentic-os-root/memory/agents/devops.registrar.learnings.md
+    core_agent: true  # IS the shared machinery (sync_workspace.py) — tenet 6 exempt, see ARCHITECTURE.md
     capabilities:
       - workspace_sync
       - project_registration
@@ -108,6 +109,7 @@ agents:
   - agent_id: devops.archivist
     name: Vector Ingest
     learnings: /opt/data/agentic-os-root/memory/agents/devops.archivist.learnings.md
+    core_agent: true  # IS the shared machinery (ingest_vectors.py) — tenet 6 exempt, see ARCHITECTURE.md
     capabilities:
       - vector_ingestion
       - index_maintenance

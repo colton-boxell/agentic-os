@@ -11,6 +11,7 @@ Usage: system_medic.py
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -47,6 +48,12 @@ def _fixer_scale_bound(pdata_text: str) -> str:
     return pdata_text + "scale_bound: \"TODO: describe this agent's cap — medic default\"\n"
 
 
+_FIXER_FIELDS = {
+    "idempotency_key_missing": ("idempotency_key", '"TODO: describe dedup/lock strategy — medic default"'),
+    "recovery_behavior_missing": ("recovery_behavior", "retry_safe"),
+    "scale_bound_missing": ("scale_bound", '"TODO: describe this agent\'s cap — medic default"'),
+}
+
 _FIXERS = {
     "idempotency_key_missing": _fixer_idempotency_key,
     "recovery_behavior_missing": _fixer_recovery_behavior,
@@ -54,29 +61,74 @@ _FIXERS = {
 }
 
 
+def _find_agent_block(lines: list, agent_id: str):
+    """Locate a `- agent_id: <id>` list entry in a multi-agent PROJECT.yaml's
+    line list. Returns (insert_at, child_indent) — the line index to insert a
+    new sibling field at (just after the block's last non-blank line, before
+    the next entry/EOF) and the indent width that field's key needs to line
+    up with its siblings (e.g. `name:`, `capabilities:`). None if not found."""
+    dash_re = re.compile(r'^(\s*)-\s*agent_id:\s*["\']?' + re.escape(agent_id) + r'["\']?\s*$')
+    start = dash_indent = None
+    for i, line in enumerate(lines):
+        m = dash_re.match(line.rstrip("\n"))
+        if m:
+            start, dash_indent = i, len(m.group(1))
+            break
+    if start is None:
+        return None
+
+    end = len(lines)
+    for j in range(start + 1, len(lines)):
+        stripped = lines[j].rstrip("\n")
+        if not stripped.strip():
+            continue
+        if len(stripped) - len(stripped.lstrip(" ")) <= dash_indent:
+            end = j
+            break
+
+    insert_at = end
+    while insert_at > start + 1 and not lines[insert_at - 1].strip():
+        insert_at -= 1
+    return insert_at, dash_indent + 2
+
+
 def draft_fix(gap: dict, project_root: Path):
     """Return a unified diff string for the target PROJECT.yaml, or None if
     this check has no known deterministic fixer."""
-    fixer = _FIXERS.get(gap["check"])
-    if fixer is None:
-        return None
     target_rel = f"workspace/{gap['project']}/PROJECT.yaml"
     target_abs = project_root / "PROJECT.yaml"
     original = target_abs.read_text()
-
-    # Multi-agent PROJECT.yaml (agents: list form) — a top-level-append fix
-    # is invisible to architecture_audit.check_agent for those per-agent
-    # records (sync_workspace only merges a couple of fields down), so the
-    # gap would never actually close and would just get re-appended forever.
-    # No automated fixer for this shape; escalate to a human instead.
-    pdata = yaml.safe_load(original) or {}
-    if isinstance(pdata.get("agents"), list):
-        return None
-
     if not original.endswith("\n"):
         original += "\n"
-    fixed = fixer(original)
     orig_lines = original.splitlines(keepends=True)
+
+    pdata = yaml.safe_load(original) or {}
+    multi_agent = isinstance(pdata.get("agents"), list)
+
+    if multi_agent:
+        field = _FIXER_FIELDS.get(gap["check"])
+        agent_id = gap.get("agent_id")
+        if field is None or not agent_id:
+            return None
+        located = _find_agent_block(orig_lines, agent_id)
+        if located is None:
+            return None
+        insert_at, child_indent = located
+        key, value = field
+        new_line = f"{' ' * child_indent}{key}: {value}\n"
+        new_lines = orig_lines[:insert_at] + [new_line] + orig_lines[insert_at:]
+        diff = (
+            f"--- a/{target_rel}\n"
+            f"+++ b/{target_rel}\n"
+            f"@@ -{insert_at},0 +{insert_at + 1},1 @@\n"
+            f"+{new_line.rstrip(chr(10))}\n"
+        )
+        return diff
+
+    fixer = _FIXERS.get(gap["check"])
+    if fixer is None:
+        return None
+    fixed = fixer(original)
     new_lines = fixed.splitlines(keepends=True)
     added = new_lines[len(orig_lines):]
     diff = (
@@ -123,7 +175,12 @@ def _apply_diff(diff_text: str, os_root: Path, target_rel: str) -> str:
     try:
         diff_fh.write(diff_text)
         diff_fh.close()
-        subprocess.run(["git", "apply", diff_fh.name], cwd=os_root, check=True,
+        # --unidiff-zero: our diffs are pure insertions (0 context lines).
+        # Without it, git apply's fuzzy context matching can anchor a
+        # mid-file insertion at the wrong occurrence of an ambiguous line
+        # (e.g. another agent block ending the same way) instead of the
+        # exact line number the hunk header specifies.
+        subprocess.run(["git", "apply", "--unidiff-zero", diff_fh.name], cwd=os_root, check=True,
                        capture_output=True, text=True)
         subprocess.run(["git", "add", "--", target_rel], cwd=os_root, check=True,
                        capture_output=True, text=True)
@@ -193,22 +250,28 @@ def _write_gap_lines(gaps_path: Path, records: list) -> None:
 
 
 def _notify_escalations(records: list, os_root: Path) -> None:
-    """Post one batched 'memo' bus message to the board for gaps that
-    transitioned to "escalated" THIS cycle. Escalation with no delivery
-    (board digest / Telegram / bus) is a silent failure per OS policy."""
+    """Post one batched 'memo' bus message to the board (durable record) AND
+    a Telegram alert (actual delivery) for gaps that transitioned to
+    "escalated" THIS cycle. A bare memo is a dead end: board_gateway.sh only
+    turns "request"-type messages into approve/deny cards and Telegram
+    pings — a "memo" sits in the inbox until it's swept as stale after 48h,
+    so escalation with no Telegram delivery is a silent failure per OS
+    policy (same pattern as vera_workflows.failure_diagnosis)."""
+    lines = [
+        f"- {r['project']}/{r['check']}: {r.get('escalation_reason') or r.get('detail', '')}"
+        for r in records
+    ]
+    body = "\n".join(lines)
+
     prev_os_root_env = os.environ.get("OS_ROOT")
     os.environ["OS_ROOT"] = str(os_root)
     bus._reload_paths()
     try:
-        lines = [
-            f"- {r['project']}/{r['check']}: {r.get('escalation_reason') or r.get('detail', '')}"
-            for r in records
-        ]
         msg = {
             "id": f"medic-escalation-{uuid.uuid4().hex[:8]}",
             "from": "devops.medic", "to": "board",
             "subject": f"devops.medic: {len(records)} architecture gap(s) escalated",
-            "body": "\n".join(lines),
+            "body": body,
             "thread": None, "type": "memo",
             "ts": datetime.now(_EDMONTON).isoformat(),
         }
@@ -222,6 +285,15 @@ def _notify_escalations(records: list, os_root: Path) -> None:
         else:
             os.environ["OS_ROOT"] = prev_os_root_env
         bus._reload_paths()
+
+    try:
+        subprocess.run(
+            [str(os_root / "system" / "scripts" / "send_telegram.sh"),
+             f"🩺 devops.medic: {len(records)} architecture gap(s) escalated\n{body}"],
+            timeout=15, capture_output=True,
+        )
+    except Exception:
+        pass  # bus memo above is the durable record; Telegram is best-effort delivery
 
 
 def run_medic_cycle(gaps_path: Path, os_root: Path, manifest_path: Path) -> dict:
