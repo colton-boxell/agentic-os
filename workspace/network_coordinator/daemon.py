@@ -31,6 +31,7 @@ import time
 import urllib.request
 import urllib.error
 import urllib.parse
+import defusedxml.ElementTree as ET  # RSS/Atom feeds are external input — stdlib ET is XXE-vulnerable
 from datetime import datetime
 from pathlib import Path
 from threading import Event
@@ -452,6 +453,68 @@ def crawl4ai_scrape(url: str) -> str:
         return ""
 
 
+_ATOM_NS = "{http://www.w3.org/2005/Atom}"
+
+
+def _strip_html(text: str) -> str:
+    """Feed descriptions/summaries are frequently HTML fragments — strip tags
+    so the markdown block Ren returns doesn't carry raw <p>/<a> noise."""
+    return html.unescape(re.sub(r"<[^>]+>", "", text)).strip()
+
+
+def raw_feed_fetch(url: str) -> str:
+    """Fetch a URL as raw RSS/Atom XML and render items as markdown links.
+
+    Firecrawl's markdown converter targets HTML anchors, not feed XML
+    <item>/<entry> structure, so scraping an RSS URL through it silently
+    drops every link (confirmed empirically: 6/8 Orion feeds returned 0
+    markdown links on first real run). This parses the feed directly with
+    stdlib ElementTree and emits the same "[title](link)\\nsnippet" shape
+    callers already parse — no downstream change needed. Returns '' if the
+    URL isn't well-formed RSS/Atom (caller falls back to firecrawl_scrape).
+    """
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return ""
+    if parsed.username or parsed.password:
+        return ""
+    if not _resolves_to_public_address(parsed.hostname):
+        log.warning(f"raw_feed_fetch refused non-public host: {url!r}")
+        return ""
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; AgenticOS-Orion/1.0)"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            body = resp.read()
+    except Exception:
+        return ""
+    try:
+        root = ET.fromstring(body)
+    except Exception:
+        # ET.ParseError (malformed XML) or defusedxml's EntitiesForbidden /
+        # ExternalReferenceForbidden (malicious feed) — either way, not a
+        # feed we can trust; fall back to firecrawl_scrape.
+        return ""
+
+    lines = []
+    # RSS 2.0: <rss><channel><item><title>/<link>/<description>
+    for item in root.findall("./channel/item"):
+        title = (item.findtext("title") or "").strip()
+        link = (item.findtext("link") or "").strip()
+        desc = _strip_html(item.findtext("description") or "")
+        if title and link:
+            lines.append(f"[{title}]({link})\n{desc[:300]}")
+    # Atom: <feed><entry><title>/<link href=.../<summary>
+    if not lines:
+        for entry in root.findall(f"./{_ATOM_NS}entry"):
+            title = (entry.findtext(f"{_ATOM_NS}title") or "").strip()
+            link_el = entry.find(f"{_ATOM_NS}link")
+            link = link_el.get("href", "") if link_el is not None else ""
+            summary = _strip_html(entry.findtext(f"{_ATOM_NS}summary") or entry.findtext(f"{_ATOM_NS}content") or "")
+            if title and link:
+                lines.append(f"[{title}]({link})\n{summary[:300]}")
+    return "\n\n".join(lines)
+
+
 def firecrawl_scrape(url: str) -> str:
     """Scrape a single URL, return its markdown ('' on failure).
 
@@ -545,13 +608,16 @@ def deterministic_fetch(request_body: str, run_id: str = "", msg_id: str = "", a
             if src["markdown"]:
                 blocks.append(f"=== {src['url']} ===\n{src['markdown'][:CHARS_PER_SOURCE]}")
     for url in urls[:MAX_SCRAPE_URLS]:
-        markdown = firecrawl_scrape(url)
+        markdown = raw_feed_fetch(url)
+        op = "scrape_feed" if markdown else "scrape"
+        if not markdown:
+            markdown = firecrawl_scrape(url)
         outcome = "ok" if markdown else "empty"
         log.info(
-            f"fetch run_id={rid!r} msg_id={msg_id or '-'!r} op=scrape "
+            f"fetch run_id={rid!r} msg_id={msg_id or '-'!r} op={op} "
             f"outcome={outcome} url={url}"
         )
-        _append_events_jsonl(run_id, agent, "fetch", outcome, f"op=scrape url={url}")
+        _append_events_jsonl(run_id, agent, "fetch", outcome, f"op={op} url={url}")
         if markdown:
             blocks.append(f"=== {url} ===\n{markdown[:CHARS_PER_SCRAPE]}")
     if not blocks:

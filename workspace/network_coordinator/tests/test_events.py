@@ -128,3 +128,47 @@ def test_duckduckgo_search_returns_empty_on_no_matches():
     with patch.object(daemon.urllib.request, "urlopen") as mock_urlopen:
         mock_urlopen.return_value.__enter__.return_value.read.return_value = b"<html>no results</html>"
         assert daemon.duckduckgo_search("test query") == []
+
+
+def test_raw_feed_fetch_parses_rss_and_strips_html_from_description():
+    rss = b"""<?xml version="1.0"?>
+    <rss><channel>
+      <item>
+        <title>Post One</title>
+        <link>https://example.com/one</link>
+        <description>&lt;p&gt;Some &lt;b&gt;bold&lt;/b&gt; text&lt;/p&gt;</description>
+      </item>
+    </channel></rss>
+    """
+    with patch.object(daemon.urllib.request, "urlopen") as mock_urlopen:
+        mock_urlopen.return_value.__enter__.return_value.read.return_value = rss
+        result = daemon.raw_feed_fetch("https://example.com/feed.rss")
+
+    assert result == "[Post One](https://example.com/one)\nSome bold text"
+
+
+def test_raw_feed_fetch_parses_atom_and_strips_html_from_summary():
+    atom = b"""<?xml version="1.0"?>
+    <feed xmlns="http://www.w3.org/2005/Atom">
+      <entry>
+        <title>Entry One</title>
+        <link href="https://example.com/entry-one"/>
+        <summary>&lt;p&gt;Summary text&lt;/p&gt;</summary>
+      </entry>
+    </feed>
+    """
+    with patch.object(daemon.urllib.request, "urlopen") as mock_urlopen:
+        mock_urlopen.return_value.__enter__.return_value.read.return_value = atom
+        result = daemon.raw_feed_fetch("https://example.com/feed.atom")
+
+    assert result == "[Entry One](https://example.com/entry-one)\nSummary text"
+
+
+def test_raw_feed_fetch_returns_empty_for_non_feed_content():
+    with patch.object(daemon.urllib.request, "urlopen") as mock_urlopen:
+        mock_urlopen.return_value.__enter__.return_value.read.return_value = b"<html><body>not a feed</body></html>"
+        assert daemon.raw_feed_fetch("https://example.com/page.html") == ""
+
+
+def test_raw_feed_fetch_refuses_non_public_host():
+    assert daemon.raw_feed_fetch("http://169.254.169.254/latest/meta-data/") == ""
