@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787198096",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Building an open Agentic Internet: readable, discoverable, callable, and payable",
+  "body": "Align platform's agent-facing APIs with the four pillars: structured schemas, discovery manifests, callable endpoints, payment hooks.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-19T21:54:56.509659-06:00"
+}

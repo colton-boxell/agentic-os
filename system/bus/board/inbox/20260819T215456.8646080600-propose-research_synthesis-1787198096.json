@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787198096",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Agentic Resource Discovery: Let agents search",
+  "body": "Implement a resource registry with agent-facing discovery API for the platform's tool ecosystem.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-19T21:54:56.864608-06:00"
+}

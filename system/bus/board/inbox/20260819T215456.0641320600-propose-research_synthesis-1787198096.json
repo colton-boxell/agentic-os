@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787198096",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Automate Document Processing with Quick Automate and the IDP Accelerator",
+  "body": "Evaluate adopting AWS IDP Accelerator patterns for the platform's document ingestion workflows.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-19T21:54:56.064132-06:00"
+}

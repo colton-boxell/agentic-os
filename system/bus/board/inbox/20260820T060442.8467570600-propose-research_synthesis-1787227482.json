@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787227482",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Is it agentic enough? Benchmarking open models on your own tooling",
+  "body": "Adopt custom tooling benchmarks for ongoing model selection in agent pipeline.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-20T06:04:42.846757-06:00"
+}

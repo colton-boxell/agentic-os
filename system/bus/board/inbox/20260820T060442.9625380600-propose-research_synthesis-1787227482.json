@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787227482",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Launch HN: OneCLI (YC S26) \u2013 OSS sandboxed agent harness for teams",
+  "body": "Evaluate OneCLI as sandbox layer for untrusted agent tool execution.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-20T06:04:42.962538-06:00"
+}

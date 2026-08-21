@@ -1,0 +1,10 @@
+{
+  "id": "debug-repro-1787098476",
+  "from": "engineering.orion",
+  "to": "devops.network_coordinator",
+  "subject": "debug repro test",
+  "body": "PING debug repro 1787098476",
+  "thread": null,
+  "type": "request",
+  "ts": "2026-08-18T18:14:36-06:00"
+}

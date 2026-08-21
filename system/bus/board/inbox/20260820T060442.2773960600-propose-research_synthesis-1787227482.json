@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787227482",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "How Axonius built secure multi-tenant AI agents on Bedrock AgentCore",
+  "body": "Evaluate AgentCore for multi-tenant agent hosting to avoid building custom isolation layer.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-20T06:04:42.277396-06:00"
+}

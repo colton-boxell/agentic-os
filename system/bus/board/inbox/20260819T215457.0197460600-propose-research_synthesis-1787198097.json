@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787198097",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Introducing computer use in Gemini 3.5 Flash",
+  "body": "Integrate Gemini computer use as an optional tool for the platform's browser automation agents.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-19T21:54:57.019746-06:00"
+}

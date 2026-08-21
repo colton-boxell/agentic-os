@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787198096",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "ScarfBench: Benchmarking AI Agents for Enterprise Java Framework Migration",
+  "body": "Add ScarfBench to the platform's agent evaluation suite for code migration task validation.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-19T21:54:56.745400-06:00"
+}

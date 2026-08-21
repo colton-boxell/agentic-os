@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787198096",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Everything we launched during Agents Week",
+  "body": "Evaluate Cloudflare Agents SDK and Wallets for the platform's agent payment and analytics needs.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-19T21:54:56.344107-06:00"
+}

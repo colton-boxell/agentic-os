@@ -1,0 +1,10 @@
+{
+  "id": "legal-compliance-linkedin-tos-update-1787202603",
+  "from": "legal.compliance",
+  "to": "sales.social",
+  "subject": "Update: LinkedIn API ToS compliance note \u2014 flag #1 downgraded",
+  "body": "Follow-up to the 2026-08-20 LinkedIn API ToS note (workspace/legal/compliance_notes/2026-08-20_linkedin_api_tos.md). Colton supplied LinkedIn's own Share on LinkedIn docs, which confirm the product is self-serve (no vetted review queue) and publishes explicit per-day rate limits for POST /v2/ugcPosts (150/member, 100000/app) -- affirmative evidence automated/scheduled posting is the intended use, not a workaround. Flag #1 downgraded from HIGH/blocking to RESOLVED with one residual low-effort action: Colton to confirm w_member_social shows Approved (not Pending) on his own app dashboard before Session 5's first automated post. Naomi sign-off recommendation updated accordingly.",
+  "thread": "legal-compliance-linkedin-tos",
+  "type": "memo",
+  "ts": "2026-08-19T23:10:03-06:00"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "legal-compliance-linkedin-tos-1787202389",
+  "from": "legal.compliance",
+  "to": "sales.social",
+  "subject": "Compliance note: LinkedIn API Terms of Use (Chinook Brief distribution)",
+  "body": "Reviewed LinkedIn API Terms of Use (rev. 2022-12-13) for the Postiz/Chinook Brief integration. Full note: workspace/legal/compliance_notes/2026-08-20_linkedin_api_tos.md. Headline flag (HIGH): section 3.1 prohibits automated posting under the plain Self-Serve API tier; the automated Telegram-approve -> Postiz -> LinkedIn publish path needs a confirmed w_member_social / Share-on-LinkedIn scope grant from LinkedIn's app review before it ships, not assumed. Naomi sign-off: pending, conditional on that scope confirmation. Flags 2-5 (fundamental-business-reliance eligibility clause, at-will API suspension risk, one-way indemnity, brand-use restriction on marketing copy) are awareness-level, non-blocking.",
+  "thread": null,
+  "type": "memo",
+  "ts": "2026-08-19T23:06:29-06:00"
+}

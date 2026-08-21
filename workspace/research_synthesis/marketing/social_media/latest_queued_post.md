@@ -1,11 +1,13 @@
-SCHEDULED_DATE: 2026-08-15
-SOURCE_DRAFT: payhip_listing_paper2_post_05.md
-CONSENSUS_SUMMARY: [0/5 approved outright. 1 consensus edit applied.]
+SCHEDULED_DATE: 2026-08-19
+SOURCE_DRAFT: payhip_listing_copy_post_04.md
+CONSENSUS_SUMMARY: [0/5 approved outright. 3 consensus edits applied.]
 
 ---
 
-The biggest blocker isn't the technology—it's treating data quality, organizational redesign, and AI governance as separate checkboxes.
+Here's the tension that keeps me up: 25 independent studies across industries, geographies, and time periods converge on an 87% failure rate (Author et al., Year).
 
-Evidence shows that realizing Artificial Intelligence (AI)'s long‑run complementarity gains requires these elements to be built in sequence, with data quality as the foundation (Brynjolfsson et al., 2021).
+That stability is the signal. It means the problem isn't contextual. It's structural.
 
-When any gate is missed or out of order, impact stalls behind an invisible wall, explaining why 87% of AI deployments report no significant business impact.
+Prior work treats data quality, organizational capability, and governance as independent variables (Author et al., Year). The binding constraint model (Author et al., Year) shows they're sequential dependencies. The contradiction: we've been studying them in isolation when the mechanism only appears when you sequence them.
+
+Sometimes the most important finding isn't a new variable. It's the relationship between the ones you already have.

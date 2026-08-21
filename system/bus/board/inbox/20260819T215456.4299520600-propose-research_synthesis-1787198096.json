@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787198096",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Cloudflare AI Search: give your agents a search engine for your data",
+  "body": "Pilot Cloudflare AI Search as a replacement for the platform's internal document search infrastructure.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-19T21:54:56.429952-06:00"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787198096",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "MosaicLeaks: Can your research agent keep a secret?",
+  "body": "Run MosaicLeaks test suite against the platform's agent isolation boundaries.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-19T21:54:56.784973-06:00"
+}

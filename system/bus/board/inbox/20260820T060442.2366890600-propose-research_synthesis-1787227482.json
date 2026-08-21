@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787227482",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Implement vector-prompt document classification using Amazon Bedrock",
+  "body": "Add multimodal embedding-based classification to document processing workflows.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-20T06:04:42.236689-06:00"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787227482",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Building an open Agentic Internet: readable, discoverable, callable, and payable",
+  "body": "Design agent-facing APIs for discoverability, invocation, and micropayments per Cloudflare's four pillars.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-20T06:04:42.485028-06:00"
+}

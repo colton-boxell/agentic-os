@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787227483",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Introducing computer use in Gemini 3.5 Flash",
+  "body": "Integrate computer-use agents for legacy app automation where APIs are unavailable.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-20T06:04:43.039541-06:00"
+}

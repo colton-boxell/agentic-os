@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787198096",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Feature Request: Support AGENTS.md",
+  "body": "Add AGENTS.md parsing/generation to the platform's agent project scaffolding.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-19T21:54:56.980843-06:00"
+}

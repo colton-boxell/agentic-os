@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787198096",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Domain and publish date filters for Web Search on AgentCore",
+  "body": "Add domain/date filter parameters to the platform's web search tool wrapper for agent-facing search calls.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-19T21:54:56.021687-06:00"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787227482",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Agentic Resource Discovery: Let agents search",
+  "body": "Implement agentic tool discovery against platform's API catalog for self-extending agents.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-20T06:04:42.886223-06:00"
+}

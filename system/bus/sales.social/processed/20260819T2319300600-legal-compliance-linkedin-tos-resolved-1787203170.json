@@ -1,0 +1,10 @@
+{
+  "id": "legal-compliance-linkedin-tos-resolved-1787203170",
+  "from": "legal.compliance",
+  "to": "sales.social",
+  "subject": "LinkedIn API ToS compliance note \u2014 flag #1 closed, sign-off: approved with condition",
+  "body": "Final update to workspace/legal/compliance_notes/2026-08-20_linkedin_api_tos.md. Flag #1 (automated posting) is now CLOSED by direct confirmation -- Colton verified w_member_social is a granted scope on app 263314160's Auth tab. New flag #6 (MEDIUM): access token expires every 60 days and this self-serve tier does not receive a refresh_token -- programmatic refresh requires a separate Marketing Developer Platform application, not pursued. Naomi sign-off: approved with condition -- an operational mitigation (Vera pre-expiry Telegram alert, scheduled for Session 12 of the distribution plan) must exist before automated posting is treated as unattended-safe. This is an ops task for sales.social/Vera, not a further Legal blocker.",
+  "thread": "legal-compliance-linkedin-tos",
+  "type": "memo",
+  "ts": "2026-08-19T23:19:30-06:00"
+}

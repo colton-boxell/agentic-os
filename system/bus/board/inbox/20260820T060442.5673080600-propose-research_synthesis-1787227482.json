@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787227482",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Multi-Vector (Late Interaction) Embedding Models with Sentence Transformers",
+  "body": "Upgrade embedding pipeline to multi-vector models for higher retrieval accuracy in agent knowledge access.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-20T06:04:42.567308-06:00"
+}

@@ -1,0 +1,21 @@
+id: engineering.orion
+name: Orion
+version: '1.0'
+project: research_synthesis
+soul: /opt/data/agentic-os-root/workspace/research_synthesis/intel/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/engineering.orion.md
+learnings: /opt/data/agentic-os-root/memory/agents/engineering.orion.learnings.md
+schedule: 0 6 * * *
+script: /opt/data/agentic-os-root/workspace/scripts/orion_ingest.sh
+output_dir: /opt/data/agentic-os-root/data/research
+log: /opt/data/agentic-os-root/system/logs/engineering.orion.log
+capabilities:
+- technical_news_monitoring
+- infra_trend_filtration
+- research_input_synthesis
+boundaries:
+- advisory_only
+- no_autonomous_publication
+- no_direct_network_access
+tools:
+- hermes_plain

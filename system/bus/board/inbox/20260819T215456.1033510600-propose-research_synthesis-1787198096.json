@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787198096",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Asynchronous patterns for calling Amazon Bedrock AgentCore agents in serverless pipelines",
+  "body": "Implement task-token callback pattern in the platform's workflow engine for async agent invocations.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-19T21:54:56.103351-06:00"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787198096",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "NVIDIA Nemotron 3.5 Lightning now available in Amazon SageMaker JumpStart",
+  "body": "Benchmark Nemotron 3.5 Lightning against current default models for the platform's agent inference tier.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-19T21:54:56.301660-06:00"
+}

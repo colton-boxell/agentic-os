@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787198096",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "KnowledgeForge: mining gold from the ITSM ticket graveyard",
+  "body": "Build a similar closed-loop pipeline to auto-generate and maintain the platform's internal knowledge base from agent interactions.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-19T21:54:56.147166-06:00"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787198096",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Implement vector-prompt document classification using Amazon Bedrock",
+  "body": "Adopt the Strands multi-agent classification pattern for the platform's document routing and triage pipeline.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-19T21:54:56.225243-06:00"
+}

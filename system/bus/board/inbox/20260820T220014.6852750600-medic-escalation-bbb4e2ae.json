@@ -1,0 +1,10 @@
+{
+  "id": "medic-escalation-bbb4e2ae",
+  "from": "devops.medic",
+  "to": "board",
+  "subject": "devops.medic: 21 architecture gap(s) escalated",
+  "body": "- orchestrator/idempotency_key_missing: denied/escalated 3x\n- orchestrator/recovery_behavior_missing: denied/escalated 3x\n- orchestrator/scale_bound_missing: denied/escalated 3x\n- orchestrator/idempotency_key_missing: denied/escalated 3x\n- orchestrator/recovery_behavior_missing: denied/escalated 3x\n- orchestrator/scale_bound_missing: denied/escalated 3x\n- orchestrator/idempotency_key_missing: denied/escalated 3x\n- orchestrator/recovery_behavior_missing: denied/escalated 3x\n- orchestrator/scale_bound_missing: denied/escalated 3x\n- orchestrator/idempotency_key_missing: denied/escalated 3x\n- orchestrator/recovery_behavior_missing: denied/escalated 3x\n- orchestrator/scale_bound_missing: denied/escalated 3x\n- orchestrator/idempotency_key_missing: denied/escalated 3x\n- orchestrator/recovery_behavior_missing: denied/escalated 3x\n- orchestrator/scale_bound_missing: denied/escalated 3x\n- platform_accounting/idempotency_key_missing: denied/escalated 3x\n- platform_accounting/recovery_behavior_missing: denied/escalated 3x\n- platform_accounting/scale_bound_missing: denied/escalated 3x\n- research_synthesis/idempotency_key_missing: denied/escalated 3x\n- research_synthesis/recovery_behavior_missing: denied/escalated 3x\n- research_synthesis/scale_bound_missing: denied/escalated 3x",
+  "thread": null,
+  "type": "memo",
+  "ts": "2026-08-20T22:00:14.685275-06:00"
+}

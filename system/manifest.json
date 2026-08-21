@@ -812,6 +812,31 @@
       "tenet_status": "clean",
       "authority": "autonomous_governed",
       "division": "devops"
+    },
+    "engineering.orion": {
+      "name": "Orion",
+      "project": "research_synthesis",
+      "soul": "/opt/data/agentic-os-root/workspace/research_synthesis/intel/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/engineering.orion.md",
+      "capabilities": [
+        "technical_news_monitoring",
+        "infra_trend_filtration",
+        "research_input_synthesis"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "engineering",
+      "reports_to": "engineering.lead",
+      "persona": "Orion",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/orion_ingest.sh"
+      },
+      "automation": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/orion_ingest.sh",
+        "schedule": "0 6 * * *",
+        "log": "system/logs/engineering.orion.log"
+      },
+      "tenet_status": "gaps_open"
     }
   },
   "data_domains": {

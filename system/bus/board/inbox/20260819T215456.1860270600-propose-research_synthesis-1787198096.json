@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787198096",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Amazon Bedrock AgentCore payments is now generally available: Enabling agents to transact safely and autonomously at sca",
+  "body": "Integrate AgentCore Payments SDK to enable platform agents to execute paid API calls and service purchases autonomously.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-19T21:54:56.186027-06:00"
+}

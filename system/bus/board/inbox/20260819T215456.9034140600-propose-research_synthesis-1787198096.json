@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787198096",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Profiling in PyTorch (Part 2): From nn.Linear to a Fused MLP",
+  "body": "Apply MLP fusion optimization to the platform's model serving stack for latency reduction.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-19T21:54:56.903414-06:00"
+}

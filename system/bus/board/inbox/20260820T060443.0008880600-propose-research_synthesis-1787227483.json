@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787227483",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "The builder\u2019s guide to GPT\u20115.6",
+  "body": "Adopt Responses API patterns for simpler agent state management and tool calling.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-20T06:04:43.000888-06:00"
+}
