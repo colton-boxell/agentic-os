@@ -839,6 +839,19 @@
       "tenet_status": "gaps_open"
     }
   },
+  "infrastructure": {
+    "hermes": {
+      "path": "/opt/hermes",
+      "purpose": "Inference CLI/harness (NousResearch hermes-agent). Wrapped by system/scripts/hermes_lite.py and system/scripts/hermes_route.sh; routes exclusively through the loopback OmniRoute proxy (127.0.0.1:20128), never a provider directly.",
+      "homes": [
+        "/opt/data/home/.hermes (interactive)",
+        "system/hermes_lite_home (automation, gitignored except config.yaml)"
+      ],
+      "enabled_toolsets": ["hermes-cli"],
+      "oversight": "engineering.lead (capability: hermes_and_ren_oversight)",
+      "network_exemption": "loopback-only OmniRoute proxy; all other external network still gated by Ren (devops.network_coordinator, constraint: inference_excluded_routes_via_hermes_omniroute) per system/policies/global.md:145"
+    }
+  },
   "data_domains": {
     "finance": "/opt/data/agentic-os-root/data/finance/",
     "research": "/opt/data/agentic-os-root/data/research/",
