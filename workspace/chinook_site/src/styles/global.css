@@ -205,6 +205,17 @@ article h1, .entry-title {
 
 .entry-list .dateline { display: block; margin-bottom: 0.2rem; }
 
+.plain-link { color: inherit; text-decoration: none; }
+
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--steel);
+  margin-top: 3rem;
+}
+
 /* Scroll-reveal — a blocking inline script sets html.js before paint, and
    the reveal script adds .is-visible per entry via IntersectionObserver.
    The hidden state only applies under html.js, so content stays fully

@@ -20,7 +20,7 @@ const dateFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long
   {latest && (
     <article>
       <div class="dateline">{dateFmt.format(latest.data.date)} · {latest.collection}</div>
-      <h1><a href={`/${latest.collection}/${latest.id}`} style="color:inherit;text-decoration:none">{latest.data.title}</a></h1>
+      <h1><a href={`/${latest.collection}/${latest.id}`} class="plain-link">{latest.data.title}</a></h1>
       <p class="deck">{latest.data.description}</p>
       <p><a href={`/${latest.collection}/${latest.id}`}>Read the brief &rarr;</a></p>
     </article>
@@ -28,7 +28,7 @@ const dateFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long
 
   {recent.length > 0 && (
     <section>
-      <h2 style="font-family:var(--font-mono);font-size:0.8rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--steel);margin-top:3rem;">Recent</h2>
+      <h2 class="section-label">Recent</h2>
       <ul class="entry-list">
         {recent.map((entry) => (
           <li>
