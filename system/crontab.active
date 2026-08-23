@@ -15,6 +15,7 @@ TZ=America/Edmonton
 # ── Evening maintenance window: ingest → sync → pipeline check ───────────────
 0 21 * * * /usr/bin/python3 /opt/data/agentic-os-root/system/scripts/ingest_vectors.py >> /opt/data/agentic-os-root/system/logs/ingest_vectors.log 2>&1
 30 21 * * * python3 /opt/data/agentic-os-root/system/scripts/sync_workspace.py >> /opt/data/agentic-os-root/system/logs/sync_workspace.log 2>&1
+35 21 * * * python3 /opt/data/agentic-os-root/system/scripts/hermes_skills_sync.py >> /opt/data/agentic-os-root/system/logs/hermes_skills_sync.log 2>&1
 0 22 * * * /opt/data/agentic-os-root/workspace/scripts/pipeline_status.sh >> /opt/data/agentic-os-root/system/logs/pipeline_status.log 2>&1
 30 22 * * * /opt/data/agentic-os-root/workspace/scripts/system_health_report.sh >> /opt/data/agentic-os-root/system/logs/health_report.log 2>&1
 
