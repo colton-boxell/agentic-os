@@ -12,13 +12,15 @@ script, so a full rmtree+copytree each run is safe and simplest.
 Usage: python3 hermes_skills_sync.py
 """
 import logging
+import os
 import shutil
 import sys
 from pathlib import Path
 
 OS_ROOT = Path(__file__).resolve().parents[2]
 REPO_SKILLS_DIR = OS_ROOT / ".claude" / "skills"
-USER_SKILLS_DIR = Path.home() / ".claude" / "skills"
+HERMES_HOME = Path(os.environ.get("HERMES_HOME", "/opt/data"))
+USER_SKILLS_DIR = Path("/opt/data/home/.claude/skills")
 USER_ALLOWLIST = [
     "calendar-sync-ops",
     "career-market-intel",
@@ -26,7 +28,7 @@ USER_ALLOWLIST = [
     "telegram-daemon-ops",
 ]
 DEST_ROOTS = [
-    Path.home() / ".hermes" / "skills",
+    HERMES_HOME / "skills",
     OS_ROOT / "system" / "hermes_lite_home" / "skills",
 ]
 LOG_FILE = OS_ROOT / "system" / "logs" / "hermes_skills_sync.log"

@@ -844,7 +844,7 @@
       "path": "/opt/hermes",
       "purpose": "Inference CLI/harness (NousResearch hermes-agent). Wrapped by system/scripts/hermes_lite.py and system/scripts/hermes_route.sh; routes exclusively through the loopback OmniRoute proxy (127.0.0.1:20128), never a provider directly.",
       "homes": [
-        "/opt/data/home/.hermes (interactive)",
+        "/opt/data (HERMES_HOME — primary, used by orchestrator.py/vera_workflows.py/iris_plan.py)",
         "system/hermes_lite_home (automation, gitignored except config.yaml)"
       ],
       "enabled_toolsets": ["hermes-cli"],

@@ -5,12 +5,35 @@ dirs; re-sync after editing a source file updates the copy; re-sync after
 removing a source skill removes the stale copy (this is the main risk of
 the wipe-and-recopy design — prove it actually wipes).
 """
+import importlib
 import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import hermes_skills_sync  # noqa: E402
 from hermes_skills_sync import collect_sources, sync_all  # noqa: E402
+
+
+def test_dest_roots_resolve_against_real_hermes_home(monkeypatch):
+    """Regression test for the Path.home()-under-cron / wrong-HERMES_HOME bug:
+    DEST_ROOTS[0] and USER_SKILLS_DIR must be absolute, HOME-independent paths
+    anchored on HERMES_HOME (env override or the /opt/data default), not on
+    Path.home() (which resolves differently under cron)."""
+    monkeypatch.setenv("HERMES_HOME", "/custom/hermes/home")
+    mod = importlib.reload(hermes_skills_sync)
+    assert mod.HERMES_HOME == Path("/custom/hermes/home")
+    assert mod.USER_SKILLS_DIR == Path("/opt/data/home/.claude/skills")
+    assert mod.DEST_ROOTS[0] == Path("/custom/hermes/home") / "skills"
+
+    monkeypatch.delenv("HERMES_HOME", raising=False)
+    mod = importlib.reload(hermes_skills_sync)
+    assert mod.HERMES_HOME == Path("/opt/data")
+    assert mod.USER_SKILLS_DIR == Path("/opt/data/home/.claude/skills")
+    assert mod.DEST_ROOTS[0] == Path("/opt/data/skills")
+
+    # leave the module in its default (no-env) state for other tests
+    importlib.reload(hermes_skills_sync)
 
 
 def _make_skill(root: Path, name: str, description: str = "desc") -> Path:
