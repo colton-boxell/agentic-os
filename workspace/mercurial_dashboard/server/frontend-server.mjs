@@ -5,7 +5,10 @@
  * Serves pre-built static assets from ../dist/ and proxies /api and /events
  * to the agentic-bridge on 127.0.0.1:8787.
  *
- * Listens on 127.0.0.1:5180 (localhost only).
+ * Listens on 0.0.0.0:5180 — deliberate, so the host's dashboard-proxy sibling
+ * container (nginx + Traefik, reaching in over the docker bridge IP) can
+ * connect. Every request still requires Basic Auth (DASHBOARD_USER/PASS),
+ * enforced regardless of which interface it arrives on.
  */
 
 import http from 'node:http';
@@ -153,8 +156,8 @@ const server = http.createServer(async (req, res) => {
   await serveFile(filePath, res);
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`[frontend-server] listening on 127.0.0.1:${PORT} (localhost only)`);
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`[frontend-server] listening on 0.0.0.0:${PORT}`);
   console.log(`[frontend-server] proxying /api and /events to bridge on ${BRIDGE_HOST}:${BRIDGE_PORT}`);
 });
 
