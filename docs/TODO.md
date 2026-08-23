@@ -52,9 +52,10 @@ Standing constraints: free-tier (`:free`) models only; advisory agents default; 
 ## Next actions (ordered path to end-to-end autonomy)
 
 ### 1. Orion + Postiz + GA4 referral (unlocks content cadence)
-- [ ] Verify Orion ingest runs on schedule; ensure non-empty daily digest log exists
-- [ ] Connect one allowlisted Postiz channel; ship one post through human-approval path end-to-end
+- [x] Verify Orion ingest runs on schedule; ensure non-empty daily digest log exists — confirmed 2026-08-19/20/21, three consecutive daily digests
+- [x] Connect one allowlisted Postiz channel; ship one post through human-approval path end-to-end — LinkedIn connected + 2 posts `PUBLISHED` 2026-08-21
 - [ ] Achieve GA4 30-day referral sessions ≠ 0 (current: 0 referral, 100% direct)
+- [ ] `synthesize_batch()` in `workspace/scripts/orion_ingest.py` swallows the real error on Hermes/subprocess failure — logs only `"synthesis failed or returned nothing"`, no stderr/exit code/timeout reason. Hit once (2026-08-21 06:12 run, self-resolved on manual re-run — likely a transient free-tier timeout). Not urgent on a single flake, but if it recurs there's no way to diagnose it without a live re-run; log the actual failure detail instead of swallowing it.
 
 ### 2. Gym vertical — wedge product discovery and build
 - [ ] Talk to design partner; identify sharpest operational pain point (decides wedge: member CRM/retention, class scheduling, billing/dunning, staff scheduling)
@@ -89,11 +90,8 @@ Standing constraints: free-tier (`:free`) models only; advisory agents default; 
 
 ## Blockers
 
-- **No Orion schedule verified** — nothing downstream starts until digest exists daily
-- **No Postiz channel connected** — content pipe dead-ended at draft stage
 - **GA4 referral = 0** — hard gate; no new cadence, no new product, no site build until non-zero
 - **Gym project in `workspace_only`** — no agent registered, no code written, wedge undefined
 - **`stream_ledger.csv` missing** — measurement layer incomplete; finance pipeline runs but produces no per-stream P&L
 - **Architecture audit not run recently** — tenet gaps unmeasured; `architecture_gaps.jsonl` may be stale
 - **All 15 agents show empty promotable LEARNINGS** — self-improving tenet unmet
-- **`career_priya_stale` trigger spam** — Vera firing hourly; either `career_market_search.sh` (cron 10:00) fails silently or staleness window miscalibrated

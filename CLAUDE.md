@@ -4,6 +4,19 @@ The Agentic OS exists to maximize profit through diversified digital income stre
 
 **OS root:** `/opt/data/agentic-os-root/` (all relative paths below are from here)
 
+## Container / VPS topology
+
+This Claude Code session runs inside a Docker container (`containerd`/overlayfs, `/.dockerenv` present, hostname = container ID, internal IP on a `172.16.x.x` bridge) — not directly on the host. The container sits on a Hostinger VPS reachable at `$TRAEFIK_HOST` (`srv1698338.hstgr.cloud`), fronted by a Traefik reverse proxy running on the host (not visible from inside this container — no docker socket, no Traefik config file mounted here).
+
+- Postiz (`/opt/postiz`) is the known-working precedent for exposing an HTTP endpoint from this box: its full stack (Postgres, Redis, Temporal, pm2 apps) runs *inside this same container* on `127.0.0.1` ports, not as separate sibling containers — `workspace/scripts/postiz_watchdog.sh` keeps it alive.
+- The public-hostname→container routing itself is provisioned at the host/Hostinger-panel level and is **not inspectable or editable from inside this session** (confirmed 2026-08-21: no `/var/run/docker.sock`, no `*traefik*` files found anywhere under this container's filesystem, no trace of the account below inside the container).
+- Postiz's Traefik route/port mapping was set up via a **host-level VPS user, `aos-deploy`** — this account lives on the underlying Hostinger host, not inside this container. Per the user (2026-08-21): `aos-deploy` has appropriate permissions for Claude to act as it, and **Claude should default to `aos-deploy` for any host-level hop** (e.g. wiring a new Traefik route/port mapping for a service running in this container) rather than asking a human to do it.
+- **Practical implication — verified working 2026-08-21:** run the service on a local port inside this container (Postiz-style), then hop to the host as `aos-deploy` to wire the public Traefik route:
+  ```
+  ssh -i /opt/data/home/.ssh/aos_deploy_ed25519 aos-deploy@172.16.1.1
+  ```
+  Host is the **docker bridge gateway IP** (`172.16.1.1`, from `/proc/net/route`'s default route), not the public `$TRAEFIK_HOST` hostname — that's unreachable from inside this container. Full setup notes/gotchas: [[reference_aos_deploy_ssh]] memory.
+
 | File | Purpose |
 |---|---|
 | `GOAL.md` | Top-level OS goal — vision, strategy, milestones, portfolio intent. Read by Iris (portfolio planning) and Vera (synthesis "north star" context) |
