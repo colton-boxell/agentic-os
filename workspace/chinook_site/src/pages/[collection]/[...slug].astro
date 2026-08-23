@@ -1,0 +1,38 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const collection of ['daily', 'weekly', 'monthly'] as const) {
+    const entries = await getCollection(collection, ({ data }) => !data.draft);
+    for (const entry of entries) {
+      paths.push({ params: { collection, slug: entry.id }, props: { entry } });
+    }
+  }
+  return paths;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const dateFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+
+<Base title={entry.data.title} description={entry.data.description}>
+  <article>
+    <div class="dateline">{dateFmt.format(entry.data.date)} · {Astro.params.collection}</div>
+    <h1>{entry.data.title}</h1>
+    <p class="deck">{entry.data.description}</p>
+    <div class="prose">
+      <Content />
+    </div>
+    {entry.data.sources && entry.data.sources.length > 0 && (
+      <div class="sources">
+        Sources:
+        <ul>
+          {entry.data.sources.map((src) => <li><a href={src}>{src}</a></li>)}
+        </ul>
+      </div>
+    )}
+  </article>
+</Base>

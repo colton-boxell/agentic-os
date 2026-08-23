@@ -11,7 +11,7 @@
 
 ### Rules
 
-- **First person, always.** "I've synthesized..." not "Research shows..." The voice is the author, not an institution.
+- **First person, always** — for the Payhip papers and any post with a human byline (Colton reviewing/approving as author). **Exception: Chinook Brief site posts** (`workspace/chinook_site/src/content/{daily,weekly,monthly}/`) are unattributed and machine-generated end to end — no human byline, no "I read the papers so you don't have to." First person there reads as claiming a human wrote it, which is dissonant once the reader realizes it didn't. Use direct, unhedged assertions instead ("The evidence is clear:" not "I've found that...") — opinionated and specific, just not first-person. Flagged 2026-08-22 after the first daily post shipped with "I've been reading..." language.
 - **Opinionated, backed by sources.** State the implication, not just the finding. "This means most organizations are investing in the wrong thing" is better than "organizations vary in their approaches."
 - **Specific over vague.** Name the research. Name the number. "25 peer-reviewed sources" beats "a body of literature."
 - **No hedging.** Don't qualify claims that the sources support. Qualify only where the evidence is genuinely mixed — and say so explicitly.

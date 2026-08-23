@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+async function published(name: 'daily' | 'weekly' | 'monthly') {
+  const entries = await getCollection(name, ({ data }) => !data.draft);
+  return entries.map((e) => ({ ...e, collection: name }));
+}
+
+const all = [...await published('daily'), ...await published('weekly'), ...await published('monthly')]
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const dateFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+
+<Base title="Archive">
+  <h1 class="entry-title">Archive</h1>
+  <ul class="entry-list">
+    {all.map((entry) => (
+      <li>
+        <span class="dateline">{dateFmt.format(entry.data.date)} · {entry.collection}</span>
+        <a href={`/${entry.collection}/${entry.id}`}>{entry.data.title}</a>
+      </li>
+    ))}
+  </ul>
+  {all.length === 0 && <p>Nothing published yet.</p>}
+</Base>
