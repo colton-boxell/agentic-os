@@ -146,6 +146,19 @@ PYEOF
   fi
 fi
 
+# ── Chinook Brief LinkedIn post (queued by chinook_daily.py, needs approval) ─
+CHINOOK_QUEUE_FILE="${RS_ROOT}/marketing/social_media/queue/${TARGET_DATE}.json"
+CHINOOK_POST_CONTENT=""
+if [[ -f "$CHINOOK_QUEUE_FILE" && ! -f "${CHINOOK_QUEUE_FILE%.json}.posted" ]]; then
+  CHINOOK_POST_CONTENT=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['linkedin'])" "$CHINOOK_QUEUE_FILE" 2>/dev/null || true)
+  if [[ -n "$CHINOOK_POST_CONTENT" ]]; then
+    CHINOOK_POST_CONTENT="${CHINOOK_POST_CONTENT}
+
+To approve and post: touch ${CHINOOK_QUEUE_FILE%.json}.approved && ${WORKSPACE}/scripts/chinook_post.sh ${TARGET_DATE}"
+  fi
+fi
+[[ -z "${CHINOOK_POST_CONTENT// /}" ]] && CHINOOK_POST_CONTENT="No Chinook Brief post queued for today."
+
 # ── Stubs for missing content ────────────────────────────────────────────────
 [[ -z "${SOCIAL_POST_CONTENT// /}" ]] && SOCIAL_POST_CONTENT="No post scheduled for today."
 [[ -z "${WEBSITE_LEADS_CONTENT// /}" ]] && WEBSITE_LEADS_CONTENT="0/5 validation calls made."
@@ -161,6 +174,9 @@ $VECTOR_CONTEXT
 
 --- SOCIAL MEDIA (LinkedIn post ready for today — copy-paste when you're ready to post) ---
 $SOCIAL_POST_CONTENT
+
+--- CHINOOK BRIEF (LinkedIn post queued from today's digest — needs approval before posting) ---
+$CHINOOK_POST_CONTENT
 
 --- WEBSITE LEADS (validation call progress) ---
 $WEBSITE_LEADS_CONTENT
