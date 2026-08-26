@@ -154,7 +154,7 @@ if [[ -f "$CHINOOK_QUEUE_FILE" && ! -f "${CHINOOK_QUEUE_FILE%.json}.posted" ]]; 
   if [[ -n "$CHINOOK_POST_CONTENT" ]]; then
     CHINOOK_POST_CONTENT="${CHINOOK_POST_CONTENT}
 
-To approve and post: touch ${CHINOOK_QUEUE_FILE%.json}.approved && ${WORKSPACE}/scripts/chinook_post.sh ${TARGET_DATE}"
+To approve and post: reply \"approve chinook\" here on Telegram."
   fi
 fi
 [[ -z "${CHINOOK_POST_CONTENT// /}" ]] && CHINOOK_POST_CONTENT="No Chinook Brief post queued for today."
