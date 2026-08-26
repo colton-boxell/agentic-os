@@ -175,7 +175,7 @@ $VECTOR_CONTEXT
 --- SOCIAL MEDIA (LinkedIn post ready for today — copy-paste when you're ready to post) ---
 $SOCIAL_POST_CONTENT
 
---- CHINOOK BRIEF (LinkedIn post queued from today's digest — needs approval before posting) ---
+--- CHINOOK BRIEF (LinkedIn+Bluesky post queued from today's digest, LinkedIn body shown — needs approval before posting) ---
 $CHINOOK_POST_CONTENT
 
 --- WEBSITE LEADS (validation call progress) ---
