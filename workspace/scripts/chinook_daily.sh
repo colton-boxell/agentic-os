@@ -15,10 +15,7 @@ if [[ "$out" == *"skipping"* ]]; then
   emit_event write skip "step=chinook_daily"
 else
   emit_event write ok "step=chinook_daily"
-  # New content means a new /daily/<date>/ URL is about to be queued for
-  # social posting — deploy now so that URL is live before anyone clicks it.
-  # (Previously a separate hand-run step; found dead-linking live posts on
-  # 2026-08-26 because it was never wired in.)
-  "$OS_ROOT/workspace/scripts/chinook_deploy.sh"
-  emit_event exec ok "step=chinook_deploy"
 fi
+# Deploy is gated behind Telegram approval (chinook_publish.sh, triggered by
+# the chinook_approved Vera rule) — not run here. See the distribution plan's
+# Session 6 spec: site + social go live together, after a human approves.

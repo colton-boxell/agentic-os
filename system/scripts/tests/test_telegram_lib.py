@@ -51,6 +51,26 @@ class TestClassify(unittest.TestCase):
         # only tg-build/* is a recognized merge target; anything else is just chat
         self.assertEqual(tl.classify("merge main")[0], "chat")
 
+    def test_chinook_approve_no_date_defaults_to_none(self):
+        self.assertEqual(tl.classify("approve chinook"), ("chinook_approve", None))
+
+    def test_chinook_approve_with_date(self):
+        self.assertEqual(tl.classify("approve chinook 2026-08-25"),
+                         ("chinook_approve", "2026-08-25"))
+
+    def test_chinook_no(self):
+        self.assertEqual(tl.classify("no chinook"), ("chinook_no", None))
+
+    def test_chinook_approve_case_insensitive(self):
+        self.assertEqual(tl.classify("APPROVE CHINOOK")[0], "chinook_approve")
+
+    def test_chinook_approve_not_swallowed_by_generic_approve(self):
+        # regression: generic _REPLY_RE would otherwise match "chinook" as an
+        # ordinary board approve payload
+        kind, payload = tl.classify("approve chinook")
+        self.assertEqual(kind, "chinook_approve")
+        self.assertNotEqual(payload, "chinook")
+
 
 class TestAllowlist(unittest.TestCase):
     def setUp(self):

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # chinook_deploy.sh — build the Chinook Brief site and sync it to the site
 # container's volume on the VPS host (same pattern as postiz-proxy, static
-# files instead of a proxy_pass target). Called automatically from
-# chinook_daily.sh right after new content is written, so the site is live
-# before that day's post gets queued for social. Also safe to run by hand.
+# files instead of a proxy_pass target). Called from chinook_publish.sh once
+# a day's post is approved, so the site goes live together with the social
+# posts, not before. Also safe to run by hand.
 set -euo pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/../../system/scripts/lib/common.sh"

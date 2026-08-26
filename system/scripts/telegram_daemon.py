@@ -2,6 +2,8 @@
 """telegram_daemon.py — single always-on Telegram consumer.
 
 Long-polls getUpdates, enforces the allowlist, and routes each message:
+  approve/no chinook [date] -> writes the Chinook queue .approved marker +
+                               Vera wake-flag (rules.yaml: chinook_approved)
   approve/no <id>         -> board_gateway.sh   (unchanged board behavior)
   build: <req>            -> headless claude -p on a review branch (BuildManager)
   merge/discard <branch>  -> merge or drop a tg-build/* branch into master
@@ -22,6 +24,7 @@ import urllib.request
 import urllib.error
 from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).parent))
 import telegram_lib as tl
@@ -34,6 +37,9 @@ LOCK_FILE = OS_ROOT / "system" / "locks" / "telegram_daemon.lock"
 MEMORY_FILE = OS_ROOT / "system" / "state" / "telegram_context.json"
 BOARD_GW = OS_ROOT / "system" / "scripts" / "board_gateway.sh"
 HERMES = OS_ROOT / "system" / "scripts" / "hermes_lite.py"
+CHINOOK_QUEUE_DIR = (OS_ROOT / "workspace" / "research_synthesis" / "marketing"
+                     / "social_media" / "queue")
+CHINOOK_APPROVAL_FLAG = OS_ROOT / "data" / "vera" / "chinook_approval_flag"
 LONGPOLL = 25
 _log_fh = None
 
@@ -111,6 +117,21 @@ def merge_branch(branch):
     return False, (r.stderr or r.stdout or "merge failed").strip()
 
 
+def chinook_approve(date_str):
+    """Approve today's (or a given) Chinook Brief queue entry for publishing.
+    Writes the same queue/<date>.approved marker chinook_post.sh already
+    checks, plus a separate Vera wake-flag (rules.yaml: chinook_approved)
+    that triggers chinook_publish.sh. Returns (ok, detail)."""
+    date_str = date_str or datetime.now(ZoneInfo("America/Edmonton")).strftime("%Y-%m-%d")
+    queue_file = CHINOOK_QUEUE_DIR / f"{date_str}.json"
+    if not queue_file.exists():
+        return False, f"no queued Chinook post for {date_str}"
+    (CHINOOK_QUEUE_DIR / f"{date_str}.approved").touch()
+    CHINOOK_APPROVAL_FLAG.parent.mkdir(parents=True, exist_ok=True)
+    CHINOOK_APPROVAL_FLAG.write_text(date_str)
+    return True, date_str
+
+
 def discard_branch(branch):
     """Delete a tg-build/* branch without merging. Returns (ok, detail)."""
     if not _BUILD_BRANCH_RE.match(branch):
@@ -169,6 +190,16 @@ def handle_message(msg, ctx, offset):
     if kind == "build":
         status = ctx["builder"].start(payload, chat_id, ctx["token"])
         _reply(ctx, chat_id, status, offset)
+        return
+    if kind == "chinook_approve":
+        ok, detail = chinook_approve(payload)
+        log(f"chinook approve '{payload}' -> ok={ok} detail={detail}")
+        _reply(ctx, chat_id,
+               f"✅ Chinook Brief {detail} approved — deploying site and scheduling posts."
+               if ok else f"⚠️ {detail}", offset)
+        return
+    if kind == "chinook_no":
+        _reply(ctx, chat_id, "👍 Skipping today's Chinook Brief — nothing posted.", offset)
         return
     if kind in ("approve", "no"):
         cmd = f"{kind} {payload}"

@@ -258,3 +258,17 @@ rules:
     throttle_minutes: 60
     max_daily_triggers: 3
     propose_after_recurrences: 3
+
+  # ── Chinook Brief distribution (Session 6) ────────────────────────────────
+  - id: chinook_approved
+    priority: 5
+    trigger:
+      type: flag_newer_than_state
+      flag: data/vera/chinook_approval_flag
+      state_key: chinook_last_approved
+    action:
+      type: trigger_script
+      script: /opt/data/agentic-os-root/workspace/scripts/chinook_publish.sh
+      agent: sales.social
+    reason: "Chinook Brief post approved via Telegram (reply 'approve chinook') — deploying the site and scheduling LinkedIn/Bluesky"
+    throttle_minutes: 30

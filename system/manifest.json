@@ -364,7 +364,7 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "clean"
+      "tenet_status": "gaps_open"
     },
     "engineering.automation": {
       "name": "Ruby Tran",
@@ -389,7 +389,7 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "clean"
+      "tenet_status": "gaps_open"
     },
     "engineering.platform": {
       "name": "Felix Okafor",
@@ -844,10 +844,12 @@
       "path": "/opt/hermes",
       "purpose": "Inference CLI/harness (NousResearch hermes-agent). Wrapped by system/scripts/hermes_lite.py and system/scripts/hermes_route.sh; routes exclusively through the loopback OmniRoute proxy (127.0.0.1:20128), never a provider directly.",
       "homes": [
-        "/opt/data (HERMES_HOME — primary, used by orchestrator.py/vera_workflows.py/iris_plan.py)",
+        "/opt/data (HERMES_HOME \u2014 primary, used by orchestrator.py/vera_workflows.py/iris_plan.py)",
         "system/hermes_lite_home (automation, gitignored except config.yaml)"
       ],
-      "enabled_toolsets": ["hermes-cli"],
+      "enabled_toolsets": [
+        "hermes-cli"
+      ],
       "oversight": "engineering.lead (capability: hermes_and_ren_oversight)",
       "network_exemption": "loopback-only OmniRoute proxy; all other external network still gated by Ren (devops.network_coordinator, constraint: inference_excluded_routes_via_hermes_omniroute) per system/policies/global.md:145"
     }
@@ -882,7 +884,7 @@
       {
         "id": "daily_brief",
         "agent": "executive.chief_of_staff",
-        "schedule": "0 6 * * *",
+        "schedule": "45 6 * * *",
         "script": "/opt/data/agentic-os-root/workspace/scripts/daily_brief.sh"
       },
       {

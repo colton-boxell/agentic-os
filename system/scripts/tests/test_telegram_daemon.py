@@ -5,7 +5,9 @@ import sys
 import tempfile
 import unittest
 import unittest.mock
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 _SCRIPTS = os.path.join(
     os.environ.get("OS_ROOT", "/opt/data/agentic-os-root"), "system", "scripts"
@@ -65,6 +67,27 @@ class TestDispatch(unittest.TestCase):
             td.handle_message(_msg("merge tg-build/20260807T213000"), self.ctx, 1)
         self.assertEqual(calls, ["tg-build/20260807T213000"])
         self.assertIn("merged", self.sent[-1][1])
+
+    def test_chinook_approve_routes_to_chinook_approve(self):
+        calls = []
+        with unittest.mock.patch.object(td, "chinook_approve",
+                                        lambda date: calls.append(date) or (True, "2026-08-25")):
+            td.handle_message(_msg("approve chinook 2026-08-25"), self.ctx, 1)
+        self.assertEqual(calls, ["2026-08-25"])
+        self.assertIn("approved", self.sent[-1][1])
+        # must not also fall through to the generic board approve path
+        self.assertEqual(self.board_calls, [])
+
+    def test_chinook_approve_failure_reply(self):
+        with unittest.mock.patch.object(td, "chinook_approve",
+                                        lambda date: (False, "no queued Chinook post for 2026-08-25")):
+            td.handle_message(_msg("approve chinook 2026-08-25"), self.ctx, 1)
+        self.assertIn("no queued", self.sent[-1][1])
+
+    def test_chinook_no_replies_without_side_effects(self):
+        td.handle_message(_msg("no chinook"), self.ctx, 1)
+        self.assertEqual(self.board_calls, [])
+        self.assertIn("Skipping", self.sent[-1][1])
 
     def test_discard_routes_to_discard_branch(self):
         calls = []
@@ -221,6 +244,41 @@ class TestMergeDiscardBranch(unittest.TestCase):
         ok, _ = td.discard_branch("tg-build/20260807T213000")
         self.assertTrue(ok)
         self.assertEqual((td.OS_ROOT / "f.txt").read_text(), "base\n")
+
+
+class TestChinookApprove(unittest.TestCase):
+    def setUp(self):
+        self._queue_dir = td.CHINOOK_QUEUE_DIR
+        self._flag = td.CHINOOK_APPROVAL_FLAG
+        root = Path(tempfile.mkdtemp())
+        td.CHINOOK_QUEUE_DIR = root / "queue"
+        td.CHINOOK_QUEUE_DIR.mkdir(parents=True)
+        td.CHINOOK_APPROVAL_FLAG = root / "vera" / "chinook_approval_flag"
+
+    def tearDown(self):
+        td.CHINOOK_QUEUE_DIR = self._queue_dir
+        td.CHINOOK_APPROVAL_FLAG = self._flag
+
+    def test_missing_queue_file_fails(self):
+        ok, detail = td.chinook_approve("2026-08-25")
+        self.assertFalse(ok)
+        self.assertIn("no queued", detail)
+        self.assertFalse(td.CHINOOK_APPROVAL_FLAG.exists())
+
+    def test_approve_writes_marker_and_flag(self):
+        (td.CHINOOK_QUEUE_DIR / "2026-08-25.json").write_text("{}")
+        ok, detail = td.chinook_approve("2026-08-25")
+        self.assertTrue(ok)
+        self.assertEqual(detail, "2026-08-25")
+        self.assertTrue((td.CHINOOK_QUEUE_DIR / "2026-08-25.approved").exists())
+        self.assertEqual(td.CHINOOK_APPROVAL_FLAG.read_text(), "2026-08-25")
+
+    def test_none_date_defaults_to_today(self):
+        today = datetime.now(ZoneInfo("America/Edmonton")).strftime("%Y-%m-%d")
+        (td.CHINOOK_QUEUE_DIR / f"{today}.json").write_text("{}")
+        ok, detail = td.chinook_approve(None)
+        self.assertTrue(ok)
+        self.assertEqual(detail, today)
 
 
 if __name__ == "__main__":

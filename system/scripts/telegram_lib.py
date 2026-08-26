@@ -15,6 +15,12 @@ _BUILD_RE = re.compile(r"^\s*build:\s*(.+)$", re.IGNORECASE | re.DOTALL)
 # merge/discard target only tg-build/* branches (the daemon's own build output) —
 # checked before _REPLY_RE so "merge" is never swallowed as an unmatched "chat".
 _MERGE_RE = re.compile(r"^\s*(merge|discard)\s+(tg-build/\S+)\s*$", re.IGNORECASE)
+# Checked before _REPLY_RE, same precedence reason as _MERGE_RE: otherwise
+# "approve chinook" is swallowed as board-approve with payload "chinook".
+# Date group is optional — the daemon defaults to today when absent.
+_CHINOOK_RE = re.compile(
+    r"^\s*(approve|no)\s+chinook(?:\s+(\d{4}-\d{2}-\d{2}))?\s*$", re.IGNORECASE
+)
 _REPLY_RE = re.compile(r"\b(approve|no)\s+([\w-]+)\b", re.IGNORECASE)
 
 
@@ -48,13 +54,19 @@ def allowed_user_ids():
 
 
 def classify(text):
-    """Return (kind, payload). kind in {build, approve, no, merge, discard, chat}."""
+    """Return (kind, payload). kind in {build, approve, no, merge, discard,
+    chinook_approve, chinook_no, chat}. For chinook_*, payload is a
+    YYYY-MM-DD date string or None (caller defaults to today)."""
     m = _BUILD_RE.match(text)
     if m:
         return ("build", m.group(1).strip())
     m = _MERGE_RE.match(text)
     if m:
         return (m.group(1).lower(), m.group(2))
+    m = _CHINOOK_RE.match(text)
+    if m:
+        kind = "chinook_approve" if m.group(1).lower() == "approve" else "chinook_no"
+        return (kind, m.group(2))
     m = _REPLY_RE.search(text)
     if m:
         return (m.group(1).lower(), m.group(2))
