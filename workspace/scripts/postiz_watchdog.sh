@@ -10,6 +10,13 @@ POSTIZ_DIR="/opt/postiz"
 TEMPORAL_BIN="/opt/data/home/.temporalio/bin/temporal"
 LOG="/opt/data/agentic-os-root/system/logs/postiz_watchdog.log"
 
+# Pin the pm2 daemon this script talks to. Without this, `pm2` resolves
+# ~/.pm2 from whatever $HOME the caller happens to have (root's crontab vs.
+# an interactive shell with HOME=/opt/data/home), which spawns a SECOND
+# daemon running its own copy of backend/frontend/orchestrator — both fight
+# over the same ports/Temporal workers and crash-loop each other forever.
+export PM2_HOME="/root/.pm2"
+
 log() { echo "$(date -Is) $TAG $*" | tee -a "$LOG"; }
 
 # --- Postgres ---
