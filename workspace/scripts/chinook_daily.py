@@ -119,15 +119,19 @@ def collect_window_items(day: date, ledger: dict) -> list[dict]:
 _RESP_RE = re.compile(r"===SOURCES===\s*\n(.*?)\n===POST===\s*\n(.*)", re.DOTALL)
 
 
+MIN_TREND_SOURCES = 5
+
+
 def build_prompt(layer: str, items: list[dict]) -> str:
     digest = "\n\n".join(f"### {it['title']}\nSource: {it['source']}\n{it['body']}" for it in items)
-    return f"""You are selecting and writing today's Chinook Brief post for the
-"{layer}" layer of the AI stack ({LAYER_BLURB[layer]}).
+    return f"""You are writing today's Chinook Brief post for the "{layer}"
+layer of the AI stack ({LAYER_BLURB[layer]}).
 
-From the candidate items below, pick the ones that genuinely belong to the
-"{layer}" layer — ignore items that belong to a different layer, even if
-interesting. Pick 1 lead item (the strongest) plus up to 3 more for a brief
-list. If nothing belongs to this layer, output an empty SOURCES list.
+From the candidate items below, pick at least {MIN_TREND_SOURCES} that
+genuinely belong to the "{layer}" layer — ignore items that belong to a
+different layer, even if interesting. If fewer than {MIN_TREND_SOURCES}
+belong to this layer, output an empty SOURCES list. Don't pad with off-layer
+items to hit the count.
 
 Follow this voice exactly (content_strategy.md §1): unattributed and
 machine-generated, no "I"/"we", direct unhedged assertions ("The evidence is
@@ -136,19 +140,19 @@ language.
 
 Output exactly this format, nothing else:
 ===SOURCES===
-<one source URL per line, only the ones you actually used, lead item first>
+<one source URL per line, only the ones you actually used>
 ===POST===
-<markdown: H1 title, then a 2-3 sentence lede stating the claim for today's
-layer, then "## The story" with ~350 words of real analysis on the lead item
-(what happened, what it means, what it changes), then "## Also on the
-{layer} layer" as a bulleted list of the remaining items (one line each,
-title + one-sentence why it matters — omit this section if there are no
-remaining items), then "## Who's accountable" (~80 words: who owns the risk
-this creates — export control, licensing, provenance, permissions, SLAs, or
-liability, whichever applies to this layer), then "## On your stack" (~80
-words: a concrete integration tradeoff a business should price out because
-of this story — phrase it as a tradeoff to evaluate, e.g. "price this out
-if...", never as a directive telling the reader what to do).>
+<markdown: H1 title naming the trend, then a 2-3 sentence lede stating the
+trend's claim across all the sources, then "## The trend" with ~350 words
+weaving the picked items together into one throughline (what they have in
+common, where they diverge, what the pattern means, what it changes) — this
+is synthesis across the sources, not a rundown of any single one, then
+"## Who's accountable" (~80 words: who owns the risk this trend creates —
+export control, licensing, provenance, permissions, SLAs, or liability,
+whichever applies to this layer), then "## On your stack" (~80 words: a
+concrete integration tradeoff a business should price out because of this
+trend — phrase it as a tradeoff to evaluate, e.g. "price this out if...",
+never as a directive telling the reader what to do).>
 
 Candidate items:
 
@@ -238,12 +242,12 @@ def ensure_site_post(day: date, out_path: Path) -> tuple[str, str] | None:
     raw = call_hermes(build_prompt(layer, items))
     sources, post_raw = parse_layer_response(raw)
 
-    if len(sources) < 2:
+    if len(sources) < MIN_TREND_SOURCES:
         # Fallback: nothing (or too little) for today's layer in the window —
         # publish off-cycle from the strongest unused items of any layer
         # rather than skip the day. See plan "Source selection and the
         # fallback ladder".
-        print(f"[chinook_daily] fewer than 2 items for layer={layer}, falling back to off-cycle", file=sys.stderr)
+        print(f"[chinook_daily] fewer than {MIN_TREND_SOURCES} items for layer={layer}, falling back to off-cycle", file=sys.stderr)
         layer = "off-cycle"
         raw = call_hermes(build_prompt("application", items))  # generic lens for the fallback pass
         sources, post_raw = parse_layer_response(raw)
