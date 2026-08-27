@@ -48,6 +48,13 @@ else
 fi
 
 # --- pm2 apps (backend, frontend, orchestrator) ---
+# Each app's HTTP port, so we can catch the zombie case pm2 misses: pm2
+# reports "online" as long as the node process is alive, even if that
+# process lost the port at startup (e.g. EADDRINUSE against a since-dead
+# process) and never actually bound it. Hit 2026-08-26 — chinook_publish.sh
+# got ECONNREFUSED against a backend pm2 had shown "online" for a full day.
+declare -A APP_PORT=([backend]=3000 [frontend]=4200 [orchestrator]=3002)
+
 for app in backend frontend orchestrator; do
     status=$(pm2 jlist 2>/dev/null | python3 -c "
 import json, sys
@@ -61,11 +68,22 @@ try:
 except Exception:
     print('missing')
 ")
+
+    port="${APP_PORT[$app]}"
+    # ponytail: matching pm2's reported pid against the port's actual
+    # listener isn't reliable — these apps run via a pnpm wrapper, so pm2's
+    # pid is the wrapper, not the process that binds the port. "is anything
+    # listening at all" is the check that actually catches the zombie case.
+    port_pids=$(fuser "${port}/tcp" 2>/dev/null)
+
     if [[ "$status" != "online" ]]; then
         log "$app status=$status — (re)starting"
         pm2 restart "$app" >> "$LOG" 2>&1 || pm2 start "$POSTIZ_DIR/pm2-scripts/start-$app.sh" --name "$app" >> "$LOG" 2>&1
+    elif [[ -z "$port_pids" ]]; then
+        log "$app status=online but nothing is listening on port $port — restarting"
+        pm2 restart "$app" >> "$LOG" 2>&1
     else
-        log "$app healthy"
+        log "$app healthy (port $port has a listener)"
     fi
 done
 

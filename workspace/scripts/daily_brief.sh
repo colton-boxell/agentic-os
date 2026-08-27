@@ -147,17 +147,35 @@ PYEOF
 fi
 
 # ── Chinook Brief LinkedIn post (queued by chinook_daily.py, needs approval) ─
+# Sent as a raw, un-summarized second Telegram message (below) instead of
+# being relayed through the brief's own LLM call — a ~5000-char article and
+# post body does not survive a "write a short brief" prompt intact.
 CHINOOK_QUEUE_FILE="${RS_ROOT}/marketing/social_media/queue/${TARGET_DATE}.json"
-CHINOOK_POST_CONTENT=""
+# Two raw follow-ups, not one — Telegram caps a message at 4096 chars and
+# article + post body together routinely run past that.
+CHINOOK_RAW_MESSAGES=()
+CHINOOK_POST_CONTENT="No Chinook Brief post queued for today."
 if [[ -f "$CHINOOK_QUEUE_FILE" && ! -f "${CHINOOK_QUEUE_FILE%.json}.posted" ]]; then
-  CHINOOK_POST_CONTENT=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['linkedin'])" "$CHINOOK_QUEUE_FILE" 2>/dev/null || true)
-  if [[ -n "$CHINOOK_POST_CONTENT" ]]; then
-    CHINOOK_POST_CONTENT="${CHINOOK_POST_CONTENT}
+  CHINOOK_LINKEDIN=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['linkedin'])" "$CHINOOK_QUEUE_FILE" 2>/dev/null || true)
+  if [[ -n "$CHINOOK_LINKEDIN" ]]; then
+    CHINOOK_POST_CONTENT="Chinook Brief post queued — full text sent as separate messages below."
+    CHINOOK_SITE_FILE="${WORKSPACE}/chinook_site/src/content/daily/${TARGET_DATE}.md"
+    CHINOOK_TITLE=""
+    CHINOOK_ARTICLE=""
+    if [[ -f "$CHINOOK_SITE_FILE" ]]; then
+      CHINOOK_TITLE=$(sed -n 's/^title: *"\(.*\)"$/\1/p' "$CHINOOK_SITE_FILE" | head -1)
+      CHINOOK_ARTICLE=$(awk '/^---$/{c++; next} c>=2' "$CHINOOK_SITE_FILE")
+    fi
+    CHINOOK_RAW_MESSAGES+=("Site article — ${CHINOOK_TITLE:-untitled} (not live until you approve)
 
-To approve and post: reply \"approve chinook\" here on Telegram."
+${CHINOOK_ARTICLE}")
+    CHINOOK_RAW_MESSAGES+=("Social post text:
+
+${CHINOOK_LINKEDIN}
+
+To approve and post: reply \"approve chinook\" here on Telegram.")
   fi
 fi
-[[ -z "${CHINOOK_POST_CONTENT// /}" ]] && CHINOOK_POST_CONTENT="No Chinook Brief post queued for today."
 
 # ── Stubs for missing content ────────────────────────────────────────────────
 [[ -z "${SOCIAL_POST_CONTENT// /}" ]] && SOCIAL_POST_CONTENT="No post scheduled for today."
@@ -188,6 +206,7 @@ $SYSTEM_FLAGS
 Instructions:
 - ALL sections must appear — never omit any section. Use stub text when content is missing.
 - Social Media: if a post is provided, show full text ready to copy-paste. If stub, say so.
+- Chinook Brief: show the line exactly as given — do not invent article details, the full text follows in a separate message.
 - Website Leads: show the call progress line exactly as given.
 - System: always show — list flags as bullets, or stub if none.
 - Output ONLY the final message — no preamble, no explanation.
@@ -261,3 +280,57 @@ else
   cat /tmp/daily_brief_tg.json >&2
   exit 1
 fi
+
+# ── Chinook raw follow-ups (unprocessed — no LLM, so nothing gets summarized) ─
+# Telegram hard-caps messages at 4096 chars; split on paragraph breaks so a
+# long article doesn't just 400 out.
+send_telegram_raw() {
+  local msg="$1" status
+  local payload
+  payload=$(python3 -c "
+import json, sys
+msg = sys.stdin.read()
+print(json.dumps({'chat_id': '$TELEGRAM_CHAT_ID', 'text': msg}))
+" <<< "$msg")
+  status=$(curl -s -o /tmp/daily_brief_tg_chinook.json -w "%{http_code}" \
+    -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+    -H "Content-Type: application/json" \
+    -d "$payload")
+  [[ "$status" == "200" ]]
+}
+
+CHINOOK_CHUNK_DIR=$(mktemp -d -t daily_brief_chinook_chunks.XXXXXX)
+for i in "${!CHINOOK_RAW_MESSAGES[@]}"; do
+  python3 -c "
+import sys
+text = sys.stdin.read()
+limit = 4000
+paras = text.split('\n\n')
+chunks, cur = [], ''
+for p in paras:
+    cand = (cur + '\n\n' + p) if cur else p
+    if len(cand) > limit and cur:
+        chunks.append(cur)
+        cur = p
+    else:
+        cur = cand
+if cur:
+    chunks.append(cur)
+for n, c in enumerate(chunks):
+    open(f'{sys.argv[1]}/{n:03d}', 'w').write(c)
+" "$CHINOOK_CHUNK_DIR" <<< "${CHINOOK_RAW_MESSAGES[$i]}"
+
+  ALL_OK=1
+  CHUNK_COUNT=0
+  for chunk_file in "$CHINOOK_CHUNK_DIR"/*; do
+    CHUNK_COUNT=$((CHUNK_COUNT + 1))
+    if ! send_telegram_raw "$(cat "$chunk_file")"; then
+      ALL_OK=0
+      echo "$LOG_TAG ERROR: Chinook follow-up $((i+1)) chunk failed" >&2
+      cat /tmp/daily_brief_tg_chinook.json >&2
+    fi
+  done
+  rm -f "$CHINOOK_CHUNK_DIR"/*
+  [[ "$ALL_OK" == "1" ]] && echo "$LOG_TAG Chinook follow-up $((i+1))/${#CHINOOK_RAW_MESSAGES[@]} sent to Telegram OK (${CHUNK_COUNT} part(s))"
+done
+rmdir "$CHINOOK_CHUNK_DIR" 2>/dev/null || true
