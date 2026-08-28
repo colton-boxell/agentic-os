@@ -15,14 +15,14 @@ $3.1M cumulative revenue across three streams tracked in
 |---|---|---|---|
 | Website building | `website_leads` | `workspace/website-leads` | Validating — animated demo sites for no-website local businesses |
 | Gym management automation | `gym_management` | `workspace/gym_management` | Pre-product — wedge-then-suite against design-partner gym |
-| Digital research products | `products` | `workspace/research_synthesis` | Earning — Chinook Brief, Starter Kit; blocked on distribution (GA4 30d: 10 sessions, 100% direct, $0 sales) |
+| Digital research products | `products` | `workspace/research_synthesis` + `workspace/chinook_site` | Earning — Chinook Brief, Starter Kit; distribution pipe now live (site + daily posts + autonomous publish, since 2026-08-22/26) — referral-sessions gate (Sequencing 3) not yet independently re-measured post-launch |
 
-Content engine: one shared pipe `Orion (ingest) → drafts pool → human review → Postiz → one connected channel`. Cadence funnel: Daily (reach) → Weekly (trust, unlocks at 30d GA4 referral ≠ 0 + 14 consecutive daily) → Monthly (paid artifact, unlocks at weekly click-through to product). Ceiling: daily only, ≤1 post/day, free-tier models only.
+Content engine: one shared pipe `Orion (ingest) → drafts pool → human review → Postiz → one connected channel`. Cadence funnel: Daily (reach) → Weekly (trust, unlocks at 30d GA4 referral ≠ 0 + 14 consecutive daily) → Monthly (paid artifact, unlocks at weekly click-through to product). Ceiling: daily only, ≤1 post/day, free-tier models only (monthly Chinook Brief authorized to escalate to paid `claude -p`).
 
 Sequencing gates (in order):
 1. Orion runs on schedule with non-empty log
 2. One allowlisted Postiz channel connected, one post shipped end-to-end
-3. GA4 30-day referral sessions non-zero
+3. GA4 30-day referral sessions non-zero (site + daily line shipped 2026-08-22 as referral destination; weekly/monthly gated via `content_gates.json`)
 4. Gym stream advertises nothing until design-partner picks wedge and `gym_management` promotes from `workspace_only`
 
 Six architecture tenets (mechanically checked in `ARCHITECTURE.md` / `system/scripts/architecture_audit.py`):
@@ -33,21 +33,25 @@ Six architecture tenets (mechanically checked in `ARCHITECTURE.md` / `system/scr
 5. Self-improving — every agent has real `LEARNINGS.md`
 6. Extensible — new capability via project registration, not shared code edits
 
-Standing constraints: free-tier (`:free`) models only; advisory agents default; human approval for external actions (except `executive.chief_of_staff` → Telegram); no fabrication; content cadence expands only on measured signal; 90+ days at $0 revenue → written re-decision.
+Standing constraints: free-tier (`:free`) models only (monthly Chinook Brief excepted); advisory agents default; human approval for external actions (except `executive.chief_of_staff` → Telegram); no fabrication; content cadence expands only on measured signal; 90+ days at $0 revenue → written re-decision.
+
+<<<HUMAN_LOCKED_BLOCK_1>>>
 
 ## Autonomy checklist
 
 | Item | Status | Fact |
 |---|---|---|
-| Orion runs on schedule with non-empty log | ✗ | No evidence of scheduled Orion runs in cron or logs |
-| One Postiz channel connected, one post shipped end-to-end | ✗ | `sales.social` agent exists (0 wired); no Postiz connection verified |
-| GA4 30-day referral sessions non-zero | ✗ | GA4 shows 10 sessions, 100% direct, $0 sales |
+| Orion runs on schedule with non-empty log | ✓ | Daily digests since 2026-08-19 |
+| One Postiz channel connected, one post shipped end-to-end | ✓ | LinkedIn + Bluesky, autonomous Vera pickup proven 2026-08-26 |
+| GA4 30-day referral sessions non-zero | ✗ | GA4 shows 10 sessions, 100% direct, $0 sales; site live 2026-08-22 but referral still zero |
 | Gym stream: design-partner wedge chosen, project promoted from `workspace_only` | ✗ | `gym_management`: 0 agents, 0 wired, `workspace_only` skeleton |
 | Revenue ledger per stream (P&L rows per stream/month) | ✗ | `stream_ledger.csv` location defined but file missing; finance pipeline runs weekly but no per-stream P&L |
 | All 6 architecture tenets mechanically audited | ✗ | `architecture_audit.py` exists but no recent run logged; gaps logged to `system/logs/architecture_gaps.jsonl` |
 | Every registered agent has real `LEARNINGS.md` | ✗ | 15 agents reviewed; all promotable entry lists empty |
 | Free-tier inference only, via Hermes/OmniRoute | ✓ | Config shows OpenRouter free tier (Nemotron-3-Ultra) |
 | Human approval gate for external actions | ✓ | `secops_review.py` + `action_allowlist.yaml` governs; only `executive.chief_of_staff` → Telegram exempt |
+
+<<<HUMAN_LOCKED_BLOCK_2>>>
 
 ## Next actions (ordered path to end-to-end autonomy)
 
@@ -88,6 +92,8 @@ Standing constraints: free-tier (`:free`) models only; advisory agents default; 
 - [ ] Disable automated Hermes reviewer calls in `workspace/scripts/social_post_pipeline.sh` (fragile extraction)
 - [ ] Manual draft review + copy; drafts pool already works
 
+<<<HUMAN_LOCKED_BLOCK_3>>>
+
 ## Blockers
 
 - **GA4 referral = 0** — hard gate; no new cadence, no new product, no site build until non-zero
@@ -95,3 +101,7 @@ Standing constraints: free-tier (`:free`) models only; advisory agents default; 
 - **`stream_ledger.csv` missing** — measurement layer incomplete; finance pipeline runs but produces no per-stream P&L
 - **Architecture audit not run recently** — tenet gaps unmeasured; `architecture_gaps.jsonl` may be stale
 - **All 15 agents show empty promotable LEARNINGS** — self-improving tenet unmet
+
+'Done' at portfolio level = each stream both produces AND measures revenue autonomously.
+
+<<<HUMAN_LOCKED_BLOCK_4>>>
