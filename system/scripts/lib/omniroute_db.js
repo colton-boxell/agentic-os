@@ -3,7 +3,8 @@
 //
 // Usage:
 //   node omniroute_db.js sync-keys     # Sync provider keys from env → DB
-//   node omniroute_db.js set-priority  # Set all combos to priority strategy, cerebras last
+//   node omniroute_db.js set-priority  # Set all combos to priority strategy, cerebras last,
+//                                       # prune DEAD_MODELS, ensure GOOD_MODEL is present
 //
 // Environment:
 //   OMNIROUTE_DB_PATH  (default /opt/data/.omniroute/storage.sqlite)
@@ -71,6 +72,28 @@ function priorityOf(providerId) {
   return v !== undefined ? v : 50;
 }
 
+// Models confirmed dead (404 from upstream, or a decommissioned NVIDIA
+// serverless function behind OpenRouter) — pruned from every combo on each
+// setup run. 2026-08-28: groq/llama-3.3-70b-versatile 404'd on Groq and
+// silently starved chinook_daily's Telegram post; the other two below were
+// found dead the same day while chasing that failure.
+const DEAD_MODELS = new Set([
+  'groq/llama-3.3-70b-versatile',
+  'openrouter/nvidia/nemotron-3-ultra-550b-a55b:free',
+  'nvidia/llama-3.3-70b-instruct',
+]);
+
+// Live, large-context (262K) OpenRouter/NVIDIA free model — added as a
+// first-priority entry if a combo doesn't already have it, so the failover
+// chain always has something above the 64K floor Hermes CLI requires.
+const GOOD_MODEL = {
+  model: 'openrouter/nvidia/nemotron-3-super-120b-a12b:free',
+  providerId: 'openrouter',
+  kind: 'model',
+  weight: 0,
+  label: 'main',
+};
+
 // --- commands ---
 
 function syncKeys() {
@@ -118,6 +141,19 @@ function setPriority() {
     const data = JSON.parse(row.data);
     const before = data.strategy;
 
+    const beforeCount = data.models.length;
+    data.models = data.models.filter(m => !DEAD_MODELS.has(m.model));
+    const pruned = beforeCount - data.models.length;
+
+    if (!data.models.some(m => m.model === GOOD_MODEL.model)) {
+      const openrouterConn = data.models.find(m => m.providerId === 'openrouter');
+      data.models.push({
+        ...GOOD_MODEL,
+        id: `${data.name}-model-${GOOD_MODEL.model.replace(/[^a-z0-9]+/gi, '-')}`,
+        connectionId: openrouterConn ? openrouterConn.connectionId : undefined,
+      });
+    }
+
     data.models.sort((a, b) => priorityOf(a.providerId) - priorityOf(b.providerId));
     data.strategy = 'priority';
     data.config = { ...data.config, maxRetries: 1, retryDelayMs: 1000 };
@@ -127,6 +163,7 @@ function setPriority() {
 
     const order = data.models.map(m => `${m.providerId}(${m.model.split('/').pop()})`).join(' → ');
     console.log(`${row.name}: ${before} → priority`);
+    if (pruned) console.log(`  pruned ${pruned} dead model(s)`);
     console.log(`  order: ${order}`);
   }
 

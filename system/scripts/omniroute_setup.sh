@@ -95,11 +95,22 @@ GROQ_API_KEY="$(_extract_key GROQ_API_KEY)" \
   node "$DB_JS" sync-keys
 
 # --------------------------------------------------------------------------
-# 3. Set combo strategy: priority, Cerebras last
+# 3. Set combo strategy: priority, Cerebras last, dead models pruned
 # --------------------------------------------------------------------------
 _log "=== 3. Combo strategy"
 
 DATA_DIR="$OMNIROUTE_DATA_DIR" node "$DB_JS" set-priority
+
+# Hermes CLI caches each combo's context window locally and never re-checks
+# it — if a combo previously bottomed out at a low-context model (e.g. one
+# DEAD_MODELS just pruned), that low number stays cached and hard-blocks
+# every future call even after the combo is fixed. Clear it so Hermes
+# re-queries the live (post-fix) value on next call.
+CONTEXT_CACHE="$OS_ROOT/system/hermes_lite_home/context_length_cache.yaml"
+if [[ -f "$CONTEXT_CACHE" ]]; then
+  rm -f "$CONTEXT_CACHE"
+  _ok "cleared stale context_length_cache.yaml"
+fi
 
 # --------------------------------------------------------------------------
 # 4. @reboot cron entry
