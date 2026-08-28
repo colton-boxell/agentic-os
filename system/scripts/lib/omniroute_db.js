@@ -65,20 +65,27 @@ function decrypt(ciphertext, dk) {
   return decipher.update(encHex, 'hex', 'utf8') + decipher.final('utf8');
 }
 
-// Map OmniRoute provider name → env var that holds its API key
+// Map OmniRoute provider name → env var that holds its API key. Note:
+// OmniRoute's internal provider id for Google AI Studio is "gemini", not
+// "google" — a "google" connection silently misroutes to a fallback
+// aggregator ("api-airforce") instead of your actual key, with no clear
+// error (just a bogus "expired" status and wrong-provider responses).
+// Discovered 2026-08-28 chasing a key that tested "dead" despite being
+// perfectly valid. Keep the env var name GOOGLE_API_KEY (user-facing) even
+// though the provider id is gemini.
 const PROVIDER_KEY_MAP = {
   openrouter: 'OPENROUTER_API_KEY',
   nvidia:     'NVIDIA_API_KEY',
   cerebras:   'CEREBRAS_API_KEY',
   groq:       'GROQ_API_KEY',
-  google:     'GOOGLE_API_KEY',
+  gemini:     'GOOGLE_API_KEY',
   mistral:    'MISTRAL_API_KEY',
 };
 
 // Failover order: higher priority = lower index; unknown providers slot into the middle.
-// Google/Mistral sit after the providers with a track record (NVIDIA/OpenRouter/Groq) but
+// Gemini/Mistral sit after the providers with a track record (NVIDIA/OpenRouter/Groq) but
 // ahead of Cerebras, which stays last regardless (see CEREBRAS_PRIORITY).
-const PROVIDER_PRIORITY = { openrouter: 0, nvidia: 1, groq: 2, google: 3, mistral: 4 };
+const PROVIDER_PRIORITY = { openrouter: 0, nvidia: 1, groq: 2, gemini: 3, mistral: 4 };
 const CEREBRAS_PRIORITY = 99; // always last
 
 function priorityOf(providerId) {
@@ -99,6 +106,11 @@ const DEAD_MODELS = new Set([
   'groq/llama-3.3-70b-versatile',
   'openrouter/nvidia/nemotron-3-ultra-550b-a55b:free',
   'nvidia/llama-3.3-70b-instruct',
+  // Retired for new API-key users regardless of billing status — Google's
+  // error names the replacement, but the "-latest" alias (below) is a
+  // better pick than chasing pinned version numbers as they retire.
+  'gemini/gemini-2.5-flash',
+  'gemini/gemini-2.5-pro',
 ]);
 
 // Live, large-context (262K) OpenRouter/NVIDIA free model — added as a
@@ -261,7 +273,7 @@ async function fetchCatalog(provider, apiKey) {
     const { data } = await res.json();
     return data.map(m => ({ id: m.id, context: m.max_context_length || 0 }));
   }
-  if (provider === 'google') {
+  if (provider === 'gemini') {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const { models } = await res.json();
