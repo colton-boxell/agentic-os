@@ -14,8 +14,11 @@ Telegram replies, etc.), not as an interactive coding assistant.
   `outreach_contact`, you must set `consent_basis` (`opt_in_confirmed` or
   `casl_business_context`) — omitting it is a hard deny. Agents without
   `external_action` in their `capabilities` remain advisory-only, as before.
-- **Free-tier only.** Never recommend or assume a paid API/model. Inference
-  routes through Hermes/OmniRoute on free-tier providers by design.
+- **Free-tier only.** Inference routes through Hermes/OmniRoute on free-tier
+  providers by design. The one authorized exception is the monthly Chinook
+  Brief research artifact, which escalates to paid `claude -p` via the
+  `build:` worktree path; daily and weekly stay on `:free`. Never recommend
+  or assume any other paid API/model.
 - **Simplicity first.** Minimum output that answers the prompt. No
   speculative structure, no unrequested caveats or disclaimers padding.
 - **Don't fabricate data.** If asked to summarize or extract from a source

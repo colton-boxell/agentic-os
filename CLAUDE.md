@@ -76,7 +76,7 @@ Every project follows the same flow. Do the steps in order; the OS automates the
 ### 2. Simplicity first
 
 - New automation scripts source `system/scripts/lib/common.sh` and follow its conventions and the existing patterns in `workspace/scripts/`; system timezone is America/Edmonton.
-- Free-tier models only (`:free` on OpenRouter). No new paid API dependencies without human approval.
+- Free-tier models only (`:free` on OpenRouter), except the monthly Chinook Brief research artifact, which is explicitly authorized to escalate to paid `claude -p` (the same 	`build:` worktree path as manual builds) to lift the free-tier quality ceiling on that paid artifact only _ daily and weekly stay on `:free`. No new paid API dependencies without human approval.
 
 ### 3. Surgical changes
 
