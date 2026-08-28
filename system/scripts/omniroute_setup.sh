@@ -6,8 +6,11 @@
 #
 # What it does:
 #   1. Starts OmniRoute if not already running
-#   2. Syncs provider API keys from /opt/data/.env → OmniRoute DB (encrypted)
-#   3. Sets all combos to priority strategy with Cerebras deescalated last
+#   2. Syncs provider API keys from /opt/data/.env → OmniRoute DB (encrypted),
+#      auto-creating connections for new providers (e.g. google, mistral)
+#   3. Fetches each provider's live model catalog, test-calls free
+#      large-context candidates, and rebuilds every combo's model list from
+#      whichever ones actually respond (priority strategy, Cerebras last)
 #   4. Adds the @reboot cron entry if missing
 #   5. Tests every configured provider and prints a status table
 #
@@ -87,19 +90,28 @@ echo "$HEALTH" | grep -q '"status":"healthy"' && _ok "health endpoint OK" || { _
 _log "=== 2. Sync provider keys"
 
 # Extract provider keys from .env and pass directly to Node (avoids sourcing issues)
+# GOOGLE_API_KEY / MISTRAL_API_KEY are optional — add them to /opt/data/.env
+# (free tiers: aistudio.google.com, console.mistral.ai) to bring those
+# providers into the failover chain. sync-keys auto-creates the DB
+# connection row the first time a key shows up.
 _extract_key() { grep -m1 "^${1}=" /opt/data/.env 2>/dev/null | cut -d= -f2-; }
 OPENROUTER_API_KEY="$(_extract_key OPENROUTER_API_KEY)" \
 NVIDIA_API_KEY="$(_extract_key NVIDIA_API_KEY)" \
 CEREBRAS_API_KEY="$(_extract_key CEREBRAS_API_KEY)" \
 GROQ_API_KEY="$(_extract_key GROQ_API_KEY)" \
+GOOGLE_API_KEY="$(_extract_key GOOGLE_API_KEY)" \
+MISTRAL_API_KEY="$(_extract_key MISTRAL_API_KEY)" \
   node "$DB_JS" sync-keys
 
 # --------------------------------------------------------------------------
-# 3. Set combo strategy: priority, Cerebras last, dead models pruned
+# 3. Combo strategy: fetch each provider's live model catalog, rank free
+#    large-context models, test-call candidates, rebuild every combo from
+#    whichever ones actually respond (falls back to the static
+#    DEAD_MODELS/GOOD_MODEL rules per-provider if a catalog fetch fails).
 # --------------------------------------------------------------------------
-_log "=== 3. Combo strategy"
+_log "=== 3. Combo strategy (model discovery)"
 
-DATA_DIR="$OMNIROUTE_DATA_DIR" node "$DB_JS" set-priority
+DATA_DIR="$OMNIROUTE_DATA_DIR" node "$DB_JS" optimize-models
 
 # Hermes CLI caches each combo's context window locally and never re-checks
 # it — if a combo previously bottomed out at a low-context model (e.g. one
