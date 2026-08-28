@@ -113,7 +113,22 @@ or the fix won't take effect.
 4. To wire in a provider `optimize-models` doesn't know about yet, add it to
    `PROVIDER_KEY_MAP` (env var name) and `fetchCatalog()` (its `/v1/models`
    response shape — most are OpenAI-compatible; Google AI Studio uses
-   `models.list` and is handled separately) in `omniroute_db.js`.
+   `models.list` and is handled separately) in `omniroute_db.js`. **Use
+   OmniRoute's own internal provider id, not the display name** — check
+   `grep -n "id: \"<name>\"" /usr/lib/node_modules/omniroute/src/shared/constants/providers/apikey/*.ts`
+   first. Google AI Studio's id is `gemini`, not `google` — a connection
+   created under the wrong id silently misroutes every call to a fallback
+   aggregator instead of your key, and reports a bogus "expired" status with
+   every model reading as dead. If a freshly-added provider's key tests
+   fine directly against the vendor's API but every model comes back dead
+   through the proxy, suspect this before suspecting the key.
+5. If a new key still fails after the id is right, check the vendor's own
+   account state, not just the key — 2026-08-28's Google key was completely
+   valid but blocked by a **$0 monthly spend cap** (a Google Cloud billing
+   setting, ai.studio/spend for AI Studio), unrelated to free-tier quota.
+   Test directly against the vendor's API first (bypassing the proxy
+   entirely) to isolate "is this OmniRoute or the account" — see the curl
+   recipe below.
 
 ## Direct DB access (when the CLI won't do it)
 
