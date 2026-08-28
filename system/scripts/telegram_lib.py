@@ -17,9 +17,12 @@ _BUILD_RE = re.compile(r"^\s*build:\s*(.+)$", re.IGNORECASE | re.DOTALL)
 _MERGE_RE = re.compile(r"^\s*(merge|discard)\s+(tg-build/\S+)\s*$", re.IGNORECASE)
 # Checked before _REPLY_RE, same precedence reason as _MERGE_RE: otherwise
 # "approve chinook" is swallowed as board-approve with payload "chinook".
-# Date group is optional — the daemon defaults to today when absent.
+# "weekly" and date groups are both optional — the daemon defaults to today's
+# daily post when absent (Session 9: "approve chinook weekly [date]" targets
+# the weekly longform's own queue/approved files instead).
 _CHINOOK_RE = re.compile(
-    r"^\s*(approve|no)\s+chinook(?:\s+(\d{4}-\d{2}-\d{2}))?\s*$", re.IGNORECASE
+    r"^\s*(approve|no)\s+chinook(?:\s+(weekly))?(?:\s+(\d{4}-\d{2}-\d{2}))?\s*$",
+    re.IGNORECASE,
 )
 _REPLY_RE = re.compile(r"\b(approve|no)\s+([\w-]+)\b", re.IGNORECASE)
 
@@ -56,7 +59,8 @@ def allowed_user_ids():
 def classify(text):
     """Return (kind, payload). kind in {build, approve, no, merge, discard,
     chinook_approve, chinook_no, chat}. For chinook_*, payload is a
-    YYYY-MM-DD date string or None (caller defaults to today)."""
+    YYYY-MM-DD date string, "weekly" + optional ":YYYY-MM-DD", or None
+    (caller defaults to today's daily post)."""
     m = _BUILD_RE.match(text)
     if m:
         return ("build", m.group(1).strip())
@@ -66,7 +70,9 @@ def classify(text):
     m = _CHINOOK_RE.match(text)
     if m:
         kind = "chinook_approve" if m.group(1).lower() == "approve" else "chinook_no"
-        return (kind, m.group(2))
+        weekly, date_str = m.group(2), m.group(3)
+        payload = f"weekly:{date_str or ''}" if weekly else date_str
+        return (kind, payload)
     m = _REPLY_RE.search(text)
     if m:
         return (m.group(1).lower(), m.group(2))

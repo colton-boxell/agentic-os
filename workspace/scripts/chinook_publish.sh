@@ -20,7 +20,13 @@ with_lock "chinook_publish"
 "$OS_ROOT/workspace/scripts/chinook_deploy.sh"
 emit_event exec ok "step=chinook_deploy"
 
-"$OS_ROOT/workspace/scripts/chinook_post.sh"
+"$OS_ROOT/workspace/scripts/chinook_post.sh" "" daily
 emit_event write ok "step=chinook_post"
+
+# Session 9: weekly is a second, independent approve — chinook_post.sh no-ops
+# cleanly when there's no queued/approved weekly-<date> entry, so this is
+# always safe to call even on days nothing weekly was approved.
+"$OS_ROOT/workspace/scripts/chinook_post.sh" "" weekly
+emit_event write ok "step=chinook_post_weekly"
 
 rm -f "$OS_ROOT/data/vera/chinook_approval_flag"

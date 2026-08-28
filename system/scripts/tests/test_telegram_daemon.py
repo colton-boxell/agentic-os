@@ -280,6 +280,29 @@ class TestChinookApprove(unittest.TestCase):
         self.assertTrue(ok)
         self.assertEqual(detail, today)
 
+    def test_weekly_missing_queue_file_fails(self):
+        ok, detail = td.chinook_approve("weekly:2026-08-30")
+        self.assertFalse(ok)
+        self.assertIn("no queued weekly", detail)
+        self.assertFalse(td.CHINOOK_APPROVAL_FLAG.exists())
+
+    def test_weekly_approve_writes_weekly_prefixed_marker_and_flag(self):
+        (td.CHINOOK_QUEUE_DIR / "weekly-2026-08-30.json").write_text("{}")
+        ok, detail = td.chinook_approve("weekly:2026-08-30")
+        self.assertTrue(ok)
+        self.assertEqual(detail, "weekly 2026-08-30")
+        self.assertTrue((td.CHINOOK_QUEUE_DIR / "weekly-2026-08-30.approved").exists())
+        self.assertEqual(td.CHINOOK_APPROVAL_FLAG.read_text(), "weekly-2026-08-30")
+        # daily's own file for the same date must be untouched — independent approvals
+        self.assertFalse((td.CHINOOK_QUEUE_DIR / "2026-08-30.approved").exists())
+
+    def test_weekly_no_date_defaults_to_today(self):
+        today = datetime.now(ZoneInfo("America/Edmonton")).strftime("%Y-%m-%d")
+        (td.CHINOOK_QUEUE_DIR / f"weekly-{today}.json").write_text("{}")
+        ok, detail = td.chinook_approve("weekly:")
+        self.assertTrue(ok)
+        self.assertEqual(detail, f"weekly {today}")
+
 
 if __name__ == "__main__":
     unittest.main()

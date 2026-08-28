@@ -5,8 +5,9 @@
 # has approved it — mirrors the *_APPROVED touch-file convention used by
 # product_watchdog.sh. No cron: run manually after reviewing the queued post.
 #
-# Usage:   chinook_post.sh [YYYY-MM-DD]
-# Approve: touch marketing/social_media/queue/<date>.approved
+# Usage:   chinook_post.sh [YYYY-MM-DD] [daily|weekly]
+# Approve: touch marketing/social_media/queue/<date>.approved         (daily)
+#          touch marketing/social_media/queue/weekly-<date>.approved  (weekly, Session 9)
 # Requires: POSTIZ_API_KEY exported (Postiz UI → Settings → API Keys)
 #
 # X is queued in the same JSON but not posted — X's developer API has no free
@@ -27,23 +28,26 @@ if [[ -f /opt/data/.env ]]; then
 fi
 
 DATE="${1:-$(TZ=America/Edmonton date +%Y-%m-%d)}"
-QUEUE_FILE="$QUEUE_DIR/${DATE}.json"
-APPROVED_FILE="$QUEUE_DIR/${DATE}.approved"
-POSTED_FILE="$QUEUE_DIR/${DATE}.posted"
+TYPE="${2:-daily}"
+PREFIX=""
+[[ "$TYPE" == "weekly" ]] && PREFIX="weekly-"
+QUEUE_FILE="$QUEUE_DIR/${PREFIX}${DATE}.json"
+APPROVED_FILE="$QUEUE_DIR/${PREFIX}${DATE}.approved"
+POSTED_FILE="$QUEUE_DIR/${PREFIX}${DATE}.posted"
 
-[[ -f "$QUEUE_FILE" ]] || { echo "$LOG_TAG no queue file for $DATE ($QUEUE_FILE) — nothing to do"; exit 0; }
-[[ -f "$POSTED_FILE" ]] && { echo "$LOG_TAG $DATE already posted — skipping"; exit 0; }
-[[ -f "$APPROVED_FILE" ]] || { echo "$LOG_TAG $DATE not approved yet — touch $APPROVED_FILE to approve"; exit 0; }
+[[ -f "$QUEUE_FILE" ]] || { echo "$LOG_TAG no $TYPE queue file for $DATE ($QUEUE_FILE) — nothing to do"; exit 0; }
+[[ -f "$POSTED_FILE" ]] && { echo "$LOG_TAG $TYPE $DATE already posted — skipping"; exit 0; }
+[[ -f "$APPROVED_FILE" ]] || { echo "$LOG_TAG $TYPE $DATE not approved yet — touch $APPROVED_FILE to approve"; exit 0; }
 [[ -n "${POSTIZ_API_KEY:-}" ]] || { echo "$LOG_TAG POSTIZ_API_KEY not set — get one from Postiz Settings > API Keys" >&2; exit 1; }
 
 LINKEDIN_CONTENT=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['linkedin'])" "$QUEUE_FILE")
 BLUESKY_CONTENT=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['bluesky'])" "$QUEUE_FILE")
 SCHEDULE=$(date -u -d "+1 minute" +%Y-%m-%dT%H:%M:%SZ)
 
-echo "$LOG_TAG posting $DATE to LinkedIn ($LINKEDIN_INTEGRATION_ID)"
+echo "$LOG_TAG posting $TYPE $DATE to LinkedIn ($LINKEDIN_INTEGRATION_ID)"
 postiz posts:create -c "$LINKEDIN_CONTENT" -s "$SCHEDULE" -i "$LINKEDIN_INTEGRATION_ID"
 
-echo "$LOG_TAG posting $DATE to Bluesky ($BLUESKY_INTEGRATION_ID)"
+echo "$LOG_TAG posting $TYPE $DATE to Bluesky ($BLUESKY_INTEGRATION_ID)"
 postiz posts:create -c "$BLUESKY_CONTENT" -s "$SCHEDULE" -i "$BLUESKY_INTEGRATION_ID"
 
 date -Is > "$POSTED_FILE"

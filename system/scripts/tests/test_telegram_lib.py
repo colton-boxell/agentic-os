@@ -71,6 +71,17 @@ class TestClassify(unittest.TestCase):
         self.assertEqual(kind, "chinook_approve")
         self.assertNotEqual(payload, "chinook")
 
+    def test_chinook_approve_weekly_no_date(self):
+        self.assertEqual(tl.classify("approve chinook weekly"),
+                         ("chinook_approve", "weekly:"))
+
+    def test_chinook_approve_weekly_with_date(self):
+        self.assertEqual(tl.classify("approve chinook weekly 2026-08-30"),
+                         ("chinook_approve", "weekly:2026-08-30"))
+
+    def test_chinook_no_weekly(self):
+        self.assertEqual(tl.classify("no chinook weekly"), ("chinook_no", "weekly:"))
+
 
 class TestAllowlist(unittest.TestCase):
     def setUp(self):

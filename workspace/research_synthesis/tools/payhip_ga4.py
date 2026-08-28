@@ -22,13 +22,15 @@ Usage:
 import argparse
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from google.analytics.data_v1beta import BetaAnalyticsDataClient
 from google.analytics.data_v1beta.types import (
     DateRange,
     Dimension,
+    Filter,
+    FilterExpression,
     Metric,
     RunReportRequest,
 )
@@ -37,6 +39,12 @@ from google.oauth2 import service_account
 OS_ROOT  = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
 ENV_FILE = Path("/opt/data/.env")
 OUT_DIR  = Path(f"{OS_ROOT}/workspace/research_synthesis/marketing/analytics")
+DAILY_DIR    = Path(f"{OS_ROOT}/workspace/chinook_site/src/content/daily")
+GATES_PATH   = OUT_DIR / "content_gates.json"
+CHINOOK_HOST = "chinook.srv1698338.hstgr.cloud"
+PAYHIP_HOST  = "payhip.com"
+SOCIAL_CHANNELS = {"Organic Social", "Paid Social"}
+DAILY_STREAK_TARGET = 14
 
 
 def load_env(key: str) -> str | None:
@@ -149,9 +157,106 @@ def write_outputs(data: dict) -> None:
     print(f"[ga4] markdown → {md_path}")
 
 
+def chinook_referral_sessions(client, property_id: str, days: int) -> int:
+    """Sessions on the chinook site (by hostName) whose source isn't '(direct)',
+    i.e. sessions that arrived via a referral rather than typed/bookmarked."""
+    req = RunReportRequest(
+        property=f"properties/{property_id}",
+        date_ranges=[DateRange(start_date=f"{days}daysAgo", end_date="today")],
+        dimensions=[Dimension(name="sessionSource")],
+        metrics=[Metric(name="sessions")],
+        dimension_filter=FilterExpression(
+            filter=Filter(
+                field_name="hostName",
+                string_filter=Filter.StringFilter(value=CHINOOK_HOST, match_type=Filter.StringFilter.MatchType.EXACT),
+            )
+        ),
+    )
+    resp = client.run_report(req)
+    return sum(
+        int(r.metric_values[0].value)
+        for r in resp.rows
+        if r.dimension_values[0].value != "(direct)"
+    )
+
+
+def daily_streak(today: datetime) -> int:
+    """Consecutive calendar days (ending today) with a chinook_daily post on disk."""
+    if not DAILY_DIR.exists():
+        return 0
+    have = {p.stem for p in DAILY_DIR.glob("*.md")}
+    streak = 0
+    day = today.date()
+    while day.strftime("%Y-%m-%d") in have:
+        streak += 1
+        day -= timedelta(days=1)
+    return streak
+
+
+def compute_and_write_gates(client, property_id: str) -> dict:
+    """GOAL.md gate 3: weekly cadence unlocks once 30-day GA4 referral sessions on
+    the chinook site are non-zero AND the daily line has run 14 consecutive days."""
+    now = datetime.now()
+    referral_sessions = chinook_referral_sessions(client, property_id, 30)
+    streak = daily_streak(now)
+    gates = {
+        "checked_at": now.strftime("%Y-%m-%d %H:%M MDT"),
+        "referral_sessions_30d": referral_sessions,
+        "consecutive_daily_days": streak,
+        "daily_streak_target": DAILY_STREAK_TARGET,
+        "weekly_unlocked": referral_sessions > 0 and streak >= DAILY_STREAK_TARGET,
+    }
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    GATES_PATH.write_text(json.dumps(gates, indent=2))
+    print(f"[ga4] content gates → {GATES_PATH} (weekly_unlocked={gates['weekly_unlocked']})")
+    return gates
+
+
+def yesterday_views(client, property_id: str) -> dict:
+    """Yesterday's pageviews split three ways for the daily brief: the chinook
+    site (news front, any source), the Payhip storefront (any source), and
+    social-referred pageviews across both (sessionDefaultChannelGroup in
+    Organic/Paid Social) — the three numbers Colton wants daily."""
+    yday = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+    req = RunReportRequest(
+        property=f"properties/{property_id}",
+        date_ranges=[DateRange(start_date=yday, end_date=yday)],
+        dimensions=[Dimension(name="hostName"), Dimension(name="sessionDefaultChannelGroup")],
+        metrics=[Metric(name="screenPageViews")],
+    )
+    resp = client.run_report(req)
+    chinook_views = payhip_views = social_views = 0
+    for r in resp.rows:
+        host, channel = r.dimension_values[0].value, r.dimension_values[1].value
+        views = int(r.metric_values[0].value)
+        if host == CHINOOK_HOST:
+            chinook_views += views
+        if host == PAYHIP_HOST:
+            payhip_views += views
+        if channel in SOCIAL_CHANNELS:
+            social_views += views
+    return {
+        "date": yday,
+        "chinook_views": chinook_views,
+        "payhip_views": payhip_views,
+        "social_views": social_views,
+    }
+
+
+def write_yesterday_views(data: dict) -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    (OUT_DIR / f"daily_views_{data['date']}.json").write_text(json.dumps(data, indent=2))
+    (OUT_DIR / "daily_views_latest.json").write_text(json.dumps(data, indent=2))
+    print(f"[ga4] yesterday's views ({data['date']}) — chinook={data['chinook_views']} "
+          f"payhip={data['payhip_views']} social={data['social_views']}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--days", type=int, default=30)
+    parser.add_argument("--yesterday", action="store_true",
+                        help="Write yesterday's chinook/payhip/social view counts "
+                             "for the daily brief, skip the 30-day report + gates")
     args = parser.parse_args()
 
     property_id = load_env("GA4_PROPERTY_ID")
@@ -159,9 +264,15 @@ def main():
         raise RuntimeError("GA4_PROPERTY_ID not set in /opt/data/.env")
 
     client = get_client()
-    data   = run_report(client, property_id, args.days)
+
+    if args.yesterday:
+        write_yesterday_views(yesterday_views(client, property_id))
+        return
+
+    data = run_report(client, property_id, args.days)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     write_outputs(data)
+    compute_and_write_gates(client, property_id)
     print(f"[ga4] done — {data['sessions']} sessions, {data['pageviews']} pageviews")
 
 

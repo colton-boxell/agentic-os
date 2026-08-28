@@ -177,9 +177,27 @@ To approve and post: reply \"approve chinook\" here on Telegram.")
   fi
 fi
 
+# ── Yesterday's views: chinook site, Payhip storefront, social referrals ────
+ANALYTICS_CONTENT=""
+if python3 "${RS_ROOT}/tools/payhip_ga4.py" --yesterday >> "${OS_ROOT}/system/logs/payhip_ga4.log" 2>&1; then
+  DAILY_VIEWS_FILE="${RS_ROOT}/marketing/analytics/daily_views_latest.json"
+  if [[ -f "$DAILY_VIEWS_FILE" ]]; then
+    ANALYTICS_CONTENT=$(DAILY_VIEWS_FILE="$DAILY_VIEWS_FILE" python3 - <<'PYEOF'
+import json, os
+d = json.load(open(os.environ["DAILY_VIEWS_FILE"]))
+print(f"{d['date']}: {d['chinook_views']} chinook.srv1698338.hstgr.cloud views, "
+      f"{d['payhip_views']} Payhip storefront views, {d['social_views']} social-referred views")
+PYEOF
+    )
+  fi
+else
+  echo "$LOG_TAG WARN: payhip_ga4.py --yesterday failed, skipping analytics section" >&2
+fi
+
 # ── Stubs for missing content ────────────────────────────────────────────────
 [[ -z "${SOCIAL_POST_CONTENT// /}" ]] && SOCIAL_POST_CONTENT="No post scheduled for today."
 [[ -z "${WEBSITE_LEADS_CONTENT// /}" ]] && WEBSITE_LEADS_CONTENT="0/5 validation calls made."
+[[ -z "${ANALYTICS_CONTENT// /}" ]] && ANALYTICS_CONTENT="Analytics unavailable today."
 SYSTEM_FLAGS="${AUDIT_FLAG}${VERA_FLAGS}"
 [[ -z "${SYSTEM_FLAGS// /}" ]] && SYSTEM_FLAGS="All systems nominal."
 
@@ -199,6 +217,9 @@ $CHINOOK_POST_CONTENT
 --- WEBSITE LEADS (validation call progress) ---
 $WEBSITE_LEADS_CONTENT
 
+--- YESTERDAY'S VIEWS (chinook site + Payhip storefront + social-referred pageviews, from GA4) ---
+$ANALYTICS_CONTENT
+
 --- SYSTEM FLAGS ---
 $SYSTEM_FLAGS
 
@@ -208,6 +229,7 @@ Instructions:
 - Social Media: if a post is provided, show full text ready to copy-paste. If stub, say so.
 - Chinook Brief: show the line exactly as given — do not invent article details, the full text follows in a separate message.
 - Website Leads: show the call progress line exactly as given.
+- Yesterday's Views: show the line exactly as given — do not invent numbers.
 - System: always show — list flags as bullets, or stub if none.
 - Output ONLY the final message — no preamble, no explanation.
 
@@ -219,6 +241,9 @@ Format (plain text, Telegram-friendly):
 
 📞 Website Leads
 [Call progress line exactly as given]
+
+📊 Yesterday's Views
+[Line exactly as given]
 
 ⚙️ System
 [Bullet flags, or "All systems nominal."]

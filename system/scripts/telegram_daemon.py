@@ -117,19 +117,26 @@ def merge_branch(branch):
     return False, (r.stderr or r.stdout or "merge failed").strip()
 
 
-def chinook_approve(date_str):
-    """Approve today's (or a given) Chinook Brief queue entry for publishing.
-    Writes the same queue/<date>.approved marker chinook_post.sh already
-    checks, plus a separate Vera wake-flag (rules.yaml: chinook_approved)
+def chinook_approve(payload):
+    """Approve today's (or a given) Chinook Brief queue entry for publishing —
+    daily by default, or the weekly longform when payload is "weekly" or
+    "weekly:<date>" (Session 9). Writes the same queue/<prefix><date>.approved
+    marker chinook_post.sh already checks (prefix="" for daily, "weekly-" for
+    weekly), plus a separate Vera wake-flag (rules.yaml: chinook_approved)
     that triggers chinook_publish.sh. Returns (ok, detail)."""
+    weekly = bool(payload) and payload.startswith("weekly:")
+    date_str = payload.split(":", 1)[1] if weekly else payload
     date_str = date_str or datetime.now(ZoneInfo("America/Edmonton")).strftime("%Y-%m-%d")
-    queue_file = CHINOOK_QUEUE_DIR / f"{date_str}.json"
+    prefix = "weekly-" if weekly else ""
+    label = "weekly " if weekly else ""
+
+    queue_file = CHINOOK_QUEUE_DIR / f"{prefix}{date_str}.json"
     if not queue_file.exists():
-        return False, f"no queued Chinook post for {date_str}"
-    (CHINOOK_QUEUE_DIR / f"{date_str}.approved").touch()
+        return False, f"no queued {label}Chinook post for {date_str}"
+    (CHINOOK_QUEUE_DIR / f"{prefix}{date_str}.approved").touch()
     CHINOOK_APPROVAL_FLAG.parent.mkdir(parents=True, exist_ok=True)
-    CHINOOK_APPROVAL_FLAG.write_text(date_str)
-    return True, date_str
+    CHINOOK_APPROVAL_FLAG.write_text(f"{prefix}{date_str}")
+    return True, f"{label}{date_str}".strip()
 
 
 def discard_branch(branch):

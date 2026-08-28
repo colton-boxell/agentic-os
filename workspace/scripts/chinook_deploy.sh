@@ -15,7 +15,13 @@ HOST_DIST="chinook-site/dist/"
 
 with_lock chinook_deploy
 
-npm --prefix "$SITE_DIR" run build
+# Astro/Vite only reads PUBLIC_GA4_ID from its own build-time env, not from
+# /opt/data/.env — bridge the one value we centralize secrets in here so the
+# GA4 tag actually renders once Colton pastes the measurement ID in.
+GA4_ID=""
+[[ -f /opt/data/.env ]] && GA4_ID="$(grep -m1 '^GA4_MEASUREMENT_ID=' /opt/data/.env | cut -d= -f2-)"
+
+PUBLIC_GA4_ID="$GA4_ID" npm --prefix "$SITE_DIR" run build
 emit_event exec ok "step=astro_build"
 
 rsync -az --delete -e "ssh -i $HOST_KEY -o StrictHostKeyChecking=accept-new" \
