@@ -51,6 +51,17 @@ def run():
     other = report["streams"]["other"]
     assert other["lifetime"]["net"] == 0.0, other
 
+    # chinook_brief: its own stream now (split out of products), not the
+    # generic products umbrella — record_revenue/record_cost must accept it
+    ledger.record_revenue("chinook_brief", 10, "gumroad", status="received",
+                           date="2026-08-06", note="brief sale")
+    ledger.record_cost("chinook_brief", 1, "claude_api", date="2026-08-06")
+    report = ledger.build_report()
+    chinook_brief = report["streams"]["chinook_brief"]
+    assert chinook_brief["lifetime"]["revenue"] == 10.0, chinook_brief
+    assert chinook_brief["lifetime"]["cost"] == 1.0, chinook_brief
+    assert chinook_brief["lifetime"]["net"] == 9.0, chinook_brief
+
     # platform stream: cost-only overhead (VPS/domains/APIs), no matching
     # revenue — should net negative and still roll into the total.
     ledger.record_cost("platform", 15, "hostinger", date="2026-08-03", note="VPS")
@@ -61,8 +72,8 @@ def run():
     assert platform["lifetime"]["net"] == -15.0, platform
 
     # total row sums correctly (products 7.5 net + gym_management 1.0 ancient revenue
-    # - platform 15.0 overhead)
-    assert report["total"]["lifetime"]["net"] == -6.5, report["total"]
+    # + chinook_brief 9.0 net - platform 15.0 overhead)
+    assert report["total"]["lifetime"]["net"] == 2.5, report["total"]
 
     # markdown renders without raising and mentions every stream
     md = ledger.render_markdown(report)
