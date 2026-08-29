@@ -236,9 +236,6 @@ function isThrottled(rule, veraState, nowMs) {
 
 // Most recent events.jsonl line whose `agent` matches the rule's action.agent
 // (the file is append-only, so the last match in file order is most recent).
-// skipped: the brief's secondary "recent alert-kind log_line" red signal —
-// that's a vera.log tail scan with no fixture in this repo state to test
-// against; add it if a rule needs a red signal with no action.agent to match.
 function lastMatchingEvent(eventLines, agent) {
   if (!agent) return null;
   let last = null;
@@ -249,9 +246,76 @@ function lastMatchingEvent(eventLines, agent) {
   return last;
 }
 
-function computeLight(rule, { eventLines, due, throttled }) {
+// ── vera.log alert-kind red signal (the brief's OR-branch) ─────────────────
+//
+// Rules whose action has no `agent` field (e.g. brief_flag/telegram_alert
+// actions, which carry a `message` instead) never appear in events.jsonl by
+// agent, so lastMatchingEvent() above can never turn them red. vera.log lines
+// for a fired rule look like (confirmed against the real log):
+//   [2026-08-27 09:30:09] [INFO] [vera] [ren_daemon_health] telegram_alert — Network coordinator daemon health check
+// i.e. `[ts] [LEVEL] [vera] [rule_id] action_type — reason`, so the bracketed
+// rule_id is a direct, robust match against rule.id — no message-text
+// heuristics needed for the common case.
+//
+// Same kind classification as agentic-bridge.mjs's emitNewLogLines() (that
+// module tails vera.log continuously over SSE; this one is called on-demand,
+// so it does a bounded one-shot tail read of the same file instead of
+// subscribing to the live stream).
+const VERA_LOG_TAIL_BYTES = 256 * 1024; // bounded read; vera.log grows unboundedly and only recent lines matter
+const ALERT_RECENCY_MS = 60 * 60 * 1000; // 1h: no shorter-window precedent for a backend "recent" check (the
+                                          // frontend's ACTIVE_WINDOW_MS is 5min for live-SSE liveness, too tight
+                                          // for an on-demand poll of a log that some rules only touch hourly)
+const VERA_LOG_LINE_RE = /^\[[^\]]+\]\s+\[[A-Z]+\]\s+\[vera\]\s+(?:\[(?<ruleId>[^\]]+)\]\s+)?(?<rest>.*)$/;
+
+function classifyLogLineKind(text) {
+  return (
+    /trigger/i.test(text) ? 'trigger' :
+    /error|alert|fail/i.test(text) ? 'alert' :
+    /pass/i.test(text) ? 'pass' : 'job'
+  );
+}
+
+async function readRecentAlertLogLines(osRoot, nowMs) {
+  const logPath = path.join(osRoot, 'system/logs/vera.log');
+  let raw;
+  try {
+    const { size } = await fsp.stat(logPath);
+    const start = Math.max(0, size - VERA_LOG_TAIL_BYTES);
+    const fh = await fsp.open(logPath, 'r');
+    const buf = Buffer.alloc(size - start);
+    await fh.read(buf, 0, buf.length, start);
+    await fh.close();
+    raw = buf.toString('utf8');
+  } catch {
+    return []; // no log yet
+  }
+  const alerts = [];
+  for (const rawLine of raw.split('\n')) {
+    const text = rawLine.trim();
+    if (!text || classifyLogLineKind(text) !== 'alert') continue;
+    const tsMatch = /^\[([^\]]+)\]/.exec(text);
+    const ts = tsMatch ? Date.parse(tsMatch[1].replace(' ', 'T')) : NaN;
+    if (Number.isNaN(ts) || nowMs - ts > ALERT_RECENCY_MS) continue;
+    const ruleId = VERA_LOG_LINE_RE.exec(text)?.groups?.ruleId ?? null;
+    alerts.push({ ruleId, text });
+  }
+  return alerts;
+}
+
+// True if a recent alert-kind log line names this rule — by bracketed rule_id
+// (the common, robust case) or, when the rule's action does carry an agent,
+// by that agent id appearing in the line (covers action.agent rules too).
+function namedByRecentAlert(alerts, rule) {
+  const agent = rule.action?.agent;
+  return alerts.some((a) => a.ruleId === rule.id || (agent && a.text.includes(agent)));
+}
+
+function computeLight(rule, { eventLines, alerts, due, throttled }) {
   const lastEvent = lastMatchingEvent(eventLines, rule.action?.agent);
-  if (lastEvent?.outcome === 'error') return 'red';
+  // red is checked before due/amber deliberately: an error (or a fresh alert)
+  // is alarming regardless of whether the rule happens to be due right now —
+  // due only gates amber, not red.
+  if (lastEvent?.outcome === 'error' || namedByRecentAlert(alerts, rule)) return 'red';
   if (due && throttled) return 'amber';
   return 'green';
 }
@@ -275,6 +339,7 @@ export async function getEnrichedRules(osRoot) {
   try {
     eventLines = (await fsp.readFile(path.join(osRoot, 'system/logs/events.jsonl'), 'utf8')).split('\n');
   } catch { /* no events yet */ }
+  const alerts = await readRecentAlertLogLines(osRoot, nowMs);
 
   return Promise.all(list.map(async (r) => ({
     name:             r.id ?? r.name ?? 'unnamed',
@@ -285,6 +350,7 @@ export async function getEnrichedRules(osRoot) {
     reason:           r.reason,
     light: computeLight(r, {
       eventLines,
+      alerts,
       due:       await isRuleDue(r, osRoot, veraState, nowMs),
       throttled: isThrottled(r, veraState, nowMs),
     }),

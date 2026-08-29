@@ -104,6 +104,59 @@ test('a rule whose last associated event has outcome: error computes red', async
   assert.equal(rule.light, 'red');
 });
 
+async function writeVeraLog(dir, lines) {
+  await fsp.writeFile(path.join(dir, 'system/logs/vera.log'), lines.join('\n') + '\n');
+}
+
+// vera.log timestamps are local (system TZ, no offset suffix) — format with
+// local getters, not toISOString() (UTC), so streamnet.mjs's Date.parse of the
+// bracketed timestamp (also local, no 'Z') lines up with the intended offset.
+function formatVeraTs(date) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ` +
+    `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+test('a rule with no action.agent computes red via a recent alert-kind vera.log line', async () => {
+  const dir = await makeOsRoot();
+  await writeRules(dir, [{
+    id: 'pending_registration', priority: 8,
+    trigger: { type: 'file_nonempty', path: 'system/pending_registration.json' },
+    action: { type: 'brief_flag', message: 'Unregistered projects detected — PROJECT.yaml required' },
+    reason: 'Pending registrations need human attention',
+  }]);
+  await writeState(dir, { throttle: {} });
+  // No events.jsonl entry possible for this rule (no action.agent) — the only
+  // way it can ever turn red is the vera.log alert-kind OR-branch. [ERROR]
+  // level (real vera.log shape, e.g. "Workflow bus_routing failed") is what
+  // makes a line alert-kind here — its bracket alone contains "error".
+  const ts = formatVeraTs(new Date());
+  await writeVeraLog(dir, [
+    `[${ts}] [ERROR] [vera] [pending_registration] brief_flag — Unregistered projects detected — PROJECT.yaml required`,
+  ]);
+
+  const [rule] = await getEnrichedRules(dir);
+  assert.equal(rule.light, 'red');
+});
+
+test('an old alert-kind vera.log line outside the recency window does not compute red', async () => {
+  const dir = await makeOsRoot();
+  await writeRules(dir, [{
+    id: 'pending_registration', priority: 8,
+    trigger: { type: 'file_nonempty', path: 'system/pending_registration.json' },
+    action: { type: 'brief_flag', message: 'Unregistered projects detected — PROJECT.yaml required' },
+    reason: 'Pending registrations need human attention',
+  }]);
+  await writeState(dir, { throttle: {} });
+  const oldTs = formatVeraTs(new Date(Date.now() - 6 * 3600 * 1000));
+  await writeVeraLog(dir, [
+    `[${oldTs}] [ERROR] [vera] [pending_registration] brief_flag — Unregistered projects detected — PROJECT.yaml required`,
+  ]);
+
+  const [rule] = await getEnrichedRules(dir);
+  assert.equal(rule.light, 'green');
+});
+
 test('missing rules.yaml degrades to an empty list, not a thrown error', async () => {
   const dir = await makeOsRoot();
   const rules = await getEnrichedRules(dir);
