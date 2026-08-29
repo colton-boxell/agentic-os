@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
+import { OrbitControls } from '@react-three/drei';
 import type { Group } from 'three';
 import { fetchStreamNet, type StreamNetResponse } from './streamNetData';
 import { layeredLayout } from './layeredLayout';
@@ -59,6 +60,13 @@ const StreamNet = memo(function StreamNet() {
           camera={{ position: [0, 3, 22], fov: 50 }}
           gl={{ antialias: true, alpha: true }}
         >
+          <OrbitControls
+            enableDamping
+            dampingFactor={0.08}
+            minDistance={8}
+            maxDistance={45}
+            makeDefault
+          />
           <PulseGroup>
           <BusEdges agents={layout.agents} edges={layout.edges} />
           <LayerNodes nodes={layout.inputs} color={palette.ember[500]} />
