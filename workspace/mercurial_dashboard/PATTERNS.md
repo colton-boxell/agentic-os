@@ -252,7 +252,7 @@ The hub tab renders StreamNet: a layered 3D "neural net" of OS revenue streams
 - `crm`: CRM funnel stages, ordered per `crm.py`'s `STAGE_ORDER`
 - `traffic`: GA4 sessions → pageviews → referrals path
 - `gates`: content gates, plotted as markers along the traffic path
-- `rules`: enriched rule state (priority/reason/light), shared with the Kanban view
+- `rules`: enriched rule state (priority/reason/light), shared with the automation canvas view
 - `freshness`: one entry per external source, classified fresh/stale/stuck
 
 **Layer/colour scheme:**
