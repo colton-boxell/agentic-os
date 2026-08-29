@@ -14,11 +14,11 @@ const LayerNodes = memo(function LayerNodes({
   size = 0.5,
 }: {
   nodes: LaidOutNode[];
-  color: string;
+  color: string | ((node: LaidOutNode) => string);
   size?: number;
 }) {
   const geometry = useMemo(() => {
-    const rgb = new THREE.Color(color);
+    const colorFor: (node: LaidOutNode) => string = typeof color === 'string' ? () => color : color;
     const pos = new Float32Array(nodes.length * 3);
     const col = new Float32Array(nodes.length * 3);
     const sizes = new Float32Array(nodes.length);
@@ -26,6 +26,7 @@ const LayerNodes = memo(function LayerNodes({
     const selected = new Float32Array(nodes.length);
     nodes.forEach((n, i) => {
       pos.set(n.pos, i * 3);
+      const rgb = new THREE.Color(colorFor(n));
       col.set([rgb.r, rgb.g, rgb.b], i * 3);
       sizes[i] = size;
       visible[i] = 1;

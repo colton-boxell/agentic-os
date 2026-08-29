@@ -11,3 +11,20 @@ test('projectManifestAgent defaults stream to platform when absent', () => {
   const out = projectManifestAgent('engineering.lead', { name: 'Elias Kovac' });
   assert.equal(out.stream, 'platform');
 });
+
+test('projectManifestAgent carries division/reportsTo through when set', () => {
+  const out = projectManifestAgent('devops.sentinel', {
+    name: 'Devops Sentinel',
+    division: 'devops',
+    reports_to: 'devops.network_coordinator',
+    category: 'business',
+  });
+  assert.equal(out.division, 'devops');
+  assert.equal(out.reportsTo, 'devops.network_coordinator');
+});
+
+test('projectManifestAgent defaults division/reportsTo when absent', () => {
+  const out = projectManifestAgent('engineering.lead', { name: 'Elias Kovac' });
+  assert.equal(out.division, 'unassigned');
+  assert.equal(out.reportsTo, null);
+});

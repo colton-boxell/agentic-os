@@ -235,7 +235,7 @@ The hub tab renders StreamNet: a layered 3D "neural net" of OS revenue streams
 | `streamNetData.ts` | `fetchStreamNet()` + response types; mirrors `server/streamnet.mjs::buildStreamNet` |
 | `layeredLayout.ts` | Pure deterministic layout: inputs/agents/outputs → fixed x-columns (no force relaxation) |
 | `LayerNodes.tsx` | One layer (inputs/agents/outputs) rendered as glow points |
-| `BusEdges.tsx` | Agent-to-agent bus traffic as white line segments |
+| `BusEdges.tsx` | Two-tier agent edges: dim `reports_to` org-tree lines (structural, always on) + bright bus-traffic lines (live) |
 | `bluePaths.ts` | Pure data-shaping for the CRM + GA4-traffic overlay paths (missing-data vs. present-but-zero states) |
 | `BluePaths.tsx` | Renders the two blue overlays: solid CRM funnel lane + dashed traffic path with gate-marker ticks |
 | `traceBolts.ts` | Pure geometry: the 3-point path (input → agent → output) a bolt traces when an agent fires |

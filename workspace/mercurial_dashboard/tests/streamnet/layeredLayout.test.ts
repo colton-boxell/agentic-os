@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {
   layeredLayout,
   streamOrder,
+  divisionColor,
   INPUT_X,
   OUTPUT_X,
   AGENT_X_SPAN,
@@ -24,11 +25,11 @@ const payload = (): StreamNetResponse => ({
     { id: 'products', net: null },
   ],
   agents: [
-    { id: 'a.one', name: 'One', stream: 'website_leads' },
-    { id: 'a.two', name: 'Two', stream: 'website_leads' },
-    { id: 'b.one', name: 'B One', stream: 'platform' },
-    { id: 'c.one', name: 'C One', stream: 'gym_management' },
-    { id: 'z.odd', name: 'Odd', stream: 'unlisted_stream' },
+    { id: 'a.one', name: 'One', stream: 'website_leads', division: 'sales' },
+    { id: 'a.two', name: 'Two', stream: 'website_leads', division: 'engineering' },
+    { id: 'b.one', name: 'B One', stream: 'platform', division: 'devops' },
+    { id: 'c.one', name: 'C One', stream: 'gym_management', division: 'finance' },
+    { id: 'z.odd', name: 'Odd', stream: 'unlisted_stream', division: 'legal' },
   ],
   edges: [
     { from: 'a.one', to: 'b.one', count: 4 },
@@ -79,4 +80,63 @@ test('z jitter breaks coplanarity without moving x/y', () => {
   const { inputs } = layeredLayout(payload());
   assert.ok(new Set(inputs.map((n) => n.pos[2])).size > 1);
   for (const n of inputs) assert.ok(Math.abs(n.pos[2]) <= 0.6);
+});
+
+test('agents cluster by division within a stream, not a flat alphabetical spread', () => {
+  const clusterPayload: StreamNetResponse = {
+    inputs: [{ id: 'website_leads', net: 12, active: true }],
+    outputs: [],
+    agents: [
+      { id: 'sales.a', name: 'Sales A', stream: 'website_leads', division: 'sales' },
+      { id: 'sales.b', name: 'Sales B', stream: 'website_leads', division: 'sales' },
+      { id: 'sales.c', name: 'Sales C', stream: 'website_leads', division: 'sales' },
+      { id: 'eng.a', name: 'Eng A', stream: 'website_leads', division: 'engineering' },
+      { id: 'eng.b', name: 'Eng B', stream: 'website_leads', division: 'engineering' },
+      { id: 'eng.c', name: 'Eng C', stream: 'website_leads', division: 'engineering' },
+    ],
+    edges: [],
+    crm: {}, traffic: {}, gates: null, rules: [], freshness: [],
+  };
+  const { agents } = layeredLayout(clusterPayload);
+  const dist = (a: typeof agents[number], b: typeof agents[number]) =>
+    Math.hypot(a.pos[1] - b.pos[1], a.pos[2] - b.pos[2]);
+
+  const pairs: [number, number][] = [];
+  for (let i = 0; i < agents.length; i++) {
+    for (let j = i + 1; j < agents.length; j++) pairs.push([i, j]);
+  }
+  const sameDiv = pairs.filter(([i, j]) => agents[i].division === agents[j].division);
+  const diffDiv = pairs.filter(([i, j]) => agents[i].division !== agents[j].division);
+  const avg = (ps: [number, number][]) => ps.reduce((s, [i, j]) => s + dist(agents[i], agents[j]), 0) / ps.length;
+
+  assert.ok(avg(sameDiv) < avg(diffDiv), `same-division avg ${avg(sameDiv)} should be < diff-division avg ${avg(diffDiv)}`);
+  // Every agent still knows its own division for downstream colouring.
+  for (const a of agents) assert.ok(typeof a.division === 'string' && a.division.length > 0);
+});
+
+test('layeredLayout is deterministic on the clustering fixture too', () => {
+  const clusterPayload: StreamNetResponse = {
+    inputs: [{ id: 'website_leads', net: 12, active: true }],
+    outputs: [],
+    agents: [
+      { id: 'sales.a', name: 'Sales A', stream: 'website_leads', division: 'sales' },
+      { id: 'eng.a', name: 'Eng A', stream: 'website_leads', division: 'engineering' },
+    ],
+    edges: [],
+    crm: {}, traffic: {}, gates: null, rules: [], freshness: [],
+  };
+  assert.deepEqual(layeredLayout(clusterPayload), layeredLayout(clusterPayload));
+});
+
+test('divisionColor ranks divisions into distinct, deterministic colors', () => {
+  const all = ['engineering', 'sales'];
+  const c1 = divisionColor('sales', all);
+  const c2 = divisionColor('engineering', all);
+  assert.notEqual(c1, c2);
+  assert.equal(divisionColor('sales', all), c1);
+  assert.match(c1, /^#[0-9a-f]{6}$/);
+
+  // Single-division list: no divide-by-zero, no crash.
+  const one = divisionColor('sales', ['sales']);
+  assert.match(one, /^#[0-9a-f]{6}$/);
 });

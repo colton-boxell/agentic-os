@@ -99,6 +99,24 @@ export function joinEdgesToManifest(rawEdges, validAgentIds) {
   return rawEdges.filter((e) => validAgentIds.has(e.from) && validAgentIds.has(e.to));
 }
 
+// ── structural edges (org tree) ──────────────────────────────────────────────
+
+/**
+ * One edge per agent whose reportsTo resolves to another agent in the same
+ * list — the org-tree analog of joinEdgesToManifest above. Always populated
+ * (unlike bus edges, which depend on message traffic existing at all), so
+ * this is the "skeleton" layer the frontend renders dim and constant.
+ * Drops edges to a reportsTo id that isn't a real agent (e.g. 'board') and
+ * to a null/absent reportsTo — same join-against-reality principle, not a
+ * denylist.
+ */
+export function buildStructuralEdges(rawAgents) {
+  const validIds = new Set(rawAgents.map((a) => a.id));
+  return rawAgents
+    .filter((a) => a.reportsTo && validIds.has(a.reportsTo))
+    .map((a) => ({ from: a.id, to: a.reportsTo, kind: 'structural' }));
+}
+
 // ── agents + usage weight ────────────────────────────────────────────────────
 
 // 60s TTL cache, mirrors agentic-bridge.mjs's _usageCache for /api/usage.
@@ -418,7 +436,10 @@ export async function buildStreamNet(osRoot = DEFAULT_OS_ROOT) {
   return {
     inputs:  buildInputs(financeReport),
     agents,
-    edges:   joinEdgesToManifest(rawEdges, validAgentIds),
+    edges: [
+      ...buildStructuralEdges(agents),
+      ...joinEdgesToManifest(rawEdges, validAgentIds).map((e) => ({ ...e, kind: 'bus' })),
+    ],
     outputs: buildOutputs(financeReport, traffic),
     crm,
     traffic,

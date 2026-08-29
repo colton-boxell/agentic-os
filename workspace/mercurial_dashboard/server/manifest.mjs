@@ -15,5 +15,7 @@ export function projectManifestAgent(id, a) {
     project:      a.project,
     hasAutomation: !!a.automation,
     stream:       a.stream ?? 'platform',
+    division:     a.division ?? 'unassigned',
+    reportsTo:    a.reports_to ?? null,
   };
 }
