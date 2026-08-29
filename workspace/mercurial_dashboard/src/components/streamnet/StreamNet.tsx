@@ -3,7 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { Group } from 'three';
 import { fetchStreamNet, type StreamNetResponse } from './streamNetData';
-import { layeredLayout } from './layeredLayout';
+import { layeredLayout, divisionColor } from './layeredLayout';
 import LayerNodes from './LayerNodes';
 import BusEdges from './BusEdges';
 import BluePaths from './BluePaths';
@@ -38,6 +38,10 @@ const StreamNet = memo(function StreamNet() {
   const [data, setData] = useState<StreamNetResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const layout = useMemo(() => (data ? layeredLayout(data) : null), [data]);
+  const allDivisions = useMemo(
+    () => [...new Set((layout?.agents ?? []).map((a) => a.division).filter((d): d is string => !!d))].sort(),
+    [layout],
+  );
 
   useEffect(() => {
     fetchStreamNet().then(setData).catch((err) => setError(String(err)));
@@ -70,7 +74,11 @@ const StreamNet = memo(function StreamNet() {
           <PulseGroup>
           <BusEdges agents={layout.agents} edges={layout.edges} />
           <LayerNodes nodes={layout.inputs} color={palette.ember[500]} />
-          <LayerNodes nodes={layout.agents} color={palette.ember[400]} size={0.35} />
+          <LayerNodes
+            nodes={layout.agents}
+            color={(n) => (n.division ? divisionColor(n.division, allDivisions) : palette.ember[400])}
+            size={0.35}
+          />
           <LayerNodes nodes={layout.outputs} color={palette.ember[500]} />
           <BluePaths crm={data!.crm} traffic={data!.traffic} gates={data!.gates} outputs={layout.outputs} />
           <TraceBolts layout={layout} agents={data!.agents} />
