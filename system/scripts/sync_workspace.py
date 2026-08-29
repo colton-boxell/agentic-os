@@ -115,6 +115,11 @@ def extract_agents(pdata):
             for key in ("category", "division", "reports_to"):
                 if pdata.get(key) is not None:
                     rec.setdefault(key, pdata[key])
+            # Revenue-stream tag (see ledger.py STREAMS) — same project-level
+            # merge-down; passed through, not validated (PROJECT.yaml is
+            # human-authored, typo risk is low — see sync_workspace notes).
+            if pdata.get("stream") is not None:
+                rec.setdefault("stream", pdata["stream"])
             records.append(rec)
     else:
         # Single-agent or workspace-only stub.
@@ -184,6 +189,7 @@ def build_agent_yaml(rec, project, project_root):
         "log": os.path.join(ROOT, "system", "logs", "{0}.log".format(agent_id)),
         "capabilities": rec.get("capabilities") or [],
         "boundaries": rec.get("boundaries") or [],
+        "stream": rec.get("stream") or "platform",
     }
     if rec.get("tools"):
         doc["tools"] = rec["tools"]
@@ -220,13 +226,15 @@ def write_agent_yaml(rec, project, project_root, counters):
 
 def apply_org_fields(entry, rec):
     """
-    Set the five frozen org-chart fields on a manifest agent entry from a
-    PROJECT.yaml record, returning True if anything changed.
+    Set the five frozen org-chart fields (plus the revenue-stream tag) on a
+    manifest agent entry from a PROJECT.yaml record, returning True if
+    anything changed.
 
     Passthrough only: PROJECT.yaml values win when present; category and
-    reports_to default (home / board) when neither the record nor the existing
-    entry supplies them, so legacy agents that predate the schema never crash.
-    No other field on the entry is touched.
+    reports_to default (home / board), and stream defaults to "platform",
+    when neither the record nor the existing entry supplies them, so legacy
+    agents that predate the schema never crash. No other field on the entry
+    is touched.
     """
     changed = False
 
@@ -241,6 +249,7 @@ def apply_org_fields(entry, rec):
     _set("reports_to", rec.get("reports_to") or entry.get("reports_to") or "board")
     _set("persona", rec.get("persona"))
     _set("invoke", rec.get("invoke"))
+    _set("stream", rec.get("stream") or entry.get("stream") or "platform")
     return changed
 
 

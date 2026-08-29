@@ -5,6 +5,7 @@
 
 name: website-leads
 data_domain: website_leads
+stream: website_leads
 
 agent_id: sales.leadgen
 name: Mara Chen

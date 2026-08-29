@@ -42,6 +42,7 @@ import { listProposals, decideProposal } from './proposals.mjs';
 import { countUsage } from './usage.mjs';
 import { parseEventLine, parseBusLogLine, RunTracker, buildChainsFromEvents } from './events.mjs';
 import { getFinanceStreams, getProductAnalytics } from './finance.mjs';
+import { projectManifestAgent } from './manifest.mjs';
 
 const execPromise     = promisify(exec);
 const execFilePromise = promisify(execFile);
@@ -443,17 +444,7 @@ async function getN8nExecutions() {
 
 async function getManifest() {
   const m = await readJSON(MANIFEST);
-  const agents = Object.entries(m.agents ?? {}).map(([id, a]) => ({
-    id,
-    name:         a.name ?? id,
-    role:         a.role ?? '',
-    status:       a.status ?? 'active',
-    schedule:     a.automation?.schedule,
-    soul:         a.soul,
-    boundaries:   a.constraints ?? a.boundaries ?? [],
-    project:      a.project,
-    hasAutomation: !!a.automation,
-  }));
+  const agents = Object.entries(m.agents ?? {}).map(([id, a]) => projectManifestAgent(id, a));
   return { agents };
 }
 
