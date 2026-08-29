@@ -19,11 +19,16 @@ export interface StreamNetAgent {
   weight?: number;
 }
 
-/** Bus {from,to} pair counts, already joined against the manifest. */
+/**
+ * Bus {from,to} pair counts (kind: 'bus') or org-tree reportsTo links
+ * (kind: 'structural', no count — presence is the signal), joined against
+ * the manifest.
+ */
 export interface StreamNetEdge {
   from: string;
   to: string;
-  count: number;
+  count?: number;
+  kind: 'structural' | 'bus';
 }
 
 export interface StreamNetResponse {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import { scanBusEdges, joinEdgesToManifest } from '../../server/streamnet.mjs';
+import { scanBusEdges, joinEdgesToManifest, buildStructuralEdges } from '../../server/streamnet.mjs';
 
 test('joinEdgesToManifest drops a synthetic unresolvable agent id and keeps a resolvable one', () => {
   const rawEdges = [
@@ -38,4 +38,50 @@ test('scanBusEdges counts {from,to} pairs from nested bus dirs, skipping schema.
 test('scanBusEdges never throws when the bus dir is missing', async () => {
   const edges = await scanBusEdges('/no/such/bus/dir');
   assert.deepEqual(edges, []);
+});
+
+test('buildStructuralEdges produces one edge for an agent reporting to another real agent', () => {
+  const rawAgents = [
+    { id: 'sales.leadgen', reportsTo: 'sales.cmo' },
+    { id: 'sales.cmo', reportsTo: null },
+  ];
+
+  const edges = buildStructuralEdges(rawAgents);
+
+  assert.deepEqual(edges, [{ from: 'sales.leadgen', to: 'sales.cmo', kind: 'structural' }]);
+});
+
+test('buildStructuralEdges drops an edge whose reportsTo is not a real agent (e.g. board)', () => {
+  const rawAgents = [{ id: 'sales.cmo', reportsTo: 'board' }];
+
+  const edges = buildStructuralEdges(rawAgents);
+
+  assert.deepEqual(edges, []);
+});
+
+test('buildStructuralEdges produces no edge for reportsTo: null', () => {
+  const rawAgents = [{ id: 'sales.cmo', reportsTo: null }];
+
+  const edges = buildStructuralEdges(rawAgents);
+
+  assert.deepEqual(edges, []);
+});
+
+test('combined edges carry the correct kind per source (structural vs bus)', () => {
+  const rawAgents = [
+    { id: 'sales.leadgen', reportsTo: 'sales.cmo' },
+    { id: 'sales.cmo', reportsTo: null },
+  ];
+  const rawBusEdges = [{ from: 'sales.leadgen', to: 'sales.cmo', count: 3 }];
+  const validAgentIds = new Set(rawAgents.map((a) => a.id));
+
+  const combined = [
+    ...buildStructuralEdges(rawAgents),
+    ...joinEdgesToManifest(rawBusEdges, validAgentIds).map((e) => ({ ...e, kind: 'bus' })),
+  ];
+
+  assert.deepEqual(combined, [
+    { from: 'sales.leadgen', to: 'sales.cmo', kind: 'structural' },
+    { from: 'sales.leadgen', to: 'sales.cmo', count: 3, kind: 'bus' },
+  ]);
 });
