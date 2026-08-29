@@ -32,6 +32,20 @@ except ImportError:
 # Paths
 # ---------------------------------------------------------------------------
 ROOT = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
+
+# Canonical stream taxonomy lives in ledger.py — import it rather than
+# duplicating the list here. Path-safe: insert its directory temporarily,
+# never leave it polluting sys.path. Missing/broken import degrades to
+# "skip validation" (never crashes the sync — same philosophy as everywhere
+# else in this file).
+_LEDGER_DIR = os.path.join(ROOT, "workspace", "platform_accounting", "scripts")
+sys.path.insert(0, _LEDGER_DIR)
+try:
+    from ledger import STREAMS
+except ImportError:
+    STREAMS = None
+finally:
+    sys.path.remove(_LEDGER_DIR)
 WORKSPACE = os.path.join(ROOT, "workspace")
 DATA_DIR = os.path.join(ROOT, "data")
 AGENTS_DIR = os.path.join(ROOT, "department")
@@ -111,8 +125,10 @@ def extract_agents(pdata):
             rec.setdefault("data_domain", project_domain)
             # Per-agent name falls back to project name.
             rec.setdefault("name", rec.get("agent_id") or project_name)
-            # Org-chart fields are project-level metadata; merge down like data_domain/name.
-            for key in ("category", "division", "reports_to"):
+            # Org-chart fields (plus the revenue-stream tag, see ledger.py
+            # STREAMS) are project-level metadata; merge down like
+            # data_domain/name.
+            for key in ("category", "division", "reports_to", "stream"):
                 if pdata.get(key) is not None:
                     rec.setdefault(key, pdata[key])
             records.append(rec)
@@ -161,6 +177,15 @@ def ensure_data_dir(domain, counters):
         counters["errors"] += 1
 
 
+def validate_stream(value, agent_id):
+    """Warn (never crash) when a resolved stream value isn't in ledger.py's
+    STREAMS enum. Legacy/malformed agents must never crash the sync."""
+    if STREAMS is not None and value not in STREAMS:
+        log("agent {0}: stream '{1}' not in ledger.py STREAMS {2}".format(
+            agent_id, value, STREAMS), "WARN")
+    return value
+
+
 def build_agent_yaml(rec, project, project_root):
     agent_id = rec["agent_id"]
     domain = normalize_data_domain(rec.get("data_domain"))
@@ -184,6 +209,7 @@ def build_agent_yaml(rec, project, project_root):
         "log": os.path.join(ROOT, "system", "logs", "{0}.log".format(agent_id)),
         "capabilities": rec.get("capabilities") or [],
         "boundaries": rec.get("boundaries") or [],
+        "stream": validate_stream(rec.get("stream") or "platform", agent_id),
     }
     if rec.get("tools"):
         doc["tools"] = rec["tools"]
@@ -220,13 +246,15 @@ def write_agent_yaml(rec, project, project_root, counters):
 
 def apply_org_fields(entry, rec):
     """
-    Set the five frozen org-chart fields on a manifest agent entry from a
-    PROJECT.yaml record, returning True if anything changed.
+    Set the five frozen org-chart fields (plus the revenue-stream tag) on a
+    manifest agent entry from a PROJECT.yaml record, returning True if
+    anything changed.
 
     Passthrough only: PROJECT.yaml values win when present; category and
-    reports_to default (home / board) when neither the record nor the existing
-    entry supplies them, so legacy agents that predate the schema never crash.
-    No other field on the entry is touched.
+    reports_to default (home / board), and stream defaults to "platform",
+    when neither the record nor the existing entry supplies them, so legacy
+    agents that predate the schema never crash. No other field on the entry
+    is touched.
     """
     changed = False
 
@@ -241,6 +269,8 @@ def apply_org_fields(entry, rec):
     _set("reports_to", rec.get("reports_to") or entry.get("reports_to") or "board")
     _set("persona", rec.get("persona"))
     _set("invoke", rec.get("invoke"))
+    _set("stream", validate_stream(
+        rec.get("stream") or entry.get("stream") or "platform", rec.get("agent_id")))
     return changed
 
 

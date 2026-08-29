@@ -6,5 +6,6 @@
 # this project exists.
 
 name: gym_management
+stream: gym_management
 
 status: workspace_only

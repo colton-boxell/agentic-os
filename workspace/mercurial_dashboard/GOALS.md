@@ -18,3 +18,9 @@ observability, not income. Maintain-only — no v2 unless something breaks.
 > read-only view of docs/TODO.md + workspace/*/TODO.md with a dashboard-owned
 > column overlay (kanban_state.json); no TODO.md is ever written. The
 > maintain-only stance otherwise stands.
+
+> Amendment 2026-08-29 (Colton): Hub tab now renders StreamNet — a layered
+> neural-net visualization of OS revenue streams (inputs → agents → outputs)
+> in place of the old graphify code constellation. The n8n sub-tab was
+> removed in favor of the standalone n8n proxy. The maintain-only stance
+> otherwise stands.

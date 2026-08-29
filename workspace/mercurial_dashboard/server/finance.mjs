@@ -18,6 +18,11 @@ export function resetFinanceRegenerationLatch() {
   regenerationFailed = false;
 }
 
+/** Whether the module-level regeneration latch has tripped (see above). */
+export function isFinanceRegenerationFailed() {
+  return regenerationFailed;
+}
+
 /**
  * Read the ledger's streams_pnl.json, regenerating it once via `ledger.py
  * report` if it doesn't exist yet (fresh deployment, cron hasn't run). Never

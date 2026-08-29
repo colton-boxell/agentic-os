@@ -9,15 +9,22 @@
  * WP8 implements the apply + prompt endpoints.
  *
  * Endpoints:
- *   GET  /events                    SSE: vera_state, agent_activity, log_line, system_load, tool_call
+ *   GET  /events                    SSE: vera_state, agent_activity, log_line, tool_call,
+ *                                   system_load, prompt_token, heartbeat
  *   GET  /api/health                bridge health + live counters
  *   GET  /api/manifest              agents from system/manifest.json (source of truth)
  *   GET  /api/projects              PROJECT.yaml scan (same contract as sync_workspace.py)
  *   GET  /api/rules                 vera rules.yaml as JSON
- *   GET  /api/graph                 graphify-out/graph.json, projected + gzipped (graph-lab prototype)
  *   GET  /api/runs                  open/recent runs (RunTracker) + recent tool_call events
+ *   GET  /api/finance/streams       data/finance/streams_pnl.json (regenerates via ledger.py)
+ *   GET  /api/finance/product-analytics  per-product GA4/analytics rollup
+ *   GET  /api/usage                 Hermes/agent inference usage (60s cache)
+ *   GET  /api/graph                 graphify-out/graph.json, projected + gzipped (graph-lab prototype)
+ *   GET  /api/todos                 TODO.md boards (kanban overlay applied)
+ *   POST /api/todos/state           TODO.md checkbox flip (drag-to-done)
  *   GET  /api/todos/proposals       pending agent task_proposal bus messages (auth: x-mercurial-token)
  *   POST /api/todos/proposals/decide  approve/reject a proposal (writes TODO.md on approve) (auth: x-mercurial-token)
+ *   GET  /api/streamnet             hub "neural net" view: inputs/agents/edges/outputs/crm/traffic/gates/rules/freshness
  *   POST /api/agents/:id/prompt     Hermes-routed inference, SSE-streamed tokens
  *   POST /api/workflows/stage       write staged canvas graph (validates + rotates)
  *   POST /api/workflows/apply       atomic rules+manifest+cron triple-write with rollback
@@ -42,6 +49,8 @@ import { listProposals, decideProposal } from './proposals.mjs';
 import { countUsage } from './usage.mjs';
 import { parseEventLine, parseBusLogLine, RunTracker, buildChainsFromEvents } from './events.mjs';
 import { getFinanceStreams, getProductAnalytics } from './finance.mjs';
+import { projectManifestAgent } from './manifest.mjs';
+import { getEnrichedRules, buildStreamNet } from './streamnet.mjs';
 
 const execPromise     = promisify(exec);
 const execFilePromise = promisify(execFile);
@@ -105,15 +114,6 @@ function loadEnvToken() {
   } catch { return null; }
 }
 const MERCURIAL_TOKEN = loadEnvToken();
-
-function loadEnvKey(name) {
-  try {
-    const raw = fs.readFileSync('/opt/data/.env', 'utf8');
-    return raw.match(new RegExp(`^${name}=(.+)$`, 'm'))?.[1]?.trim() || null;
-  } catch { return null; }
-}
-const N8N_API_KEY = loadEnvKey('N8N_API_KEY');
-const N8N_BASE_URL = 'http://127.0.0.1:5678';
 
 // ── runtime state ──────────────────────────────────────────────────────────────
 const clients = new Set();       // Set<{ res, lastEventId }>
@@ -375,85 +375,9 @@ async function getHealth() {
   };
 }
 
-// ── n8n (read-only) ──────────────────────────────────────────────────────────
-// Bridge never writes to n8n and never passes its responses through raw —
-// node parameters can carry credential-shaped data, so every response is
-// projected down to the fields the dashboard panel actually renders.
-async function n8nFetch(path) {
-  if (!N8N_API_KEY) return null; // owner setup / API key not configured yet
-  const res = await fetch(`${N8N_BASE_URL}${path}`, {
-    headers: { 'X-N8N-API-KEY': N8N_API_KEY },
-    signal: AbortSignal.timeout(3000),
-  });
-  if (!res.ok) throw new Error(`n8n ${path} -> ${res.status}`);
-  return res.json();
-}
-
-async function getN8nStatus() {
-  try {
-    const health = await fetch(`${N8N_BASE_URL}/healthz`, { signal: AbortSignal.timeout(2000) });
-    if (!health.ok) return { status: 'offline' };
-  } catch {
-    return { status: 'offline' };
-  }
-  let tunnelUrl = null;
-  try { tunnelUrl = (await fsp.readFile(path.join(OS_ROOT, 'data/n8n/tunnel_url'), 'utf8')).trim(); } catch {}
-  if (!N8N_API_KEY) return { status: 'needs_api_key', tunnel_url: tunnelUrl };
-  return { status: 'online', tunnel_url: tunnelUrl };
-}
-
-async function getN8nWorkflows() {
-  try {
-    const data = await n8nFetch('/api/v1/workflows?limit=100');
-    if (!data) return { status: 'needs_api_key', workflows: [] };
-    return {
-      status: 'online',
-      workflows: (data.data ?? []).map(w => ({
-        id:         w.id,
-        name:       w.name,
-        active:     w.active,
-        updatedAt:  w.updatedAt,
-        webhookPath: (w.nodes ?? []).find(n => n.type === 'n8n-nodes-base.webhook')?.parameters?.path ?? null,
-      })),
-    };
-  } catch {
-    return { status: 'offline', workflows: [] };
-  }
-}
-
-async function getN8nExecutions() {
-  try {
-    const data = await n8nFetch('/api/v1/executions?limit=20');
-    if (!data) return { status: 'needs_api_key', executions: [] };
-    return {
-      status: 'online',
-      executions: (data.data ?? []).map(e => ({
-        id:          e.id,
-        workflowId:  e.workflowId,
-        status:      e.status,
-        mode:        e.mode,
-        startedAt:   e.startedAt,
-        stoppedAt:   e.stoppedAt,
-      })),
-    };
-  } catch {
-    return { status: 'offline', executions: [] };
-  }
-}
-
 async function getManifest() {
   const m = await readJSON(MANIFEST);
-  const agents = Object.entries(m.agents ?? {}).map(([id, a]) => ({
-    id,
-    name:         a.name ?? id,
-    role:         a.role ?? '',
-    status:       a.status ?? 'active',
-    schedule:     a.automation?.schedule,
-    soul:         a.soul,
-    boundaries:   a.constraints ?? a.boundaries ?? [],
-    project:      a.project,
-    hasAutomation: !!a.automation,
-  }));
+  const agents = Object.entries(m.agents ?? {}).map(([id, a]) => projectManifestAgent(id, a));
   return { agents };
 }
 
@@ -499,17 +423,10 @@ async function getProjects() {
 }
 
 async function getRules() {
-  const doc = YAML.parse(await fsp.readFile(RULES, 'utf8'));
-  const list = Array.isArray(doc) ? doc : doc.rules ?? [];
-  // rules.yaml shape: { rules: [ { id, priority, trigger: {type,...},
-  //                                action: {type,...}, throttle_minutes } ] }
-  const rules = list.map((r) => ({
-    name:             r.id ?? r.name ?? 'unnamed',
-    sensor:           r.trigger?.type ?? 'unknown',
-    action:           r.action?.type ?? 'unknown',
-    throttle_minutes: r.throttle_minutes,
-  }));
-  return { rules };
+  // Enrichment (priority/reason/light) lives in streamnet.mjs — it's the
+  // pure, osRoot-parameterized module for this feature (Task 4), and
+  // /api/streamnet needs the exact same rule-state logic; not duplicated here.
+  return { rules: await getEnrichedRules(OS_ROOT) };
 }
 
 async function getRuns() {
@@ -811,9 +728,6 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/projects') return send(res, 200, await getProjects());
     if (req.method === 'GET' && url.pathname === '/api/rules')    return send(res, 200, await getRules());
     if (req.method === 'GET' && url.pathname === '/api/runs')     return send(res, 200, await getRuns());
-    if (req.method === 'GET' && url.pathname === '/api/n8n/status')     return send(res, 200, await getN8nStatus());
-    if (req.method === 'GET' && url.pathname === '/api/n8n/workflows')  return send(res, 200, await getN8nWorkflows());
-    if (req.method === 'GET' && url.pathname === '/api/n8n/executions') return send(res, 200, await getN8nExecutions());
     if (req.method === 'GET' && url.pathname === '/api/finance/streams') {
       return send(res, 200, await getFinanceStreams(STREAMS_JSON, LEDGER_SCRIPT));
     }
@@ -823,6 +737,13 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/usage') {
       const manifest = await readJSON(MANIFEST);
       return handleUsage(res, manifest, OS_ROOT);
+    }
+    if (req.method === 'GET' && url.pathname === '/api/streamnet') {
+      try {
+        return send(res, 200, await buildStreamNet(OS_ROOT));
+      } catch {
+        return send(res, 500, { error: 'unavailable' });
+      }
     }
     if (req.method === 'GET' && url.pathname === '/api/graph') {
       try {
@@ -1096,6 +1017,12 @@ addWatcher(path.join(OS_ROOT, 'workspace'), (_, f) => f && emitProductWrite(path
 
 setInterval(emitSystemLoad, 30_000);
 setInterval(emitVeraState,  60_000); // heartbeat so "last pass Xm ago" stays fresh
+
+// ── heartbeat SSE event ───────────────────────────────────────────────────────
+// Drives the streamnet view's phase animation client-side; payload is
+// intentionally minimal (monotonic counter), no OS state read.
+let heartbeatTick = 0;
+setInterval(() => broadcast('heartbeat', { tick: ++heartbeatTick }), 5_000);
 
 // Initialize log/events offsets to EOF — only stream new lines, not history.
 try { logOffset = fs.statSync(VERA_LOG).size; } catch { logOffset = 0; }

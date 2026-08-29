@@ -1,5 +1,6 @@
 name: research_synthesis
 data_domain: research
+stream: chinook_brief
 
 agents:
   - agent_id: sales.social

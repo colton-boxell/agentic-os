@@ -43,7 +43,7 @@ TZ = ZoneInfo("America/Edmonton")
 # Fixed stream taxonomy — mirrors GOAL.md's stream table. Free-text streams
 # would fragment the ledger silently and the rollup would quietly
 # under-report, so this is a hard validation boundary, not a suggestion.
-STREAMS = ["website_leads", "gym_management", "products", "platform", "other"]
+STREAMS = ["website_leads", "gym_management", "chinook_brief", "products", "platform", "other"]
 
 # Destination for received business income. Same hard-validation-boundary
 # reasoning as STREAMS — a free-text field would fragment silently.

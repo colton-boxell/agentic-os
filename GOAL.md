@@ -19,11 +19,17 @@ should contradict it.*
 |---|---|---|---|
 | Website building | `website_leads` | `workspace/website-leads` | Validating — animated demo sites for no-website local businesses |
 | Gym management automation | `gym_management` | `workspace/gym_management` | Pre-product — wedge-then-suite automation built against a design-partner gym |
-| Digital research products | `products` | `workspace/research_synthesis` | Earning — Chinook Brief, Starter Kit; blocked on distribution (GA4 last 30d: 10 sessions, 100% direct, $0 sales) |
+| Chinook Brief | `chinook_brief` | `workspace/research_synthesis` | Earning — monthly research brief; blocked on distribution (GA4 last 30d: 10 sessions, 100% direct, $0 sales) |
+| Digital products (future line) | `products` | `workspace/research_synthesis` | Earning — Starter Kit only today; gym-automation add-ons, email reminders, voice assistants to be built in later |
 
 No stream is grown or funded outside this table. A stream stalling silently
 between "built" and "running end-to-end on its own" is the one failure mode
 the OS exists to prevent.
+
+> Amendment 2026-08-28 (Colton): `chinook_brief` split out of `products` into
+> its own ledger stream — it was never a product-line SKU, it's the research
+> brief itself. `products` remains the umbrella for a future product line
+> (Starter Kit today; more to be built into later).
 
 ## The content engine
 
