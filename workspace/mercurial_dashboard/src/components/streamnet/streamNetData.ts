@@ -13,6 +13,8 @@ export interface StreamNetAgent {
   id: string;
   name: string;
   stream: string;
+  division: string;
+  reportsTo?: string | null;
   status?: string;
   weight?: number;
 }
