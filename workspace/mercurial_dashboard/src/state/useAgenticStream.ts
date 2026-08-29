@@ -21,6 +21,7 @@ export function useAgenticStream() {
   const markStreamDone = useMercurial((s) => s.markStreamDone);
   const setInitialChains = useMercurial((s) => s.setInitialChains);
   const pushToolCall = useMercurial((s) => s.pushToolCall);
+  const setHeartbeat = useMercurial((s) => s.setHeartbeat);
 
   useEffect(() => {
     let closed = false;
@@ -80,6 +81,11 @@ export function useAgenticStream() {
       appendPromptToken(d.request_id, d.token);
     });
 
+    es.addEventListener('heartbeat', (e) => {
+      const d = JSON.parse((e as MessageEvent).data);
+      if (typeof d.tick === 'number') setHeartbeat(d.tick);
+    });
+
     es.addEventListener('tool_call', (e) => {
       const d = JSON.parse((e as MessageEvent).data) as ToolCallEvent;
       pushToolCall(d);
@@ -90,5 +96,5 @@ export function useAgenticStream() {
       es.close();
       setConnected(false);
     };
-  }, [setVera, setAgents, setProjects, pushTask, setActivity, setConnected, setQuota, appendPromptToken, markStreamDone, setInitialChains, pushToolCall]);
+  }, [setVera, setAgents, setProjects, pushTask, setActivity, setConnected, setQuota, appendPromptToken, markStreamDone, setInitialChains, pushToolCall, setHeartbeat]);
 }

@@ -76,6 +76,13 @@ interface ToolCallsSlice {
   pushToolCall: (event: ToolCallEvent) => void;
 }
 
+interface HeartbeatSlice {
+  /** Monotonic counter from the bridge's 5s `heartbeat` SSE event — a single
+   *  scalar, deliberately not a log. Drives the scene-wide pulse phase. */
+  heartbeatTick: number;
+  setHeartbeat: (n: number) => void;
+}
+
 interface ProjectsSlice {
   projects: ProjectInfo[];
   setProjects: (p: ProjectInfo[]) => void;
@@ -132,6 +139,7 @@ export type MercurialStore = VeraSlice &
   AgentsSlice &
   TasksSlice &
   ProjectsSlice &
+  HeartbeatSlice &
   SystemSlice &
   UISlice &
   PromptStreamSlice &
@@ -179,6 +187,10 @@ export const useMercurial = create<MercurialStore>((set) => ({
         lastToolCall: event,
       };
     }),
+
+  // heartbeat
+  heartbeatTick: 0,
+  setHeartbeat: (heartbeatTick) => set({ heartbeatTick }),
 
   // projects
   projects: [],
