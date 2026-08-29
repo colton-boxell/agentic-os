@@ -12,7 +12,6 @@ import {
 import '@xyflow/react/dist/style.css';
 import { AnimatePresence, motion } from 'framer-motion';
 import { GlassNode } from './GlassNode';
-import { N8nPanel } from './N8nPanel';
 import { PipelineCanvas } from './PipelineCanvas';
 import { palette, springs } from '../../theme/tokens';
 
@@ -140,7 +139,7 @@ export const AutomationCanvas = memo(function AutomationCanvas() {
   const [stageModalOpen, setStageModalOpen] = useState(false);
   const [yamlPreview, setYamlPreview]       = useState('');
   const [hasStagedChanges, setHasStagedChanges] = useState(false);
-  const [mode, setMode] = useState<'pipeline' | 'rules' | 'n8n'>('pipeline');
+  const [mode, setMode] = useState<'pipeline' | 'rules'>('pipeline');
 
   // ReactFlow instance ref — used for screenToFlowPosition in onDrop
   const rfRef = useRef<FlowHandle | null>(null);
@@ -318,14 +317,6 @@ export const AutomationCanvas = memo(function AutomationCanvas() {
             >
               rules
             </button>
-            <button
-              onClick={() => setMode('n8n')}
-              className={`rounded-md px-2 py-0.5 text-[10px] font-light tracking-mercurial ${
-                mode === 'n8n' ? 'bg-arc-500/20 text-arc-300' : 'text-mercury-600'
-              }`}
-            >
-              n8n
-            </button>
           </div>
           {mode === 'rules' && hasStagedChanges && (
             <span
@@ -336,9 +327,7 @@ export const AutomationCanvas = memo(function AutomationCanvas() {
           <span className="ml-1 text-[10px] font-light text-mercury-600">
             {mode === 'pipeline'
               ? 'streams · pipeline stages · agent substrate — read-only'
-              : mode === 'rules'
-                ? 'vera rules.yaml · staged edits only'
-                : 'webhooks & third-party integrations · human-authored, read-only here'}
+              : 'vera rules.yaml · staged edits only'}
           </span>
         </div>
         {mode === 'rules' && (
@@ -360,12 +349,6 @@ export const AutomationCanvas = memo(function AutomationCanvas() {
       </div>
 
       {mode === 'pipeline' && <PipelineCanvas />}
-
-      {mode === 'n8n' && (
-        <div className="absolute inset-0 top-[52px] p-3">
-          <N8nPanel />
-        </div>
-      )}
 
       {mode === 'rules' && (
         <>
