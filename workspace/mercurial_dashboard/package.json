@@ -10,7 +10,7 @@
     "bridge": "node server/agentic-bridge.mjs",
     "frontend": "node server/frontend-server.mjs",
     "test": "node --test tests/kanban/*.test.mjs tests/n8n/*.test.mjs tests/finance/*.test.mjs tests/manifest/*.test.mjs tests/streamnet/*.test.mjs tests/agentic-bridge/*.test.mjs",
-    "test:unit": "node --import tsx --test tests/graphlab/"
+    "test:unit": "node --import tsx --test tests/graphlab/*.test.mjs tests/streamnet/layeredLayout.test.ts"
   },
   "dependencies": {
     "@react-three/drei": "^9.122.0",
