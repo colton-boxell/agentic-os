@@ -1,8 +1,7 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMercurial } from './state/store';
 import { useAgenticStream } from './state/useAgenticStream';
-import { HubSwitch } from './components/hub/HubSwitch';
 import { TaskRibbons } from './components/stream/TaskRibbons';
 import { AutomationCanvas } from './components/canvas/AutomationCanvas';
 import { AgentSidebar } from './components/sidebar/AgentSidebar';
@@ -14,6 +13,8 @@ import { springs, palette } from './theme/tokens';
 import { useWindowSize } from './hooks/useWindowSize';
 import { KanbanBoard } from './components/kanban/KanbanBoard';
 import { AgentChat } from './components/chat/AgentChat';
+
+const StreamNet = lazy(() => import('./components/streamnet/StreamNet'));
 
 // ---------------------------------------------------------------------------
 // Connection-lost banner
@@ -214,7 +215,11 @@ export default function App() {
             {isNarrow || centerTab === 'hub' ? (
               <>
                 <div className="glass shrink-0">
-                  <HubSwitch />
+                  <Suspense fallback={<div className="h-[420px] w-full" />}>
+                    <div className="h-[420px] w-full">
+                      <StreamNet />
+                    </div>
+                  </Suspense>
                 </div>
                 <TaskRibbons />
               </>
