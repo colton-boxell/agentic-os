@@ -16,6 +16,7 @@ import YAML from 'yaml';
 import { countUsage } from './usage.mjs';
 import { getFinanceStreams, isFinanceRegenerationFailed } from './finance.mjs';
 import { projectManifestAgent } from './manifest.mjs';
+import { parseEventLine } from './events.mjs';
 
 const DEFAULT_OS_ROOT = process.env.OS_ROOT ?? '/opt/data/agentic-os-root';
 
@@ -182,27 +183,112 @@ async function getCrmStageCounts(osRoot) {
   return counts;
 }
 
-// ── rules (Task 4 stub) ──────────────────────────────────────────────────────
+// ── rules (Task 4: enriched rule state + traffic-light) ─────────────────────
+//
+// Owns the enrichment logic (not agentic-bridge.mjs): rules.yaml/state.json
+// parsing already lives here from the Task 3 stub, and this module is already
+// the pure, osRoot-parameterized, unit-testable home for streamnet data.
+// agentic-bridge.mjs's getRules() (backing /api/rules) imports and wraps
+// getEnrichedRules() rather than keeping its own copy of this logic.
+
+// Orchestrator's throttle bookkeeping (system/scripts/orchestrator.py:
+// vera_state["throttle"][action.params.get("agent", action.id)]) keys by the
+// rule's action.agent when present, else the rule id. Mirrored here rather
+// than inventing a second throttle-key convention.
+function throttleKey(rule) {
+  return rule.action?.agent ?? rule.id;
+}
+
+// Trigger staleness check, mirroring orchestrator.py's evaluate_trigger() for
+// the two time-based trigger types the dashboard needs a staleness read on.
+// ponytail: every other trigger type (file_nonempty, flag_newer_than_state,
+// log_failure, dependency_ready, log_stale, audit_critical) is event-driven,
+// not time-based, so it's treated as "always due" here — the light then
+// reduces to the throttle/error signal, which is the part the dashboard
+// actually needs. Not full parity with evaluate_trigger (no time_window
+// handling, no log_stale pattern scan) — upgrade those trigger types to their
+// own staleness check if the dashboard needs to distinguish them.
+async function isRuleDue(rule, osRoot, veraState, nowMs) {
+  const t = rule.trigger ?? {};
+  if (t.type === 'data_stale') {
+    try {
+      const st = await fsp.stat(path.join(osRoot, t.path));
+      return (nowMs - st.mtimeMs) / 3_600_000 >= (t.max_age_hours ?? 0);
+    } catch {
+      return false; // nothing to be stale about
+    }
+  }
+  if (t.type === 'state_age') {
+    const lastTs = veraState[t.state_key];
+    if (lastTs == null) return true;
+    return (nowMs / 1000 - lastTs) / 3600 >= (t.max_age_hours ?? 0);
+  }
+  return true;
+}
+
+// Mirrors orchestrator.py's _is_throttled() exactly (same key, same window).
+function isThrottled(rule, veraState, nowMs) {
+  const lastFailTs = veraState.throttle?.[throttleKey(rule)];
+  const throttleMin = rule.throttle_minutes ?? 0;
+  if (lastFailTs == null || !throttleMin) return false;
+  return (nowMs / 1000 - lastFailTs) < throttleMin * 60;
+}
+
+// Most recent events.jsonl line whose `agent` matches the rule's action.agent
+// (the file is append-only, so the last match in file order is most recent).
+// skipped: the brief's secondary "recent alert-kind log_line" red signal —
+// that's a vera.log tail scan with no fixture in this repo state to test
+// against; add it if a rule needs a red signal with no action.agent to match.
+function lastMatchingEvent(eventLines, agent) {
+  if (!agent) return null;
+  let last = null;
+  for (const line of eventLines) {
+    const event = parseEventLine(line);
+    if (event && event.agent === agent) last = event;
+  }
+  return last;
+}
+
+function computeLight(rule, { eventLines, due, throttled }) {
+  const lastEvent = lastMatchingEvent(eventLines, rule.action?.agent);
+  if (lastEvent?.outcome === 'error') return 'red';
+  if (due && throttled) return 'amber';
+  return 'green';
+}
 
 /**
- * Stub matching the existing /api/rules shape (see getRules() in
- * agentic-bridge.mjs). Task 4 replaces this with the enriched rule-state
- * function; kept as a private re-read (not an import from agentic-bridge.mjs)
- * to avoid a circular dependency once the bridge imports buildStreamNet.
+ * Enriched /api/rules shape: the existing { name, sensor, action,
+ * throttle_minutes } (unchanged — AutomationCanvas.tsx's rules mode depends
+ * on this exact shape) plus { priority, reason, light }.
  */
-async function getRulesStub(osRoot) {
+export async function getEnrichedRules(osRoot) {
+  const nowMs = Date.now();
+  let doc;
   try {
-    const doc = YAML.parse(await fsp.readFile(path.join(osRoot, 'system/vera/rules.yaml'), 'utf8'));
-    const list = Array.isArray(doc) ? doc : doc.rules ?? [];
-    return list.map((r) => ({
-      name:             r.id ?? r.name ?? 'unnamed',
-      sensor:           r.trigger?.type ?? 'unknown',
-      action:           r.action?.type ?? 'unknown',
-      throttle_minutes: r.throttle_minutes,
-    }));
+    doc = YAML.parse(await fsp.readFile(path.join(osRoot, 'system/vera/rules.yaml'), 'utf8'));
   } catch {
     return [];
   }
+  const list = Array.isArray(doc) ? doc : doc.rules ?? [];
+  const veraState = (await readJSONOrNull(path.join(osRoot, 'system/vera/state.json'))) ?? {};
+  let eventLines = [];
+  try {
+    eventLines = (await fsp.readFile(path.join(osRoot, 'system/logs/events.jsonl'), 'utf8')).split('\n');
+  } catch { /* no events yet */ }
+
+  return Promise.all(list.map(async (r) => ({
+    name:             r.id ?? r.name ?? 'unnamed',
+    sensor:           r.trigger?.type ?? 'unknown',
+    action:           r.action?.type ?? 'unknown',
+    throttle_minutes: r.throttle_minutes,
+    priority:         r.priority,
+    reason:           r.reason,
+    light: computeLight(r, {
+      eventLines,
+      due:       await isRuleDue(r, osRoot, veraState, nowMs),
+      throttled: isThrottled(r, veraState, nowMs),
+    }),
+  })));
 }
 
 // ── freshness ─────────────────────────────────────────────────────────────────
@@ -260,7 +346,7 @@ export async function buildStreamNet(osRoot = DEFAULT_OS_ROOT) {
     getTraffic(analyticsDir),
     getCrmStageCounts(osRoot),
     getGates(analyticsDir),
-    getRulesStub(osRoot),
+    getEnrichedRules(osRoot),
   ]);
 
   return {

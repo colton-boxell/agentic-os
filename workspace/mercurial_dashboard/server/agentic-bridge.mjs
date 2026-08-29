@@ -43,6 +43,7 @@ import { countUsage } from './usage.mjs';
 import { parseEventLine, parseBusLogLine, RunTracker, buildChainsFromEvents } from './events.mjs';
 import { getFinanceStreams, getProductAnalytics } from './finance.mjs';
 import { projectManifestAgent } from './manifest.mjs';
+import { getEnrichedRules } from './streamnet.mjs';
 
 const execPromise     = promisify(exec);
 const execFilePromise = promisify(execFile);
@@ -490,17 +491,10 @@ async function getProjects() {
 }
 
 async function getRules() {
-  const doc = YAML.parse(await fsp.readFile(RULES, 'utf8'));
-  const list = Array.isArray(doc) ? doc : doc.rules ?? [];
-  // rules.yaml shape: { rules: [ { id, priority, trigger: {type,...},
-  //                                action: {type,...}, throttle_minutes } ] }
-  const rules = list.map((r) => ({
-    name:             r.id ?? r.name ?? 'unnamed',
-    sensor:           r.trigger?.type ?? 'unknown',
-    action:           r.action?.type ?? 'unknown',
-    throttle_minutes: r.throttle_minutes,
-  }));
-  return { rules };
+  // Enrichment (priority/reason/light) lives in streamnet.mjs — it's the
+  // pure, osRoot-parameterized module for this feature (Task 4), and
+  // /api/streamnet needs the exact same rule-state logic; not duplicated here.
+  return { rules: await getEnrichedRules(OS_ROOT) };
 }
 
 async function getRuns() {
