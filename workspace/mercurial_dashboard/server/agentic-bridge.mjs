@@ -9,15 +9,25 @@
  * WP8 implements the apply + prompt endpoints.
  *
  * Endpoints:
- *   GET  /events                    SSE: vera_state, agent_activity, log_line, system_load, tool_call
+ *   GET  /events                    SSE: vera_state, agent_activity, log_line, tool_call,
+ *                                   system_load, prompt_token, heartbeat
  *   GET  /api/health                bridge health + live counters
  *   GET  /api/manifest              agents from system/manifest.json (source of truth)
  *   GET  /api/projects              PROJECT.yaml scan (same contract as sync_workspace.py)
  *   GET  /api/rules                 vera rules.yaml as JSON
- *   GET  /api/graph                 graphify-out/graph.json, projected + gzipped (graph-lab prototype)
  *   GET  /api/runs                  open/recent runs (RunTracker) + recent tool_call events
+ *   GET  /api/n8n/status            n8n reachability + version
+ *   GET  /api/n8n/workflows         n8n workflow list
+ *   GET  /api/n8n/executions        n8n recent executions
+ *   GET  /api/finance/streams       data/finance/streams_pnl.json (regenerates via ledger.py)
+ *   GET  /api/finance/product-analytics  per-product GA4/analytics rollup
+ *   GET  /api/usage                 Hermes/agent inference usage (60s cache)
+ *   GET  /api/graph                 graphify-out/graph.json, projected + gzipped (graph-lab prototype)
+ *   GET  /api/todos                 TODO.md boards (kanban overlay applied)
+ *   POST /api/todos/state           TODO.md checkbox flip (drag-to-done)
  *   GET  /api/todos/proposals       pending agent task_proposal bus messages (auth: x-mercurial-token)
  *   POST /api/todos/proposals/decide  approve/reject a proposal (writes TODO.md on approve) (auth: x-mercurial-token)
+ *   GET  /api/streamnet             hub "neural net" view: inputs/agents/edges/outputs/crm/traffic/gates/rules/freshness
  *   POST /api/agents/:id/prompt     Hermes-routed inference, SSE-streamed tokens
  *   POST /api/workflows/stage       write staged canvas graph (validates + rotates)
  *   POST /api/workflows/apply       atomic rules+manifest+cron triple-write with rollback
@@ -43,7 +53,7 @@ import { countUsage } from './usage.mjs';
 import { parseEventLine, parseBusLogLine, RunTracker, buildChainsFromEvents } from './events.mjs';
 import { getFinanceStreams, getProductAnalytics } from './finance.mjs';
 import { projectManifestAgent } from './manifest.mjs';
-import { getEnrichedRules } from './streamnet.mjs';
+import { getEnrichedRules, buildStreamNet } from './streamnet.mjs';
 
 const execPromise     = promisify(exec);
 const execFilePromise = promisify(execFile);
@@ -809,6 +819,13 @@ const server = http.createServer(async (req, res) => {
       const manifest = await readJSON(MANIFEST);
       return handleUsage(res, manifest, OS_ROOT);
     }
+    if (req.method === 'GET' && url.pathname === '/api/streamnet') {
+      try {
+        return send(res, 200, await buildStreamNet(OS_ROOT));
+      } catch {
+        return send(res, 500, { error: 'unavailable' });
+      }
+    }
     if (req.method === 'GET' && url.pathname === '/api/graph') {
       try {
         const { payload, gz } = await getGraph();
@@ -1081,6 +1098,12 @@ addWatcher(path.join(OS_ROOT, 'workspace'), (_, f) => f && emitProductWrite(path
 
 setInterval(emitSystemLoad, 30_000);
 setInterval(emitVeraState,  60_000); // heartbeat so "last pass Xm ago" stays fresh
+
+// ── heartbeat SSE event ───────────────────────────────────────────────────────
+// Drives the streamnet view's phase animation client-side; payload is
+// intentionally minimal (monotonic counter), no OS state read.
+let heartbeatTick = 0;
+setInterval(() => broadcast('heartbeat', { tick: ++heartbeatTick }), 5_000);
 
 // Initialize log/events offsets to EOF — only stream new lines, not history.
 try { logOffset = fs.statSync(VERA_LOG).size; } catch { logOffset = 0; }
