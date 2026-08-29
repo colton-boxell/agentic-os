@@ -4,6 +4,7 @@ import { fetchStreamNet, type StreamNetResponse } from './streamNetData';
 import { layeredLayout } from './layeredLayout';
 import LayerNodes from './LayerNodes';
 import BusEdges from './BusEdges';
+import BluePaths from './BluePaths';
 import { palette } from '../../theme/tokens';
 
 // Entry point + canvas mount for the neural-net revenue-stream visualization.
@@ -39,6 +40,7 @@ const StreamNet = memo(function StreamNet() {
           <LayerNodes nodes={layout.inputs} color={palette.ember[500]} />
           <LayerNodes nodes={layout.agents} color={palette.ember[400]} size={0.35} />
           <LayerNodes nodes={layout.outputs} color={palette.ember[500]} />
+          <BluePaths crm={data!.crm} traffic={data!.traffic} gates={data!.gates} outputs={layout.outputs} />
         </Canvas>
       )}
     </div>
