@@ -22,3 +22,4 @@ system/hermes_lite_home/*
 exports/
 
 .superpowers/
+.worktrees/
