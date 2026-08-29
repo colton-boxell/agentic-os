@@ -52,17 +52,21 @@ function pointsGeometry(nodes: PathNode[], missing: boolean): THREE.BufferGeomet
   return g;
 }
 
-function Label({ pos, text, dim }: { pos: [number, number, number]; text: string; dim?: boolean }) {
+function Label({ pos, text, dim, row = 0 }: { pos: [number, number, number]; text: string; dim?: boolean; row?: number }) {
+  // ponytail: adjacent stage/gate labels sit close together in world space
+  // (7 CRM stages, 3 gates, across a fixed 16-unit span) and Html text is
+  // fixed-pixel, not distance-scaled — alternating rows is the cheap fix for
+  // legibility instead of a real collision-avoidance layout.
   return (
     <Html position={pos} center style={{ pointerEvents: 'none' }}>
       <div
         style={{
           color: palette.arc[400],
           opacity: dim ? 0.45 : 0.95,
-          fontSize: 10,
+          fontSize: 9,
           whiteSpace: 'nowrap',
           fontFamily: 'ui-monospace, monospace',
-          transform: 'translateY(-14px)',
+          transform: `translateY(${-14 - (row % 2) * 16}px)`,
         }}
       >
         {text}
@@ -147,8 +151,8 @@ const BluePaths = memo(function BluePaths({
         <>
           <primitive object={crmLine} />
           <points geometry={crmPoints} material={pointsMat} />
-          {data.crm.nodes.map((n) => (
-            <Label key={n.id} pos={n.pos} text={n.label} />
+          {data.crm.nodes.map((n, i) => (
+            <Label key={n.id} pos={n.pos} text={n.label} row={i} />
           ))}
         </>
       )}
@@ -156,8 +160,8 @@ const BluePaths = memo(function BluePaths({
       {/* GA4 traffic — dashed lane above, ending on the chinook_brief output. */}
       <primitive object={trafficLine} />
       <points geometry={trafficPoints} material={pointsMat} />
-      {data.traffic.nodes.map((n) => (
-        <Label key={n.id} pos={n.pos} text={n.label} dim={data.traffic.missing} />
+      {data.traffic.nodes.map((n, i) => (
+        <Label key={n.id} pos={n.pos} text={n.label} dim={data.traffic.missing} row={i} />
       ))}
       {data.traffic.missing && (
         <Label pos={[0, TRAFFIC_LANE_Y + 1.2, 0]} text="GA4 traffic — no data" dim />
@@ -165,12 +169,13 @@ const BluePaths = memo(function BluePaths({
 
       {/* Content gates as first-class ticks along the traffic path. */}
       <lineSegments geometry={gateTicks} material={gateMat} />
-      {data.traffic.gates.map((m) => (
+      {data.traffic.gates.map((m, i) => (
         <Label
           key={m.id}
           pos={[m.pos[0], m.pos[1] - GATE_TICK_HALF - 0.4, m.pos[2]]}
           text={`${m.met ? '●' : '○'} ${m.label}`}
           dim={data.traffic.gatesMissing}
+          row={i}
         />
       ))}
     </group>

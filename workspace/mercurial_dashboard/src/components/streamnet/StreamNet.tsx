@@ -56,7 +56,7 @@ const StreamNet = memo(function StreamNet() {
       )}
       {layout && (
         <Canvas
-          camera={{ position: [0, 2, 10], fov: 55 }}
+          camera={{ position: [0, 3, 22], fov: 50 }}
           gl={{ antialias: true, alpha: true }}
         >
           <PulseGroup>

@@ -33,7 +33,7 @@ const BusEdges = memo(function BusEdges({
   const material = useMemo(() => new THREE.LineBasicMaterial({
     color: palette.mercury[100],
     transparent: true,
-    opacity: 0.14,
+    opacity: 0.35,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   }), []);
