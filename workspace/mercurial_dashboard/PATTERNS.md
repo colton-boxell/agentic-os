@@ -223,28 +223,40 @@ Write one test file per helper module under `tests/<domain>/`.
 
 ---
 
-## Neural Field pattern (`src/components/hub/NeuralField/`)
+## StreamNet pattern (`src/components/streamnet/`)
 
-The neural field is a data-driven 3D visualization of agent and project activity:
+The hub tab renders StreamNet: a layered 3D "neural net" of OS revenue streams
+(input streams → agents → output streams), fed by one `/api/streamnet` call.
 
-**Data sources:**
-- Manifest (agent nodes from `agents` slice: `id`, `project`, `hasAutomation`)
-- `/api/usage` endpoint: agent usage counts (`agentId`, `count`, `lastTs`) aggregated over 30-day window
-- SSE events: live `log_line` and `agent_activity` streamed from the bridge
+**Files:**
+| File | Purpose |
+|---|---|
+| `StreamNet.tsx` | Entry point + `<Canvas>` mount; fetches the payload, owns the scene-wide heartbeat `PulseGroup` |
+| `streamNetData.ts` | `fetchStreamNet()` + response types; mirrors `server/streamnet.mjs::buildStreamNet` |
+| `layeredLayout.ts` | Pure deterministic layout: inputs/agents/outputs → fixed x-columns (no force relaxation) |
+| `LayerNodes.tsx` | One layer (inputs/agents/outputs) rendered as glow points |
+| `BusEdges.tsx` | Agent-to-agent bus traffic as white line segments |
+| `bluePaths.ts` | Pure data-shaping for the CRM + GA4-traffic overlay paths (missing-data vs. present-but-zero states) |
+| `BluePaths.tsx` | Renders the two blue overlays: solid CRM funnel lane + dashed traffic path with gate-marker ticks |
+| `traceBolts.ts` | Pure geometry: the 3-point path (input → agent → output) a bolt traces when an agent fires |
+| `TraceBolts.tsx` | Directed "electric" bolts driven off the `tasks` ring buffer / `/events` SSE stream |
+| `useHeartbeat.ts` | Phase ramp synced to the bridge's 5s `heartbeat` broadcast |
+| `freshnessBadge.ts` | Pure classification of per-source freshness (fresh/stale/stuck) against source-specific cadence thresholds |
+| `FreshnessBadge.tsx` | Renders the per-source freshness badges, overlaid outside the Canvas |
+| `pointShader.ts` | Shared glow-point shader (also used elsewhere) |
 
-**Pure logic (tested via `node --import tsx --test tests/neuralfield/`):**
-- `clusterLayout`: maps manifest agents → 2D grid of nodes (one cluster per project, automation subnodes)
-- `useUsageWeights`: fetches `/api/usage` and returns per-agent weight (circuit strength / myelination)
-- `mindsEyeFocus` / `HeatField`: convolutional heat field tracking activity over 7-day window; emits focus point and intensity
+**Data sources (`/api/streamnet` response fields):**
+- `inputs` / `outputs`: one row per `ledger.py` revenue stream
+- `agents`: manifest agents joined against tool/weight data
+- `edges`: bus `{from,to}` pair counts, joined against the manifest
+- `crm`: CRM funnel stages, ordered per `crm.py`'s `STAGE_ORDER`
+- `traffic`: GA4 sessions → pageviews → referrals path
+- `gates`: content gates, plotted as markers along the traffic path
+- `rules`: enriched rule state (priority/reason/light), shared with the Kanban view
+- `freshness`: one entry per external source, classified fresh/stale/stuck
 
-**Visuals (R3F + Three.js):**
-- Lazy-loaded `<Canvas>` under a `<Suspense>` boundary (fallback: `NeuralHub` orb)
-- `NodeField`: instanced points shader (pointillism layout)
-- `TraceLines`: myelinated connections (weight → line opacity)
-- `IrisCore`: literal iris + convolutional mind's-eye focus (tracked by `HeatField`)
-- `ElectricArc`: electric arcs spawned on log_line events; color = event kind (trigger/alert/log)
-- `EffectComposer`: Bloom post-process (survives minification in production build)
-
-**Mode toggle (`hubMode` localStorage):**
-- `HubSwitch` button (top-right) toggles between `'3d'` (NeuralField) and `'orb'` (NeuralHub fallback)
-- Persisted in Zustand store; fallback on slow/missing network is the spinning orb (`NeuralHub`)
+**Layer/colour scheme:**
+- Input, agent, and output layers all render in ember (`palette.ember[500]` for inputs/outputs, `palette.ember[400]` for agents)
+- Bus-traffic edges are white
+- CRM/GA4-traffic overlay paths are blue, dimmed to a ghost when their source file is missing (vs. full opacity for present-but-zero data)
+- The whole scene breathes in sync with the bridge's 5s heartbeat (`PulseGroup` in `StreamNet.tsx`)
