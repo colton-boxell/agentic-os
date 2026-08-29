@@ -7,6 +7,7 @@ import LayerNodes from './LayerNodes';
 import BusEdges from './BusEdges';
 import BluePaths from './BluePaths';
 import TraceBolts from './TraceBolts';
+import FreshnessBadge from './FreshnessBadge';
 import { useHeartbeatPhase } from './useHeartbeat';
 import { palette } from '../../theme/tokens';
 
@@ -30,7 +31,8 @@ const PulseGroup = memo(function PulseGroup({ children }: { children: ReactNode 
 
 // Entry point + canvas mount for the neural-net revenue-stream visualization.
 // Task 8 renders the layered layout (input streams → agents → output streams)
-// plus bus edges; Tasks 9-11 add blue paths, tracing, pulse, freshness badges.
+// plus bus edges; Tasks 9-11 add blue paths, tracing, pulse, and (Task 11)
+// the freshness badges overlaid in the corner, outside the Canvas.
 const StreamNet = memo(function StreamNet() {
   const [data, setData] = useState<StreamNetResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -67,6 +69,7 @@ const StreamNet = memo(function StreamNet() {
           </PulseGroup>
         </Canvas>
       )}
+      {data && <FreshnessBadge freshness={data.freshness} />}
     </div>
   );
 });
