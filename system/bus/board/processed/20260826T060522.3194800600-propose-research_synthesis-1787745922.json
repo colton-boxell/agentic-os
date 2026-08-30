@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787745922",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Introducing computer use in Gemini 3.5 Flash",
+  "body": "Integrate computer-use agents for web automation tasks currently requiring custom scrapers.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-26T06:05:22.319480-06:00"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787659594",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Govern AI agent tool access with Amazon Bedrock AgentCore Gateway",
+  "body": "Platform needs a governed tool gateway; adopt the 4-scope model for progressive hardening.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-25T06:06:34.967294-06:00"
+}

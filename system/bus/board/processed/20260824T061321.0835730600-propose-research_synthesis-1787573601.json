@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787573601",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "My agent.md to improve LLM-assisted code quality",
+  "body": "Adopt agent.md format for all coding subagent task specs in our kanban system.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-24T06:13:21.083573-06:00"
+}

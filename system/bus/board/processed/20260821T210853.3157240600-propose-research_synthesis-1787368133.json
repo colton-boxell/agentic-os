@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368133",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "How Much Memory Does Your Agent Actually Need?",
+  "body": "Implement memory profiling for agent workloads to right-size context windows and cut inference costs.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:53.315724-06:00"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787400489",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Record, train, and deploy from one place with Strands Agents, LeRobot, and Hugging Face Storage Buckets",
+  "body": "Adopt unified data loop architecture for platform's agent training-from-logs capability.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-22T06:08:09.177251-06:00"
+}

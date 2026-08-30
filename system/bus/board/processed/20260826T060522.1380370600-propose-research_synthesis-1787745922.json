@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787745922",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Anatomy of a Frontier Lab Agent Intrusion: A Technical Timeline of the July 2026 Incident",
+  "body": "Incorporate intrusion timeline lessons into our agent sandboxing, tool auditing, and anomaly detection.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-26T06:05:22.138037-06:00"
+}

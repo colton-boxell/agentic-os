@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368133",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Baseten on Hugging Face Inference Providers \ud83d\udd25",
+  "body": "Add Baseten as inference provider fallback for agent model serving to improve reliability.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:53.427839-06:00"
+}

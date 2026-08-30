@@ -21,5 +21,6 @@ boundaries:
 - advisory_on_spend_and_publish
 - free_tier_models_only
 - preserve_human_locked_blocks
+stream: platform
 tools:
 - hermes_plain

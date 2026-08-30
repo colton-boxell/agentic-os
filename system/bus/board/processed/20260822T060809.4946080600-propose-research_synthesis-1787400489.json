@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787400489",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Is it agentic enough? Benchmarking open models on your own tooling",
+  "body": "Integrate custom tooling benchmarks into platform's model qualification process.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-22T06:08:09.494608-06:00"
+}

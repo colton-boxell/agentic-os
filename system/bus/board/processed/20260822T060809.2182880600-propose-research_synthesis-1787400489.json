@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787400489",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Build Low-Latency Multilingual Voice Agents: Open Weights & Full Deployment Control with NVIDIA Magpie TTS",
+  "body": "Evaluate Magpie TTS for platform's voice-enabled agent interface roadmap.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-22T06:08:09.218288-06:00"
+}

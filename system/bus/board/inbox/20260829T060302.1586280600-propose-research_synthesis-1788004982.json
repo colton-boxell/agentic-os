@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1788004982",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Deepgram deepens Amazon SageMaker AI observability with Enhanced Metrics",
+  "body": "Adopt per-model, per-GPU metric export to improve cost and performance observability.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-29T06:03:02.158628-06:00"
+}

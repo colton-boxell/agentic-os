@@ -20,6 +20,7 @@ boundaries:
 - advisory_only
 - no_cron_installation_without_eng_lead_approval
 - no_script_deployment_without_review
+stream: platform
 tools:
 - hermes_plain
 - mcp_stdio

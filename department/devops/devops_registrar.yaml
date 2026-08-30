@@ -28,3 +28,4 @@ boundaries:
 - never_protected_sections
 - never_human_approved_rules
 - every_prune_archived_not_deleted
+stream: platform

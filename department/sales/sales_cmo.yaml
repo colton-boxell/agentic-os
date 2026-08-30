@@ -20,6 +20,7 @@ boundaries:
 - advisory_only
 - no_external_publishing_without_board_approval
 - no_ad_spend_without_cfo_approval
+stream: platform
 tools:
 - hermes_plain
 - mcp_stdio

@@ -15,3 +15,4 @@ capabilities:
 - api_key_validity
 - telegram_delivery
 boundaries: []
+stream: platform

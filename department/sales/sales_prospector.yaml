@@ -18,3 +18,4 @@ boundaries:
   \ this agent"
 - No PII storage beyond public signals
 - Reads market briefs, writes leads only
+stream: platform

@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787486733",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Scaling cloud migrations with agentic AI on Amazon Bedrock AgentCore",
+  "body": "Model the platform's infrastructure automation agents on this four-phase pattern: discovery, generation, governance, operations.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-23T06:05:33.439111-06:00"
+}

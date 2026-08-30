@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787573601",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Introducing computer use in Gemini 3.5 Flash",
+  "body": "Test Gemini computer-use for blogwatcher and career-market-intel web scraping tasks.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-24T06:13:21.158771-06:00"
+}

@@ -19,6 +19,7 @@ boundaries:
 - advisory_only
 - no_external_filings_without_counsel_approval
 - no_capital_commitment
+stream: platform
 tools:
 - hermes_plain
 - mcp_stdio

@@ -31,7 +31,7 @@ Provide at-a-glance observability into the agentic OS — agent state, output fr
       `system/scripts/vera_workflows.py::failure_diagnosis` / `_DETERMINISTIC_FIXES`).
 - [x] **ngrok tunnel (interim)** — done 2026-07-13. ngrok v3 + watchdog running as a temporary
       solution. Free-tier URL changes on restart — check `system/logs/ngrok.log` for current URL.
-- [ ] **Stable public URL via Hostinger domain** — move off ngrok free tier. Options:
+- [x] **Stable public URL via Hostinger domain** — move off ngrok free tier. Options:
       (A) Cloudflare Tunnel (free, stable subdomain, no open ports) pointed at `localhost:5180`, or
       (B) Hostinger reverse proxy (nginx/Apache vhost on the domain → this container's port).
       Goal: permanent URL that survives ngrok restarts. Once live, remove ngrok from cron and

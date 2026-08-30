@@ -22,6 +22,7 @@ boundaries:
 - advisory_only
 - no_guardrail_bypass_without_board_approval
 - no_killswitch_activation_without_board_authorization
+stream: platform
 tools:
 - hermes_plain
 - mcp_stdio

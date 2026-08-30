@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787832292",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Agentic observability with Amazon OpenSearch Service MCP Apps",
+  "body": "Platform uses MCP servers (playwright, firecrawl, agentic-os); adding OpenSearch MCP would give agents direct observability access for autonomous debugging.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-27T06:04:52.525255-06:00"
+}

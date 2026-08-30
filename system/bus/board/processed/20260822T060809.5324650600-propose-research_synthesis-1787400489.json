@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787400489",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "GLM-5.2: Built for Long-Horizon Tasks",
+  "body": "Evaluate GLM-5.2 for platform's long-running agent task categories.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-22T06:08:09.532465-06:00"
+}

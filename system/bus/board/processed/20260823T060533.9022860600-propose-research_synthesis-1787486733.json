@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787486733",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Hugging Face Models on Foundry Managed Compute",
+  "body": "Add Microsoft Foundry Managed Compute as a supported inference backend in the platform's multi-provider router.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-23T06:05:33.902286-06:00"
+}

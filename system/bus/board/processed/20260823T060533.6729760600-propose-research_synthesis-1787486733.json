@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787486733",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "How Much Memory Does Your Agent Actually Need?",
+  "body": "Run the platform's agent workloads through the memory profiling methodology to optimize context/memory allocation per agent role.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-23T06:05:33.672976-06:00"
+}

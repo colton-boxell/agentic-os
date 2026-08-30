@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787573600",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Agentic Data Operations Platform (ADOP): Data engineering into hours",
+  "body": "Should evaluate ADOP patterns for our finance/research data pipelines to compress onboarding time.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-24T06:13:20.376192-06:00"
+}

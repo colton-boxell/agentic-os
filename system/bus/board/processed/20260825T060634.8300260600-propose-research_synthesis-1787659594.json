@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787659594",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Agentic Resource Discovery (ARD): An open specification for agent discovery",
+  "body": "Platform should adopt ARD spec for its agent registry to enable interoperability and standardized discovery.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-25T06:06:34.830026-06:00"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "orion-fetch-1787486401413",
+  "from": "engineering.orion",
+  "to": "devops.network_coordinator",
+  "subject": "Orion daily feed fetch",
+  "body": "SCRAPE_URLS:\nhttps://aws.amazon.com/blogs/machine-learning/feed/\nhttps://cloud.google.com/blog/topics/ai-ml/rss\nhttps://azure.microsoft.com/en-us/blog/topics/artificial-intelligence/feed/\nhttps://blog.cloudflare.com/rss/\nhttps://huggingface.co/blog/feed.xml",
+  "thread": null,
+  "type": "request",
+  "ts": "2026-08-23T06:00:01.413864-06:00",
+  "run_id": "bb4cf426-08d1-4049-b1a3-553a0cfd028b"
+}

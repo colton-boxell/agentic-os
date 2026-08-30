@@ -1,0 +1,21 @@
+id: engineering.chinook_editor
+name: Priya Nandakumar
+version: '1.0'
+project: chinook_site
+soul: /opt/data/agentic-os-root/workspace/chinook_site/SOUL.md
+memory: /opt/data/agentic-os-root/memory/agents/engineering.chinook_editor.md
+learnings: /opt/data/agentic-os-root/memory/agents/engineering.chinook_editor.learnings.md
+schedule: 20 6 * * *
+script: /opt/data/agentic-os-root/workspace/scripts/chinook_daily.sh
+output_dir: /opt/data/agentic-os-root/data/chinook_site
+log: /opt/data/agentic-os-root/system/logs/engineering.chinook_editor.log
+capabilities:
+- daily_content_synthesis
+- platform_tailoring
+- site_content_generation
+boundaries:
+- no_autonomous_publication
+- human_review_required_before_distribution
+stream: platform
+tools:
+- hermes_plain

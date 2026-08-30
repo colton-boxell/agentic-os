@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787400488",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Authoring Dogwood policies from natural language in Amazon Bedrock AgentCore",
+  "body": "Integrate policy-as-code compilation for agent action constraints in platform's governance layer.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-22T06:08:08.782569-06:00"
+}

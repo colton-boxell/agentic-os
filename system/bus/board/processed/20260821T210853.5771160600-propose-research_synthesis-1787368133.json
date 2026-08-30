@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368133",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "MosaicLeaks: Can your research agent keep a secret?",
+  "body": "Implement information flow controls and leakage testing for agents handling confidential data.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:53.577116-06:00"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787486733",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Multi-Vector (Late Interaction) Embedding Models with Sentence Transformers",
+  "body": "Test multi-vector embeddings (ColBERT) in the platform's retrieval pipeline; adopt if precision gains justify storage/compute cost.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-23T06:05:33.710508-06:00"
+}

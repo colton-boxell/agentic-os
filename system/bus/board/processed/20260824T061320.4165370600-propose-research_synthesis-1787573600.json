@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787573600",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Govern AI agent tool access with Amazon Bedrock AgentCore Gateway",
+  "body": "Adopt the maturity model to harden our agent tool gateway (MCP servers, external APIs).",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-24T06:13:20.416537-06:00"
+}

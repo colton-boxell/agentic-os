@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368133",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Scaling agentic AI: Enterprise patterns without vendor lock-in",
+  "body": "Adopt framework-agnostic agent orchestration patterns to avoid vendor lock-in in multi-agent deployments.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:53.082800-06:00"
+}

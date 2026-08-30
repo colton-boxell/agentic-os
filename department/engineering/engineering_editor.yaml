@@ -18,6 +18,7 @@ boundaries:
 - no_autonomous_publication
 - human_review_required_before_distribution
 - citation_integrity_required
+stream: chinook_brief
 tools:
 - hermes_plain
 - mcp_stdio

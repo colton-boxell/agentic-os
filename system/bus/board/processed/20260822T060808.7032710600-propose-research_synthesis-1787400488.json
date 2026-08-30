@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787400488",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Govern AI agent tool access with Amazon Bedrock AgentCore Gateway",
+  "body": "Implement similar governance layers for agent tool access in platform's MCP server ecosystem.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-22T06:08:08.703271-06:00"
+}

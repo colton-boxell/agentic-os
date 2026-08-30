@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787659595",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Securing the future of AI agents",
+  "body": "Platform should implement AI Control Roadmap principles for its agent runtime security posture.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-25T06:06:35.695213-06:00"
+}

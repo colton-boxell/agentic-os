@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787400489",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Cloudflare AI Search: give your agents a search engine for your data",
+  "body": "Evaluate managed search for platform's agent knowledge base and RAG retrieval layer.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-22T06:08:09.021432-06:00"
+}

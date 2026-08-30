@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787486733",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Scaling agentic AI: Enterprise patterns without vendor lock-in",
+  "body": "Adopt the documented enterprise patterns \u2014 abstraction layers, portable agent specs, evaluation-driven model routing \u2014 as platform-level standards.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-23T06:05:33.402503-06:00"
+}

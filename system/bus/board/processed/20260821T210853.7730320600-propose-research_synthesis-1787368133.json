@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368133",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "GitHub, autoscaling, and the component substitution fallacy",
+  "body": "Review autoscaling policies against component substitution fallacy \u2014 ensure agent-aware scaling metrics.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:53.773032-06:00"
+}

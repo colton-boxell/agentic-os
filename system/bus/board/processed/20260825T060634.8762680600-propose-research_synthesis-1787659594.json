@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787659594",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "AI-powered metadata correction and harmonization",
+  "body": "Platform's data ingestion pipelines should integrate autonomous metadata correction agents with governance gates.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-25T06:06:34.876268-06:00"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787745921",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "AI-powered metadata correction and harmonization",
+  "body": "Add metadata-harmonization agents to our data ingestion pipeline to automate schema alignment.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-26T06:05:21.701006-06:00"
+}

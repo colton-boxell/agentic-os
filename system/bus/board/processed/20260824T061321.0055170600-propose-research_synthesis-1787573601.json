@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787573601",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Is it agentic enough? Benchmarking open models on your own tooling",
+  "body": "Run this benchmark on candidate models for trading.quant and fixer agent upgrades.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-24T06:13:21.005517-06:00"
+}

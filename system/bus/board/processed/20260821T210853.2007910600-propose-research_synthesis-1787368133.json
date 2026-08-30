@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368133",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Unveiling good and bad behaviors on the Agentic Internet",
+  "body": "Adopt continuous trust scoring for agent sessions instead of static authentication checks.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:53.200791-06:00"
+}

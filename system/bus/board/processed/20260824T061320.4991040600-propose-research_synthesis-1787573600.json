@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787573600",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Authoring Dogwood policies from natural language in Amazon Bedrock AgentCore",
+  "body": "Implement Dogwood policies for agent spending limits, data access, and trading risk bounds.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-24T06:13:20.499104-06:00"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368133",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Hugging Face Models on Foundry Managed Compute",
+  "body": "Evaluate Foundry Managed Compute for compliant enterprise agent model hosting.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:53.502106-06:00"
+}

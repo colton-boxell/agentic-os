@@ -21,5 +21,6 @@ boundaries:
 - no_script_modification
 - no_external_platform_triggers
 - no_live_capital_triggers
+stream: platform
 tools:
 - hermes_plain

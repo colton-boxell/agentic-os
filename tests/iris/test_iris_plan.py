@@ -172,6 +172,17 @@ def test_restore_locked_replaces_sentinel_once():
     assert "<<<HUMAN_LOCKED_BLOCK_0>>>" not in out, out
     print("test_restore_locked_replaces_sentinel_once PASS")
 
+def test_restore_locked_strips_hallucinated_sentinel():
+    # No real locked blocks exist (blocks=[]) but the model hallucinated a
+    # sentinel-shaped line anyway — restore_locked's loop never runs for an
+    # empty blocks list, so without an explicit strip this leaks the raw
+    # placeholder token straight into the published doc.
+    generated = "# TODO\n\nsome text\n<<<HUMAN_LOCKED_BLOCK_1>>>\nmore text\n"
+    out = iris_plan.restore_locked(generated, [])
+    assert "HUMAN_LOCKED_BLOCK" not in out, out
+    assert "some text" in out and "more text" in out
+    print("test_restore_locked_strips_hallucinated_sentinel PASS")
+
 def test_agent_intake_block_is_actually_protected():
     # Reproduces the exact sentinel shape proposals.mjs's insertAgentIntakeLine
     # (Fix 1) produces: a bare <!-- human-locked --> block Iris's LOCKED_RE
@@ -236,5 +247,6 @@ if __name__ == "__main__":
     test_plan_project_flags_undefined_goal()
     test_global_is_stale_gates_on_change()
     test_restore_locked_replaces_sentinel_once()
+    test_restore_locked_strips_hallucinated_sentinel()
     test_agent_intake_block_is_actually_protected()
     print("ALL PASS")

@@ -17,3 +17,4 @@ boundaries:
 - Governed-autonomous outreach and content publishing via the SecOps gate (allowlisted
   channel + consent_basis required)
 - Reads leads, writes campaign briefs and sends via allowlisted channels
+stream: platform

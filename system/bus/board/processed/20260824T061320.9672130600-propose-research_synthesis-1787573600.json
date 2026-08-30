@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787573600",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "MosaicLeaks: Can your research agent keep a secret?",
+  "body": "Implement MosaicLeaks-style red-teaming on research.victoria and trading.intel data access.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-24T06:13:20.967213-06:00"
+}

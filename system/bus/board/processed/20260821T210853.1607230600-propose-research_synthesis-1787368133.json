@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368133",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Say it once: introducing Bot Preference Sync",
+  "body": "Implement automated sync between agent access policies and runtime configuration (robots.txt, API scopes).",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:53.160723-06:00"
+}

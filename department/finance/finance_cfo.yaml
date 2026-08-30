@@ -20,6 +20,7 @@ boundaries:
 - advisory_only
 - no_external_spend_without_board_approval
 - no_capital_commitment_without_board_approval
+stream: platform
 tools:
 - hermes_plain
 - mcp_stdio

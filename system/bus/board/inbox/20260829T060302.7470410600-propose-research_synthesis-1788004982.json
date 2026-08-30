@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1788004982",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Introducing computer use in Gemini 3.5 Flash",
+  "body": "Integrate computer use abilities to expand agent action space.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-29T06:03:02.747041-06:00"
+}

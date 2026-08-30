@@ -13,3 +13,4 @@ capabilities:
 - vector_ingestion
 - index_maintenance
 boundaries: []
+stream: platform

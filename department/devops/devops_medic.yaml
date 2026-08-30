@@ -16,3 +16,4 @@ boundaries:
 - repairs_only_flagged_structural_gaps
 - three_attempt_cap_then_escalate
 - no_edits_outside_the_self_modify_gate
+stream: platform

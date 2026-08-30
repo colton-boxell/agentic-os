@@ -1,0 +1,11 @@
+{
+  "id": "orion-fetch-1787368047267",
+  "from": "engineering.orion",
+  "to": "devops.network_coordinator",
+  "subject": "Orion daily feed fetch",
+  "body": "SCRAPE_URLS:\nhttps://news.ycombinator.com/rss\nhttps://openai.com/news/rss.xml\nhttps://deepmind.google/blog/rss.xml",
+  "thread": null,
+  "type": "request",
+  "ts": "2026-08-21T21:07:27.267159-06:00",
+  "run_id": "c46096df-4b44-4537-90cf-03161d312291"
+}

@@ -17,6 +17,9 @@ agents:
       - linkedin_approved_tools_only
     schedule: "0 4 */2 * *"
     script: /opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh
+    idempotency_key: "draft pool natural key: (date, platform) — pool entries are consumed once, POOL_REMAINING guards re-draw"
+    recovery_behavior: retry_safe
+    scale_bound: "max 1 post/run, matches GOAL.md's daily post ceiling"
     tools:
       - hermes_web
       - hermes_plain

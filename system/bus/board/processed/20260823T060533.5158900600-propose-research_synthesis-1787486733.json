@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787486733",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Say it once: introducing Bot Preference Sync",
+  "body": "Build a similar sync mechanism for the platform's agent access policies \u2192 runtime enforcement config (e.g., API gateway rules, MCP server ACLs).",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-23T06:05:33.515890-06:00"
+}

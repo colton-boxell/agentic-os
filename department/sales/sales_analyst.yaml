@@ -16,3 +16,4 @@ boundaries:
 - "Research-only by design \u2014 outbound contact happens via sales.campaigns, not\
   \ this agent"
 - Reads product streams, writes market briefs only
+stream: platform

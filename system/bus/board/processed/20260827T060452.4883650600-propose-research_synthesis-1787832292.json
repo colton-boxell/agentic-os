@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787832292",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Connect Amazon Bedrock AgentCore to cross-account knowledge bases",
+  "body": "Platform's agentic OS (ARCHITECTURE.md) runs multiple agents; cross-account KB access would allow secure data isolation per agent/project.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-27T06:04:52.488365-06:00"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787832292",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Introducing computer use in Gemini 3.5 Flash",
+  "body": "Platform uses Playwright MCP for browser automation; Gemini Flash computer-use could replace/supplement for lighter-weight UI tasks.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-27T06:04:52.809507-06:00"
+}

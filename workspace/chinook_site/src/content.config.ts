@@ -5,6 +5,7 @@ const briefSchema = z.object({
   title: z.string(),
   date: z.coerce.date(),
   description: z.string(),
+  layer: z.string().optional(),
   sources: z.array(z.string()).optional(),
   draft: z.boolean().default(false),
 });

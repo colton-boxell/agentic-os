@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1788004982",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Training and Finetuning Multi-Vector Embedding Models with Sentence Transformers",
+  "body": "Consider integrating multi-vector embedding models to enhance RAG performance.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-29T06:03:02.347795-06:00"
+}

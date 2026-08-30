@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787659595",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Anatomy of a Frontier Lab Agent Intrusion: A Technical Timeline of the July 2026 Incident",
+  "body": "Platform must audit inference engine isolation and agent sandboxing against documented intrusion vectors.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-25T06:06:35.355297-06:00"
+}

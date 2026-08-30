@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787400488",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Say it once: introducing Bot Preference Sync",
+  "body": "Implement policy-driven config sync for platform's agent access controls and crawler policies.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-22T06:08:08.941849-06:00"
+}

@@ -32,3 +32,11 @@ allowlist:
     max_value_usd: 1.00
     requires_consent_basis: false
     added_by: "board"
+
+  - action_class: "self_modify"
+    platform: "internal"
+    target_url: ""
+    description: "devops.medic tenet-compliance repair (PROJECT.yaml field append: idempotency_key/recovery_behavior/scale_bound) — scoped and capped by secops_review.py's self_modify diff-scope/size checks, see ARCHITECTURE.md Self-modification"
+    max_value_usd: 0
+    requires_consent_basis: false
+    added_by: "board"

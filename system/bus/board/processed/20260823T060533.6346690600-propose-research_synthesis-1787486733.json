@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787486733",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Up to 3.2x Faster Inference with LFM2.5-DSpark",
+  "body": "Benchmark LFM2.5-DSpark against current inference stack; adopt if it meets quality thresholds for agent workloads.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-23T06:05:33.634669-06:00"
+}

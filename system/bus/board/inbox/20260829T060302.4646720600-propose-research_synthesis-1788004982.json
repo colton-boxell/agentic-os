@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1788004982",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "How Much Memory Does Your Agent Actually Need?",
+  "body": "Apply findings to tune agent memory provisioning for cost efficiency.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-29T06:03:02.464672-06:00"
+}

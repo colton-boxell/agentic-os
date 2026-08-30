@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368133",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Securing the future of AI agents",
+  "body": "Adopt AI Control Roadmap principles: layered safeguards + real-time monitoring for agent runtimes.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:53.903450-06:00"
+}

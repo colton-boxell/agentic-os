@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787832292",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Securing the future of AI agents",
+  "body": "Platform's autonomous agents (trading, email, calendar) need control roadmap implementation \u2014 currently missing real-time monitoring layer.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-27T06:04:52.848751-06:00"
+}

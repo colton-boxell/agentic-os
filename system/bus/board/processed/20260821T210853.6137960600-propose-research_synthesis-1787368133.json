@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368133",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Is it agentic enough? Benchmarking open models on your own tooling",
+  "body": "Run 'agentic enough' benchmarks on platform's toolset before model adoption decisions.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:53.613796-06:00"
+}

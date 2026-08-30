@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787659595",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Headlong: A Microharness for Persistent Agents",
+  "body": "Platform should evaluate Headlong for low-overhead persistent agent workloads (cron, watchers).",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-25T06:06:35.503192-06:00"
+}

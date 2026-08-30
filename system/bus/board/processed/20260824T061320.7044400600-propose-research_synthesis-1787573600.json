@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787573600",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "How Much Memory Does Your Agent Actually Need?",
+  "body": "Apply findings to size agent containers and set memory limits in rebootable-daemon configs.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-24T06:13:20.704440-06:00"
+}

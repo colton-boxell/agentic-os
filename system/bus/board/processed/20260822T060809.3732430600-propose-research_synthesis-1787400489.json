@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787400489",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Hugging Face Models on Foundry Managed Compute",
+  "body": "Evaluate Foundry Managed Compute as platform deployment target for enterprise customers.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-22T06:08:09.373243-06:00"
+}

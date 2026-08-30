@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1788004982",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Spreading the load: How Salesforce met Multi-AZ HA with SageMaker Inference Components",
+  "body": "Adopt SageMaker-like inference component placement for multi-AZ HA in our model serving.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-29T06:03:02.076077-06:00"
+}

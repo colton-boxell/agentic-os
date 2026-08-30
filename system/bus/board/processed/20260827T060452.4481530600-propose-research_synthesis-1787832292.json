@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787832292",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Evaluate any agent framework with Amazon Bedrock AgentCore Evaluations",
+  "body": "Platform runs multi-agent workflows (CLAUDE.md shows 9 agents); framework-agnostic eval would standardize quality gates across all agent types.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-27T06:04:52.448153-06:00"
+}

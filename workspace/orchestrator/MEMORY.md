@@ -321,3 +321,18 @@
 
 ## [2026-08-18] learnings_routing
 - No findings routed
+
+## [2026-08-21] cross_agent_synthesis
+- Synthesis complete — 3 finding(s), 3 workflow proposal(s) → synthesis_2026-08-21.md
+
+## [2026-08-23] agent_health_report
+- Monthly health report written → data/vera/health_report.md
+
+## [2026-08-25] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-08-25] learnings_routing
+- No findings routed
+
+## [2026-08-28] cross_agent_synthesis
+- Synthesis complete — 3 finding(s), 3 workflow proposal(s) → synthesis_2026-08-28.md

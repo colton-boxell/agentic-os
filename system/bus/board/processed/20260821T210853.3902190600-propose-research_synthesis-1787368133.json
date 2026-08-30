@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368133",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Meta is back with Muse Glimmer: local, agentic, multimodal, and open source",
+  "body": "Evaluate Muse Glimmer for on-prem/edge agent deployments requiring data locality.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:53.390219-06:00"
+}

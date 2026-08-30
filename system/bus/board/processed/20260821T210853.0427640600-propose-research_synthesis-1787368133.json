@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368133",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Authoring Dogwood policies from natural language in Amazon Bedrock AgentCore",
+  "body": "Integrate natural-language policy authoring for agent guardrails with temporal constraints.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:53.042764-06:00"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368132",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Govern AI agent tool access with Amazon Bedrock AgentCore Gateway",
+  "body": "Implement graduated tool access governance (Connect\u2192Control\u2192Catalog\u2192Harden) for agent tool calling security.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:52.963718-06:00"
+}

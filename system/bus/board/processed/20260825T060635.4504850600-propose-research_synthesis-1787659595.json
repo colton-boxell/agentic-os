@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787659595",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "MosaicLeaks: Can your research agent keep a secret?",
+  "body": "Platform should implement secret-scanning and isolation guards for agents handling proprietary data.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-25T06:06:35.450485-06:00"
+}

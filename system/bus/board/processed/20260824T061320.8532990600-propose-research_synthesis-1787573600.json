@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787573600",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Baseten on Hugging Face Inference Providers \ud83d\udd25",
+  "body": "Add Baseten to provider rotation for trading.scanner burst inference needs.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-24T06:13:20.853299-06:00"
+}

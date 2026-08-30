@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787400489",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "How Much Memory Does Your Agent Actually Need?",
+  "body": "Apply memory profiling insights to platform's agent session management and resource quotas.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-22T06:08:09.096701-06:00"
+}

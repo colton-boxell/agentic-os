@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787832292",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Serve Markdown to AI Agents with Accept Headers",
+  "body": "Platform's firecrawl/playwright scraping agents would benefit from native markdown responses \u2014 less cleanup, better extraction.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-27T06:04:52.770346-06:00"
+}

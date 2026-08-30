@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368132",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Agentic Data Operations Platform (ADOP): Data engineering into hours",
+  "body": "Adopt agent-based pipeline orchestration for automated data onboarding with built-in governance controls.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:52.924390-06:00"
+}

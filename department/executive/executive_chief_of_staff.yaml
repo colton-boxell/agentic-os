@@ -12,3 +12,4 @@ log: /opt/data/agentic-os-root/system/logs/executive.chief_of_staff.log
 capabilities:
 - telegram_delivery
 boundaries: []
+stream: platform

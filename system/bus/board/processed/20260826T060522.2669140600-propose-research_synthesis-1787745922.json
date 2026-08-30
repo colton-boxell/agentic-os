@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787745922",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "The builder\u2019s guide to GPT\u20115.6",
+  "body": "Apply GPT-5.6 Responses API patterns to our agent workflows when upgrading model endpoints.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-26T06:05:22.266914-06:00"
+}

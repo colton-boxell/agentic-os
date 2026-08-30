@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787659594",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Introducing new Ray capabilities on SageMaker HyperPod",
+  "body": "Platform's distributed training workflows could adopt HyperPod Ray for managed cluster lifecycle and observability.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-25T06:06:34.784807-06:00"
+}

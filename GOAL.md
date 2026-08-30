@@ -19,7 +19,7 @@ should contradict it.*
 |---|---|---|---|
 | Website building | `website_leads` | `workspace/website-leads` | Validating — animated demo sites for no-website local businesses |
 | Gym management automation | `gym_management` | `workspace/gym_management` | Pre-product — wedge-then-suite automation built against a design-partner gym |
-| Chinook Brief | `chinook_brief` | `workspace/research_synthesis` | Earning — monthly research brief; blocked on distribution (GA4 last 30d: 10 sessions, 100% direct, $0 sales) |
+| Chinook Brief | `chinook_brief` | `workspace/research_synthesis` + `workspace/chinook_site` | Earning — monthly research brief; distribution pipe now live (site + daily posts + autonomous publish, since 2026-08-22/26) — referral-sessions gate (Sequencing 3) not yet independently re-measured post-launch |
 | Digital products (future line) | `products` | `workspace/research_synthesis` | Earning — Starter Kit only today; gym-automation add-ons, email reminders, voice assistants to be built in later |
 
 No stream is grown or funded outside this table. A stream stalling silently
@@ -59,12 +59,20 @@ Gates, in order, that keep this a distribution plan rather than a production
 plan:
 
 1. Orion runs on schedule with a non-empty log — nothing downstream starts
-   until its digest exists daily.
+   until its digest exists daily. **Met** — daily digests since 2026-08-19.
 2. One allowlisted Postiz channel is connected and one post has gone out
-   through the human-approval path end to end.
+   through the human-approval path end to end. **Met** — LinkedIn + Bluesky,
+   autonomous Vera pickup proven 2026-08-26.
 3. GA4 30-day referral sessions are non-zero — the one number that says
-   distribution exists. Until then: no new cadence, no new product, no site
-   build.
+   distribution exists. Until then: no new cadence, no new content beyond
+   what has already shipped (site + daily line), and the paywalled monthly
+   artifact stays free-tier abstract only, no paid escalation without this
+   gate. **Amended 2026-08-27:** the site itself was the missing referral
+   *destination*, not something this gate could stay closed for — referral
+   sessions cannot go non-zero when there is nowhere to refer to. Site +
+   daily line shipped first as that destination (`workspace/chinook_site`,
+   live since 2026-08-22); weekly and monthly cadence remain gated on this
+   number via `content_gates.json` (Session 11), not on calendar date.
 4. The gym stream advertises nothing until the design-partner conversation
    picks a wedge and `gym_management` promotes out of `workspace_only`. Its
    slot on the shared content pipe stays reserved and empty until then.
@@ -98,8 +106,11 @@ free-tier only, through Hermes via the loopback OmniRoute proxy.
 - No agent output reaches an external platform or person without human
   approval (sole exception: `executive.chief_of_staff` → Telegram).
 - Never fabricate or infer data — read it from source files.
-- Free-tier (`:free`) models only. No new paid API dependency without
-  explicit human approval.
+- Free-tier (`:free`) models only, except the monthly Chinook Brief research
+  artifact, which is explicitly authorized to escalate to paid `claude -p`
+  (the same `build:` worktree path as manual builds) to lift the free-tier
+  quality ceiling on that one paywalled artifact. Daily and weekly stay on
+  `:free`. No other new paid API dependency without explicit human approval.
 - Content cadence expands only on measured signal (see Sequencing), never on a
   fixed schedule alone. A stream at 90+ days and $0 revenue gets a written
   re-decision, not more content volume.

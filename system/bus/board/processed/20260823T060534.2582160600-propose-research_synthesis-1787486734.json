@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787486734",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Introducing computer use in Gemini 3.5 Flash",
+  "body": "Integrate computer-use models (Gemini 3.5 Flash, Claude Computer Use) as a 'universal tool' for the platform's agents to interact with API-less systems.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-23T06:05:34.258216-06:00"
+}

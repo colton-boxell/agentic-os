@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787486734",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "GLM-5.2: Built for Long-Horizon Tasks",
+  "body": "Benchmark GLM-5.2 on the platform's long-horizon agent tasks (multi-step research, complex migrations) to assess planner consolidation.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-23T06:05:34.097947-06:00"
+}

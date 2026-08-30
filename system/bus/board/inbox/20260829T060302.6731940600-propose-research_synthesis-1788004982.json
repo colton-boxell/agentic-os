@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1788004982",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Bringing Nunchaku 4-bit Diffusion Inference to Diffusers",
+  "body": "Adopt 4-bit diffusion inference to lower cost of generative workloads.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-29T06:03:02.673194-06:00"
+}

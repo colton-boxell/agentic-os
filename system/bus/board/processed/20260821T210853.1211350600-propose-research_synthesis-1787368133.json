@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368133",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "AWS vector solutions: Build agentic AI where your data lives",
+  "body": "Colocate vector search with agent execution to minimize RAG latency in automated workflows.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:53.121135-06:00"
+}

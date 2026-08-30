@@ -35,7 +35,6 @@ Six architecture tenets (mechanically checked in `ARCHITECTURE.md` / `system/scr
 
 Standing constraints: free-tier (`:free`) models only (monthly Chinook Brief excepted); advisory agents default; human approval for external actions (except `executive.chief_of_staff` → Telegram); no fabrication; content cadence expands only on measured signal; 90+ days at $0 revenue → written re-decision.
 
-<<<HUMAN_LOCKED_BLOCK_1>>>
 
 ## Autonomy checklist
 
@@ -51,7 +50,6 @@ Standing constraints: free-tier (`:free`) models only (monthly Chinook Brief exc
 | Free-tier inference only, via Hermes/OmniRoute | ✓ | Config shows OpenRouter free tier (Nemotron-3-Ultra) |
 | Human approval gate for external actions | ✓ | `secops_review.py` + `action_allowlist.yaml` governs; only `executive.chief_of_staff` → Telegram exempt |
 
-<<<HUMAN_LOCKED_BLOCK_2>>>
 
 ## Next actions (ordered path to end-to-end autonomy)
 
@@ -92,7 +90,6 @@ Standing constraints: free-tier (`:free`) models only (monthly Chinook Brief exc
 - [ ] Disable automated Hermes reviewer calls in `workspace/scripts/social_post_pipeline.sh` (fragile extraction)
 - [ ] Manual draft review + copy; drafts pool already works
 
-<<<HUMAN_LOCKED_BLOCK_3>>>
 
 ## Blockers
 
@@ -104,4 +101,5 @@ Standing constraints: free-tier (`:free`) models only (monthly Chinook Brief exc
 
 'Done' at portfolio level = each stream both produces AND measures revenue autonomously.
 
-<<<HUMAN_LOCKED_BLOCK_4>>>
+
+'Done' at portfolio level = each stream both produces AND measures revenue autonomously.

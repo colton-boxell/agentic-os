@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787486733",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Unveiling good and bad behaviors on the Agentic Internet",
+  "body": "Replace static agent allowlists with continuous behavioral trust scoring (Precursor-style) for agent-to-agent and agent-to-service auth.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-23T06:05:33.554420-06:00"
+}

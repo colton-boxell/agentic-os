@@ -18,3 +18,4 @@ boundaries:
 - no_network_access
 - no_external_writes
 - advisory_only_until_policy_activates
+stream: platform

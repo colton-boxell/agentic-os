@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787400488",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "AWS vector solutions: Build agentic AI where your data lives",
+  "body": "Integrate native vector search in platform's data layer for agent memory and RAG workloads.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-22T06:08:08.898072-06:00"
+}

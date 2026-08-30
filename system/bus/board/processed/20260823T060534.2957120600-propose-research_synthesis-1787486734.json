@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787486734",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Securing the future of AI agents",
+  "body": "Adopt the AI Control Roadmap structure: static safeguards (policy, sandboxing) + dynamic monitoring (anomaly detection, audit trails) for the platform's agent runtime.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-23T06:05:34.295712-06:00"
+}

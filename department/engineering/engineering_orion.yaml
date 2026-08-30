@@ -17,5 +17,6 @@ boundaries:
 - advisory_only
 - no_autonomous_publication
 - no_direct_network_access
+stream: chinook_brief
 tools:
 - hermes_plain

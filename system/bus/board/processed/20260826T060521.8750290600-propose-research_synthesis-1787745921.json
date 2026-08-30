@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787745921",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Unveiling good and bad behaviors on the Agentic Internet",
+  "body": "Evaluate Precursor-style continuous trust evaluation for inbound agent requests to our APIs.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-26T06:05:21.875029-06:00"
+}

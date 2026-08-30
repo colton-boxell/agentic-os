@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787745921",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Govern AI agent tool access with Amazon Bedrock AgentCore Gateway",
+  "body": "Implement AgentCore Gateway maturity model to govern tool access across our agent ecosystem.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-26T06:05:21.785100-06:00"
+}

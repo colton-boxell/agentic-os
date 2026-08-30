@@ -19,6 +19,7 @@ boundaries:
 - advisory_only
 - no_production_script_deployment_without_board_approval
 - no_new_external_dependencies_without_approval
+stream: platform
 tools:
 - hermes_plain
 - mcp_stdio

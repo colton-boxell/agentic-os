@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787573600",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Multi-Vector (Late Interaction) Embedding Models with Sentence Transformers",
+  "body": "Upgrade research.victoria embeddings to multi-vector for PDF/spec retrieval quality.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-24T06:13:20.743409-06:00"
+}

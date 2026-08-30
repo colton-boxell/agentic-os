@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368133",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Show HN: OzBrain, a shared brain for knowledge between agents and your team",
+  "body": "Implement shared knowledge graph/memory layer for cross-agent and human-agent context persistence.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:53.692697-06:00"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787745921",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Agentic observability with Amazon OpenSearch Service MCP Apps",
+  "body": "Adopt MCP Apps for OpenSearch to give our agents native observability drill-down without leaving the chat interface.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-26T06:05:21.610961-06:00"
+}

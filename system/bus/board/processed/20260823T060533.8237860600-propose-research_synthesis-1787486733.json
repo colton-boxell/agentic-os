@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787486733",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Baseten on Hugging Face Inference Providers \ud83d\udd25",
+  "body": "Ensure the platform's inference abstraction layer supports Hugging Face Inference Providers (including Baseten) as a backend.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-23T06:05:33.823786-06:00"
+}

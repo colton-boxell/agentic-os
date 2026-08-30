@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787659595",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Introducing cross-Region inference for OpenAI GPT-5.6 models on Amazon Bedrock",
+  "body": "Platform should configure cross-region inference profiles for its Bedrock model access to improve resilience.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-25T06:06:35.008609-06:00"
+}

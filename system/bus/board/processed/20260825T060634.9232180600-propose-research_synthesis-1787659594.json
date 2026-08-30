@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787659594",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Agentic Data Operations Platform (ADOP): Data engineering into hours",
+  "body": "Platform should prototype ADOP-style agentic pipeline for its Bronze-Silver-Gold data flows.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-25T06:06:34.923218-06:00"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787573600",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "AWS vector solutions: Build agentic AI where your data lives",
+  "body": "Prototype pgvector or OpenSearch Serverless for agent memory retrieval.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-24T06:13:20.581158-06:00"
+}

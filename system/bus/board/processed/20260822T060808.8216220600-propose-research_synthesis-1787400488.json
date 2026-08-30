@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787400488",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Scaling agentic AI: Enterprise patterns without vendor lock-in",
+  "body": "Adopt abstraction layers for model/framework agnostic agent orchestration in platform core.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-22T06:08:08.821622-06:00"
+}

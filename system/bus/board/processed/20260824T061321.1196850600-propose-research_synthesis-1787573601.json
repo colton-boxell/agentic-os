@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787573601",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "The builder\u2019s guide to GPT\u20115.6",
+  "body": "Align our agent API wrappers with Responses API patterns for future GPT-5.6 migration.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-24T06:13:21.119685-06:00"
+}

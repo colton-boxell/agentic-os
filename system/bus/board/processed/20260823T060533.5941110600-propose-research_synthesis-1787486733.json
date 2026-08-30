@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787486733",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Cloudflare AI Search: give your agents a search engine for your data",
+  "body": "Evaluate Cloudflare AI Search as a managed RAG backend alternative to self-hosted vector search for the platform's agent memory layer.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-23T06:05:33.594111-06:00"
+}

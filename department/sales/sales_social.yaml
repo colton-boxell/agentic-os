@@ -17,6 +17,7 @@ boundaries:
 - no_autonomous_publication
 - human_review_required_before_distribution
 - linkedin_approved_tools_only
+stream: chinook_brief
 tools:
 - hermes_web
 - hermes_plain

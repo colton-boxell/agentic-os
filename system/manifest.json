@@ -50,7 +50,8 @@
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/orchestrator.sh"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "gaps_open",
+      "stream": "platform"
     },
     "executive.chief_of_staff": {
       "name": "Daily Brief Orchestrator",
@@ -78,7 +79,8 @@
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/daily_brief.sh"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "gaps_open",
+      "stream": "platform"
     },
     "devops.sentinel": {
       "name": "System Health Sentinel",
@@ -125,7 +127,8 @@
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/system_health_report.sh"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "gaps_open",
+      "stream": "platform"
     },
     "sales.social": {
       "name": "Alex Reyes",
@@ -163,7 +166,8 @@
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "clean",
+      "stream": "chinook_brief"
     },
     "engineering.editor": {
       "name": "James Okafor",
@@ -198,7 +202,8 @@
       "invoke": {
         "prompt": "product/SOUL.md"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "clean",
+      "stream": "chinook_brief"
     },
     "devops.network_coordinator": {
       "name": "Ren (Network Coordinator)",
@@ -239,7 +244,8 @@
       "invoke": {
         "script": "workspace/network_coordinator/watchdog.sh"
       },
-      "tenet_status": "clean"
+      "tenet_status": "clean",
+      "stream": "platform"
     },
     "devops.registrar": {
       "name": "Registrar",
@@ -277,7 +283,8 @@
       "invoke": {
         "script": "/opt/data/agentic-os-root/system/scripts/sync_workspace.py"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "gaps_open",
+      "stream": "platform"
     },
     "devops.archivist": {
       "name": "Vector Ingest",
@@ -311,7 +318,8 @@
       "invoke": {
         "script": "/opt/data/agentic-os-root/system/scripts/ingest_vectors.py"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "gaps_open",
+      "stream": "platform"
     },
     "executive.planner": {
       "name": "Iris \u2014 Planner",
@@ -340,7 +348,8 @@
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/iris_plan.sh"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "gaps_open",
+      "stream": "platform"
     },
     "engineering.lead": {
       "name": "Elias Kovac",
@@ -364,7 +373,8 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "clean",
+      "stream": "platform"
     },
     "engineering.automation": {
       "name": "Ruby Tran",
@@ -389,7 +399,8 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "clean",
+      "stream": "platform"
     },
     "engineering.platform": {
       "name": "Felix Okafor",
@@ -416,7 +427,8 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "clean"
+      "tenet_status": "clean",
+      "stream": "platform"
     },
     "finance.cfo": {
       "name": "CFO",
@@ -441,7 +453,8 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "clean"
+      "tenet_status": "clean",
+      "stream": "platform"
     },
     "sales.cmo": {
       "name": "CMO",
@@ -466,7 +479,8 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "clean"
+      "tenet_status": "clean",
+      "stream": "platform"
     },
     "legal.counsel": {
       "name": "Naomi Reyes",
@@ -490,7 +504,8 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "clean"
+      "tenet_status": "clean",
+      "stream": "platform"
     },
     "legal.compliance": {
       "name": "Tessa Lin",
@@ -514,7 +529,8 @@
       "invoke": {
         "prompt": "SOUL.md"
       },
-      "tenet_status": "clean"
+      "tenet_status": "clean",
+      "stream": "platform"
     },
     "sales.analyst": {
       "name": "Scout",
@@ -540,7 +556,8 @@
       },
       "authority": "advisory",
       "tenet_status": "gaps_open",
-      "division": "sales"
+      "division": "sales",
+      "stream": "platform"
     },
     "sales.prospector": {
       "name": "Prospector",
@@ -567,7 +584,8 @@
       },
       "authority": "advisory",
       "tenet_status": "gaps_open",
-      "division": "sales"
+      "division": "sales",
+      "stream": "platform"
     },
     "sales.campaigns": {
       "name": "Campaigns",
@@ -595,7 +613,8 @@
       },
       "authority": "autonomous_governed",
       "tenet_status": "gaps_open",
-      "division": "sales"
+      "division": "sales",
+      "stream": "platform"
     },
     "sales.seo": {
       "name": "SEO",
@@ -622,7 +641,8 @@
       },
       "authority": "advisory",
       "tenet_status": "gaps_open",
-      "division": "sales"
+      "division": "sales",
+      "stream": "platform"
     },
     "secops.lead": {
       "name": "SecOps Lead",
@@ -645,7 +665,8 @@
         "prompt": "SOUL.md"
       },
       "tenet_status": "clean",
-      "division": "secops"
+      "division": "secops",
+      "stream": "platform"
     },
     "secops.injection": {
       "name": "Injection Analyst",
@@ -666,7 +687,8 @@
         "prompt": "SOUL.md"
       },
       "tenet_status": "clean",
-      "division": "secops"
+      "division": "secops",
+      "stream": "platform"
     },
     "secops.exfil": {
       "name": "Exfil Analyst",
@@ -688,7 +710,8 @@
         "prompt": "SOUL.md"
       },
       "tenet_status": "clean",
-      "division": "secops"
+      "division": "secops",
+      "stream": "platform"
     },
     "secops.blast": {
       "name": "Blast Analyst",
@@ -710,7 +733,8 @@
         "prompt": "SOUL.md"
       },
       "tenet_status": "clean",
-      "division": "secops"
+      "division": "secops",
+      "stream": "platform"
     },
     "secops.anomaly": {
       "name": "Anomaly Analyst",
@@ -732,7 +756,8 @@
         "prompt": "SOUL.md"
       },
       "tenet_status": "clean",
-      "division": "secops"
+      "division": "secops",
+      "stream": "platform"
     },
     "sales.leadgen": {
       "name": "Mara Chen",
@@ -757,7 +782,8 @@
         "prompt": "SOUL.md"
       },
       "authority": "autonomous_governed",
-      "tenet_status": "clean"
+      "tenet_status": "clean",
+      "stream": "website_leads"
     },
     "finance.controller": {
       "name": "Platform Accounting",
@@ -784,7 +810,8 @@
         "log": "system/logs/finance.controller.log"
       },
       "authority": "advisory",
-      "tenet_status": "gaps_open"
+      "tenet_status": "gaps_open",
+      "stream": "platform"
     },
     "devops.medic": {
       "name": "System Medic",
@@ -811,7 +838,8 @@
       },
       "tenet_status": "clean",
       "authority": "autonomous_governed",
-      "division": "devops"
+      "division": "devops",
+      "stream": "platform"
     },
     "engineering.orion": {
       "name": "Orion",
@@ -836,7 +864,55 @@
         "schedule": "0 6 * * *",
         "log": "system/logs/engineering.orion.log"
       },
-      "tenet_status": "gaps_open"
+      "tenet_status": "clean",
+      "stream": "chinook_brief"
+    },
+    "engineering.chinook_editor": {
+      "name": "Priya Nandakumar",
+      "project": "chinook_site",
+      "soul": "/opt/data/agentic-os-root/workspace/chinook_site/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/engineering.chinook_editor.md",
+      "capabilities": [
+        "daily_content_synthesis",
+        "platform_tailoring",
+        "site_content_generation"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "engineering",
+      "reports_to": "engineering.lead",
+      "persona": "Priya Nandakumar",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/chinook_daily.sh"
+      },
+      "stream": "platform",
+      "automation": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/chinook_daily.sh",
+        "schedule": "20 6 * * *",
+        "log": "system/logs/engineering.chinook_editor.log"
+      },
+      "tenet_status": "clean"
+    },
+    "engineering.chinook_publisher": {
+      "name": "Priya Nandakumar",
+      "project": "chinook_site",
+      "soul": "/opt/data/agentic-os-root/workspace/chinook_site/SOUL.md",
+      "memory": "/opt/data/agentic-os-root/memory/agents/engineering.chinook_publisher.md",
+      "capabilities": [
+        "site_deploy",
+        "social_scheduling",
+        "external_action"
+      ],
+      "status": "active",
+      "category": "business",
+      "division": "engineering",
+      "reports_to": "engineering.lead",
+      "persona": "Priya Nandakumar",
+      "invoke": {
+        "script": "/opt/data/agentic-os-root/workspace/scripts/chinook_publish.sh"
+      },
+      "stream": "platform",
+      "tenet_status": "clean"
     }
   },
   "infrastructure": {
@@ -870,7 +946,8 @@
     "sales/seo/": "/opt/data/agentic-os-root/data/sales/seo/",
     "secops/": "/opt/data/agentic-os-root/data/secops/",
     "calendar": "/opt/data/agentic-os-root/data/calendar/",
-    "website_leads": "/opt/data/agentic-os-root/data/website_leads/"
+    "website_leads": "/opt/data/agentic-os-root/data/website_leads/",
+    "chinook_site": "/opt/data/agentic-os-root/data/chinook_site/"
   },
   "memory": {
     "vectors": "/opt/data/agentic-os-root/memory/vectors/",

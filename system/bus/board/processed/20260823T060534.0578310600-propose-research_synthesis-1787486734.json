@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787486734",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "From the Hugging Face Hub to robot hardware with Strands Agents and LeRobot",
+  "body": "Model the platform's agent deployment pipeline on the Hub\u2192Strands\u2192Hardware pattern: registry \u2192 runtime \u2192 target environment.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-23T06:05:34.057831-06:00"
+}

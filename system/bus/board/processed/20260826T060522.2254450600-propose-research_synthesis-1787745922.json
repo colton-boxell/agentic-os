@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787745922",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Agentic Context Management: Memory and Cost as Architecture Problems",
+  "body": "Study paper to formalize our context-management policies and cost-aware retrieval strategies.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-26T06:05:22.225445-06:00"
+}

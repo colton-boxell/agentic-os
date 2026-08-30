@@ -17,3 +17,4 @@ boundaries:
 - no_network_access
 - read_only_payload
 - read_only_logs
+stream: platform

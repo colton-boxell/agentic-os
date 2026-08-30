@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787400489",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Baseten on Hugging Face Inference Providers \ud83d\udd25",
+  "body": "Add Baseten as inference provider option in platform's model gateway.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-22T06:08:09.295893-06:00"
+}

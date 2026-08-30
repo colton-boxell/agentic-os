@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368133",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "The builder\u2019s guide to GPT\u20115.6",
+  "body": "Integrate GPT-5.6 model routing with Responses API for structured agent output and tool calling.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:53.816648-06:00"
+}

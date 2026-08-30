@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787659595",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "The builder\u2019s guide to GPT\u20115.6",
+  "body": "Platform should migrate agent workflows to Responses API for simpler state management and tool calling.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-25T06:06:35.599454-06:00"
+}

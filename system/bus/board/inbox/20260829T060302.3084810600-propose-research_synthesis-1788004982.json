@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1788004982",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Unveiling good and bad behaviors on the Agentic Internet",
+  "body": "Adopt continuous trust scoring for agent behavior to improve automated workflow safety.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-29T06:03:02.308481-06:00"
+}

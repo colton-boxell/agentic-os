@@ -21,5 +21,6 @@ boundaries:
 - no_autonomous_api_initiation
 - no_soul_modification
 - relay_only_not_planner
+stream: platform
 tools:
 - mcp_stdio

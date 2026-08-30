@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787400488",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Scaling cloud migrations with agentic AI on Amazon Bedrock AgentCore",
+  "body": "Explore agentic IaC generation for platform's environment provisioning and migration tooling.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-22T06:08:08.858164-06:00"
+}

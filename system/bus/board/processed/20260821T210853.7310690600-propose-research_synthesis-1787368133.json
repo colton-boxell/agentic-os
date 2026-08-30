@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368133",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Autolith: A programming agent with a live runtime",
+  "body": "Adopt live runtime environments for agent development and testing to accelerate iteration cycles.",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:53.731069-06:00"
+}

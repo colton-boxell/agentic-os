@@ -19,6 +19,7 @@ boundaries:
 - governed_autonomous_outreach
 - consent_basis_required_for_contact
 - calling_remains_human_only_no_telephony_automation
+stream: website_leads
 tools:
 - playwright
 - hermes_plain

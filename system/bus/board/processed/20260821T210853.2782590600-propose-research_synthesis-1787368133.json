@@ -1,0 +1,11 @@
+{
+  "id": "propose-research_synthesis-1787368133",
+  "from": "engineering.orion",
+  "to": "board",
+  "subject": "Up to 3.2x Faster Inference with LFM2.5-DSpark",
+  "body": "Benchmark LFM2.5-DSpark for latency-critical agent inference paths (routing, classification, tool selection).",
+  "thread": null,
+  "type": "task_proposal",
+  "project": "research_synthesis",
+  "ts": "2026-08-21T21:08:53.278259-06:00"
+}

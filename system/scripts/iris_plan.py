@@ -129,6 +129,9 @@ def extract_locked(text):
     return stripped, blocks
 
 
+_ORPHAN_SENTINEL_RE = re.compile(r"^<<<HUMAN_LOCKED_BLOCK_\d+>>>\n?", re.MULTILINE)
+
+
 def restore_locked(text, blocks):
     dropped = []
     for i, block in enumerate(blocks):
@@ -140,6 +143,11 @@ def restore_locked(text, blocks):
             dropped.append(block)
     if dropped:
         text = text.rstrip() + "\n\n## Human-locked (restored)\n\n" + "\n\n".join(dropped) + "\n"
+    # The model sometimes hallucinates sentinel-shaped lines with no matching
+    # real block (e.g. when the source doc had none to begin with) — those
+    # have no content to restore, so strip them rather than leak them into
+    # the published doc.
+    text = _ORPHAN_SENTINEL_RE.sub("", text)
     return text
 
 

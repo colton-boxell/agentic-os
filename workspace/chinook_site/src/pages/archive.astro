@@ -18,7 +18,7 @@ const dateFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long
   <ul class="entry-list">
     {all.map((entry) => (
       <li>
-        <span class="dateline">{dateFmt.format(entry.data.date)} · {entry.collection}</span>
+        <span class="dateline">{dateFmt.format(entry.data.date)} · {entry.collection}{entry.data.layer && ` · ${entry.data.layer}`}</span>
         <a href={`/${entry.collection}/${entry.id}`}>{entry.data.title}</a>
       </li>
     ))}
