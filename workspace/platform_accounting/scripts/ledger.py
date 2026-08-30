@@ -37,6 +37,13 @@ REVENUE_FILE = FINANCE_DIR / "revenue_ledger.csv"
 COST_FILE = FINANCE_DIR / "cost_ledger.csv"
 REPORT_MD = FINANCE_DIR / "streams_pnl.md"
 REPORT_JSON = FINANCE_DIR / "streams_pnl.json"
+# Referenced by other consumers as a fixed contract (sales/agents/scout/invoke.sh
+# reads column 2 for its stream list, cto_new's SOUL.md/GOALS.md, docs/TODO.md's
+# schema spec) but never actually written anywhere until Session 11 — this is
+# that file, derived from the same revenue/cost ledgers as streams_pnl.*, not a
+# separately hand-maintained one.
+STREAM_LEDGER_FILE = FINANCE_DIR / "stream_ledger.csv"
+STREAM_LEDGER_HEADER = ["month", "stream", "revenue", "cost_estimate", "notes"]
 
 TZ = ZoneInfo("America/Edmonton")
 
@@ -192,6 +199,36 @@ def build_report():
     }
 
 
+def write_stream_ledger() -> None:
+    """Upserts this calendar month's row per stream into stream_ledger.csv.
+    Full rewrite of the current month's rows each run (like streams_pnl.*),
+    not append-only like revenue/cost ledgers — any other months' rows are
+    left untouched, so this safely accumulates one snapshot per month over
+    time as report_cmd() runs on its weekly cron."""
+    revenue_rows = _read_csv(REVENUE_FILE)
+    cost_rows = _read_csv(COST_FILE)
+    today = datetime.now(TZ).date()
+    month_start, month_label = today.replace(day=1), today.strftime("%Y-%m")
+
+    new_rows = []
+    for stream in STREAMS:
+        received = lambda r, stream=stream: r["stream"] == stream and r["status"] == "received"
+        cost_f = lambda r, stream=stream: r["stream"] == stream
+        rev = _sum_window(revenue_rows, "amount_cad", "date", month_start, today, received)
+        cost = _sum_window(cost_rows, "amount_cad", "date", month_start, today, cost_f)
+        new_rows.append({"month": month_label, "stream": stream,
+                         "revenue": f"{rev:.2f}", "cost_estimate": f"{cost:.2f}", "notes": ""})
+
+    existing = [r for r in _read_csv(STREAM_LEDGER_FILE) if r.get("month") != month_label]
+    all_rows = sorted(existing + new_rows, key=lambda r: (r["month"], r["stream"]))
+
+    FINANCE_DIR.mkdir(parents=True, exist_ok=True)
+    with STREAM_LEDGER_FILE.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=STREAM_LEDGER_HEADER)
+        writer.writeheader()
+        writer.writerows(all_rows)
+
+
 def render_markdown(report) -> str:
     lines = [
         "# Per-stream revenue / cost ledger",
@@ -225,6 +262,7 @@ def report_cmd(as_json: bool):
     FINANCE_DIR.mkdir(parents=True, exist_ok=True)
     REPORT_JSON.write_text(json.dumps(report, indent=2) + "\n")
     REPORT_MD.write_text(render_markdown(report))
+    write_stream_ledger()
     if as_json:
         print(json.dumps(report, indent=2))
     else:

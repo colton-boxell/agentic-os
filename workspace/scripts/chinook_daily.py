@@ -23,6 +23,7 @@ import subprocess
 import sys
 from datetime import date, timedelta
 from pathlib import Path
+from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 from datetime import datetime
 
@@ -37,12 +38,14 @@ SITE_URL = "https://chinook.srv1698338.hstgr.cloud"
 
 DIGEST_WINDOW_DAYS = 7
 
-# ponytail: Linux caps a single argv element at ~128KB (MAX_ARG_STRLEN), and
-# call_hermes() below passes the whole prompt as one argv element with no
-# stdin path available (hermes chat has no file/stdin input flag). Cap the
-# candidate-item text so the prompt always fits. Ceiling: if the item pool
-# keeps growing, this need to become a smarter select-then-expand two-pass
-# instead of a flat byte cutoff.
+# Session 12: call_hermes() now pipes the prompt via stdin (hermes_lite.py
+# --stdin), so this is no longer load-bearing for the OS argv-length crash —
+# it crashed twice on 2026-08-26 hitting os.posix_spawn's "Argument list too
+# long" before that fix landed. Kept as a model-context-size guard: cap the
+# candidate-item text so the prompt stays a sane size for the model, not
+# because the OS demands it. Ceiling: if the item pool keeps growing, this
+# needs to become a smarter select-then-expand two-pass instead of a flat
+# byte cutoff.
 MAX_DIGEST_BYTES = 90_000
 
 # Monday=0 .. Sunday=6, bottom of the stack to the surface.
@@ -160,9 +163,13 @@ Candidate items:
 
 
 def call_hermes(prompt: str) -> str:
+    # --stdin, not -q <prompt> — a prompt this size plus this process's
+    # environment can exceed the OS argv+environ limit (os.posix_spawn:
+    # "Argument list too long"), which crashed this call twice on
+    # 2026-08-26 (Session 12).
     result = subprocess.run(
-        [sys.executable, str(HERMES_LITE), "-q", prompt],
-        capture_output=True, text=True, timeout=310,
+        [sys.executable, str(HERMES_LITE), "--stdin"],
+        input=prompt, capture_output=True, text=True, timeout=310,
     )
     if result.returncode != 0:
         raise RuntimeError(f"hermes_lite.py failed: {result.stderr[:2000]}")
@@ -313,17 +320,29 @@ def parse_platform_variants(raw: str) -> dict[str, str]:
     return variants
 
 
-def enforce_limit(text: str, url: str, limit: int) -> str:
-    """Hard-enforce a platform character limit, url always intact at the end.
+def utm_url(url: str, platform: str, campaign: str) -> str:
+    """Session 11: UTM-tag every outbound link so GA4 can attribute referral
+    sessions to the specific post/platform that sent them, not just
+    "chinook.srv1698338.hstgr.cloud" in aggregate."""
+    sep = "&" if "?" in url else "?"
+    tag = urlencode({"utm_source": platform, "utm_medium": "social", "utm_campaign": campaign})
+    return f"{url}{sep}{tag}"
 
-    Hermes is asked to respect the limit itself but free-tier models don't
-    reliably count characters — this is the actual guarantee."""
+
+def enforce_limit(text: str, url: str, limit: int | None, platform: str, campaign: str) -> str:
+    """Swaps the model-echoed plain canonical `url` for its UTM-tagged
+    variant and, when `limit` is given, hard-truncates to fit it — Hermes is
+    asked to respect the limit itself but free-tier models don't reliably
+    count characters, so this is the actual guarantee. `limit=None` (e.g.
+    LinkedIn today) still gets the UTM swap, just no truncation."""
+    tagged = utm_url(url, platform, campaign)
     if text.endswith(url):
         text = text[: -len(url)].rstrip()
-    budget = limit - len(url) - 1  # 1 for the newline before the url
-    if len(text) > budget:
-        text = text[:budget].rsplit(" ", 1)[0] + "…"
-    return f"{text}\n{url}"
+    if limit is not None:
+        budget = limit - len(tagged) - 1  # 1 for the newline before the url
+        if len(text) > budget:
+            text = text[:budget].rsplit(" ", 1)[0] + "…"
+    return f"{text}\n{tagged}"
 
 
 def ensure_queue(day: date, title: str, body: str) -> None:
@@ -336,8 +355,9 @@ def ensure_queue(day: date, title: str, body: str) -> None:
     raw = call_hermes(build_platform_prompt(title, body, url))
     variants = parse_platform_variants(raw)
 
-    for platform, limit in _LEN_LIMITS.items():
-        variants[platform] = enforce_limit(variants[platform], url, limit)
+    for platform in variants:
+        variants[platform] = enforce_limit(variants[platform], url, _LEN_LIMITS.get(platform),
+                                           platform, "chinook_daily")
 
     QUEUE_DIR.mkdir(parents=True, exist_ok=True)
     queue_path.write_text(json.dumps(

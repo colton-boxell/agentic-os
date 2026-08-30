@@ -272,3 +272,32 @@ rules:
       agent: sales.social
     reason: "Chinook Brief post approved via Telegram (reply 'approve chinook') — deploying the site and scheduling LinkedIn/Bluesky"
     throttle_minutes: 30
+
+  - id: chinook_daily_missing
+    priority: 6
+    trigger:
+      type: data_stale
+      path: workspace/chinook_site/src/content/daily/
+      max_age_hours: 24
+      time_window: "08:00-09:00"
+      timezone: "America/Edmonton"
+    action:
+      type: telegram_alert
+      agent: engineering.chinook_editor
+      message: "🚨 Vera: no new Chinook Brief daily post since yesterday — chinook_daily.sh (06:20 cron) may have crashed. Check system/logs/chinook_daily.log."
+    reason: "Session 12: a missing daily post should page same-day, not surface in a later audit (2026-08-24 went unnoticed for 3 days before this rule existed)"
+    throttle_minutes: 1440
+    max_daily_triggers: 1
+
+  - id: chinook_linkedin_token_expiring
+    priority: 6
+    trigger:
+      type: flag_newer_than_state
+      flag: data/vera/chinook_linkedin_token_expiry_flag
+      state_key: chinook_linkedin_token_alert_processed  # never written — this is a deliberate daily nag, not a one-shot (see check_linkedin_token_expiry.py, cleared on reconnect)
+    action:
+      type: telegram_alert
+      agent: engineering.chinook_publisher
+      message: "🔑 Vera: Chinook Brief's LinkedIn connection expires within 7 days (self-serve token, no silent refresh). Reconnect now: https://postiz.srv1698338.hstgr.cloud/launches"
+    reason: "Session 12: LinkedIn's w_member_social token expires every 60 days (compliance_notes/2026-08-20_linkedin_api_tos.md #6) — alert before it silently stops posting, not after"
+    throttle_minutes: 1440

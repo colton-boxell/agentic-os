@@ -8,6 +8,7 @@ import os
 import shutil
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 tmp = Path(tempfile.mkdtemp(prefix="ledger_test_"))
@@ -106,6 +107,23 @@ def run():
     assert row["allocation"] == "reinvest", row
     rows = ledger._read_csv(ledger.REVENUE_FILE)
     assert any(r["allocation"] == "reinvest" for r in rows)
+
+    # Session 11: stream_ledger.csv — one row per stream for the current
+    # month, schema fixed by docs/TODO.md and other consumers (sales/scout
+    # invoke.sh reads column 2). All the dates recorded above are in the
+    # current test month, so they must show up here too.
+    ledger.write_stream_ledger()
+    this_month = datetime.now(ledger.TZ).strftime("%Y-%m")
+    ledger_rows = ledger._read_csv(ledger.STREAM_LEDGER_FILE)
+    assert {r["stream"] for r in ledger_rows} == set(ledger.STREAMS)
+    assert all(r["month"] == this_month for r in ledger_rows)
+    products_row = next(r for r in ledger_rows if r["stream"] == "products")
+    assert float(products_row["revenue"]) == 20.0, products_row  # 10 + 5 + 5 received this month
+    assert float(products_row["cost_estimate"]) == 2.5, products_row
+
+    # rerun is an upsert, not a duplicate append
+    ledger.write_stream_ledger()
+    assert len(ledger._read_csv(ledger.STREAM_LEDGER_FILE)) == len(ledger.STREAMS)
 
     print("OK — all ledger self-checks passed")
 

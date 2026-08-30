@@ -169,7 +169,7 @@ class TestBuildManager(unittest.TestCase):
         bm = td.BuildManager()
         self._stub_git(bm)
         gate = threading.Event()
-        bm._invoke_claude = lambda request, cwd: (gate.wait(5), (0, "done"))[1]
+        bm._invoke_claude = lambda request, cwd, timeout: (gate.wait(5), (0, "done"))[1]
         first = bm.start("task one", 1, "T")
         second = bm.start("task two", 1, "T")   # while first still running
         self.assertIn("on it", first.lower())
@@ -184,7 +184,7 @@ class TestBuildManager(unittest.TestCase):
     def test_reports_branch_on_success(self):
         bm = td.BuildManager()
         self._stub_git(bm)
-        bm._invoke_claude = lambda request, cwd: (0, "made the change")
+        bm._invoke_claude = lambda request, cwd, timeout: (0, "made the change")
         bm.start("do a thing", 1, "T")
         for _ in range(50):
             if not bm.is_running():

@@ -40,6 +40,9 @@ HERMES = OS_ROOT / "system" / "scripts" / "hermes_lite.py"
 CHINOOK_QUEUE_DIR = (OS_ROOT / "workspace" / "research_synthesis" / "marketing"
                      / "social_media" / "queue")
 CHINOOK_APPROVAL_FLAG = OS_ROOT / "data" / "vera" / "chinook_approval_flag"
+CHINOOK_MONTHLY_BUILD_FLAG = OS_ROOT / "data" / "vera" / "chinook_monthly_build_flag"
+CHINOOK_DEPLOY_SH = OS_ROOT / "workspace" / "scripts" / "chinook_deploy.sh"
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "6642482228")
 LONGPOLL = 25
 _log_fh = None
 
@@ -106,15 +109,36 @@ def merge_branch(branch):
                             capture_output=True, text=True)
     if verify.returncode != 0:
         return False, f"branch not found: {branch}"
+    pre_head = subprocess.run(["git", "-C", str(OS_ROOT), "rev-parse", "HEAD"],
+                              capture_output=True, text=True).stdout.strip()
     r = subprocess.run(["git", "-C", str(OS_ROOT), "merge", "--no-edit", branch],
                        capture_output=True, text=True, timeout=60)
     if r.returncode == 0:
         subprocess.run(["git", "-C", str(OS_ROOT), "branch", "-d", branch],
                        capture_output=True, text=True)
+        _redeploy_chinook_site_if_touched(pre_head)
         return True, (r.stdout or "merged").strip()
     subprocess.run(["git", "-C", str(OS_ROOT), "merge", "--abort"],
                    capture_output=True, text=True)
     return False, (r.stderr or r.stdout or "merge failed").strip()
+
+
+def _redeploy_chinook_site_if_touched(pre_head):
+    """A merged build (e.g. Session 10's monthly brief) can add content under
+    workspace/chinook_site/ that never goes live on its own — merging only
+    updates the git tree, not the deployed dist/. Root-cause fix for the same
+    "silent gap" failure class Session 4/12 hit: redeploy automatically
+    instead of relying on someone remembering a manual step."""
+    diff = subprocess.run(["git", "-C", str(OS_ROOT), "diff", "--name-only", pre_head, "HEAD"],
+                          capture_output=True, text=True).stdout
+    if "workspace/chinook_site/" not in diff:
+        return
+    try:
+        r = subprocess.run(["bash", str(CHINOOK_DEPLOY_SH)], capture_output=True, text=True,
+                           timeout=300, env={**os.environ, "OS_ROOT": str(OS_ROOT)})
+        log(f"post-merge chinook redeploy rc={r.returncode}: {(r.stdout or r.stderr)[-300:]}")
+    except Exception as e:
+        log(f"post-merge chinook redeploy failed: {e}", "ERROR")
 
 
 def chinook_approve(payload):
@@ -298,6 +322,7 @@ def main():
         log(f"cold start — seeded offset to {offset} (skipped backlog)")
 
     while True:
+        _maybe_start_monthly_build(ctx)
         params = {"limit": "20", "timeout": str(LONGPOLL)}
         if offset:
             params["offset"] = str(offset)
@@ -319,7 +344,25 @@ def main():
 
 
 BUILD_TIMEOUT = 1800  # 30 min
+# ars-full (Session 10's monthly escalation) runs research -> write -> review
+# -> revise -> finalize over a full month of source material; 30 min is not
+# enough. Kept as a per-call override rather than raising BUILD_TIMEOUT
+# itself, so the interactive Telegram "build:" path stays fast-failing.
+MONTHLY_BUILD_TIMEOUT = 5400  # 90 min
 WORKTREE_ROOT = OS_ROOT / ".claude" / "worktrees"
+
+
+def _maybe_start_monthly_build(ctx):
+    """Picks up chinook_monthly.sh's trigger flag (Session 10). Left in place
+    untouched if a build is already running — plain queue-and-retry, the flag
+    just survives to the next ~25s poll iteration instead of being dropped."""
+    if not CHINOOK_MONTHLY_BUILD_FLAG.exists() or ctx["builder"].is_running():
+        return
+    request = CHINOOK_MONTHLY_BUILD_FLAG.read_text()
+    CHINOOK_MONTHLY_BUILD_FLAG.unlink()
+    status = ctx["builder"].start(request, TELEGRAM_CHAT_ID, ctx["token"],
+                                  timeout=MONTHLY_BUILD_TIMEOUT)
+    log(f"chinook monthly build triggered: {status}")
 
 
 class BuildManager:
@@ -332,27 +375,27 @@ class BuildManager:
     def is_running(self):
         return self._running
 
-    def start(self, request, chat_id, token):
+    def start(self, request, chat_id, token, timeout=BUILD_TIMEOUT):
         with self._lock:
             if self._running:
                 return "🔨 A build is already running — hang tight, I'll report back."
             self._running = True
-        threading.Thread(target=self._run, args=(request, chat_id, token),
+        threading.Thread(target=self._run, args=(request, chat_id, token, timeout),
                          daemon=True).start()
         return "🔨 On it — running Claude. I'll report back when it's done."
 
-    def _invoke_claude(self, request, cwd):
+    def _invoke_claude(self, request, cwd, timeout):
         try:
             # run_isolated so a headless `claude -p` build that hangs mid
             # tool-call doesn't leave an orphaned subprocess running past
-            # BUILD_TIMEOUT — see proc_isolation.py.
+            # timeout — see proc_isolation.py.
             rc, out, err = run_isolated(
-                ["claude", "-p", request], cwd=cwd, timeout=BUILD_TIMEOUT,
+                ["claude", "-p", request], cwd=cwd, timeout=timeout,
                 env={**os.environ, "HOME": "/opt/data/home"},
             )
             return (rc, (out or err).strip())
         except ProcTimeout:
-            return (124, "timed out after 30 minutes")
+            return (124, f"timed out after {timeout // 60} minutes")
 
     def _create_worktree(self, branch, wt):
         WORKTREE_ROOT.mkdir(parents=True, exist_ok=True)
@@ -371,12 +414,12 @@ class BuildManager:
         subprocess.run(["git", "-C", str(OS_ROOT), "worktree", "remove",
                         str(wt), "--force"], capture_output=True, text=True)
 
-    def _run(self, request, chat_id, token):
+    def _run(self, request, chat_id, token, timeout=BUILD_TIMEOUT):
         branch = tl.build_branch_name()
         wt = WORKTREE_ROOT / branch.replace("/", "-")
         try:
             self._create_worktree(branch, wt)
-            rc, out = self._invoke_claude(request, str(wt))
+            rc, out = self._invoke_claude(request, str(wt), timeout)
             self._commit_worktree(wt, request)
             tail = out[-500:] if out else "(no output)"
             if rc == 0:

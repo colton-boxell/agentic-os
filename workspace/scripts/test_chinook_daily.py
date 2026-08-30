@@ -109,18 +109,34 @@ def test_collect_window_items_caps_by_byte_budget(monkeypatch):
         assert any(it["source"] == "https://example.com/0-0" for it in items)
 
 
-def test_enforce_limit_hard_truncates_and_keeps_url():
+def test_enforce_limit_hard_truncates_and_tags_url():
     url = "https://chinook.example/daily/2026-08-23/"
     long_text = "word " * 200
-    out = cd.enforce_limit(long_text, url, 280)
-    assert out.endswith(url)
+    out = cd.enforce_limit(long_text, url, 280, "x", "chinook_daily")
+    tagged = cd.utm_url(url, "x", "chinook_daily")
+    assert out.endswith(tagged)
     assert len(out) <= 280 + 1  # +1 tolerance for the trailing newline before url is folded in
 
 
-def test_enforce_limit_leaves_short_text_alone():
+def test_enforce_limit_leaves_short_text_alone_but_still_tags():
     url = "https://chinook.example/daily/2026-08-23/"
-    out = cd.enforce_limit(f"short\n{url}", url, 280)
-    assert out == f"short\n{url}"
+    out = cd.enforce_limit(f"short\n{url}", url, 280, "x", "chinook_daily")
+    assert out == f"short\n{cd.utm_url(url, 'x', 'chinook_daily')}"
+
+
+def test_enforce_limit_with_no_limit_still_tags_and_never_truncates():
+    url = "https://chinook.example/daily/2026-08-23/"
+    long_text = "word " * 200
+    out = cd.enforce_limit(f"{long_text}\n{url}", url, None, "linkedin", "chinook_daily")
+    tagged = cd.utm_url(url, "linkedin", "chinook_daily")
+    assert out == f"{long_text.rstrip()}\n{tagged}"
+
+
+def test_utm_url_tags_source_medium_campaign():
+    tagged = cd.utm_url("https://chinook.example/daily/2026-08-23/", "bluesky", "chinook_daily")
+    assert "utm_source=bluesky" in tagged
+    assert "utm_medium=social" in tagged
+    assert "utm_campaign=chinook_daily" in tagged
 
 
 if __name__ == "__main__":

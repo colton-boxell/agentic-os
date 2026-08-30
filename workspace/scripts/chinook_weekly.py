@@ -26,9 +26,9 @@ GATES_PATH  = (OS_ROOT / "workspace" / "research_synthesis" / "marketing"
 QUEUE_DIR   = cd.QUEUE_DIR  # same queue dir/schema chinook_publish.sh already reads
 SITE_URL    = cd.SITE_URL
 
-# ponytail: mirrors chinook_daily.py's MAX_DIGEST_BYTES guard — call_hermes()
-# still passes the prompt via argv (Session 12's stdin fix hasn't landed),
-# so cap input size defensively rather than inherit that crash here too.
+# ponytail: mirrors chinook_daily.py's MAX_DIGEST_BYTES guard. Session 12
+# moved call_hermes() to hermes_lite.py --stdin, so this is a model-context
+# size guard now, not an OS argv-limit workaround — kept for the same reason.
 MAX_INPUT_BYTES = 90_000
 
 
@@ -112,8 +112,9 @@ def ensure_queue(end: date, title: str, body: str) -> None:
     url = f"{SITE_URL}/weekly/{end.isoformat()}/"
     raw = cd.call_hermes(cd.build_platform_prompt(title, body, url))
     variants = cd.parse_platform_variants(raw)
-    for platform, limit in cd._LEN_LIMITS.items():
-        variants[platform] = cd.enforce_limit(variants[platform], url, limit)
+    for platform in variants:
+        variants[platform] = cd.enforce_limit(variants[platform], url, cd._LEN_LIMITS.get(platform),
+                                              platform, "chinook_weekly")
 
     QUEUE_DIR.mkdir(parents=True, exist_ok=True)
     queue_path.write_text(json.dumps(

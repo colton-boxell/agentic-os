@@ -2,6 +2,7 @@
 """Thin Hermes CLI wrapper used by sales agents.
 
 Usage: hermes_lite.py -q "prompt"
+       hermes_lite.py --stdin < prompt.txt   (for prompts too large for argv)
 Prints the model response to stdout with markdown fences stripped.
 Exits non-zero on Hermes failure or empty response.
 """
@@ -28,12 +29,20 @@ def strip_fences(raw: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Hermes CLI wrapper")
-    parser.add_argument("-q", dest="prompt", required=True, help="Prompt text")
+    parser.add_argument("-q", dest="prompt", help="Prompt text")
+    parser.add_argument("--stdin", action="store_true",
+                        help="Read the prompt from stdin instead of -q — avoids the OS "
+                             "argv-length limit (os.posix_spawn's 'Argument list too long') "
+                             "that a large prompt passed as a CLI arg can hit")
     parser.add_argument("--tier", choices=["standard", "precision"],
                         default="standard", help="Model tier (precision → os-precision combo)")
     parser.add_argument("--print-argv", action="store_true",
                         help="Print the hermes argv that would run, then exit 0 (dry run)")
     args = parser.parse_args()
+    if args.stdin:
+        args.prompt = sys.stdin.read()
+    elif not args.prompt:
+        parser.error("either -q PROMPT or --stdin is required")
 
     hermes_bin = os.environ.get("HERMES_BIN", "/opt/hermes/.venv/bin/hermes")
     os_root = os.environ.get("OS_ROOT", "/opt/data/agentic-os-root")
