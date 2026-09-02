@@ -39,12 +39,17 @@ fi
 NEWEST_APPROVED="${ALL_APPROVED[-1]}"
 NEWEST_NAME=$(basename "$NEWEST_APPROVED")
 
-if [[ "$NEWEST_NAME" == "$LAST_PROCESSED" ]]; then
-  echo "$LOG_TAG Already processed: $NEWEST_NAME — nothing to do"
-  exit 0
-fi
+POOL_COUNT=$(find "$DRAFTS_DIR" -maxdepth 1 -name "*.md" ! -name "linkedin_about_me.md" | wc -l)
 
-echo "$LOG_TAG New approved file detected: $NEWEST_NAME"
+if [[ "$NEWEST_NAME" == "$LAST_PROCESSED" ]]; then
+  if [[ "$POOL_COUNT" -gt 0 ]]; then
+    echo "$LOG_TAG Already processed: $NEWEST_NAME — pool has $POOL_COUNT draft(s) — nothing to do"
+    exit 0
+  fi
+  echo "$LOG_TAG Already processed: $NEWEST_NAME — but draft pool is empty, regenerating from same approved product"
+else
+  echo "$LOG_TAG New approved file detected: $NEWEST_NAME"
+fi
 
 # ── Archive current draft pool ────────────────────────────────────────────────
 MONTH_ARCHIVE="$ARCHIVE_BASE/$(TZ=America/Edmonton date +%Y-%m)"
