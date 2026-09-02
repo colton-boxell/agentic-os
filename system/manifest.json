@@ -532,118 +532,6 @@
       "tenet_status": "clean",
       "stream": "platform"
     },
-    "sales.analyst": {
-      "name": "Scout",
-      "project": "sales",
-      "soul": "/opt/data/agentic-os-root/workspace/sales/agents/scout/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/sales.analyst.md",
-      "learnings": "/opt/data/agentic-os-root/memory/agents/sales.analyst.learnings.md",
-      "capabilities": [
-        "market_research",
-        "eda"
-      ],
-      "status": "active",
-      "category": "business",
-      "reports_to": "sales.cmo",
-      "persona": "Scout",
-      "invoke": {
-        "script": "workspace/sales/agents/scout/invoke.sh"
-      },
-      "automation": {
-        "script": null,
-        "schedule": "0 8 * * 0",
-        "log": "system/logs/sales.analyst.log"
-      },
-      "authority": "advisory",
-      "tenet_status": "gaps_open",
-      "division": "sales",
-      "stream": "platform"
-    },
-    "sales.prospector": {
-      "name": "Prospector",
-      "project": "sales",
-      "soul": "/opt/data/agentic-os-root/workspace/sales/agents/prospector/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/sales.prospector.md",
-      "learnings": "/opt/data/agentic-os-root/memory/agents/sales.prospector.learnings.md",
-      "capabilities": [
-        "lead_qualification",
-        "icp_matching",
-        "scoring"
-      ],
-      "status": "active",
-      "category": "business",
-      "reports_to": "sales.cmo",
-      "persona": "Prospector",
-      "invoke": {
-        "script": "workspace/sales/agents/prospector/invoke.sh"
-      },
-      "automation": {
-        "script": null,
-        "schedule": "0 9 * * 0",
-        "log": "system/logs/sales.prospector.log"
-      },
-      "authority": "advisory",
-      "tenet_status": "gaps_open",
-      "division": "sales",
-      "stream": "platform"
-    },
-    "sales.campaigns": {
-      "name": "Campaigns",
-      "project": "sales",
-      "soul": "/opt/data/agentic-os-root/workspace/sales/agents/campaigns/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/sales.campaigns.md",
-      "learnings": "/opt/data/agentic-os-root/memory/agents/sales.campaigns.learnings.md",
-      "capabilities": [
-        "campaign_brief",
-        "content_planning",
-        "channel_strategy",
-        "external_action"
-      ],
-      "status": "active",
-      "category": "business",
-      "reports_to": "sales.cmo",
-      "persona": "Campaigns",
-      "invoke": {
-        "script": "workspace/sales/agents/campaigns/invoke.sh"
-      },
-      "automation": {
-        "script": null,
-        "schedule": "0 10 * * 0,3",
-        "log": "system/logs/sales.campaigns.log"
-      },
-      "authority": "autonomous_governed",
-      "tenet_status": "gaps_open",
-      "division": "sales",
-      "stream": "platform"
-    },
-    "sales.seo": {
-      "name": "SEO",
-      "project": "sales",
-      "soul": "/opt/data/agentic-os-root/workspace/sales/agents/seo/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/sales.seo.md",
-      "learnings": "/opt/data/agentic-os-root/memory/agents/sales.seo.learnings.md",
-      "capabilities": [
-        "keyword_research",
-        "content_brief",
-        "gap_analysis"
-      ],
-      "status": "active",
-      "category": "business",
-      "reports_to": "sales.cmo",
-      "persona": "SEO",
-      "invoke": {
-        "script": "workspace/sales/agents/seo/invoke.sh"
-      },
-      "automation": {
-        "script": null,
-        "schedule": "0 11 * * 0",
-        "log": "system/logs/sales.seo.log"
-      },
-      "authority": "advisory",
-      "tenet_status": "gaps_open",
-      "division": "sales",
-      "stream": "platform"
-    },
     "secops.lead": {
       "name": "SecOps Lead",
       "project": "secops",
@@ -759,32 +647,6 @@
       "division": "secops",
       "stream": "platform"
     },
-    "sales.leadgen": {
-      "name": "Mara Chen",
-      "project": "website-leads",
-      "soul": "/opt/data/agentic-os-root/workspace/website-leads/SOUL.md",
-      "memory": "/opt/data/agentic-os-root/memory/agents/sales.leadgen.md",
-      "learnings": "/opt/data/agentic-os-root/memory/agents/sales.leadgen.learnings.md",
-      "capabilities": [
-        "maps_lead_scraping",
-        "no_website_filtering",
-        "lead_verification",
-        "lead_scoring",
-        "call_list_assembly",
-        "external_action"
-      ],
-      "status": "active",
-      "category": "business",
-      "division": "sales",
-      "reports_to": "sales.cmo",
-      "persona": "Mara Chen",
-      "invoke": {
-        "prompt": "SOUL.md"
-      },
-      "authority": "autonomous_governed",
-      "tenet_status": "clean",
-      "stream": "website_leads"
-    },
     "finance.controller": {
       "name": "Platform Accounting",
       "project": "platform_accounting",
@@ -821,7 +683,8 @@
       "learnings": "/opt/data/agentic-os-root/workspace/secops/medic/LEARNINGS.md",
       "capabilities": [
         "self_modify_propose",
-        "tenet_gap_repair"
+        "tenet_gap_repair",
+        "runtime_failure_triage"
       ],
       "status": "active",
       "category": "business",
@@ -832,7 +695,7 @@
       },
       "automation": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/system_medic.sh",
-        "schedule": null,
+        "schedule": "*/30 * * * *",
         "log": "system/logs/devops.medic.log",
         "trigger": "vera_rule:medic_repair"
       },
@@ -940,13 +803,8 @@
     "executive": "/opt/data/agentic-os-root/data/executive/",
     "hr": "/opt/data/agentic-os-root/data/hr/",
     "legal": "/opt/data/agentic-os-root/data/legal/",
-    "sales/campaigns/": "/opt/data/agentic-os-root/data/sales/campaigns/",
-    "sales/leads/": "/opt/data/agentic-os-root/data/sales/leads/",
-    "sales/markets/": "/opt/data/agentic-os-root/data/sales/markets/",
-    "sales/seo/": "/opt/data/agentic-os-root/data/sales/seo/",
     "secops/": "/opt/data/agentic-os-root/data/secops/",
     "calendar": "/opt/data/agentic-os-root/data/calendar/",
-    "website_leads": "/opt/data/agentic-os-root/data/website_leads/",
     "chinook_site": "/opt/data/agentic-os-root/data/chinook_site/"
   },
   "memory": {

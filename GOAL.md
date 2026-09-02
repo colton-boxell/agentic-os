@@ -8,37 +8,32 @@ should contradict it.*
 
 ## The goal
 
-**$3.1M cumulative revenue** across three business streams. Tracked in
-`data/finance/revenue_ledger.csv` (stream taxonomy in
+Grow **the Chinook Brief** — a research brief on the latest in AI technology,
+sourced and synthesized from reliable feeds — into a durable, single revenue
+stream. Tracked in `data/finance/revenue_ledger.csv` (stream taxonomy in
 `workspace/platform_accounting/scripts/ledger.py`), reported via
 `workspace/platform_accounting` (weekly cron `finance.pipeline`, Sun 18:30).
 
-## The three streams
+## The one stream
 
 | Stream | Canonical id | Workspace | Stage |
 |---|---|---|---|
-| Website building | `website_leads` | `workspace/website-leads` | Validating — animated demo sites for no-website local businesses |
-| Gym management automation | `gym_management` | `workspace/gym_management` | Pre-product — wedge-then-suite automation built against a design-partner gym |
-| Chinook Brief | `chinook_brief` | `workspace/research_synthesis` + `workspace/chinook_site` | Earning — monthly research brief; distribution pipe now live (site + daily posts + autonomous publish, since 2026-08-22/26) — referral-sessions gate (Sequencing 3) not yet independently re-measured post-launch |
-| Digital products (future line) | `products` | `workspace/research_synthesis` | Earning — Starter Kit only today; gym-automation add-ons, email reminders, voice assistants to be built in later |
+| Chinook Brief | `chinook_brief` | `workspace/research_synthesis` + `workspace/chinook_site` | Earning — monthly research brief; distribution pipe live (site + daily posts + autonomous publish, since 2026-08-22/26) — referral-sessions gate (Sequencing 3) not yet independently re-measured post-launch |
 
-No stream is grown or funded outside this table. A stream stalling silently
-between "built" and "running end-to-end on its own" is the one failure mode
-the OS exists to prevent.
-
-> Amendment 2026-08-28 (Colton): `chinook_brief` split out of `products` into
-> its own ledger stream — it was never a product-line SKU, it's the research
-> brief itself. `products` remains the umbrella for a future product line
-> (Starter Kit today; more to be built into later).
+> Amendment 2026-09-01 (Colton): dropped the `website_leads` and
+> `gym_management` streams and the `products` umbrella (Starter Kit) —
+> multi-stream strategy wasn't working. The OS now runs exclusively on
+> Chinook Brief: reliable news/research synthesis from the latest in AI. No
+> other stream is grown or funded. A stream stalling silently between "built"
+> and "running end-to-end on its own" is the one failure mode the OS exists
+> to prevent.
 
 ## The content engine
 
-One shared pipe, not a separate pipeline per stream: `Orion (ingest) → drafts
-pool → human review → Postiz → one connected channel`. Both content lines that
-need distribution — Chinook Brief research and, later, gym-automation
-marketing — run through this same pipe. A new content line is added by
-registering a project against the existing pipe, not by standing up a second
-one (tenet 6).
+One shared pipe: `Orion (ingest) → drafts pool → human review → Postiz → one
+connected channel`, dedicated to Chinook Brief distribution. A new content
+line is added by registering a project against the existing pipe, not by
+standing up a second one (tenet 6).
 
 Cadence is a funnel shape, unlocked by measured signal, not by calendar date:
 
@@ -73,9 +68,8 @@ plan:
    daily line shipped first as that destination (`workspace/chinook_site`,
    live since 2026-08-22); weekly and monthly cadence remain gated on this
    number via `content_gates.json` (Session 11), not on calendar date.
-4. The gym stream advertises nothing until the design-partner conversation
-   picks a wedge and `gym_management` promotes out of `workspace_only`. Its
-   slot on the shared content pipe stays reserved and empty until then.
+4. No second stream shares the content pipe. It stays dedicated to Chinook
+   Brief.
 
 ## The ship
 

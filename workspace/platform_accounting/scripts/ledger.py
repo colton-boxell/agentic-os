@@ -17,8 +17,8 @@ stream — it carries costs only, so it always nets negative and the ledger
 total is the platform's true profit net of what it costs to run.
 
 Usage:
-  ledger.py record-revenue --stream products --amount 10 --source payhip [--status received|expected] [--allocation retained|reinvest] [--date YYYY-MM-DD] [--note ...]
-  ledger.py record-cost    --stream gym_management --amount 0 --vendor firecrawl [--date YYYY-MM-DD] [--note ...]
+  ledger.py record-revenue --stream chinook_brief --amount 10 --source payhip [--status received|expected] [--allocation retained|reinvest] [--date YYYY-MM-DD] [--note ...]
+  ledger.py record-cost    --stream chinook_brief --amount 0 --vendor firecrawl [--date YYYY-MM-DD] [--note ...]
   ledger.py report [--json]
 """
 import argparse
@@ -50,7 +50,7 @@ TZ = ZoneInfo("America/Edmonton")
 # Fixed stream taxonomy — mirrors GOAL.md's stream table. Free-text streams
 # would fragment the ledger silently and the rollup would quietly
 # under-report, so this is a hard validation boundary, not a suggestion.
-STREAMS = ["website_leads", "gym_management", "chinook_brief", "products", "platform", "other"]
+STREAMS = ["chinook_brief", "platform", "other"]
 
 # Destination for received business income. Same hard-validation-boundary
 # reasoning as STREAMS — a free-text field would fragment silently.

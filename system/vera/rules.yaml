@@ -143,66 +143,6 @@ rules:
     reason: "Bus pass — route messages, circulate RFCs, run board gateway"
     throttle_minutes: 5
 
-  # ── Sales division ────────────────────────────────────────────────────────────
-  - id: sales_market_scan
-    priority: 20
-    trigger:
-      type: data_stale
-      path: data/sales/markets/
-      max_age_hours: 168
-      time_window: "08:00-10:00"
-      timezone: "America/Edmonton"
-    action:
-      type: trigger_script
-      script: workspace/sales/agents/scout/invoke.sh
-      agent: sales.analyst
-    reason: "Weekly market scan — Scout researches ICPs and segments"
-    throttle_minutes: 1440
-    max_daily_triggers: 1
-
-  - id: sales_lead_gen
-    priority: 21
-    trigger:
-      type: state_age
-      state_key: sales_market_scan_last
-      max_age_hours: 1
-    action:
-      type: trigger_script
-      script: workspace/sales/agents/prospector/invoke.sh
-      agent: sales.prospector
-    reason: "Lead gen after market scan — Prospector scores prospects"
-    throttle_minutes: 60
-
-  - id: sales_campaigns
-    priority: 22
-    trigger:
-      type: data_stale
-      path: data/sales/campaigns/
-      max_age_hours: 336
-      time_window: "10:00-14:00"
-      timezone: "America/Edmonton"
-    action:
-      type: trigger_script
-      script: workspace/sales/agents/campaigns/invoke.sh
-      agent: sales.campaigns
-    reason: "Bi-weekly campaign brief generation — Campaigns drafts for high-fit segments"
-    throttle_minutes: 2880
-
-  - id: sales_seo
-    priority: 23
-    trigger:
-      type: data_stale
-      path: data/sales/seo/
-      max_age_hours: 720
-      time_window: "08:00-12:00"
-      timezone: "America/Edmonton"
-    action:
-      type: trigger_script
-      script: workspace/sales/agents/seo/invoke.sh
-      agent: sales.seo
-    reason: "Monthly SEO brief refresh — SEO produces keyword clusters and content briefs"
-    throttle_minutes: 10080
-
   # ── SecOps Gate ──────────────────────────────────────────────────────────
   - id: secops_inbox_pending
     priority: 7
@@ -300,4 +240,17 @@ rules:
       agent: engineering.chinook_publisher
       message: "🔑 Vera: Chinook Brief's LinkedIn connection expires within 7 days (self-serve token, no silent refresh). Reconnect now: https://postiz.srv1698338.hstgr.cloud/launches"
     reason: "Session 12: LinkedIn's w_member_social token expires every 60 days (compliance_notes/2026-08-20_linkedin_api_tos.md #6) — alert before it silently stops posting, not after"
+    throttle_minutes: 1440
+
+  - id: chinook_pending_approval
+    priority: 6
+    trigger:
+      type: flag_newer_than_state
+      flag: data/vera/chinook_pending_approval_flag
+      state_key: chinook_pending_approval_alert_processed  # never written — deliberate daily nag, not a one-shot (see check_chinook_pending_approval.py, cleared once approved/posted)
+    action:
+      type: telegram_alert
+      agent: engineering.chinook_publisher
+      message: "🕒 Vera: a Chinook Brief post has sat 24h+ with no approve reply — reply 'approve chinook' in Telegram or it ages out unposted. Check system/logs/check_chinook_pending_approval.log."
+    reason: "The approval gate is a silent-stall risk the runtime-failure sweep (events.jsonl) can't see — chinook_daily.sh succeeds, chinook_publish.sh simply never fires because nothing crashed. This is the same 'stalling silently between built and running end-to-end' failure mode GOAL.md names, just at the human-approval step instead of a crash (2026-08-23's post found still unapproved a week later when this check was added, 2026-09-01)."
     throttle_minutes: 1440

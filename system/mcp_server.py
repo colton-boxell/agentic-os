@@ -58,7 +58,7 @@ def _get_db() -> sqlite3.Connection:
 def list_agents(project: str = '') -> str:
     """
     List all registered agents in the Agentic OS.
-    Optionally filter by project name (website_leads, finance, research, system).
+    Optionally filter by project name (research_synthesis, finance, research, system).
     """
     manifest = _load_manifest()
     agents = manifest.get('agents', {})
@@ -222,7 +222,7 @@ def list_project_skills(project: str) -> str:
 def list_data_files(domain: str = 'finance') -> str:
     """
     List files in a data domain.
-    Domains: finance, research, sales, website_leads
+    Domains: finance, research, chinook_site
     """
     domain_path = DATA_DIR / domain
     if not domain_path.exists():

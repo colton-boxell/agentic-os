@@ -12,11 +12,10 @@ where it had been living by convenience.
 
 ## Purpose
 
-Every stream in `GOAL.md`'s table (website_leads, gym_management, products) plus platform
-overhead (VPS, domains, API subscriptions — not attributable to a single stream) gets tracked
-here: revenue in, cost out, net per stream, on
-30-day / YTD / lifetime windows. Wage/career income is deliberately excluded — this covers only
-the digital/business streams the portfolio is trying to grow or is deciding whether to park.
+`GOAL.md`'s one stream (chinook_brief) plus platform overhead (VPS, domains, API
+subscriptions — not attributable to the stream) gets tracked here: revenue in, cost out, net,
+on 30-day / YTD / lifetime windows. Wage/career income is deliberately excluded — this covers
+only the digital/business revenue the OS is trying to grow.
 
 ## Core Principles
 

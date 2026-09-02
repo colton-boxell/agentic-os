@@ -25,8 +25,11 @@ the manifest and are rendered here. Do not hand-edit this file — run
 
 - **engineering**
   - `engineering.automation` — Ruby Tran → reports to `engineering.lead`
+  - `engineering.chinook_editor` — Priya Nandakumar → reports to `engineering.lead`
+  - `engineering.chinook_publisher` — Priya Nandakumar → reports to `engineering.lead`
   - `engineering.editor` — James Okafor → reports to `engineering.lead`
   - `engineering.lead` — Elias Kovac → reports to `board`
+  - `engineering.orion` — Orion → reports to `engineering.lead`
   - `engineering.platform` — Felix Okafor → reports to `engineering.lead`
 
 - **executive**
@@ -43,12 +46,7 @@ the manifest and are rendered here. Do not hand-edit this file — run
   - `legal.counsel` — Naomi Reyes → reports to `board`
 
 - **sales**
-  - `sales.analyst` — Scout → reports to `sales.cmo`
-  - `sales.campaigns` — Campaigns → reports to `sales.cmo`
   - `sales.cmo` — CMO → reports to `board`
-  - `sales.leadgen` — Mara Chen → reports to `sales.cmo`
-  - `sales.prospector` — Prospector → reports to `sales.cmo`
-  - `sales.seo` — SEO → reports to `sales.cmo`
   - `sales.social` — Alex Reyes → reports to `sales.cmo`
 
 - **secops**
@@ -68,8 +66,11 @@ the manifest and are rendered here. Do not hand-edit this file — run
 | HR Registrar | `devops.registrar` | business | devops | `devops.network_coordinator` |
 | System Health Sentinel | `devops.sentinel` | business | devops | `devops.network_coordinator` |
 | Ruby Tran | `engineering.automation` | business | engineering | `engineering.lead` |
+| Priya Nandakumar | `engineering.chinook_editor` | business | engineering | `engineering.lead` |
+| Priya Nandakumar | `engineering.chinook_publisher` | business | engineering | `engineering.lead` |
 | James Okafor | `engineering.editor` | business | engineering | `engineering.lead` |
 | Elias Kovac | `engineering.lead` | business | engineering | `board` |
+| Orion | `engineering.orion` | business | engineering | `engineering.lead` |
 | Felix Okafor | `engineering.platform` | business | engineering | `engineering.lead` |
 | Daily Brief Orchestrator | `executive.chief_of_staff` | business | executive | `board` |
 | Vera | `executive.orchestrator` | business | executive | `board` |
@@ -78,12 +79,7 @@ the manifest and are rendered here. Do not hand-edit this file — run
 | Platform Accounting | `finance.controller` | business | finance | `finance.cfo` |
 | Tessa Lin | `legal.compliance` | business | legal | `legal.counsel` |
 | Naomi Reyes | `legal.counsel` | business | legal | `board` |
-| Scout | `sales.analyst` | business | sales | `sales.cmo` |
-| Campaigns | `sales.campaigns` | business | sales | `sales.cmo` |
 | CMO | `sales.cmo` | business | sales | `board` |
-| Mara Chen | `sales.leadgen` | business | sales | `sales.cmo` |
-| Prospector | `sales.prospector` | business | sales | `sales.cmo` |
-| SEO | `sales.seo` | business | sales | `sales.cmo` |
 | Alex Reyes | `sales.social` | business | sales | `sales.cmo` |
 | Anomaly | `secops.anomaly` | business | secops | `board` |
 | Blast | `secops.blast` | business | secops | `board` |
@@ -99,13 +95,11 @@ the manifest and are rendered here. Do not hand-edit this file — run
 | `devops.medic` | devops | `/opt/data/agentic-os-root/workspace/scripts/system_medic.sh` | `*/30 * * * *` |
 | `devops.registrar` | devops | `/opt/data/agentic-os-root/system/scripts/sync_workspace.py` | `30 21 * * *` |
 | `devops.sentinel` | devops | `/opt/data/agentic-os-root/workspace/scripts/system_health_report.sh` | `30 22 * * *` |
+| `engineering.chinook_editor` | engineering | `/opt/data/agentic-os-root/workspace/scripts/chinook_daily.sh` | `20 6 * * *` |
+| `engineering.orion` | engineering | `/opt/data/agentic-os-root/workspace/scripts/orion_ingest.sh` | `0 6 * * *` |
 | `executive.chief_of_staff` | executive | `/opt/data/agentic-os-root/workspace/scripts/daily_brief.sh` | `0 6 * * *` |
 | `executive.orchestrator` | executive | `/opt/data/agentic-os-root/workspace/scripts/orchestrator.sh` | `*/10 6-14 * * * + 0 0-5,15-23 * * * (heartbeat)` |
 | `executive.planner` | executive | `/opt/data/agentic-os-root/workspace/scripts/iris_plan.sh` | `—` |
 | `finance.controller` | finance | `/opt/data/agentic-os-root/workspace/scripts/platform_pnl_weekly.sh` | `30 18 * * 0` |
-| `sales.analyst` | sales | `—` | `0 8 * * 0` |
-| `sales.campaigns` | sales | `—` | `0 10 * * 0,3` |
-| `sales.prospector` | sales | `—` | `0 9 * * 0` |
-| `sales.seo` | sales | `—` | `0 11 * * 0` |
 | `sales.social` | sales | `/opt/data/agentic-os-root/workspace/scripts/social_post_pipeline.sh` | `0 4 */2 * *` |
 
