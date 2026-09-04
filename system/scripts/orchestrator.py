@@ -318,6 +318,14 @@ def evaluate_trigger(trigger: dict, state: SystemState, os_root: str) -> tuple[b
         path = Path(os_root) / trigger["path"]
         if not path.exists():
             return False, {}
+        if path.is_dir():
+            # A directory's st_size (one block, e.g. 4096 on ext4) is never
+            # <= 2, so falling through to the file-size fallback below would
+            # make this fire unconditionally forever (confirmed 2026-09-02:
+            # secops_inbox_pending pointed this at system/bus/secops/inbox/
+            # and fired on every Vera pass regardless of actual content).
+            fires = any(path.iterdir())
+            return fires, {}
         try:
             data = json.loads(path.read_text())
             fires = bool(data.get("projects") or data.get("pending"))
@@ -473,9 +481,9 @@ def sense(os_root: str) -> SystemState:
     agents: dict[str, AgentState] = {}
 
     for agent_id, agent_cfg in manifest_agents.items():
-        log_rel = agent_cfg.get("automation", {}).get("log", f"system/logs/{agent_id}.log")
+        log_rel = (agent_cfg.get("automation") or {}).get("log") or f"system/logs/{agent_id}.log"
         log_path = Path(os_root) / log_rel
-        last_run_flag = Path(os_root) / f"data/{agent_cfg.get('project', agent_id)}/.last_run"
+        last_run_flag = Path(os_root) / f"data/{agent_cfg.get('project') or agent_id}/.last_run"
 
         last_run: Optional[float] = None
         if last_run_flag.exists():

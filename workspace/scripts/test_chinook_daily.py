@@ -62,6 +62,15 @@ def test_parse_layer_response_rejects_missing_markers():
         pass
 
 
+def test_parse_layer_response_accepts_empty_sources_and_post():
+    # The exact string that crashed chinook_daily on 2026-09-01: the prompt
+    # tells the model to emit an empty SOURCES list when nothing fits the
+    # day's layer, and the parser must accept that, not raise.
+    sources, post = cd.parse_layer_response("===SOURCES===\n===POST===")
+    assert sources == []
+    assert post == ""
+
+
 def test_ledger_round_trips_and_filters_used_sources(monkeypatch):
     with tempfile.TemporaryDirectory() as tmp:
         ledger_path = Path(tmp) / "chinook_used_sources.json"
@@ -130,6 +139,19 @@ def test_enforce_limit_with_no_limit_still_tags_and_never_truncates():
     out = cd.enforce_limit(f"{long_text}\n{url}", url, None, "linkedin", "chinook_daily")
     tagged = cd.utm_url(url, "linkedin", "chinook_daily")
     assert out == f"{long_text.rstrip()}\n{tagged}"
+
+
+def test_enforce_limit_budgets_for_postiz_amp_inflation():
+    # Postiz measures posted length after HTML-serializing content, which
+    # turns each literal "&" into "&amp;" (+4 chars) without decoding it back
+    # for plain-text posts. utm_url always emits 2 "&"s, so the raw output
+    # here must leave at least 8 chars of headroom under the limit.
+    url = "https://chinook.example/daily/2026-08-23/"
+    long_text = "word " * 200
+    limit = 300
+    out = cd.enforce_limit(long_text, url, limit, "bluesky", "chinook_daily")
+    assert out.count("&") == 2
+    assert len(out) + 2 * 4 <= limit + 1  # +1 tolerance, matches the other tests
 
 
 def test_utm_url_tags_source_medium_campaign():

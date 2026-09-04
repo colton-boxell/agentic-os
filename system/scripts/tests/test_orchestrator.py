@@ -169,6 +169,41 @@ def test_decide_triggers_on_pending_registration(tmp_path):
     assert any(a.id == "pending_registration" for a in actions)
 
 
+def test_file_nonempty_on_empty_directory_does_not_fire(tmp_path):
+    # Regression: file_nonempty's fallback (path.stat().st_size > 2) treats a
+    # directory's block size as "nonempty" forever, since it's never <= 2 —
+    # this made secops_inbox_pending fire on every Vera pass regardless of
+    # whether system/bus/secops/inbox/ actually had anything in it.
+    root = write_rules(tmp_path, [
+        {"id": "dir_rule", "priority": 6,
+         "trigger": {"type": "file_nonempty", "path": "system/bus/secops/inbox"},
+         "action": {"type": "brief_flag", "message": "test"},
+         "reason": "test"}
+    ])
+    inbox = Path(root) / "system" / "bus" / "secops" / "inbox"
+    inbox.mkdir(parents=True, exist_ok=True)
+    state = make_state(tmp_path, pending_registration_nonempty=False)
+    rules = orch.load_rules(root)
+    actions = orch.decide(state, rules, root)
+    assert not any(a.id == "dir_rule" for a in actions)
+
+
+def test_file_nonempty_on_nonempty_directory_fires(tmp_path):
+    root = write_rules(tmp_path, [
+        {"id": "dir_rule", "priority": 6,
+         "trigger": {"type": "file_nonempty", "path": "system/bus/secops/inbox"},
+         "action": {"type": "brief_flag", "message": "test"},
+         "reason": "test"}
+    ])
+    inbox = Path(root) / "system" / "bus" / "secops" / "inbox"
+    inbox.mkdir(parents=True, exist_ok=True)
+    (inbox / "req.json").write_text("{}")
+    state = make_state(tmp_path, pending_registration_nonempty=False)
+    rules = orch.load_rules(root)
+    actions = orch.decide(state, rules, root)
+    assert any(a.id == "dir_rule" for a in actions)
+
+
 def test_decide_no_action_when_trigger_not_met(tmp_path):
     root = write_rules(tmp_path, [
         {"id": "pending_registration", "priority": 6,

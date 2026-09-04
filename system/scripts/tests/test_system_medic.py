@@ -292,5 +292,258 @@ class TestApplyDiffRealGit(unittest.TestCase):
             any(g["check"] == "idempotency_key_missing" for g in gaps_after))
 
 
+class TestSweepRuntimeFailures(unittest.TestCase):
+    """The events.jsonl run_end/outcome=error sweep — the signal every
+    common.sh-sourcing script already emits on crash, that nothing in the OS
+    read before this (chinook_daily's 2026-09-01 crash sat unalerted)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.os_root = Path(self.tmp.name) / "os_root"
+        (self.os_root / "system" / "logs").mkdir(parents=True)
+        (self.os_root / "system" / "bus" / "secops" / "verdicts").mkdir(parents=True)
+        (self.os_root / "data" / "vera").mkdir(parents=True)
+        real_schema = _SCRIPTS.parent / "bus" / "schema.json"
+        (self.os_root / "system" / "bus" / "schema.json").write_text(real_schema.read_text())
+        self.events_path = self.os_root / "system" / "logs" / "events.jsonl"
+        self.manifest = {
+            "agents": {
+                "engineering.chinook_editor": {
+                    "automation": {
+                        "script": "/opt/data/agentic-os-root/workspace/scripts/chinook_daily.sh",
+                        "log": "system/logs/engineering.chinook_editor.log",
+                    }
+                },
+                "unscheduled.agent": {},  # no automation.script -> never a build target
+            }
+        }
+        (self.os_root / "system" / "logs" / "engineering.chinook_editor.log").write_text(
+            "Traceback (most recent call last):\nRuntimeError: boom\n"
+        )
+        os.environ["OS_ROOT"] = str(self.os_root)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+        os.environ.pop("OS_ROOT", None)
+
+    def _write_event(self, agent, outcome="error", op="run_end"):
+        with self.events_path.open("a") as f:
+            f.write(json.dumps({"ts": "2026-09-01T06:20:32-06:00", "agent": agent,
+                                 "op": op, "outcome": outcome}) + "\n")
+
+    def test_first_sweep_alerts_and_advances_offset(self):
+        self._write_event("engineering.chinook_editor")
+        result = system_medic.sweep_runtime_failures(self.os_root, self.manifest)
+        self.assertEqual(result["alerted"], ["engineering.chinook_editor"])
+
+        inbox = self.os_root / "system" / "bus" / "board" / "inbox"
+        files = list(inbox.glob("*.json"))
+        self.assertEqual(len(files), 1)
+        msg = json.loads(files[0].read_text())
+        self.assertIn("engineering.chinook_editor", msg["body"])
+
+        state = json.loads((self.os_root / "data" / "secops" /
+                            "medic_runtime_state.json").read_text())
+        self.assertEqual(state["offset"], self.events_path.stat().st_size)
+
+    def test_second_sweep_with_no_new_events_alerts_nothing(self):
+        self._write_event("engineering.chinook_editor")
+        system_medic.sweep_runtime_failures(self.os_root, self.manifest)
+        inbox = self.os_root / "system" / "bus" / "board" / "inbox"
+        for f in inbox.glob("*.json"):
+            f.unlink()
+
+        result = system_medic.sweep_runtime_failures(self.os_root, self.manifest)
+        self.assertEqual(result["alerted"], [])
+        self.assertEqual(list(inbox.glob("*.json")), [])
+
+    def test_agent_already_alerted_within_24h_is_suppressed(self):
+        self._write_event("engineering.chinook_editor")
+        self._write_event("engineering.chinook_editor")  # two failures, same cycle
+        result = system_medic.sweep_runtime_failures(self.os_root, self.manifest)
+        self.assertEqual(result["alerted"], ["engineering.chinook_editor"])
+
+        inbox = self.os_root / "system" / "bus" / "board" / "inbox"
+        for f in inbox.glob("*.json"):
+            f.unlink()
+        self._write_event("engineering.chinook_editor")  # a new failure, same day
+
+        result = system_medic.sweep_runtime_failures(self.os_root, self.manifest)
+        self.assertEqual(result["alerted"], [])
+        self.assertEqual(list(inbox.glob("*.json")), [])
+
+    def test_first_failure_writes_one_repair_build_flag(self):
+        self._write_event("engineering.chinook_editor")
+        result = system_medic.sweep_runtime_failures(self.os_root, self.manifest)
+        self.assertEqual(result["build_target"], "engineering.chinook_editor")
+
+        flag_path = self.os_root / "data" / "vera" / "medic_repair_build_flag"
+        self.assertTrue(flag_path.exists())
+        self.assertIn("engineering.chinook_editor", flag_path.read_text())
+        self.assertIn("RuntimeError: boom", flag_path.read_text())
+
+    def test_second_failing_agent_same_day_gets_no_second_build(self):
+        self._write_event("engineering.chinook_editor")
+        system_medic.sweep_runtime_failures(self.os_root, self.manifest)
+        flag_path = self.os_root / "data" / "vera" / "medic_repair_build_flag"
+        flag_path.unlink()  # simulate the daemon having consumed it
+
+        # A different, still-unattempted agent fails later the same day —
+        # daily cap must block a second build even though this agent has
+        # never had one.
+        self.manifest["agents"]["another.agent"] = {
+            "automation": {"script": "x.sh", "log": "system/logs/another.agent.log"}
+        }
+        (self.os_root / "system" / "logs" / "another.agent.log").write_text("err\n")
+        self._write_event("another.agent")
+
+        result = system_medic.sweep_runtime_failures(self.os_root, self.manifest)
+        self.assertIn("another.agent", result["alerted"])
+        self.assertIsNone(result["build_target"])
+        self.assertFalse(flag_path.exists())
+
+    def test_agent_with_build_already_attempted_is_alerted_but_not_rebuilt(self):
+        self._write_event("engineering.chinook_editor")
+        system_medic.sweep_runtime_failures(self.os_root, self.manifest)
+        state_path = self.os_root / "data" / "secops" / "medic_runtime_state.json"
+        state = json.loads(state_path.read_text())
+        # Simulate a new day (cap is global-per-day, attempted is per-agent)
+        # and an alert old enough to be past the 24h suppression window.
+        state["last_build_date"] = "2000-01-01"
+        state["alerted"]["engineering.chinook_editor"] = "2000-01-01T00:00:00-06:00"
+        state_path.write_text(json.dumps(state))
+        (self.os_root / "data" / "vera" / "medic_repair_build_flag").unlink()
+
+        inbox = self.os_root / "system" / "bus" / "board" / "inbox"
+        for f in inbox.glob("*.json"):
+            f.unlink()
+        self._write_event("engineering.chinook_editor")
+
+        result = system_medic.sweep_runtime_failures(self.os_root, self.manifest)
+        self.assertIn("engineering.chinook_editor", result["alerted"])
+        self.assertIsNone(result["build_target"])
+
+    def test_unscheduled_agent_is_alerted_but_never_a_build_target(self):
+        self._write_event("unscheduled.agent")
+        result = system_medic.sweep_runtime_failures(self.os_root, self.manifest)
+        self.assertEqual(result["alerted"], ["unscheduled.agent"])
+        self.assertIsNone(result["build_target"])
+        self.assertFalse((self.os_root / "data" / "vera" /
+                          "medic_repair_build_flag").exists())
+
+    def test_a_queued_unconsumed_flag_is_never_clobbered(self):
+        flag_path = self.os_root / "data" / "vera" / "medic_repair_build_flag"
+        flag_path.parent.mkdir(parents=True, exist_ok=True)
+        flag_path.write_text("earlier unconsumed request")
+        self._write_event("engineering.chinook_editor")
+
+        result = system_medic.sweep_runtime_failures(self.os_root, self.manifest)
+        self.assertIsNone(result["build_target"])
+        self.assertEqual(flag_path.read_text(), "earlier unconsumed request")
+
+
+class TestSweepTriggerFrequency(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.os_root = Path(self.tmp.name) / "os_root"
+        (self.os_root / "system" / "logs").mkdir(parents=True)
+        (self.os_root / "system" / "vera").mkdir(parents=True)
+        (self.os_root / "system" / "bus" / "secops" / "verdicts").mkdir(parents=True)
+        (self.os_root / "data" / "vera").mkdir(parents=True)
+        real_schema = _SCRIPTS.parent / "bus" / "schema.json"
+        (self.os_root / "system" / "bus" / "schema.json").write_text(real_schema.read_text())
+        self.vera_log = self.os_root / "system" / "logs" / "vera.log"
+        self.rules_path = self.os_root / "system" / "vera" / "rules.yaml"
+        os.environ["OS_ROOT"] = str(self.os_root)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+        os.environ.pop("OS_ROOT", None)
+
+    def _write_rules(self, rules):
+        self.rules_path.write_text(yaml.dump({"rules": rules}))
+
+    def _append_pass(self, fired_rule_ids):
+        lines = ["[2026-09-02 22:00:02] [INFO] [vera] === vera start ==="]
+        for rid in fired_rule_ids:
+            lines.append(f"[2026-09-02 22:00:02] [INFO] [vera] [{rid}] trigger_script — reason")
+        lines.append("[2026-09-02 22:00:16] [INFO] [vera] === vera end ===")
+        with self.vera_log.open("a") as f:
+            f.write("\n".join(lines) + "\n")
+
+    def test_below_min_samples_never_flags(self):
+        self._write_rules([
+            {"id": "secops_inbox_pending", "priority": 7,
+             "trigger": {"type": "file_nonempty", "path": "system/bus/secops/inbox"},
+             "action": {"type": "trigger_script", "script": "x.sh"}, "reason": "r"}
+        ])
+        for _ in range(5):
+            self._append_pass(["secops_inbox_pending"])
+        result = system_medic.sweep_trigger_frequency(self.os_root)
+        self.assertEqual(result["flagged"], [])
+
+    def test_rule_firing_every_pass_is_flagged(self):
+        self._write_rules([
+            {"id": "secops_inbox_pending", "priority": 7,
+             "trigger": {"type": "file_nonempty", "path": "system/bus/secops/inbox"},
+             "action": {"type": "trigger_script", "script": "x.sh"}, "reason": "r"}
+        ])
+        for _ in range(25):
+            self._append_pass(["secops_inbox_pending"])
+        result = system_medic.sweep_trigger_frequency(self.os_root)
+        self.assertEqual(result["flagged"], ["secops_inbox_pending"])
+
+        inbox = self.os_root / "system" / "bus" / "board" / "inbox"
+        files = list(inbox.glob("*.json"))
+        self.assertEqual(len(files), 1)
+        self.assertIn("secops_inbox_pending", json.loads(files[0].read_text())["body"])
+
+    def test_rule_firing_rarely_is_not_flagged(self):
+        self._write_rules([
+            {"id": "pending_registration", "priority": 8,
+             "trigger": {"type": "file_nonempty", "path": "system/pending_registration.json"},
+             "action": {"type": "brief_flag", "message": "m"}, "reason": "r"}
+        ])
+        for i in range(25):
+            self._append_pass(["pending_registration"] if i == 0 else [])
+        result = system_medic.sweep_trigger_frequency(self.os_root)
+        self.assertEqual(result["flagged"], [])
+
+    def test_non_file_nonempty_rules_are_never_watched(self):
+        self._write_rules([
+            {"id": "bus_routing", "priority": 10,
+             "trigger": {"type": "state_age", "state_key": "k", "max_age_hours": 1},
+             "action": {"type": "hermes_workflow", "workflow": "w"}, "reason": "r"}
+        ])
+        for _ in range(25):
+            self._append_pass(["bus_routing"])
+        result = system_medic.sweep_trigger_frequency(self.os_root)
+        self.assertEqual(result["flagged"], [])
+
+    def test_second_sweep_only_reads_new_passes_and_suppresses_realert(self):
+        self._write_rules([
+            {"id": "secops_inbox_pending", "priority": 7,
+             "trigger": {"type": "file_nonempty", "path": "system/bus/secops/inbox"},
+             "action": {"type": "trigger_script", "script": "x.sh"}, "reason": "r"}
+        ])
+        for _ in range(25):
+            self._append_pass(["secops_inbox_pending"])
+        system_medic.sweep_trigger_frequency(self.os_root)
+
+        inbox = self.os_root / "system" / "bus" / "board" / "inbox"
+        for f in inbox.glob("*.json"):
+            f.unlink()
+
+        self._append_pass(["secops_inbox_pending"])  # one more, still 100%
+        result = system_medic.sweep_trigger_frequency(self.os_root)
+        self.assertEqual(result["flagged"], [])  # suppressed within 24h
+        self.assertEqual(list(inbox.glob("*.json")), [])
+
+        state = json.loads((self.os_root / "data" / "secops" /
+                            "medic_trigger_freq_state.json").read_text())
+        self.assertEqual(state["offset"], self.vera_log.stat().st_size)
+        self.assertEqual(len(state["history"]["secops_inbox_pending"]), 26)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

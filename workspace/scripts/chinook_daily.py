@@ -119,7 +119,12 @@ def collect_window_items(day: date, ledger: dict) -> list[dict]:
     return items
 
 
-_RESP_RE = re.compile(r"===SOURCES===\s*\n(.*?)\n===POST===\s*\n(.*)", re.DOTALL)
+# [ \t]*\n (not \s*\n) so an immediately-adjacent ===POST=== on the very next
+# line still matches — the prompt's own "output an empty SOURCES list"
+# instruction produces exactly "===SOURCES===\n===POST===", which the old
+# \s*\n(.*?)\n===POST===\s*\n(.*) pattern rejected (crashed 2026-09-01: it
+# required a newline *and* content before ===POST=== and a newline after).
+_RESP_RE = re.compile(r"===SOURCES===[ \t]*\n(.*?)===POST===[ \t]*\n?(.*)", re.DOTALL)
 
 
 MIN_TREND_SOURCES = 5
@@ -174,6 +179,17 @@ def call_hermes(prompt: str) -> str:
     if result.returncode != 0:
         raise RuntimeError(f"hermes_lite.py failed: {result.stderr[:2000]}")
     return result.stdout.strip()
+
+
+def call_hermes_and_parse(prompt: str) -> tuple[list[str], str]:
+    """call_hermes + parse_layer_response, retried once — free-tier models
+    occasionally return a malformed/truncated response that isn't the
+    prompt's own empty-SOURCES contract (parse_layer_response handles that
+    directly), so one retry before giving up on this layer pass."""
+    try:
+        return parse_layer_response(call_hermes(prompt))
+    except RuntimeError:
+        return parse_layer_response(call_hermes(prompt))
 
 
 def parse_layer_response(raw: str) -> tuple[list[str], str]:
@@ -246,8 +262,7 @@ def ensure_site_post(day: date, out_path: Path) -> tuple[str, str] | None:
         return None
 
     layer = layer_for(day)
-    raw = call_hermes(build_prompt(layer, items))
-    sources, post_raw = parse_layer_response(raw)
+    sources, post_raw = call_hermes_and_parse(build_prompt(layer, items))
 
     if len(sources) < MIN_TREND_SOURCES:
         # Fallback: nothing (or too little) for today's layer in the window —
@@ -256,9 +271,8 @@ def ensure_site_post(day: date, out_path: Path) -> tuple[str, str] | None:
         # fallback ladder".
         print(f"[chinook_daily] fewer than {MIN_TREND_SOURCES} items for layer={layer}, falling back to off-cycle", file=sys.stderr)
         layer = "off-cycle"
-        raw = call_hermes(build_prompt("application", items))  # generic lens for the fallback pass
-        sources, post_raw = parse_layer_response(raw)
-        if not sources:
+        sources, post_raw = call_hermes_and_parse(build_prompt("application", items))  # generic lens for the fallback pass
+        if not sources or not post_raw:
             print("[chinook_daily] fallback also produced no items, skipping", file=sys.stderr)
             return None
 
@@ -339,7 +353,15 @@ def enforce_limit(text: str, url: str, limit: int | None, platform: str, campaig
     if text.endswith(url):
         text = text[: -len(url)].rstrip()
     if limit is not None:
-        budget = limit - len(tagged) - 1  # 1 for the newline before the url
+        # Postiz's server-side length check (posts:create -> stripHtmlValidation)
+        # round-trips content through an HTML serializer before measuring it,
+        # which turns every literal "&" into "&amp;" (+4 chars) and never
+        # decodes it back for plain-text posts. This file's UTM tag always
+        # has 2 "&"s, so a body that fits this raw-char budget can still get
+        # rejected by Postiz as "too long" (confirmed 2026-09-02: 293 raw
+        # chars -> 301 as Postiz measures it, over Bluesky's 300 limit).
+        amp_inflation = tagged.count("&") * 4
+        budget = limit - len(tagged) - amp_inflation - 1  # 1 for the newline before the url
         if len(text) > budget:
             text = text[:budget].rsplit(" ", 1)[0] + "…"
     return f"{text}\n{tagged}"

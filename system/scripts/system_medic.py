@@ -249,35 +249,30 @@ def _write_gap_lines(gaps_path: Path, records: list) -> None:
     gaps_path.write_text("\n".join(json.dumps(r) for r in records) + ("\n" if records else ""))
 
 
-def _notify_escalations(records: list, os_root: Path) -> None:
-    """Post one batched 'memo' bus message to the board (durable record) AND
-    a Telegram alert (actual delivery) for gaps that transitioned to
-    "escalated" THIS cycle. A bare memo is a dead end: board_gateway.sh only
-    turns "request"-type messages into approve/deny cards and Telegram
-    pings — a "memo" sits in the inbox until it's swept as stale after 48h,
-    so escalation with no Telegram delivery is a silent failure per OS
-    policy (same pattern as vera_workflows.failure_diagnosis)."""
-    lines = [
-        f"- {r['project']}/{r['check']}: {r.get('escalation_reason') or r.get('detail', '')}"
-        for r in records
-    ]
-    body = "\n".join(lines)
-
+def _notify(subject: str, body: str, telegram_text: str, os_root: Path,
+            id_prefix: str) -> None:
+    """Post one 'memo' bus message to the board (durable record) AND a
+    Telegram alert (actual delivery). A bare memo is a dead end:
+    board_gateway.sh only turns "request"-type messages into approve/deny
+    cards and Telegram pings — a "memo" sits in the inbox until it's swept
+    as stale after 48h, so escalation with no Telegram delivery is a silent
+    failure per OS policy (same pattern as vera_workflows.failure_diagnosis).
+    Shared by the tenet-gap escalation path and the runtime-failure sweep."""
     prev_os_root_env = os.environ.get("OS_ROOT")
     os.environ["OS_ROOT"] = str(os_root)
     bus._reload_paths()
     try:
         msg = {
-            "id": f"medic-escalation-{uuid.uuid4().hex[:8]}",
+            "id": f"{id_prefix}-{uuid.uuid4().hex[:8]}",
             "from": "devops.medic", "to": "board",
-            "subject": f"devops.medic: {len(records)} architecture gap(s) escalated",
+            "subject": subject,
             "body": body,
             "thread": None, "type": "memo",
             "ts": datetime.now(_EDMONTON).isoformat(),
         }
         errors = bus._validate_message(msg)
         if errors:
-            raise RuntimeError(f"medic escalation message failed schema validation: {errors}")
+            raise RuntimeError(f"medic message failed schema validation: {errors}")
         bus._deliver(msg, "board", action="escalate", ok_prefix="ESCALATED")
     finally:
         if prev_os_root_env is None:
@@ -288,12 +283,21 @@ def _notify_escalations(records: list, os_root: Path) -> None:
 
     try:
         subprocess.run(
-            [str(os_root / "system" / "scripts" / "send_telegram.sh"),
-             f"🩺 devops.medic: {len(records)} architecture gap(s) escalated\n{body}"],
+            [str(os_root / "system" / "scripts" / "send_telegram.sh"), telegram_text],
             timeout=15, capture_output=True,
         )
     except Exception:
         pass  # bus memo above is the durable record; Telegram is best-effort delivery
+
+
+def _notify_escalations(records: list, os_root: Path) -> None:
+    lines = [
+        f"- {r['project']}/{r['check']}: {r.get('escalation_reason') or r.get('detail', '')}"
+        for r in records
+    ]
+    body = "\n".join(lines)
+    subject = f"devops.medic: {len(records)} architecture gap(s) escalated"
+    _notify(subject, body, f"🩺 {subject}\n{body}", os_root, "medic-escalation")
 
 
 def run_medic_cycle(gaps_path: Path, os_root: Path, manifest_path: Path) -> dict:
@@ -376,11 +380,314 @@ def run_medic_cycle(gaps_path: Path, os_root: Path, manifest_path: Path) -> dict
     return result
 
 
+# ---------------------------------------------------------------------------
+# Runtime-failure sweep — events.jsonl run_end/outcome=error is the one
+# signal every common.sh-sourcing script already emits on crash, and until
+# this sweep existed nothing in the OS read it (844 silent failed runs in
+# the 7 days before this was added, chinook_daily's 2026-09-01 crash among
+# them). Separate input from the tenet-gap loop above: this reacts to
+# *runtime* crashes, not PROJECT.yaml field gaps.
+# ---------------------------------------------------------------------------
+
+_RUNTIME_STATE_PATH_REL = "data/secops/medic_runtime_state.json"
+_REPAIR_BUILD_FLAG_REL = "data/vera/medic_repair_build_flag"
+_ALERT_SUPPRESS_HOURS = 24
+_LOG_TAIL_LINES = 60
+
+
+def _load_runtime_state(os_root: Path) -> dict:
+    state_path = os_root / _RUNTIME_STATE_PATH_REL
+    if not state_path.exists():
+        return {"offset": 0, "alerted": {}, "last_build_date": None, "build_attempted": {}}
+    try:
+        state = json.loads(state_path.read_text())
+    except (json.JSONDecodeError, OSError):
+        return {"offset": 0, "alerted": {}, "last_build_date": None, "build_attempted": {}}
+    state.setdefault("offset", 0)
+    state.setdefault("alerted", {})
+    state.setdefault("last_build_date", None)
+    state.setdefault("build_attempted", {})
+    return state
+
+
+def _save_runtime_state(os_root: Path, state: dict) -> None:
+    state_path = os_root / _RUNTIME_STATE_PATH_REL
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    state_path.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
+
+
+def _count_new_run_end_errors(events_path: Path, offset: int) -> tuple[dict, int]:
+    """Returns ({agent: error_count}, new_offset). Seeks rather than
+    re-reading the whole file each cycle — events.jsonl is multi-MB and
+    unrotated. If the file shrank (rotated/truncated) since last time,
+    restarts from 0 rather than seeking past EOF."""
+    if not events_path.exists():
+        return {}, offset
+    size = events_path.stat().st_size
+    start = offset if offset <= size else 0
+    counts: dict = {}
+    with events_path.open("r", errors="replace") as f:
+        f.seek(start)
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if rec.get("op") == "run_end" and rec.get("outcome") == "error":
+                agent = rec.get("agent", "unknown")
+                counts[agent] = counts.get(agent, 0) + 1
+        new_offset = f.tell()
+    return counts, new_offset
+
+
+def _write_repair_flag(os_root: Path, agent_id: str, agent_cfg: dict, fail_count: int) -> bool:
+    """Drops a claude -p repair work order for telegram_daemon.py's
+    BuildManager to pick up (same pattern as chinook_monthly.py's monthly
+    build flag — reused, not forked, so it goes through the single
+    worktree/single-flight lock BuildManager already enforces). Returns
+    False without writing if a flag is already queued — never clobber a
+    request the daemon hasn't consumed yet."""
+    flag_path = os_root / _REPAIR_BUILD_FLAG_REL
+    if flag_path.exists():
+        return False
+
+    automation = agent_cfg.get("automation") or {}
+    log_rel = automation.get("log", f"system/logs/{agent_id}.log")
+    script = automation.get("script", "unknown")
+    log_path = os_root / log_rel
+    tail = ""
+    if log_path.exists():
+        lines = log_path.read_text(errors="replace").splitlines()
+        tail = "\n".join(lines[-_LOG_TAIL_LINES:])
+
+    request = f"""medic repair: {agent_id} has failed {fail_count} run(s) since the
+last check (system/logs/events.jsonl run_end/outcome=error).
+
+Script: {script}
+Log: {log_rel}
+
+Find the root cause of the failure and fix it — do not just catch/suppress
+the exception. Read the log tail below, trace the failure to its source in
+the script, and commit a fix on this branch.
+
+Last {_LOG_TAIL_LINES} lines of {log_rel}:
+{tail}
+"""
+    flag_path.parent.mkdir(parents=True, exist_ok=True)
+    flag_path.write_text(request)
+    return True
+
+
+def sweep_runtime_failures(os_root: Path, manifest: dict) -> dict:
+    state = _load_runtime_state(os_root)
+    events_path = os_root / "system" / "logs" / "events.jsonl"
+    counts, new_offset = _count_new_run_end_errors(events_path, state["offset"])
+    state["offset"] = new_offset
+
+    now = datetime.now(_EDMONTON)
+    alerted = state["alerted"]
+    new_agents = {}
+    for agent, count in counts.items():
+        last = alerted.get(agent)
+        if last:
+            try:
+                age_hours = (now - datetime.fromisoformat(last)).total_seconds() / 3600
+                if age_hours < _ALERT_SUPPRESS_HOURS:
+                    continue
+            except ValueError:
+                pass
+        new_agents[agent] = count
+
+    if new_agents:
+        lines = [f"- {a}: {c} failed run(s)" for a, c in
+                 sorted(new_agents.items(), key=lambda kv: -kv[1])]
+        body = "\n".join(lines)
+        subject = f"devops.medic: {len(new_agents)} agent(s) failing"
+        _notify(subject, body, f"🛠️ {subject}\n{body}", os_root, "medic-runtime")
+        for a in new_agents:
+            alerted[a] = now.isoformat()
+        state["alerted"] = alerted
+
+    build_target = None
+    today_str = now.date().isoformat()
+    manifest_agents = (manifest or {}).get("agents", {})
+    if new_agents and state.get("last_build_date") != today_str:
+        build_attempted = state["build_attempted"]
+        eligible = [
+            a for a in new_agents
+            if a in manifest_agents
+            and (manifest_agents[a].get("automation") or {}).get("script")
+            and a not in build_attempted
+        ]
+        eligible.sort(key=lambda a: -new_agents[a])
+        if eligible:
+            build_target = eligible[0]
+            if _write_repair_flag(os_root, build_target, manifest_agents[build_target],
+                                   new_agents[build_target]):
+                state["last_build_date"] = today_str
+                build_attempted[build_target] = now.isoformat()
+                state["build_attempted"] = build_attempted
+            else:
+                build_target = None  # a repair build is already queued
+
+    _save_runtime_state(os_root, state)
+    return {"alerted": sorted(new_agents), "build_target": build_target}
+
+
+# ---------------------------------------------------------------------------
+# Trigger-frequency sweep — a rule whose trigger type promises "fires only
+# when something is actually pending" (file_nonempty) but in practice fires
+# on nearly every Vera pass is a correctness bug in the trigger evaluator,
+# not a crash — the runtime sweep above has no way to see it (confirmed
+# 2026-09-02: secops_inbox_pending pointed file_nonempty at a directory,
+# which always looked "nonempty" via the st_size fallback, and fired on
+# every single pass regardless of whether the SecOps inbox held anything).
+# ---------------------------------------------------------------------------
+
+_TRIGGER_FREQ_STATE_PATH_REL = "data/secops/medic_trigger_freq_state.json"
+_TRIGGER_FREQ_WINDOW = 50        # passes of rolling history kept per rule
+_TRIGGER_FREQ_MIN_SAMPLES = 20   # don't judge a rule on a handful of passes
+_TRIGGER_FREQ_THRESHOLD = 0.9    # fire rate at/above this looks unconditional
+
+
+def _load_trigger_freq_state(os_root: Path) -> dict:
+    state_path = os_root / _TRIGGER_FREQ_STATE_PATH_REL
+    if not state_path.exists():
+        return {"offset": 0, "history": {}, "alerted": {}}
+    try:
+        state = json.loads(state_path.read_text())
+    except (json.JSONDecodeError, OSError):
+        return {"offset": 0, "history": {}, "alerted": {}}
+    state.setdefault("offset", 0)
+    state.setdefault("history", {})
+    state.setdefault("alerted", {})
+    return state
+
+
+def _save_trigger_freq_state(os_root: Path, state: dict) -> None:
+    state_path = os_root / _TRIGGER_FREQ_STATE_PATH_REL
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    state_path.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
+
+
+def _watched_rule_ids(os_root: Path) -> list:
+    """file_nonempty is the only trigger type documented as conditional on
+    actual pending content — state_age/flag_newer_than_state rules are
+    expected to fire on close to every eligible pass by design, so watching
+    them here would just be false-positive noise."""
+    rules_path = os_root / "system" / "vera" / "rules.yaml"
+    try:
+        doc = yaml.safe_load(rules_path.read_text()) or {}
+    except (OSError, yaml.YAMLError):
+        return []
+    return [
+        r["id"] for r in doc.get("rules", [])
+        if (r.get("trigger") or {}).get("type") == "file_nonempty"
+    ]
+
+
+_VERA_RULE_FIRED_RE = re.compile(r"\[INFO\] \[vera\] \[([A-Za-z0-9_]+)\]")
+
+
+def _scan_new_vera_passes(log_path: Path, offset: int) -> tuple:
+    """Returns (list of {rule_id fired this pass}, new_offset) for every
+    complete '=== vera start ===' .. '=== vera end ===' pass found after
+    offset. An in-progress pass still open at EOF is left for next time."""
+    if not log_path.exists():
+        return [], offset
+    size = log_path.stat().st_size
+    start = offset if offset <= size else 0
+    passes = []
+    current = None
+    consumed = start
+    with log_path.open("r", errors="replace") as f:
+        f.seek(start)
+        while True:
+            line = f.readline()  # not `for line in f` — that disables f.tell()
+            if not line:
+                break
+            if "=== vera start ===" in line:
+                current = set()
+            elif "=== vera end ===" in line:
+                if current is not None:
+                    passes.append(current)
+                    current = None
+                consumed = f.tell()
+            elif current is not None:
+                m = _VERA_RULE_FIRED_RE.search(line)
+                if m:
+                    current.add(m.group(1))
+    return passes, consumed
+
+
+def sweep_trigger_frequency(os_root: Path) -> dict:
+    state = _load_trigger_freq_state(os_root)
+    log_path = os_root / "system" / "logs" / "vera.log"
+    passes, new_offset = _scan_new_vera_passes(log_path, state["offset"])
+    state["offset"] = new_offset
+
+    watched = _watched_rule_ids(os_root)
+    history = state["history"]
+    for rule_id in watched:
+        hist = history.setdefault(rule_id, [])
+        for fired in passes:
+            hist.append(1 if rule_id in fired else 0)
+        del hist[:-_TRIGGER_FREQ_WINDOW]
+    state["history"] = history
+
+    now = datetime.now(_EDMONTON)
+    alerted = state["alerted"]
+    flagged = {}
+    for rule_id in watched:
+        hist = history.get(rule_id, [])
+        if len(hist) < _TRIGGER_FREQ_MIN_SAMPLES:
+            continue
+        rate = sum(hist) / len(hist)
+        if rate < _TRIGGER_FREQ_THRESHOLD:
+            continue
+        last = alerted.get(rule_id)
+        if last:
+            try:
+                age_hours = (now - datetime.fromisoformat(last)).total_seconds() / 3600
+                if age_hours < _ALERT_SUPPRESS_HOURS:
+                    continue
+            except ValueError:
+                pass
+        flagged[rule_id] = rate
+
+    if flagged:
+        lines = [
+            f"- {rid}: fired {rate:.0%} of the last {len(history[rid])} Vera passes "
+            "— trigger type is file_nonempty but behaves unconditional, check the evaluator"
+            for rid, rate in sorted(flagged.items(), key=lambda kv: -kv[1])
+        ]
+        body = "\n".join(lines)
+        subject = f"devops.medic: {len(flagged)} Vera trigger(s) firing abnormally often"
+        _notify(subject, body, f"🛠️ {subject}\n{body}", os_root, "medic-trigger-freq")
+        for rid in flagged:
+            alerted[rid] = now.isoformat()
+        state["alerted"] = alerted
+
+    _save_trigger_freq_state(os_root, state)
+    return {"flagged": sorted(flagged)}
+
+
 def main():
     os_root = Path(os.environ.get("OS_ROOT", "/opt/data/agentic-os-root"))
     gaps_path = os_root / "system" / "logs" / "architecture_gaps.jsonl"
     manifest_path = os_root / "system" / "manifest.json"
     result = run_medic_cycle(gaps_path, os_root, manifest_path)
+
+    try:
+        manifest = json.loads(manifest_path.read_text())
+    except (OSError, json.JSONDecodeError):
+        manifest = {}
+    result["runtime_sweep"] = sweep_runtime_failures(os_root, manifest)
+    result["trigger_freq_sweep"] = sweep_trigger_frequency(os_root)
+
     print(json.dumps(result))
 
 

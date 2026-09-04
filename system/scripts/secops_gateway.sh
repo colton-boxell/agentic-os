@@ -243,6 +243,7 @@ _timeout_check() {
   done
 
   [[ $count -gt 0 ]] && _log "timeout_sweep" "ok" "count=${count}"
+  return 0
 }
 
 # ---------------------------------------------------------------------------
@@ -409,6 +410,7 @@ _process_inbox() {
   [[ $found -eq 0 ]] && _log "process_inbox" "ok" "no_pending_requests"
 
   [[ "$dry_run" != "true" ]] && _send_telegram_batch
+  return 0
 }
 
 # ---------------------------------------------------------------------------
