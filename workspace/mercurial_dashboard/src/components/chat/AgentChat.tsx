@@ -4,6 +4,7 @@ import type { ChatMessage } from '../../state/store';
 import { useAgentPrompt } from '../../hooks/useAgentPrompt';
 import { MessageBubble } from './MessageBubble';
 import { BroadcastPanel } from './BroadcastPanel'; // WP4 — exists at integration
+import { ActivityPanel } from '../activity/ActivityPanel';
 
 // ---------------------------------------------------------------------------
 // AgentChat — persistent chat rail; single-agent or broadcast mode
@@ -117,7 +118,7 @@ export const AgentChat = memo(function AgentChat() {
 
         {/* Center: mode pills */}
         <nav className="flex gap-1">
-          {(['single', 'broadcast'] as const).map((m) => (
+          {(['single', 'broadcast', 'activity'] as const).map((m) => (
             <button
               key={m}
               onClick={() => setChatMode(m)}
@@ -160,7 +161,9 @@ export const AgentChat = memo(function AgentChat() {
 
       {/* Thread area */}
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
-        {chatMode === 'single' ? (
+        {chatMode === 'activity' ? (
+          <ActivityPanel />
+        ) : chatMode === 'single' ? (
           <>
             {chatTargetId === null ? (
               <p className="text-center text-sm font-extralight text-mercury-600">
@@ -198,7 +201,8 @@ export const AgentChat = memo(function AgentChat() {
         <div ref={bottomRef} />
       </div>
 
-      {/* Input bar */}
+      {/* Input bar — hidden in activity mode (read-only view) */}
+      {chatMode !== 'activity' && (
       <div className="flex gap-2 border-t border-white/[0.06] p-4">
         <textarea
           value={inputText}
@@ -228,6 +232,7 @@ export const AgentChat = memo(function AgentChat() {
           </button>
         )}
       </div>
+      )}
     </div>
   );
 });

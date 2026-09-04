@@ -126,10 +126,10 @@ export interface ChatMessage {
 export const CHAT_RING_MAX = 200;
 
 interface ChatSlice {
-  chatMode: 'single' | 'broadcast';
+  chatMode: 'single' | 'broadcast' | 'activity';
   chatTargetId: string | null;
   chatMessages: ChatMessage[];
-  setChatMode: (m: 'single' | 'broadcast') => void;
+  setChatMode: (m: 'single' | 'broadcast' | 'activity') => void;
   setChatTarget: (id: string | null) => void;
   addChatMessage: (m: ChatMessage) => void;
   clearChat: () => void;

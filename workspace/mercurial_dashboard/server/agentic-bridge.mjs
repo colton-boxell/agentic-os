@@ -20,6 +20,7 @@
  *   GET  /api/finance/product-analytics  per-product GA4/analytics rollup
  *   GET  /api/usage                 Hermes/agent inference usage (60s cache)
  *   GET  /api/graph                 graphify-out/graph.json, projected + gzipped (graph-lab prototype)
+ *   GET  /api/activity              events.jsonl heatmap/swimlane/agent-stats (agents tab "activity" mode)
  *   GET  /api/todos                 TODO.md boards (kanban overlay applied)
  *   POST /api/todos/state           TODO.md checkbox flip (drag-to-done)
  *   GET  /api/todos/proposals       pending agent task_proposal bus messages (auth: x-mercurial-token)
@@ -51,6 +52,7 @@ import { parseEventLine, parseBusLogLine, RunTracker, buildChainsFromEvents } fr
 import { getFinanceStreams, getProductAnalytics } from './finance.mjs';
 import { projectManifestAgent } from './manifest.mjs';
 import { getEnrichedRules, buildStreamNet } from './streamnet.mjs';
+import { buildActivity } from './activity.mjs';
 
 const execPromise     = promisify(exec);
 const execFilePromise = promisify(execFile);
@@ -327,6 +329,16 @@ async function emitSystemLoad() {
 // view never touches). Cache the projected/gzipped result keyed on mtime so
 // `graphify update .` is picked up without a bridge restart, without
 // re-parsing on every request.
+let activityCache = null; // { mtimeMs, payload }
+
+async function getActivity() {
+  const stat = await fsp.stat(EVENTS_JSONL);
+  if (activityCache && activityCache.mtimeMs === stat.mtimeMs) return activityCache.payload;
+  const payload = await buildActivity(EVENTS_JSONL, Date.now());
+  activityCache = { mtimeMs: stat.mtimeMs, payload };
+  return payload;
+}
+
 let graphCache = null; // { mtimeMs, payload, gz }
 
 async function getGraph() {
@@ -753,6 +765,13 @@ const server = http.createServer(async (req, res) => {
           return res.end(gz);
         }
         return send(res, 200, payload);
+      } catch (err) {
+        return send(res, 500, { error: String(err) });
+      }
+    }
+    if (req.method === 'GET' && url.pathname === '/api/activity') {
+      try {
+        return send(res, 200, await getActivity());
       } catch (err) {
         return send(res, 500, { error: String(err) });
       }
