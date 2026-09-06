@@ -14,15 +14,6 @@
 
 const CARD_WIDTH = 1200;
 const CARD_HEIGHT = 630;
-export const CARD_ASPECT_RATIO = CARD_WIDTH / CARD_HEIGHT;
-
-// Thumbnail size for entry-list rows (index/archive/layer pages) — a
-// separate, natively-rendered-at-this-size SVG, not a downscaled raster of
-// the full card. Rendering vector at its actual target size keeps the tiny
-// eyebrow/date text crisp and keeps the file small (a resized 1200x630
-// raster would carry detail the thumbnail never shows).
-export const THUMB_WIDTH = 480;
-export const THUMB_HEIGHT = Math.round(THUMB_WIDTH / CARD_ASPECT_RATIO);
 
 const COLORS = {
   paper: "#edeee7",
@@ -42,8 +33,7 @@ const MAX_HEADLINE_LINES = 4;
 // as a fraction of font-size — not exact, just enough to keep lines from
 // overflowing the card's safe width.
 const AVG_CHAR_WIDTH_RATIO = 0.56;
-const MARGIN = 80;
-const SAFE_WIDTH = CARD_WIDTH - 2 * MARGIN;
+const SAFE_WIDTH = CARD_WIDTH - 2 * 80; // 80px margin each side
 
 export function wrapText(text: string, fontSize: number, maxWidth: number, maxLines: number): string[] {
   const maxChars = Math.max(4, Math.floor(maxWidth / (fontSize * AVG_CHAR_WIDTH_RATIO)));
@@ -99,31 +89,18 @@ export interface CardData {
   dateLabel: string; // e.g. "September 5, 2026"
 }
 
-export function buildCardSvg({ eyebrow, title, dateLabel }: CardData, width: number = CARD_WIDTH): string {
-  // Every metric below is defined at full (1200-wide) card scale, then
-  // multiplied by `scale` — so a thumbnail is a genuinely smaller render
-  // (crisp text, smaller file), not a shrunk copy of the full card's markup.
-  const scale = width / CARD_WIDTH;
-  const height = Math.round(CARD_HEIGHT * scale);
-  const margin = MARGIN * scale;
-  const headlineSize = HEADLINE_SIZE * scale;
-  const headlineLineHeight = HEADLINE_LINE_HEIGHT * scale;
-  const eyebrowSize = 24 * scale;
-  const footerSize = 22 * scale;
-  const wordmarkSize = 26 * scale;
-  const archHeight = Math.max(2, 10 * scale);
-
+export function buildCardSvg({ eyebrow, title, dateLabel }: CardData): string {
   const lines = wrapText(title, HEADLINE_SIZE, SAFE_WIDTH, MAX_HEADLINE_LINES);
-  const blockHeight = lines.length * headlineLineHeight;
-  const startY = height / 2 - blockHeight / 2 + headlineSize * 0.7;
+  const blockHeight = lines.length * HEADLINE_LINE_HEIGHT;
+  const startY = CARD_HEIGHT / 2 - blockHeight / 2 + HEADLINE_SIZE * 0.7;
 
   const titleTspans = lines
-    .map((line, i) => `<tspan x="${margin}" y="${startY + i * headlineLineHeight}">${escapeXml(line)}</tspan>`)
+    .map((line, i) => `<tspan x="80" y="${startY + i * HEADLINE_LINE_HEIGHT}">${escapeXml(line)}</tspan>`)
     .join("");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-  <rect width="${width}" height="${height}" fill="${COLORS.paper}" />
-  <rect x="0" y="0" width="${width}" height="${archHeight}" fill="url(#arch)" />
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH}" height="${CARD_HEIGHT}" viewBox="0 0 ${CARD_WIDTH} ${CARD_HEIGHT}">
+  <rect width="${CARD_WIDTH}" height="${CARD_HEIGHT}" fill="${COLORS.paper}" />
+  <rect x="0" y="0" width="${CARD_WIDTH}" height="10" fill="url(#arch)" />
   <defs>
     <linearGradient id="arch" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="${COLORS.paper}" />
@@ -133,25 +110,12 @@ export function buildCardSvg({ eyebrow, title, dateLabel }: CardData, width: num
       <stop offset="100%" stop-color="${COLORS.paper}" />
     </linearGradient>
   </defs>
-  <text x="${margin}" y="${96 * scale}" font-family="${FONT_MONO}" font-size="${eyebrowSize}" letter-spacing="${2 * scale}" fill="${COLORS.steel}">${escapeXml(eyebrow.toUpperCase())}</text>
-  <text font-family="${FONT_DISPLAY}" font-weight="700" font-size="${headlineSize}" fill="${COLORS.ink}">${titleTspans}</text>
-  <text x="${margin}" y="${height - 56 * scale}" font-family="${FONT_MONO}" font-size="${footerSize}" fill="${COLORS.steel}">${escapeXml(dateLabel)}</text>
-  <text x="${width - margin}" y="${height - 56 * scale}" text-anchor="end" font-family="${FONT_DISPLAY}" font-weight="700" font-size="${wordmarkSize}" fill="${COLORS.ink}">Chinook Brief</text>
+  <text x="80" y="96" font-family="${FONT_MONO}" font-size="24" letter-spacing="2" fill="${COLORS.steel}">${escapeXml(eyebrow.toUpperCase())}</text>
+  <text font-family="${FONT_DISPLAY}" font-weight="700" font-size="${HEADLINE_SIZE}" fill="${COLORS.ink}">${titleTspans}</text>
+  <text x="80" y="${CARD_HEIGHT - 56}" font-family="${FONT_MONO}" font-size="22" fill="${COLORS.steel}">${escapeXml(dateLabel)}</text>
+  <text x="${CARD_WIDTH - 80}" y="${CARD_HEIGHT - 56}" text-anchor="end" font-family="${FONT_DISPLAY}" font-weight="700" font-size="26" fill="${COLORS.ink}">Chinook Brief</text>
 </svg>`;
 }
 
 export const OG_CARD_WIDTH = CARD_WIDTH;
 export const OG_CARD_HEIGHT = CARD_HEIGHT;
-
-const CARD_DATE_FMT = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-
-/** Shared eyebrow/title/date derivation so the full card and the thumbnail
- * endpoints render identical content at different sizes, not two
- * independently-maintained copies of this logic. */
-export function cardDataFor(entry: { data: { title: string; layer?: string; date: Date } }, collection: string): CardData {
-  return {
-    eyebrow: entry.data.layer ? `The Chinook Brief · ${entry.data.layer}` : `The Chinook Brief · ${collection}`,
-    title: entry.data.title,
-    dateLabel: CARD_DATE_FMT.format(entry.data.date),
-  };
-}

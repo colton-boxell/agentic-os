@@ -4,7 +4,6 @@
 // <ul class="entry-list"> markup from the same shape of data.
 import type { BriefEntry } from '../lib/entries';
 import LayerBadge from './LayerBadge.astro';
-import { THUMB_WIDTH, THUMB_HEIGHT } from '../lib/og';
 
 interface Props {
   entries: BriefEntry[];
@@ -20,59 +19,13 @@ const dateFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long
       data-search={`${entry.data.title} ${entry.data.description}`.toLowerCase()}
       data-layer={entry.data.layer ?? ''}
     >
-      <a class="entry-thumb-link" href={`/${entry.collection}/${entry.id}`} tabindex="-1" aria-hidden="true">
-        <img
-          class="entry-thumb"
-          src={`/og/${entry.collection}/${entry.id}-thumb.png`}
-          width={THUMB_WIDTH}
-          height={THUMB_HEIGHT}
-          loading="lazy"
-          decoding="async"
-          alt=""
-        />
-      </a>
-      <div class="entry-body">
-        <span class="dateline">
-          <time datetime={entry.data.date.toISOString().slice(0, 10)}>{dateFmt.format(entry.data.date)}</time>
-          {' · '}{entry.collection}
-          {entry.data.layer && ' · '}
-          {entry.data.layer && <LayerBadge layer={entry.data.layer} />}
-        </span>
-        <a href={`/${entry.collection}/${entry.id}`}>{entry.data.title}</a>
-      </div>
+      <span class="dateline">
+        <time datetime={entry.data.date.toISOString().slice(0, 10)}>{dateFmt.format(entry.data.date)}</time>
+        {' · '}{entry.collection}
+        {entry.data.layer && ' · '}
+        {entry.data.layer && <LayerBadge layer={entry.data.layer} />}
+      </span>
+      <a href={`/${entry.collection}/${entry.id}`}>{entry.data.title}</a>
     </li>
   ))}
 </ul>
-
-<style>
-  .entry-list li {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-  .entry-thumb-link {
-    flex-shrink: 0;
-  }
-  .entry-thumb {
-    display: block;
-    width: 10rem;
-    height: auto;
-    aspect-ratio: 1200 / 630;
-    object-fit: cover;
-    border-radius: 4px;
-    background: var(--frost);
-    /* The card is always rendered on a light "paper" ground regardless of
-       site theme (it's a fixed social-share asset, not re-themed) — a
-       frame keeps that read as an intentional print/card rather than a
-       stray light rectangle against a dark page. */
-    border: 1px solid var(--frost);
-  }
-  .entry-body {
-    min-width: 0;
-  }
-  @media (max-width: 30em) {
-    .entry-thumb-link {
-      display: none;
-    }
-  }
-</style>
