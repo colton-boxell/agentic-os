@@ -4,7 +4,7 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import sharp from 'sharp';
-import { buildCardSvg } from '../../../lib/og';
+import { buildCardSvg, cardDataFor } from '../../../lib/og';
 
 type Collection = 'daily' | 'weekly' | 'monthly';
 
@@ -19,16 +19,9 @@ export const getStaticPaths: GetStaticPaths = async () => {
   return paths;
 };
 
-const dateFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-
 export const GET: APIRoute = async ({ props, params }) => {
   const entry = props.entry as CollectionEntry<Collection>;
-  const eyebrow = entry.data.layer ? `The Chinook Brief · ${entry.data.layer}` : `The Chinook Brief · ${params.collection}`;
-  const svg = buildCardSvg({
-    eyebrow,
-    title: entry.data.title,
-    dateLabel: dateFmt.format(entry.data.date),
-  });
+  const svg = buildCardSvg(cardDataFor(entry, params.collection!));
   const png = await sharp(Buffer.from(svg)).png().toBuffer();
   return new Response(new Uint8Array(png), {
     headers: { 'Content-Type': 'image/png' },
