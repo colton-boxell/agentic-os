@@ -1,26 +1,70 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import LayerBadge from '../../components/LayerBadge.astro';
+import { COLLECTIONS, publishedIn, byDateAsc, readingTimeMinutes, type BriefEntry } from '../../lib/entries';
 
 export async function getStaticPaths() {
   const paths = [];
-  for (const collection of ['daily', 'weekly', 'monthly'] as const) {
-    const entries = await getCollection(collection, ({ data }) => !data.draft);
-    for (const entry of entries) {
-      paths.push({ params: { collection, slug: entry.id }, props: { entry } });
-    }
+  for (const collection of COLLECTIONS) {
+    // Oldest-first so prev = older, next = newer, matching the reader's
+    // mental model of "next" as forward in time.
+    const entries = (await publishedIn(collection)).sort(byDateAsc);
+    entries.forEach((entry, i) => {
+      paths.push({
+        params: { collection, slug: entry.id },
+        props: {
+          entry,
+          prev: entries[i - 1] ?? null,
+          next: entries[i + 1] ?? null,
+        },
+      });
+    });
   }
   return paths;
 }
 
-const { entry } = Astro.props;
+const { entry, prev, next } = Astro.props as { entry: BriefEntry; prev: BriefEntry | null; next: BriefEntry | null };
 const { Content } = await render(entry);
 const dateFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const isoDate = entry.data.date.toISOString().slice(0, 10);
+const minutes = readingTimeMinutes(entry.body ?? '');
+
+function hostname(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
+
+function pathOf(url: string): string {
+  try {
+    const u = new URL(url);
+    const p = u.pathname.replace(/\/$/, '');
+    return p.length > 40 ? `${p.slice(0, 40)}…` : p;
+  } catch {
+    return '';
+  }
+}
 ---
 
-<Base title={entry.data.title} description={entry.data.description}>
+<Base
+  title={entry.data.title}
+  description={entry.data.description}
+  ogImage={`/og/${Astro.params.collection}/${entry.id}.png`}
+  ogType="article"
+  publishedDate={entry.data.date}
+  collectionFeed={Astro.params.collection as 'daily' | 'weekly' | 'monthly'}
+>
   <article>
-    <div class="dateline">{dateFmt.format(entry.data.date)} · {Astro.params.collection}{entry.data.layer && ` · ${entry.data.layer}`}</div>
+    <div class="dateline">
+      <time datetime={isoDate}>{dateFmt.format(entry.data.date)}</time>
+      {' · '}{Astro.params.collection}
+      {entry.data.layer && ' · '}
+      {entry.data.layer && <LayerBadge layer={entry.data.layer} />}
+      {' · '}{minutes} min read
+    </div>
     <h1>{entry.data.title}</h1>
     <p class="deck">{entry.data.description}</p>
     <div class="prose">
@@ -29,10 +73,70 @@ const dateFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long
     {entry.data.sources && entry.data.sources.length > 0 && (
       <div class="sources">
         Sources:
-        <ul>
-          {entry.data.sources.map((src) => <li><a href={src}>{src}</a></li>)}
-        </ul>
+        <ol>
+          {entry.data.sources.map((src) => (
+            <li>
+              <a href={src} rel="noopener" target="_blank">
+                {hostname(src)}<span class="source-path">{pathOf(src)}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
       </div>
+    )}
+    {(prev || next) && (
+      <nav class="entry-nav" aria-label="More briefs">
+        {prev ? (
+          <a class="entry-nav-link" href={`/${prev.collection}/${prev.id}`}>
+            <span class="entry-nav-label">&larr; Older</span>
+            <span class="entry-nav-title">{prev.data.title}</span>
+          </a>
+        ) : <span />}
+        {next ? (
+          <a class="entry-nav-link entry-nav-next" href={`/${next.collection}/${next.id}`}>
+            <span class="entry-nav-label">Newer &rarr;</span>
+            <span class="entry-nav-title">{next.data.title}</span>
+          </a>
+        ) : <span />}
+      </nav>
     )}
   </article>
 </Base>
+
+<style>
+  .source-path {
+    color: var(--steel);
+    font-size: 0.9em;
+  }
+  .entry-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--frost);
+  }
+  .entry-nav-next {
+    text-align: right;
+  }
+  .entry-nav-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    text-decoration: none;
+  }
+  .entry-nav-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--steel);
+  }
+  .entry-nav-title {
+    font-family: var(--font-display);
+    color: var(--ink);
+  }
+  .entry-nav-link:hover .entry-nav-title {
+    color: var(--coral);
+  }
+</style>

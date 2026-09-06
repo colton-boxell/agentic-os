@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryList from '../../components/EntryList.astro';
+import { allLayers, entriesForLayer } from '../../lib/entries';
+
+export async function getStaticPaths() {
+  const layers = await allLayers();
+  return Promise.all(
+    layers.map(async (layer) => ({
+      params: { layer },
+      props: { entries: await entriesForLayer(layer) },
+    })),
+  );
+}
+
+const { layer } = Astro.params;
+const { entries } = Astro.props;
+---
+
+<Base title={`Layer: ${layer}`} description={`Chinook Brief posts from the "${layer}" layer of the AI stack.`}>
+  <h1 class="entry-title">{layer}</h1>
+  <p class="deck">Every Chinook Brief post from the "{layer}" layer of the AI stack.</p>
+  <EntryList entries={entries} />
+  {entries.length === 0 && <p>Nothing published in this layer yet.</p>}
+</Base>

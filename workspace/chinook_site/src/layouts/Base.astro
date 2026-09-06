@@ -4,11 +4,28 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  publishedDate?: Date;
+  collectionFeed?: 'daily' | 'weekly' | 'monthly';
 }
 
-const { title, description = 'The Chinook Brief — a daily read on where AI actually moves the work.' } = Astro.props;
+const {
+  title,
+  description = 'The Chinook Brief — a daily read on where AI actually moves the work.',
+  ogImage = '/og-default.png',
+  ogType = 'website',
+  publishedDate,
+  collectionFeed,
+} = Astro.props;
 const gaId = import.meta.env.PUBLIC_GA4_ID;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const fullTitle = `${title} — The Chinook Brief`;
+// Meta descriptions get a hard length cap for how they render in
+// unfurls/search results; the on-page .deck (article pages) stays the
+// full, uncut lede — this truncation is render-time only.
+const metaDescription = description.length <= 200 ? description : `${description.slice(0, 199).trimEnd()}…`;
+const absoluteOgImage = new URL(ogImage, Astro.site);
 ---
 
 <!doctype html>
@@ -16,11 +33,38 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{title} — The Chinook Brief</title>
-  <meta name="description" content={description} />
+  <title>{fullTitle}</title>
+  <meta name="description" content={metaDescription} />
   <link rel="canonical" href={canonical} />
   <link rel="alternate" type="application/rss+xml" title="The Chinook Brief" href="/rss.xml" />
+  <link rel="alternate" type="application/feed+json" title="The Chinook Brief (JSON Feed)" href="/feed.json" />
+  {collectionFeed && (
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`The Chinook Brief — ${collectionFeed}`}
+      href={`/${collectionFeed}/rss.xml`}
+    />
+  )}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+  <meta property="og:site_name" content="The Chinook Brief" />
+  <meta property="og:type" content={ogType} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={metaDescription} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={absoluteOgImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={title} />
+  {ogType === 'article' && publishedDate && (
+    <meta property="article:published_time" content={publishedDate.toISOString()} />
+  )}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={metaDescription} />
+  <meta name="twitter:image" content={absoluteOgImage} />
+
   <script is:inline src="/js/js-flag.js"></script>
   {gaId && (
     <>
@@ -30,6 +74,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   )}
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <div class="wrap">
     <header class="masthead">
       <div class="eyebrow">The Chinook Brief</div>
@@ -39,10 +84,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         <a href="/">Latest</a>
         <a href="/archive">Archive</a>
         <a href="/rss.xml">RSS</a>
+        <button type="button" id="theme-toggle" class="theme-toggle" hidden>Dark mode</button>
       </nav>
     </header>
     <div class="arch" role="presentation"></div>
-    <main>
+    <main id="main">
       <slot />
     </main>
     <footer>
@@ -50,5 +96,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </footer>
   </div>
   <script is:inline src="/js/reveal.js"></script>
+  <script is:inline src="/js/theme.js"></script>
 </body>
 </html>

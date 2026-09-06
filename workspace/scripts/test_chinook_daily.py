@@ -154,6 +154,75 @@ def test_enforce_limit_budgets_for_postiz_amp_inflation():
     assert len(out) + 2 * 4 <= limit + 1  # +1 tolerance, matches the other tests
 
 
+def test_extract_title_and_body_accepts_h1_heading():
+    raw = "# A Real Title\n\nLede paragraph.\n\n## The trend\nBody."
+    title, body = cd.extract_title_and_body(raw)
+    assert title == "A Real Title"
+    assert body.startswith("Lede paragraph.")
+
+
+def test_extract_title_and_body_accepts_bare_first_line_as_title():
+    # The common real-world case: the model states the headline as a plain
+    # first line instead of "# Heading" — this used to fall through to the
+    # generic "Chinook Brief" fallback and leave the headline stuck in body.
+    raw = "Bare Headline Without Hash\n\nLede paragraph.\n\n## The trend\nBody."
+    title, body = cd.extract_title_and_body(raw)
+    assert title == "Bare Headline Without Hash"
+    assert body.startswith("Lede paragraph.")
+
+
+def test_extract_title_and_body_falls_back_when_no_headline():
+    # Only one line total (or a first line that's already a body paragraph
+    # too long to be a title) — no line 1 to promote, keep the fallback.
+    raw = "## The trend\nJust body content, no separate headline line."
+    title, body = cd.extract_title_and_body(raw)
+    assert title == "Chinook Brief"
+    assert body == raw
+
+
+def test_extract_title_and_body_leaves_long_first_line_as_body():
+    long_line = "word " * 30  # over _MAX_BARE_TITLE_LEN, reads as a paragraph not a title
+    raw = f"{long_line.strip()}\n\nMore body."
+    title, body = cd.extract_title_and_body(raw)
+    assert title == "Chinook Brief"
+    assert body == raw.strip()
+
+
+def test_make_description_returns_full_lede_uncut():
+    # Old behavior hard-cut at 280 chars mid-sentence; the deck must now be
+    # the whole lede paragraph, collapsed to one line.
+    lede = "word " * 100  # well over the old 280-char cap
+    body = f"{lede.strip()}\n\n## The trend\nBody."
+    description = cd.make_description(body)
+    assert description == " ".join(lede.split())
+    assert not description.endswith("…")
+
+
+def test_strip_lede_drops_only_the_first_paragraph():
+    body = "Lede paragraph here.\n\n## The trend\nRest of the body."
+    assert cd.strip_lede(body) == "## The trend\nRest of the body."
+
+
+def test_make_description_handles_heading_with_no_blank_line_before_it():
+    # Regression: several live posts (2026-09-05, 2026-09-03) have the
+    # model's lede running directly into "## The trend" on the very next
+    # line with no blank-line separator. A plain body.split("\n\n") treats
+    # the whole rest of the article as one giant "paragraph" and returns it
+    # all as the description.
+    body = "The lede sentence stands alone.\n## The trend\nRest of the article goes here."
+    assert cd.make_description(body) == "The lede sentence stands alone."
+
+
+def test_strip_lede_handles_heading_with_no_blank_line_before_it():
+    body = "The lede sentence stands alone.\n## The trend\nRest of the article goes here."
+    assert cd.strip_lede(body) == "## The trend\nRest of the article goes here."
+
+
+def test_strip_lede_leaves_heading_only_body_alone():
+    body = "## The trend\nNo separate lede paragraph."
+    assert cd.strip_lede(body) == body
+
+
 def test_utm_url_tags_source_medium_campaign():
     tagged = cd.utm_url("https://chinook.example/daily/2026-08-23/", "bluesky", "chinook_daily")
     assert "utm_source=bluesky" in tagged

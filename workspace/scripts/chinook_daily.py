@@ -200,25 +200,78 @@ def parse_layer_response(raw: str) -> tuple[list[str], str]:
     return sources, m.group(2).strip()
 
 
+_MAX_BARE_TITLE_LEN = 120
+
+
 def extract_title_and_body(raw: str) -> tuple[str, str]:
+    """Split the model's markdown into (title, remaining body).
+
+    The prompt asks for "an H1 title", but a free-tier model frequently
+    emits the headline as a bare first line instead of `# Heading` — that
+    used to fall through to the generic "Chinook Brief" fallback and leave
+    the headline sitting in the body as an unlabeled first paragraph
+    (duplicated again by make_description() picking it up as the lede).
+    Second path below: treat a short, heading-less first line followed by
+    blank-then-prose as an implicit title too.
+    """
     lines = raw.splitlines()
     title = "Chinook Brief"
     body_lines = lines
+
     if lines and lines[0].startswith("# "):
         title = lines[0][2:].strip()
         body_lines = lines[1:]
+    elif (
+        lines
+        and lines[0].strip()
+        and not lines[0].lstrip().startswith("#")
+        and len(lines[0].strip()) <= _MAX_BARE_TITLE_LEN
+        and len(lines) > 1
+    ):
+        title = lines[0].strip()
+        body_lines = lines[1:]
+
     body = "\n".join(body_lines).strip()
     return title, body
 
 
+_HEADING_SPLIT_RE = re.compile(r"\n#{1,6}[ \t]")
+
+
+def _split_lede(body: str) -> tuple[str, str]:
+    """Split body into (lede_block, rest), where lede_block is whatever
+    precedes the first markdown heading. The generator prompt doesn't
+    reliably put a blank line before "## The trend" (confirmed on several
+    live posts), so the boundary is the heading itself, not "\n\n" — a
+    plain paragraph-split silently swallowed the entire body into the
+    "lede" on those posts. Within lede_block, only its first blank-line
+    paragraph is the actual lede (a body with no heading at all, or a lede
+    that's itself multiple paragraphs, still isolates correctly)."""
+    m = _HEADING_SPLIT_RE.search(body)
+    head, rest = (body[: m.start()], body[m.start() + 1:]) if m else (body, "")
+    lede, _, extra = head.partition("\n\n")
+    rest = (extra + "\n\n" + rest) if extra.strip() else rest
+    return lede.strip(), rest.strip()
+
+
 def make_description(body: str) -> str:
-    for para in body.split("\n\n"):
-        para = para.strip()
-        if para and not para.startswith("#"):
-            if len(para) <= 280:
-                return para
-            return para[:280].rsplit(" ", 1)[0] + "…"
+    """Return the lede paragraph in full (no length cap) — this becomes the
+    on-page deck, so it must read as prose, not a mid-sentence cutoff.
+    Truncation for <meta>/OG purposes happens at render time instead."""
+    lede, _ = _split_lede(body)
+    if lede and not lede.startswith("#"):
+        return " ".join(lede.split())
     return "Today's Chinook Brief roundup."
+
+
+def strip_lede(body: str) -> str:
+    """Drop the lede paragraph make_description() already captured as the
+    deck, so the site doesn't render it twice (once as .deck, once as the
+    body's opening paragraph)."""
+    lede, rest = _split_lede(body)
+    if lede and not lede.startswith("#") and rest:
+        return rest
+    return body
 
 
 def yaml_escape(s: str) -> str:
@@ -278,9 +331,10 @@ def ensure_site_post(day: date, out_path: Path) -> tuple[str, str] | None:
 
     title, body = extract_title_and_body(post_raw)
     description = make_description(body)
+    site_body = strip_lede(body)
 
     DAILY_DIR.mkdir(parents=True, exist_ok=True)
-    write_post(out_path, title, day, description, layer, sources, body)
+    write_post(out_path, title, day, description, layer, sources, site_body)
     print(f"[chinook_daily] wrote {out_path} (layer={layer})")
 
     for src in sources:

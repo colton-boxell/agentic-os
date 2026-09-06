@@ -18,10 +18,38 @@
   --measure: 40rem;
 }
 
+/* Dark palette — same roles, lifted for contrast against a dark ground.
+   --coral is lightened (not reused as-is) because #c1512f on #161d27 only
+   hits 3.62:1; #e2714b clears WCAG AA body-text contrast at 5.4:1. --steel
+   is lifted the same way (6.62:1) since it's used for real reading text
+   (deck, dateline), not just decoration. Defined twice per the standard
+   pattern: once for the OS-preference case (guarded so an explicit
+   data-theme="light" always wins), once for the explicit toggle. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #edeee7;
+    --paper: #161d27;
+    --coral: #e2714b;
+    --steel: #93a4b3;
+    --frost: rgba(237, 238, 231, 0.09);
+    --bg: var(--paper);
+    --fg: var(--ink);
+  }
+}
+:root[data-theme="dark"] {
+  --ink: #edeee7;
+  --paper: #161d27;
+  --coral: #e2714b;
+  --steel: #93a4b3;
+  --frost: rgba(237, 238, 231, 0.09);
+  --bg: var(--paper);
+  --fg: var(--ink);
+}
+
 * { box-sizing: border-box; }
 
 html {
-  color-scheme: light;
+  color-scheme: light dark;
 }
 
 body {
@@ -44,6 +72,22 @@ a:hover { color: var(--amber); }
 :focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 10;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: 1rem;
 }
 
 .wrap {
@@ -242,6 +286,23 @@ article h1, .entry-title {
 }
 .site-nav a { color: var(--steel); text-decoration: none; }
 .site-nav a:hover { color: var(--coral); }
+
+.theme-toggle {
+  font: inherit;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--steel);
+  background: none;
+  border: 1px solid var(--frost);
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  color: var(--coral);
+  border-color: var(--coral);
+}
 
 footer {
   margin: 4rem 0 3rem;

@@ -1,0 +1,31 @@
+---
+// The one entry-list renderer shared by index, archive, and layer pages —
+// previously index.astro and archive.astro each hand-rolled their own
+// <ul class="entry-list"> markup from the same shape of data.
+import type { BriefEntry } from '../lib/entries';
+import LayerBadge from './LayerBadge.astro';
+
+interface Props {
+  entries: BriefEntry[];
+}
+const { entries } = Astro.props;
+
+const dateFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+
+<ul class="entry-list">
+  {entries.map((entry) => (
+    <li
+      data-search={`${entry.data.title} ${entry.data.description}`.toLowerCase()}
+      data-layer={entry.data.layer ?? ''}
+    >
+      <span class="dateline">
+        <time datetime={entry.data.date.toISOString().slice(0, 10)}>{dateFmt.format(entry.data.date)}</time>
+        {' · '}{entry.collection}
+        {entry.data.layer && ' · '}
+        {entry.data.layer && <LayerBadge layer={entry.data.layer} />}
+      </span>
+      <a href={`/${entry.collection}/${entry.id}`}>{entry.data.title}</a>
+    </li>
+  ))}
+</ul>

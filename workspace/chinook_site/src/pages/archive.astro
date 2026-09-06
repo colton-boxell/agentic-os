@@ -1,27 +1,94 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import EntryList from '../components/EntryList.astro';
+import LayerBadge from '../components/LayerBadge.astro';
+import { allPublished, allLayers, monthLabel } from '../lib/entries';
 
-async function published(name: 'daily' | 'weekly' | 'monthly') {
-  const entries = await getCollection(name, ({ data }) => !data.draft);
-  return entries.map((e) => ({ ...e, collection: name }));
+const all = await allPublished();
+const layers = await allLayers();
+
+const months = new Map<string, typeof all>();
+for (const entry of all) {
+  const key = monthLabel(entry.data.date);
+  if (!months.has(key)) months.set(key, []);
+  months.get(key)!.push(entry);
 }
-
-const all = [...await published('daily'), ...await published('weekly'), ...await published('monthly')]
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
-const dateFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 ---
 
 <Base title="Archive">
   <h1 class="entry-title">Archive</h1>
-  <ul class="entry-list">
-    {all.map((entry) => (
-      <li>
-        <span class="dateline">{dateFmt.format(entry.data.date)} · {entry.collection}{entry.data.layer && ` · ${entry.data.layer}`}</span>
-        <a href={`/${entry.collection}/${entry.id}`}>{entry.data.title}</a>
-      </li>
-    ))}
-  </ul>
+
+  {layers.length > 0 && (
+    <div class="layer-chips">
+      {layers.map((layer) => <LayerBadge layer={layer} />)}
+    </div>
+  )}
+
+  <div class="archive-search-row">
+    <input
+      type="search"
+      id="archive-search"
+      class="archive-search"
+      placeholder="Filter briefs by title or layer…"
+      aria-label="Filter briefs"
+      hidden
+    />
+    <p id="archive-count" class="archive-count" aria-live="polite" hidden></p>
+  </div>
+
+  {[...months.entries()].map(([month, entries]) => (
+    <section class="month-group">
+      <h2 class="section-label month-label">{month}</h2>
+      <EntryList entries={entries} />
+    </section>
+  ))}
+
   {all.length === 0 && <p>Nothing published yet.</p>}
 </Base>
+
+<style>
+  .layer-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.5rem 0 2.5rem;
+  }
+  .month-label {
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    padding: 0.75rem 0 0.5rem;
+    margin-top: 0;
+    z-index: 1;
+  }
+  .month-group + .month-group {
+    margin-top: 1rem;
+  }
+  .archive-search-row {
+    margin-bottom: 1rem;
+  }
+  .archive-search {
+    width: 100%;
+    max-width: 24rem;
+    font: inherit;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--fg);
+    background: var(--frost);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+  }
+  .archive-search:focus {
+    border-color: var(--coral);
+    outline: none;
+  }
+  .archive-count {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--steel);
+    margin: 0.5rem 0 0;
+  }
+</style>
+
+<script is:inline src="/js/archive-filter.js"></script>
