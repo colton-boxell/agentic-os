@@ -47,10 +47,19 @@ call_hermes_with_retry() {
       sleep $((attempt * 5))
       continue
     }
-    # Strip any remaining UI noise using Python
-    out=$(python3 - <<PYEOF
-import sys
-content = """${out}"""
+    # Strip any remaining UI noise using Python. Write $out to a temp file
+    # first and have Python read it from disk (same pattern as the
+    # SYNTH_FILE step below) instead of splicing raw LLM text into the
+    # heredoc source — confirmed 2026-09-07 that reviewer/synthesis text
+    # containing a quote right before end-of-output (e.g. `..."displaced.`)
+    # collided with the script's own closing `"""`, producing an
+    # unterminated-string SyntaxError and aborting the whole run.
+    RAW_OUT_FILE=$(mktemp); chmod 600 "$RAW_OUT_FILE"
+    printf '%s' "$out" > "$RAW_OUT_FILE"
+    out=$(RAW_OUT_FILE="$RAW_OUT_FILE" python3 - <<'PYEOF'
+import os
+with open(os.environ["RAW_OUT_FILE"]) as f:
+    content = f.read()
 # Keep only content lines - remove Hermes metadata/UI
 keep = []
 for line in content.split('\n'):
@@ -62,6 +71,7 @@ result = '\n'.join(keep).strip()
 print(result)
 PYEOF
     )
+    rm -f "$RAW_OUT_FILE"
     [[ -n "$out" ]] && echo "$out" && return 0
     attempt=$((attempt + 1))
     sleep $((attempt * 5))

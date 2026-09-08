@@ -39,6 +39,22 @@ class TestClassify(unittest.TestCase):
         self.assertEqual(tl.classify("what's the weather tomorrow?"),
                          ("chat", "what's the weather tomorrow?"))
 
+    def test_approve_no_longer_matches_mid_sentence(self):
+        # regression (2026-09-07): _REPLY_RE used to .search() anywhere in
+        # the message, so ordinary chat mentioning "approve <id>" mid-sentence
+        # silently fired a real board verdict. Now anchored to the start.
+        # Note: this does NOT fix a two-word message that happens to start
+        # with "no "/"approve " (e.g. "no worries") — that's indistinguishable
+        # from a real "no <id>" command by pattern alone and was out of scope
+        # for the anchoring fix; only mid-sentence false positives are fixed.
+        self.assertEqual(
+            tl.classify("I think we should approve req-123 tomorrow")[0],
+            "chat",
+        )
+
+    def test_approve_trailing_text_falls_through_to_chat(self):
+        self.assertEqual(tl.classify("approve listing-001 please")[0], "chat")
+
     def test_merge_build_branch(self):
         self.assertEqual(tl.classify("merge tg-build/20260807T213000"),
                          ("merge", "tg-build/20260807T213000"))

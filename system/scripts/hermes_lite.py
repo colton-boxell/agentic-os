@@ -3,6 +3,7 @@
 
 Usage: hermes_lite.py -q "prompt"
        hermes_lite.py --stdin < prompt.txt   (for prompts too large for argv)
+       hermes_lite.py --stdin --model openrouter/google/gemini-2.5-flash < prompt.txt
 Prints the model response to stdout with markdown fences stripped.
 Exits non-zero on Hermes failure or empty response.
 """
@@ -36,6 +37,8 @@ def main() -> int:
                              "that a large prompt passed as a CLI arg can hit")
     parser.add_argument("--tier", choices=["standard", "precision"],
                         default="standard", help="Model tier (precision → os-precision combo)")
+    parser.add_argument("--model", help="Explicit -m MODEL string to pass to hermes "
+                        "(e.g. openrouter/google/gemini-2.5-flash) — overrides --tier")
     parser.add_argument("--print-argv", action="store_true",
                         help="Print the hermes argv that would run, then exit 0 (dry run)")
     args = parser.parse_args()
@@ -57,7 +60,9 @@ def main() -> int:
         "HERMES_LITE_HOME", str(Path(os_root) / "system" / "hermes_lite_home")
     )
     argv = [hermes_bin, "chat", "-Q", "-q", args.prompt]
-    if args.tier == "precision":
+    if args.model:
+        argv += ["-m", args.model]
+    elif args.tier == "precision":
         argv += ["-m", "os-precision"]
 
     if args.print_argv:

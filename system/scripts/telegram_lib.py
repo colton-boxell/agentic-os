@@ -24,7 +24,12 @@ _CHINOOK_RE = re.compile(
     r"^\s*(approve|no)\s+chinook(?:\s+(weekly))?(?:\s+(\d{4}-\d{2}-\d{2}))?\s*$",
     re.IGNORECASE,
 )
-_REPLY_RE = re.compile(r"\b(approve|no)\s+([\w-]+)\b", re.IGNORECASE)
+# Anchored at both ends, same convention as _MERGE_RE/_CHINOOK_RE above.
+# Previously used .search() (matched anywhere in the message), so ordinary
+# chat like "no worries" or "I think we should approve req-123" silently
+# fired a real board deny/approve as a side effect — fixed 2026-09-07 as
+# part of the telegram_daemon -> native-gateway migration.
+_REPLY_RE = re.compile(r"^\s*(approve|no)\s+([\w-]+)\s*$", re.IGNORECASE)
 
 
 def load_env():
@@ -33,13 +38,22 @@ def load_env():
         Path("/opt/data/.env"),
         OS_ROOT / ".env",
     ):
-        if path.is_file():
+        if not path.is_file():
+            continue
+        # This runs as different users depending on caller (telegram_daemon.py
+        # as root historically; the telegram-ops gateway plugin as the hermes
+        # user) — a later candidate being unreadable to the current user
+        # (e.g. /opt/data/.env is 640 root:root) must not abort the whole
+        # cascade when an earlier candidate already supplied what's needed.
+        try:
             with open(path) as f:
                 for line in f:
                     line = line.strip()
                     if line and not line.startswith("#") and "=" in line:
                         k, _, v = line.partition("=")
                         os.environ.setdefault(k.strip(), v.strip())
+        except OSError:
+            continue
 
 
 def allowed_user_ids():
@@ -73,7 +87,7 @@ def classify(text):
         weekly, date_str = m.group(2), m.group(3)
         payload = f"weekly:{date_str or ''}" if weekly else date_str
         return (kind, payload)
-    m = _REPLY_RE.search(text)
+    m = _REPLY_RE.match(text)
     if m:
         return (m.group(1).lower(), m.group(2))
     return ("chat", text.strip())

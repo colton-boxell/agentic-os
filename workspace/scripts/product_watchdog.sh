@@ -13,6 +13,7 @@ trap 'rm -f "$PROMPT_FILE" "$OUTPUT_FILE"' EXIT
 
 export HERMES_HOME="/opt/data"
 HERMES_BIN="${HERMES_BIN:-/opt/hermes/.venv/bin/hermes}"
+HERMES_LITE="$OS_ROOT/system/scripts/hermes_lite.py"
 TODAY=$(TZ=America/Edmonton date +%Y-%m-%d)
 RS_ROOT="${WORKSPACE}/research_synthesis"
 PRODUCT_DIR="$RS_ROOT/product"
@@ -143,7 +144,15 @@ with open(prompt_file, 'w') as fh:
 PYEOF
 
 echo "$LOG_TAG Calling Alex to generate new draft pool..."
-timeout 300 "$HERMES_BIN" chat -Q -q "$(cat "$PROMPT_FILE")" -m openrouter/google/gemini-2.5-flash > "$OUTPUT_FILE" 2>/tmp/watchdog_alex.log || {
+# --stdin, not -q "$(cat ...)" — a prompt this size (soul + approved product
+# listing + research context) plus this process's inherited environment can
+# exceed the OS argv+environ limit ("Argument list too long" from
+# /usr/bin/timeout's own exec), which is exactly what crashed this call
+# repeatedly (see internal-service-integration skill; same fix already used
+# by chinook_daily.py). hermes_lite.py handles its own 300s timeout/process-
+# group cleanup via proc_isolation.py, so no outer `timeout` wrapper needed.
+python3 "$HERMES_LITE" --stdin --model openrouter/google/gemini-2.5-flash \
+  < "$PROMPT_FILE" > "$OUTPUT_FILE" 2>/tmp/watchdog_alex.log || {
   echo "$LOG_TAG ERROR: Alex draft generation failed" >&2
   cat /tmp/watchdog_alex.log >&2
   exit 1
