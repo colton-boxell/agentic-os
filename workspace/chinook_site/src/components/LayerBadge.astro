@@ -1,20 +1,44 @@
 ---
-// A restrained mono uppercase pill linking to that layer's index. Never
-// gets its own color per layer — `.arch` is this site's one graphic
-// device (see global.css) and a second color-coded taxonomy would compete
-// with it. `current` just swaps the pill's ink to --coral for emphasis.
+// A restrained mono uppercase pill linking to that layer's index. By
+// default it never gets its own color per layer — a flat oak ink is the
+// one accent, so a second color-coded taxonomy never competes with it on
+// an individual entry. The one exception is the archive's own layer
+// legend (`ramped`), which doubles as a stack diagram: physical→application
+// ramps steel→oak there, on purpose, because that page's whole point is
+// showing the stack order.
 interface Props {
   layer: string;
   current?: boolean;
+  ramped?: boolean;
 }
-const { layer, current = false } = Astro.props;
+const { layer, current = false, ramped = false } = Astro.props;
+
+const LAYER_ORDER = ['physical', 'model', 'knowledge', 'context', 'execution', 'deployment', 'application'];
+const STEEL_RGB: [number, number, number] = [0xaa, 0xb8, 0xac];
+const OAK_RGB: [number, number, number] = [0xb0, 0x81, 0x3f];
+const AMBIENT_HEX = '8a8a80';
+
+function rampHex(name: string): string {
+  const idx = LAYER_ORDER.indexOf(name);
+  if (idx === -1) return AMBIENT_HEX;
+  const t = idx / (LAYER_ORDER.length - 1);
+  const rgb = STEEL_RGB.map((c, k) => Math.round(c + (OAK_RGB[k] - c) * t));
+  return rgb.map((c) => c.toString(16).padStart(2, '0')).join('');
+}
+
+const dotHex = ramped ? rampHex(layer) : null;
 ---
 
-<a class="layer-badge" class:list={[{ 'is-current': current }]} href={`/layer/${layer}/`}>{layer}</a>
+<a class="layer-badge" class:list={[{ 'is-current': current, 'is-ramped': ramped }]} href={`/layer/${layer}/`}>
+  {dotHex && <span class="dot" style={`background:#${dotHex}`}></span>}
+  {layer}
+</a>
 
 <style>
   .layer-badge {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     font-family: var(--font-mono);
     font-size: 0.7rem;
     letter-spacing: 0.06em;
@@ -35,5 +59,21 @@ const { layer, current = false } = Astro.props;
   }
   .layer-badge.is-current:hover {
     background: var(--amber);
+  }
+  .layer-badge.is-ramped {
+    background: var(--bg);
+    border: 1px solid var(--frost);
+    color: var(--ink);
+  }
+  .layer-badge.is-ramped:hover {
+    border-color: var(--amber);
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex: none;
   }
 </style>

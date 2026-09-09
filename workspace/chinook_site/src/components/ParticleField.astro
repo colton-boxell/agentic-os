@@ -1,0 +1,510 @@
+---
+// The site's persistent ambient background — a pointillist hillside, a
+// slow travelling gradient wave, and drifting petals — ported from the
+// design-review artifact's `suncontrol` IIFE. Included once in Base.astro
+// so it runs behind every page. Recolors itself when the theme toggle (or
+// the OS preference, when no explicit override is set) changes, by
+// watching `documentElement`'s `data-theme` attribute and
+// `prefers-color-scheme` — it does not touch theme.js, it only reads the
+// same state theme.js already manages.
+//
+// `intense` controls the resting opacity: full presence on the homepage
+// (where it's the point), dimmed everywhere else so reading stays calm.
+interface Props {
+  intense?: boolean;
+}
+const { intense = false } = Astro.props;
+---
+
+<div id="particle-field" data-intense={intense ? '1' : '0'} aria-hidden="true">
+  <div id="pf-grain"></div>
+  <canvas id="pf-canvas"></canvas>
+  <div id="pf-fallback"></div>
+</div>
+
+<style>
+  #particle-field {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  #pf-canvas,
+  #pf-fallback {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity 0.6s ease;
+  }
+  #pf-fallback {
+    display: none;
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 30% 34%, rgba(176, 129, 63, 0.12) 0%, transparent 30%),
+      radial-gradient(circle at 68% 62%, rgba(16, 20, 18, 0.4) 0%, transparent 38%),
+      radial-gradient(circle at 80% 18%, rgba(16, 20, 18, 0.3) 0%, transparent 28%);
+  }
+  #particle-field.no-webgl #pf-canvas { display: none; }
+  #particle-field.no-webgl #pf-fallback { display: block; }
+
+  #particle-field[data-intense="0"] #pf-canvas,
+  #particle-field[data-intense="0"] #pf-fallback {
+    opacity: 0.55;
+  }
+
+  #pf-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/rect%3E%3C/svg%3E");
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #pf-canvas, #pf-fallback { transition: opacity 0.3s ease; }
+  }
+</style>
+
+<script>
+  import * as THREE from 'three';
+
+  const root = document.getElementById('particle-field')!;
+  const canvas = document.getElementById('pf-canvas') as HTMLCanvasElement;
+  const isIntense = () => root.dataset.intense === '1';
+
+  const prefersReducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let prefersReduced = prefersReducedMQ.matches;
+  prefersReducedMQ.addEventListener('change', (e) => { prefersReduced = e.matches; });
+
+  /* ===================== palette ===================== */
+  const MESH_LIGHT = [0.6, 0.68, 0.64];
+  const MESH_GLOW = [0.94, 0.98, 0.94];
+  const MESH_OAK = [0.8, 0.62, 0.36];
+  const MESH_HAZE = [0.63, 0.69, 0.67];
+
+  const GRAD_OAK = [0.69, 0.506, 0.247];
+  const GRAD_AMBER = [0.839, 0.647, 0.361];
+  const GRAD_RUST = [0.659, 0.361, 0.231];
+  const GRAD_GREEN = [0.255, 0.341, 0.322];
+  const GRAD_COFFEE = [0.933, 0.918, 0.878];
+
+  const ROSE_BRIGHT = [0.89, 0.28, 0.24];
+  const ROSE_DEEP = [0.4, 0.1, 0.13];
+  const ROSE_GLOW = [1.0, 0.78, 0.72];
+
+  const WAVE_SPEED = 0.22;
+
+  const LIGHT_CLEAR = 0xefeae0;
+  const LIGHT_MESH_BASE = [0.3, 0.4, 0.36];
+  const LIGHT_MESH_GLOW = [0.98, 0.95, 0.86];
+  const LIGHT_MESH_OAK = [0.55, 0.4, 0.2];
+  const LIGHT_MESH_HAZE = [0.9, 0.87, 0.8];
+  const LIGHT_GRAD_GREEN = [0.933, 0.918, 0.878];
+  const LIGHT_GRAD_COFFEE = [0.255, 0.341, 0.322];
+
+  const THEME_PALETTES: Record<string, any> = {
+    dark: { clear: 0x415752, meshLight: MESH_LIGHT, meshGlow: MESH_GLOW, meshOak: MESH_OAK, meshHaze: MESH_HAZE, gradGreen: GRAD_GREEN, gradCoffee: GRAD_COFFEE },
+    light: { clear: LIGHT_CLEAR, meshLight: LIGHT_MESH_BASE, meshGlow: LIGHT_MESH_GLOW, meshOak: LIGHT_MESH_OAK, meshHaze: LIGHT_MESH_HAZE, gradGreen: LIGHT_GRAD_GREEN, gradCoffee: LIGHT_GRAD_COFFEE },
+  };
+
+  // mirrors theme.js's own current() so this component never needs its own
+  // preference state — it only ever reflects what the toggle already set.
+  function currentSiteTheme(): 'dark' | 'light' {
+    const explicit = document.documentElement.getAttribute('data-theme');
+    if (explicit === 'dark' || explicit === 'light') return explicit;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+  } catch (e) {
+    root.classList.add('no-webgl');
+    throw e;
+  }
+  if (!renderer) {
+    root.classList.add('no-webgl');
+  } else {
+    boot(renderer);
+  }
+
+  function boot(renderer: THREE.WebGLRenderer) {
+    const scene = new THREE.Scene();
+    const CAM_FOV = 50, CAM_DIST = 9.2;
+    const camera = new THREE.PerspectiveCamera(CAM_FOV, window.innerWidth / window.innerHeight, 0.1, 300);
+    camera.position.set(0, 0, CAM_DIST);
+
+    // --- rolling hillside ---
+    const HILL_LAYERS = [
+      { z: -15.5, baseY: 0.3, amp: 0.55, bumps: 2.1, haze: 0.92, cols: 52, rows: 9, sizeMul: 0.55, oscMul: 0.28 },
+      { z: -10.5, baseY: -0.85, amp: 0.85, bumps: 2.5, haze: 0.66, cols: 64, rows: 11, sizeMul: 0.72, oscMul: 0.5 },
+      { z: -6.2, baseY: -2.1, amp: 1.25, bumps: 2.8, haze: 0.36, cols: 76, rows: 13, sizeMul: 0.88, oscMul: 0.72 },
+      { z: -2.2, baseY: -3.7, amp: 1.7, bumps: 3.2, haze: 0.06, cols: 90, rows: 16, sizeMul: 1.05, oscMul: 1.0 },
+    ];
+    const densityScale = () => Math.max(0.55, Math.min(1.6, (window.innerWidth * window.innerHeight) / (1440 * 900)));
+
+    function computeLandscape(vw: number, vh: number) {
+      const fovRad = (CAM_FOV * Math.PI) / 180;
+      const aspect = vw / vh;
+      const dScale = Math.sqrt(densityScale());
+      const positions: number[] = [], seeds: number[] = [], sizes: number[] = [], flecks: number[] = [], oscs: number[] = [], hazes: number[] = [];
+
+      HILL_LAYERS.forEach((layer, li) => {
+        const visH = 2 * (CAM_DIST - layer.z) * Math.tan(fovRad / 2) * 1.25;
+        const visW = visH * aspect;
+        const halfW = visW / 2;
+        const cols = Math.max(8, Math.round(layer.cols * dScale));
+        const layerSeed = li * 173.31;
+        const fillDepth = layer.amp * 1.6 + 1.4;
+        const freq = (2 * Math.PI * layer.bumps) / visW;
+
+        for (let i = 0; i < cols; i++) {
+          const x = -halfW + (i + 0.5) * (visW / cols) + (Math.random() - 0.5) * (visW / cols) * 0.4;
+          const ridgeY = layer.baseY + layer.amp * Math.sin(x * freq + layerSeed) + layer.amp * 0.45 * Math.sin(x * freq * 2.3 + layerSeed * 1.7);
+          for (let j = 0; j < layer.rows; j++) {
+            const t = Math.pow(j / (layer.rows - 1 || 1), 1.6);
+            const y = ridgeY - t * fillDepth - (Math.random() - 0.5) * 0.2;
+            positions.push(x, y, layer.z + (Math.random() - 0.5) * 0.6);
+            seeds.push(Math.random() * 1000);
+            sizes.push((0.75 + Math.random() * 0.5) * layer.sizeMul * (1.0 - t * 0.3));
+            flecks.push(li >= 2 && Math.random() < 0.06 ? 1 : 0);
+            oscs.push(layer.oscMul);
+            hazes.push(layer.haze);
+          }
+        }
+      });
+      return { positions, seeds, sizes, flecks, oscs, hazes };
+    }
+
+    const landscapeData = computeLandscape(window.innerWidth, window.innerHeight);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(landscapeData.positions, 3));
+    geo.setAttribute('aSeed', new THREE.Float32BufferAttribute(landscapeData.seeds, 1));
+    geo.setAttribute('aSize', new THREE.Float32BufferAttribute(landscapeData.sizes, 1));
+    geo.setAttribute('aFleck', new THREE.Float32BufferAttribute(landscapeData.flecks, 1));
+    geo.setAttribute('aOsc', new THREE.Float32BufferAttribute(landscapeData.oscs, 1));
+    geo.setAttribute('aHaze', new THREE.Float32BufferAttribute(landscapeData.hazes, 1));
+
+    const material = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+        uReduceMotion: { value: prefersReduced ? 1.0 : 0.0 },
+        uWaveEnergy: { value: 0.15 },
+        uGlobalIntensity: { value: 1.0 },
+        uMeshLight: { value: new THREE.Vector3(...MESH_LIGHT) },
+        uMeshGlow: { value: new THREE.Vector3(...MESH_GLOW) },
+        uMeshOak: { value: new THREE.Vector3(...MESH_OAK) },
+        uHaze: { value: new THREE.Vector3(...MESH_HAZE) },
+      },
+      vertexShader: `
+        attribute float aSeed;
+        attribute float aSize;
+        attribute float aFleck;
+        attribute float aOsc;
+        attribute float aHaze;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        uniform float uReduceMotion;
+        uniform float uWaveEnergy;
+        varying float vGlow;
+        varying float vFleck;
+        varying float vHaze;
+
+        void main(){
+          vFleck = aFleck;
+          vHaze = aHaze;
+          vec3 pos = position;
+          float amp = (1.0 - uReduceMotion) * (0.05 + uWaveEnergy*0.12) * aOsc;
+          float phase = aSeed*0.02 + pos.x*0.22 + pos.y*0.17;
+          pos.x += sin(uTime*0.42 + phase) * amp;
+          pos.y += cos(uTime*0.51 + phase*1.3) * amp;
+          float bob = sin(uTime*0.6 + phase*1.7);
+          pos.z += bob * amp * 1.6;
+          vGlow = clamp(bob*0.5 + 0.5, 0.0, 1.0);
+
+          vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+          gl_Position = projectionMatrix * mvPosition;
+          float dist = -mvPosition.z;
+          gl_PointSize = aSize * uPixelRatio * (210.0 / max(dist, 1.0));
+          gl_PointSize = clamp(gl_PointSize, 1.6, 9.0);
+        }
+      `,
+      fragmentShader: `
+        precision mediump float;
+        varying float vGlow;
+        varying float vFleck;
+        varying float vHaze;
+        uniform vec3 uMeshLight;
+        uniform vec3 uMeshGlow;
+        uniform vec3 uMeshOak;
+        uniform vec3 uHaze;
+        uniform float uGlobalIntensity;
+
+        void main(){
+          vec2 c = gl_PointCoord - 0.5;
+          float r = length(c) * 2.0;
+          if(r > 1.0) discard;
+          vec2 hl = c - vec2(-0.26, 0.26);
+          float highlight = smoothstep(0.9, 0.0, length(hl)*2.2);
+          float rim = smoothstep(0.6, 1.0, r) * 0.8;
+          float body = smoothstep(1.0, 0.0, r);
+
+          vec3 base = mix(uMeshLight, uMeshOak, vFleck*0.75);
+          vec3 color = base * (0.65 + vGlow*0.3);
+          color = mix(color, uMeshGlow, highlight*0.8);
+          color += uMeshGlow * rim * 0.3;
+          color = mix(color, uHaze, vHaze);
+
+          float alpha = (body * (0.5 + highlight*0.35 + rim*0.25)) * (1.0 - vHaze*0.35);
+          gl_FragColor = vec4(color * uGlobalIntensity, alpha);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+
+    const points = new THREE.Points(geo, material);
+    points.rotation.x = -0.03;
+    scene.add(points);
+
+    // --- animated gradient backdrop ---
+    const backdropMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uIntensity: { value: 1.0 },
+        uWaveSpeed: { value: WAVE_SPEED },
+        uOak: { value: new THREE.Vector3(...GRAD_OAK) },
+        uAmber: { value: new THREE.Vector3(...GRAD_AMBER) },
+        uRust: { value: new THREE.Vector3(...GRAD_RUST) },
+        uGreen: { value: new THREE.Vector3(...GRAD_GREEN) },
+        uCoffee: { value: new THREE.Vector3(...GRAD_COFFEE) },
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main(){
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        precision mediump float;
+        varying vec2 vUv;
+        uniform float uTime;
+        uniform float uIntensity;
+        uniform float uWaveSpeed;
+        uniform vec3 uOak, uAmber, uRust, uGreen, uCoffee;
+
+        float band(vec2 uv, float freq, float speedMul, float off, float bend){
+          float p = uv.x*freq - uTime*uWaveSpeed*speedMul + off + sin(uv.y*2.0 + off)*bend;
+          return sin(p)*0.5 + 0.5;
+        }
+
+        void main(){
+          vec2 uv = vUv;
+          float w1 = band(uv, 6.5, 1.00, 0.0, 0.35);
+          float w2 = band(uv, 9.2, 1.55, 2.1, 0.28);
+          float w3 = band(uv, 4.6, 0.72, 4.0, 0.45);
+          float w4 = band(uv, 11.5, 1.28, 1.0, 0.2);
+
+          vec3 warm = mix(uOak, uRust, w2);
+          warm = mix(warm, uAmber, w3*0.6);
+          float warmth = clamp(w1*0.5 + w2*0.35 + w3*0.35, 0.0, 1.0) * 0.7;
+
+          vec3 col = mix(uGreen, warm, warmth);
+          col = mix(col, uCoffee, smoothstep(0.55, 0.95, w4) * 0.16);
+
+          gl_FragColor = vec4(col * uIntensity, 1.0);
+        }
+      `,
+      depthWrite: true,
+    });
+    const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(300, 140), backdropMaterial);
+    backdrop.position.set(0, 0, -48);
+    scene.add(backdrop);
+
+    // --- petals blowing in the wind, in time with the gradient wave ---
+    const PETAL_COUNT = 42;
+    const petalLanes: number[] = [], petalRows: number[] = [], petalDepths: number[] = [], petalSeeds: number[] = [], petalSizes: number[] = [];
+    for (let i = 0; i < PETAL_COUNT; i++) {
+      petalLanes.push((Math.random() - 0.5) * 20);
+      petalRows.push((Math.random() - 0.5) * 9);
+      petalDepths.push(-1.5 - Math.random() * 5.5);
+      petalSeeds.push(Math.random() * 1000);
+      petalSizes.push(0.7 + Math.random() * 0.7);
+    }
+    const petalGeo = new THREE.BufferGeometry();
+    petalGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Array(PETAL_COUNT * 3).fill(0), 3));
+    petalGeo.setAttribute('aLane', new THREE.Float32BufferAttribute(petalLanes, 1));
+    petalGeo.setAttribute('aRow', new THREE.Float32BufferAttribute(petalRows, 1));
+    petalGeo.setAttribute('aDepth', new THREE.Float32BufferAttribute(petalDepths, 1));
+    petalGeo.setAttribute('aSeed', new THREE.Float32BufferAttribute(petalSeeds, 1));
+    petalGeo.setAttribute('aSize', new THREE.Float32BufferAttribute(petalSizes, 1));
+
+    const petalMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+        uReduceMotion: { value: prefersReduced ? 1.0 : 0.0 },
+        uWaveSpeed: { value: WAVE_SPEED },
+        uWindEnergy: { value: 0.15 },
+        uBright: { value: new THREE.Vector3(...ROSE_BRIGHT) },
+        uDeep: { value: new THREE.Vector3(...ROSE_DEEP) },
+        uGlow: { value: new THREE.Vector3(...ROSE_GLOW) },
+      },
+      vertexShader: `
+        attribute float aLane;
+        attribute float aRow;
+        attribute float aDepth;
+        attribute float aSeed;
+        attribute float aSize;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        uniform float uReduceMotion;
+        uniform float uWaveSpeed;
+        uniform float uWindEnergy;
+        varying float vSpin;
+
+        float hash(float n){ return fract(sin(n)*43758.5453123); }
+
+        void main(){
+          float speedMul = 0.6 + hash(aSeed)*0.8;
+          float drift = uWaveSpeed * (0.9 + uWindEnergy*1.3) * speedMul * (1.0 - uReduceMotion*0.85);
+
+          float rangeW = 20.0;
+          float x = mod(aLane + uTime*drift + rangeW*0.5, rangeW) - rangeW*0.5;
+
+          float rangeH = 9.0;
+          float fall = 0.1 * speedMul * (1.0 - uReduceMotion*0.85);
+          float y = mod(aRow - uTime*fall + rangeH*0.5, rangeH) - rangeH*0.5;
+          y += sin(uTime*1.3 + aSeed*3.0) * 0.1 * (1.0 - uReduceMotion);
+
+          vec3 pos = vec3(x, y, aDepth);
+          vSpin = uTime*(1.1 + hash(aSeed*3.1)*1.5)*(1.0-uReduceMotion) + aSeed;
+
+          vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+          gl_Position = projectionMatrix * mvPosition;
+          float dist = -mvPosition.z;
+          gl_PointSize = aSize * uPixelRatio * (220.0 / max(dist, 1.0));
+          gl_PointSize = clamp(gl_PointSize, 3.0, 16.0);
+        }
+      `,
+      fragmentShader: `
+        precision mediump float;
+        varying float vSpin;
+        uniform vec3 uBright, uDeep, uGlow;
+
+        void main(){
+          vec2 c = gl_PointCoord - 0.5;
+          float s = sin(vSpin), co = cos(vSpin);
+          vec2 r = vec2(c.x*co - c.y*s, c.x*s + c.y*co);
+          r.y *= 1.7;
+          float d = length(r);
+          if(d > 0.5) discard;
+          float body = smoothstep(0.5, 0.0, d);
+
+          vec2 hl = r - vec2(0.0, -0.14);
+          float highlight = smoothstep(0.32, 0.0, length(hl));
+          vec3 color = mix(uDeep, uBright, 0.6);
+          color = mix(color, uGlow, highlight*0.6);
+
+          gl_FragColor = vec4(color, body*0.85);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.NormalBlending,
+    });
+    const petalPoints = new THREE.Points(petalGeo, petalMaterial);
+    petalPoints.frustumCulled = false;
+    scene.add(petalPoints);
+
+    renderer.setClearColor(0x415752, 1);
+
+    function applyThreeTheme(theme: string) {
+      const p = THEME_PALETTES[theme] || THEME_PALETTES.dark;
+      renderer.setClearColor(p.clear, 1);
+      material.uniforms.uMeshLight.value.set(...p.meshLight);
+      material.uniforms.uMeshGlow.value.set(...p.meshGlow);
+      material.uniforms.uMeshOak.value.set(...p.meshOak);
+      material.uniforms.uHaze.value.set(...p.meshHaze);
+      backdropMaterial.uniforms.uGreen.value.set(...p.gradGreen);
+      backdropMaterial.uniforms.uCoffee.value.set(...p.gradCoffee);
+    }
+    applyThreeTheme(currentSiteTheme());
+
+    // react to the toggle (attribute change) and to OS-preference changes
+    // when no explicit override is set — never touches theme.js itself.
+    new MutationObserver(() => applyThreeTheme(currentSiteTheme())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyThreeTheme(currentSiteTheme()));
+
+    // --- resize ---
+    let resizeRafId = 0;
+    const ro = new ResizeObserver((entries) => {
+      const { width, height } = entries[0].contentRect;
+      if (width <= 0 || height <= 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      material.uniforms.uPixelRatio.value = dpr;
+      petalMaterial.uniforms.uPixelRatio.value = dpr;
+
+      if (resizeRafId) cancelAnimationFrame(resizeRafId);
+      resizeRafId = requestAnimationFrame(() => {
+        const { positions, seeds, sizes, flecks, oscs, hazes } = computeLandscape(width, height);
+        const oldGeo = points.geometry;
+        const newGeo = new THREE.BufferGeometry();
+        newGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        newGeo.setAttribute('aSeed', new THREE.Float32BufferAttribute(seeds, 1));
+        newGeo.setAttribute('aSize', new THREE.Float32BufferAttribute(sizes, 1));
+        newGeo.setAttribute('aFleck', new THREE.Float32BufferAttribute(flecks, 1));
+        newGeo.setAttribute('aOsc', new THREE.Float32BufferAttribute(oscs, 1));
+        newGeo.setAttribute('aHaze', new THREE.Float32BufferAttribute(hazes, 1));
+        points.geometry = newGeo;
+        oldGeo.dispose();
+      });
+    });
+    ro.observe(canvas);
+
+    // --- scroll-driven wind (any page) ---
+    let waveEnergy = 0.15, waveEnergyTarget = 0.15;
+    let lastScrollY = window.scrollY;
+    window.addEventListener('scroll', () => {
+      const dy = Math.abs(window.scrollY - lastScrollY);
+      lastScrollY = window.scrollY;
+      waveEnergyTarget = Math.min(1.3, waveEnergyTarget + dy * 0.018);
+    }, { passive: true });
+
+    const clock = new THREE.Clock();
+    let ambientAngle = 0;
+    function tick() {
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const baseline = isIntense() ? 0.15 : 0.07;
+      waveEnergyTarget += (baseline - waveEnergyTarget) * (1 - Math.exp(-dt * 0.7));
+      waveEnergy += (waveEnergyTarget - waveEnergy) * (1 - Math.exp(-dt * 3));
+
+      material.uniforms.uWaveEnergy.value = prefersReduced ? 0 : waveEnergy;
+      material.uniforms.uGlobalIntensity.value = isIntense() ? 1.0 : 0.6;
+      backdropMaterial.uniforms.uIntensity.value = isIntense() ? 1.0 : 0.72;
+      petalMaterial.uniforms.uWindEnergy.value = waveEnergy;
+      camera.lookAt(0, 0, 0);
+
+      if (!prefersReduced) {
+        const t = clock.elapsedTime;
+        material.uniforms.uTime.value = t;
+        backdropMaterial.uniforms.uTime.value = t;
+        petalMaterial.uniforms.uTime.value = t;
+        ambientAngle += dt * (isIntense() ? 0.02 : 0.045);
+        points.rotation.z = Math.sin(ambientAngle * 0.3) * 0.05;
+      }
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+</script>

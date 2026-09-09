@@ -2,32 +2,350 @@
 import Base from '../layouts/Base.astro';
 import EntryList from '../components/EntryList.astro';
 import { allPublished } from '../lib/entries';
+import { pullQuoteOf } from '../lib/pullquote';
 
 const all = await allPublished();
 const [latest, ...rest] = all;
 const recent = rest.slice(0, 8);
 
+// The Dive loops the most recent stories rather than showing every one —
+// real data, resolved fresh at every build, so tomorrow's cron post is
+// simply the new station 01 with no code change.
+const diveEntries = all.slice(0, 7);
+
 const dateFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 ---
 
-<Base title="Latest">
-  {latest && (
-    <article>
-      <div class="dateline">{dateFmt.format(latest.data.date)} · {latest.collection}</div>
-      <h1><a href={`/${latest.collection}/${latest.id}`} class="plain-link">{latest.data.title}</a></h1>
-      <p class="deck">{latest.data.description}</p>
-      <p><a href={`/${latest.collection}/${latest.id}`}>Read the brief &rarr;</a></p>
-    </article>
-  )}
+<Base title="Latest" intense>
+  <!-- Progressive-enhancement fallback: what a JS-off visitor sees. The
+       browser itself hides this the moment JS runs — no script needed to
+       toggle it away. -->
+  <noscript>
+    {latest && (
+      <article>
+        <div class="dateline">{dateFmt.format(latest.data.date)} · {latest.collection}</div>
+        <h1><a href={`/${latest.collection}/${latest.id}`} class="plain-link">{latest.data.title}</a></h1>
+        <p class="deck">{latest.data.description}</p>
+        <p><a href={`/${latest.collection}/${latest.id}`}>Read the brief &rarr;</a></p>
+      </article>
+    )}
+    {recent.length > 0 && (
+      <section>
+        <h2 class="section-label">Recent</h2>
+        <EntryList entries={recent} />
+      </section>
+    )}
+    {!latest && <p>Nothing published yet — check back soon.</p>}
+  </noscript>
 
-  {recent.length > 0 && (
-    <section>
-      <h2 class="section-label">Recent</h2>
-      <EntryList entries={recent} />
-    </section>
-  )}
-
-  {!latest && (
-    <p>Nothing published yet — check back soon.</p>
+  {diveEntries.length > 0 && (
+    <div id="dive" hidden>
+      <div class="telemetry" aria-hidden="true">
+        <div><span class="eyebrow">Station</span><br /><span class="depth-num" id="tm-index">01</span> / <span id="tm-total">{String(diveEntries.length).padStart(2, '0')}</span></div>
+        <div class="depth-track"><div class="depth-fill" id="tm-fill"></div></div>
+        <div><span class="depth-label" id="tm-layer"></span></div>
+      </div>
+      <div class="dive-track" id="dive-track">
+        <div class="dive-stage">
+          <div class="stations" id="stations">
+            {diveEntries.map((entry, i) => (
+              <div class="station" data-index={i}>
+                <a class="station-card" href={`/${entry.collection}/${entry.id}`} aria-label={`Read the brief: ${entry.data.title}`}>
+                  <div class="rule"></div>
+                  <div class="kicker">
+                    <span class="folio">No. {String(i + 1).padStart(2, '0')}</span>
+                    <span>{dateFmt.format(entry.data.date)}</span>
+                    {entry.data.layer && <span class="layer-chip">{entry.data.layer.replace('-', ' ')}</span>}
+                  </div>
+                  <h2>{entry.data.title}</h2>
+                  <p class="deck">{entry.data.description}</p>
+                  <blockquote class="pull-quote">{pullQuoteOf(entry.body, entry.data.description)}</blockquote>
+                  <div class="rule"></div>
+                  <span class="go">Read the brief →</span>
+                </a>
+              </div>
+            ))}
+          </div>
+          <div class="dive-intro"><span class="chev">⌄</span> Scroll to descend the stack</div>
+        </div>
+      </div>
+    </div>
   )}
 </Base>
+
+<style>
+  /* .wrap (global.css) caps the page at 46rem for reading measure — right
+     for every other page, wrong for a full-bleed scrollytelling homepage.
+     Break out of it here rather than changing the shared wrapper. */
+  #dive {
+    position: relative;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+  }
+  .dive-track { position: relative; }
+  .dive-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    overflow: visible;
+  }
+  .telemetry {
+    position: fixed;
+    left: clamp(1.2rem, 4vw, 3rem);
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--steel);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    width: 5.5rem;
+    z-index: 1;
+  }
+  .telemetry .depth-track {
+    width: 2px;
+    height: 9rem;
+    background: var(--frost);
+    position: relative;
+    margin: 0.2rem 0;
+  }
+  .telemetry .depth-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 0%;
+    background: var(--amber);
+    transition: height 0.2s linear;
+  }
+  .telemetry .depth-num { color: var(--amber); }
+  .telemetry .depth-label { text-transform: uppercase; }
+
+  .stations { position: relative; width: 100%; height: 100%; }
+
+  /* .station: pure positioning/centering layer, one per brief, stacked and
+     crossfaded by the script. .station-card: the actual visual card and
+     the whole-card link — kept as a separate element so its content
+     drives its own height while .station still centers it. */
+  .station {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6vh clamp(1.4rem, 6vw, 6rem) 0 clamp(1.4rem, 10vw, 13rem);
+    will-change: transform, opacity;
+  }
+  .station-card {
+    display: block;
+    max-width: var(--measure);
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--frost);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 30px 70px -32px rgba(0, 0, 0, 0.4);
+    padding: 2.2rem 2.4rem;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .station-card:hover {
+    border-color: var(--amber);
+    box-shadow: 0 34px 80px -30px rgba(0, 0, 0, 0.48);
+    transform: translateY(-2px);
+  }
+  .station-card:hover .go { color: var(--ink); border-color: var(--amber); }
+
+  .station-card .rule {
+    height: 1px;
+    background: var(--frost);
+    margin: 0 0 1.1rem;
+    transform-origin: left center;
+    transform: scaleX(var(--reveal, 1));
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .station-card .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--steel);
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 0.9rem;
+  }
+  .station-card .kicker .folio { color: var(--amber); }
+  .station-card .layer-chip {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--amber);
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+  }
+  .station-card h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3.2vw, 2.3rem);
+    line-height: 1.14;
+    margin: 0 0 1.1rem;
+    color: var(--ink);
+  }
+  .station-card p.deck { margin: 0 0 1.2rem; }
+  .station-card .pull-quote { margin: 0 0 1.3rem; }
+  .station-card .go {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--amber);
+    border-bottom: 1px solid var(--frost);
+    padding-bottom: 2px;
+  }
+
+  .dive-intro {
+    position: absolute;
+    left: clamp(1.2rem, 4vw, 3rem);
+    bottom: 2.2rem;
+    z-index: 2;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--steel);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+  .dive-intro .chev { display: inline-block; animation: bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+  @media (max-width: 760px) {
+    .telemetry { display: none; }
+    .station { padding: 5rem 1.3rem 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .station, .station-card { transition: none !important; }
+    .dive-intro .chev { animation: none; }
+    .dive-intro { animation: none; opacity: 0.75; }
+  }
+</style>
+
+<script>
+  const diveRoot = document.getElementById('dive');
+  if (diveRoot) {
+    diveRoot.hidden = false;
+
+    const track = document.getElementById('dive-track')!;
+    const stations = Array.from(document.querySelectorAll('.station')) as HTMLElement[];
+    const tmIndex = document.getElementById('tm-index')!;
+    const tmFill = document.getElementById('tm-fill')!;
+    const tmLayer = document.getElementById('tm-layer')!;
+    const n = stations.length;
+
+    function resize() {
+      track.style.height = `${n * 1.35 * window.innerHeight}px`;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function diveProgress() {
+      const total = track.offsetHeight - window.innerHeight;
+      if (total <= 0) return 0;
+      const rect = track.getBoundingClientRect();
+      const scrolled = -rect.top;
+      return Math.min(1, Math.max(0, scrolled / total));
+    }
+
+    let lastStationIdx = -1;
+    function updateStations(progress: number) {
+      const raw = progress * (n - 1);
+      const idx = Math.round(raw);
+      stations.forEach((el, i) => {
+        const d = Math.abs(raw - i);
+        const opacity = Math.max(0, 1 - d / 0.62);
+        el.style.opacity = opacity.toFixed(3);
+        el.style.setProperty('--reveal', opacity.toFixed(3));
+        el.style.transform = `translateY(${(raw - i) * 36}px)`;
+        const active = opacity > 0.05;
+        el.style.pointerEvents = active ? 'auto' : 'none';
+        el.setAttribute('aria-hidden', active ? 'false' : 'true');
+        const card = el.querySelector('.station-card') as HTMLElement | null;
+        if (card) card.tabIndex = active ? 0 : -1;
+      });
+      tmIndex.textContent = String(idx + 1).padStart(2, '0');
+      tmFill.style.height = `${(progress * 100).toFixed(1)}%`;
+      const layer = stations[idx]?.querySelector('.layer-chip')?.textContent?.trim() ?? '';
+      tmLayer.textContent = layer;
+      if (idx !== lastStationIdx) lastStationIdx = idx;
+    }
+
+    const reducedMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const pfCanvas = document.getElementById('pf-canvas');
+    const pfFallback = document.getElementById('pf-fallback');
+    function setFieldHidden(hidden: boolean) {
+      if (pfCanvas) (pfCanvas as HTMLElement).style.opacity = hidden ? '0' : '';
+      if (pfFallback) (pfFallback as HTMLElement).style.opacity = hidden ? '0' : '';
+    }
+
+    let loopResetPending = false;
+    function loopBackToStart() {
+      loopResetPending = true;
+      const doReset = () => {
+        const top = track.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo(0, top);
+        lastStationIdx = -1;
+        updateStations(0);
+      };
+      if (reducedMotionMQ.matches) { doReset(); loopResetPending = false; return; }
+      setFieldHidden(true);
+      setTimeout(() => {
+        doReset();
+        setTimeout(() => { setFieldHidden(false); loopResetPending = false; }, 140);
+      }, 520);
+    }
+    function loopToEnd() {
+      loopResetPending = true;
+      const doReset = () => {
+        const total = track.offsetHeight - window.innerHeight;
+        const top = track.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo(0, top + total);
+        lastStationIdx = -1;
+        updateStations(1);
+      };
+      if (reducedMotionMQ.matches) { doReset(); loopResetPending = false; return; }
+      setFieldHidden(true);
+      setTimeout(() => {
+        doReset();
+        setTimeout(() => { setFieldHidden(false); loopResetPending = false; }, 140);
+      }, 520);
+    }
+
+    let lastScrollY = window.scrollY;
+    let hasLeftStart = false;
+    window.addEventListener('scroll', () => {
+      const rawDelta = window.scrollY - lastScrollY;
+      lastScrollY = window.scrollY;
+      if (loopResetPending) return;
+      const progress = diveProgress();
+      updateStations(progress);
+      if (progress > 0.01) hasLeftStart = true;
+      if (progress >= 0.995) {
+        loopBackToStart();
+      } else if (progress <= 0.005 && rawDelta < 0 && hasLeftStart) {
+        loopToEnd();
+      }
+    }, { passive: true });
+
+    updateStations(diveProgress());
+  }
+</script>

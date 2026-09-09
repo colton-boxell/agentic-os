@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import LayerBadge from '../../components/LayerBadge.astro';
 import { COLLECTIONS, publishedIn, byDateAsc, readingTimeMinutes, type BriefEntry } from '../../lib/entries';
+import { pullQuoteOf } from '../../lib/pullquote';
 
 export async function getStaticPaths() {
   const paths = [];
@@ -29,6 +30,7 @@ const { Content } = await render(entry);
 const dateFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const isoDate = entry.data.date.toISOString().slice(0, 10);
 const minutes = readingTimeMinutes(entry.body ?? '');
+const pullQuote = pullQuoteOf(entry.body, entry.data.description);
 
 function hostname(url: string): string {
   try {
@@ -67,6 +69,7 @@ function pathOf(url: string): string {
     </div>
     <h1>{entry.data.title}</h1>
     <p class="deck">{entry.data.description}</p>
+    <blockquote class="pull-quote">{pullQuote}</blockquote>
     <div class="prose">
       <Content />
     </div>
@@ -124,6 +127,14 @@ function pathOf(url: string): string {
     flex-direction: column;
     gap: 0.25rem;
     text-decoration: none;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--frost);
+    border-radius: var(--radius-sm);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .entry-nav-link:hover {
+    border-color: var(--amber);
+    transform: translateY(-2px);
   }
   .entry-nav-label {
     font-family: var(--font-mono);

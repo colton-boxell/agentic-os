@@ -22,3 +22,18 @@ failure modes apply to each.
    the actual `Post` row), not against exit code 0 — Session 7's dry run
    caught a Vera rule that fired correctly but whose evidence had already
    been erased by a hand-run of the same script minutes earlier.
+4. **When a prompt defines a degenerate/empty output case, the parser must
+   be tested against that literal string, not just the happy path.**
+   `build_prompt()` tells the model to emit an empty SOURCES list when
+   nothing fits the day's layer — the model complied — but `_RESP_RE`
+   required a newline *and* content between `===SOURCES===`/`===POST===`, so
+   the exact string `"===SOURCES===\n===POST==="` didn't match and crashed
+   `chinook_daily.sh` on 2026-09-01. The designed fallback at
+   `ensure_site_post()` (retry off-cycle, then clean skip) was unreachable
+   for the one case it exists to handle. Fixed by loosening `_RESP_RE` to
+   `===SOURCES===[ \t]*\n(.*?)===POST===[ \t]*\n?(.*)`; also wrapped the
+   call+parse pair in one retry (`call_hermes_and_parse`) since a malformed
+   response on a *different* line is still possible from a free-tier model.
+   This was also the trigger for adding `system.medic`'s runtime-failure
+   sweep (`workspace/secops/medic/LEARNINGS.md`) — three crashes of this
+   script in a week went unalerted before that existed.

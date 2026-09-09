@@ -20,7 +20,7 @@ for (const entry of all) {
 
   {layers.length > 0 && (
     <div class="layer-chips">
-      {layers.map((layer) => <LayerBadge layer={layer} />)}
+      {layers.map((layer) => <LayerBadge layer={layer} ramped />)}
     </div>
   )}
 
@@ -54,11 +54,14 @@ for (const entry of all) {
     margin: 1.5rem 0 2.5rem;
   }
   .month-label {
+    display: inline-block;
     position: sticky;
-    top: 0;
-    background: var(--bg);
-    padding: 0.75rem 0 0.5rem;
-    margin-top: 0;
+    top: 0.75rem;
+    background: var(--frost);
+    color: var(--ink);
+    padding: 0.4rem 0.9rem;
+    margin: 0 0 0.75rem;
+    border-radius: 999px;
     z-index: 1;
   }
   .month-group + .month-group {

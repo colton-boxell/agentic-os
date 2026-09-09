@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import ParticleField from '../components/ParticleField.astro';
 
 interface Props {
   title: string;
@@ -8,6 +9,9 @@ interface Props {
   ogType?: 'website' | 'article';
   publishedDate?: Date;
   collectionFeed?: 'daily' | 'weekly' | 'monthly';
+  /** Full-presence ambient background — the homepage only; every other
+   * page gets the same field dimmed so reading stays calm. */
+  intense?: boolean;
 }
 
 const {
@@ -17,6 +21,7 @@ const {
   ogType = 'website',
   publishedDate,
   collectionFeed,
+  intense = false,
 } = Astro.props;
 const gaId = import.meta.env.PUBLIC_GA4_ID;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -75,10 +80,17 @@ const absoluteOgImage = new URL(ogImage, Astro.site);
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+  <ParticleField intense={intense} />
   <div class="wrap">
     <header class="masthead">
       <div class="eyebrow">The Chinook Brief</div>
-      <a class="wordmark" href="/">Chinook Brief</a>
+      <a class="wordmark" href="/">
+        <svg class="wordmark-mark" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M70.3 25.3 A32 32 0 1 0 70.3 74.7" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+          <path d="M32 66 C32 53 43 44 56 44 C65 44 69 51 67 58 C65 65 56 69 47 65" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+        Chinook Brief
+      </a>
       <div class="tagline">A warm front through the AI news cycle — what's real, daily.</div>
       <nav class="site-nav" aria-label="Site">
         <a href="/">Latest</a>
@@ -87,7 +99,6 @@ const absoluteOgImage = new URL(ogImage, Astro.site);
         <button type="button" id="theme-toggle" class="theme-toggle" hidden>Dark mode</button>
       </nav>
     </header>
-    <div class="arch" role="presentation"></div>
     <main id="main">
       <slot />
     </main>
