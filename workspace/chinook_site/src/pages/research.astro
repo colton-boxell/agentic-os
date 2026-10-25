@@ -1,0 +1,46 @@
+---
+// src/pages/research.astro — the real destination for the paid line, linked
+// from nav and footer. A place to send LinkedIn bio traffic that isn't a
+// raw Payhip storefront link, and to state the daily/weekly-vs-monthly
+// corpus distinction in full (see content_strategy.md §1, inverted
+// 2026-09-20: no claimed human author, on any surface).
+import Base from '../layouts/Base.astro';
+import ProductCTA from '../components/ProductCTA.astro';
+import { product } from '../lib/product';
+---
+
+<Base title="Research" description={`${product.title} — a research synthesis from The Chinook Brief.`}>
+  <h1 class="entry-title">Research</h1>
+  <p class="deck">
+    Daily and weekly read the current record — news, releases, primary sources — and report what
+    changed. This is the other line: peer-reviewed literature, synthesized into one sustained
+    argument.
+  </p>
+
+  <div class="prose">
+    <p>
+      Everything The Chinook Brief publishes is machine-generated, on every tier. What
+      distinguishes the research line isn't a human author — it's the source corpus and how far
+      it reaches. Daily and weekly track what's happening now. The monthly research line reads
+      the peer-reviewed literature on a single question and stays with it until the argument is
+      complete.
+    </p>
+  </div>
+
+  <ProductCTA campaign="cta_research" />
+
+  <div class="prose">
+    <h2>What's inside</h2>
+    <ul>
+      <li>{product.sourceCount} independently verifiable peer-reviewed sources, cited in full APA 7.0</li>
+      <li>{product.pageCount} pages — one sustained argument, no filler</li>
+      <li>An AI disclosure on page 2, stated plainly</li>
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .deck {
+    margin-bottom: 2rem;
+  }
+</style>

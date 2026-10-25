@@ -60,6 +60,14 @@ if [[ -f "$PIDFILE" ]]; then
   fi
 fi
 
+# Cron's PATH (/usr/bin:/bin) doesn't include /usr/local/bin, where crwl
+# (crawl4ai's CLI) lives — the daemon's Firecrawl-fallback scrape silently
+# no-ops with "[Errno 2] No such file or directory: 'crwl'" without this.
+# Post-mortem 2026-09-05: this went unnoticed for ~6 weeks because Firecrawl
+# itself was also down (402 Payment Required), so both scrape layers failed
+# together and every non-RSS SCRAPE_URLS fetch just silently returned empty.
+export PATH="/usr/local/bin:${PATH}"
+
 # Extract API keys without executing the env file (sourcing it under
 # set -u dies on raw $ characters in other values)
 _env_key() {

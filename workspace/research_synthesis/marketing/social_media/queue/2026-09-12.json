@@ -1,0 +1,7 @@
+{
+  "date": "2026-09-12",
+  "url": "https://chinook.srv1698338.hstgr.cloud/daily/2026-09-12/",
+  "linkedin": "Deployment optimizations are reshaping AI serving economics.\nStatic, over\u2011provisioned setups waste latency and money.\n\nPrefix\u2011aware routing keeps KV caches warm, slashing TTFD by up to 77%.\nModel caching on HyperPod cuts cold starts from minutes to seconds.\nRight\u2011sizing GPU fleets matches utilization, lowering TCO.\n\nRead the full breakdown and apply these levers today.\n#AINFERENCE #DEPLOYOPS #LATENCY #COSTOPTIMIZATION\nhttps://chinook.srv1698338.hstgr.cloud/daily/2026-09-12/?utm_source=linkedin&utm_medium=social&utm_campaign=chinook_daily",
+  "x": "Prefix-aware routing cuts latency 77%, model caching ends cold starts, rightsizing saves cost. Optimize AI serving now.\nhttps://chinook.srv1698338.hstgr.cloud/daily/2026-09-12/?utm_source=x&utm_medium=social&utm_campaign=chinook_daily",
+  "bluesky": "Prefix-aware routing cuts latency 77%, model caching ends cold starts, rightsizing saves cost, autoscaling aligns spend with demand. Optimize AI serving now.\nhttps://chinook.srv1698338.hstgr.cloud/daily/2026-09-12/?utm_source=bluesky&utm_medium=social&utm_campaign=chinook_daily"
+}

@@ -319,11 +319,50 @@ def write_yesterday_views(data: dict) -> None:
           f"payhip={data['payhip_views']} social={data['social_views']}")
 
 
+def month_to_date_views(client, property_id: str) -> dict:
+    """Calendar month-to-date pageviews for the chinook site and Payhip store,
+    for the daily brief's running monthly total alongside yesterday_views()."""
+    today = datetime.now()
+    month_start = today.replace(day=1).strftime("%Y-%m-%d")
+    req = RunReportRequest(
+        property=f"properties/{property_id}",
+        date_ranges=[DateRange(start_date=month_start, end_date="today")],
+        dimensions=[Dimension(name="hostName")],
+        metrics=[Metric(name="screenPageViews")],
+    )
+    resp = client.run_report(req)
+    chinook_views = payhip_views = 0
+    for r in resp.rows:
+        host = r.dimension_values[0].value
+        views = int(r.metric_values[0].value)
+        if host == CHINOOK_HOST:
+            chinook_views += views
+        if host == PAYHIP_HOST:
+            payhip_views += views
+    return {
+        "month": today.strftime("%Y-%m"),
+        "start_date": month_start,
+        "end_date": today.strftime("%Y-%m-%d"),
+        "chinook_views": chinook_views,
+        "payhip_views": payhip_views,
+    }
+
+
+def write_month_to_date_views(data: dict) -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    (OUT_DIR / "monthly_views_latest.json").write_text(json.dumps(data, indent=2))
+    print(f"[ga4] month-to-date views ({data['month']}) — chinook={data['chinook_views']} "
+          f"payhip={data['payhip_views']}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--days", type=int, default=30)
     parser.add_argument("--yesterday", action="store_true",
                         help="Write yesterday's chinook/payhip/social view counts "
+                             "for the daily brief, skip the 30-day report + gates")
+    parser.add_argument("--month-to-date", action="store_true",
+                        help="Write calendar month-to-date chinook/payhip view counts "
                              "for the daily brief, skip the 30-day report + gates")
     args = parser.parse_args()
 
@@ -335,6 +374,10 @@ def main():
 
     if args.yesterday:
         write_yesterday_views(yesterday_views(client, property_id))
+        return
+
+    if args.month_to_date:
+        write_month_to_date_views(month_to_date_views(client, property_id))
         return
 
     data = run_report(client, property_id, args.days)

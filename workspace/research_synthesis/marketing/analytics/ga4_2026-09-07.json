@@ -1,0 +1,113 @@
+{
+  "fetched_at": "2026-09-07 22:05 MDT",
+  "period_days": 30,
+  "sessions": "53",
+  "pageviews": "84",
+  "users": "36",
+  "referrers": [
+    {
+      "source": "(direct)",
+      "sessions": "40"
+    },
+    {
+      "source": "linkedin",
+      "sessions": "10"
+    },
+    {
+      "source": "(not set)",
+      "sessions": "1"
+    },
+    {
+      "source": "bluesky",
+      "sessions": "1"
+    },
+    {
+      "source": "linkedin.com",
+      "sessions": "1"
+    },
+    {
+      "source": "linktr.ee",
+      "sessions": "1"
+    }
+  ],
+  "countries": [
+    {
+      "country": "Canada",
+      "sessions": "27"
+    },
+    {
+      "country": "United States",
+      "sessions": "23"
+    },
+    {
+      "country": "(not set)",
+      "sessions": "1"
+    },
+    {
+      "country": "Israel",
+      "sessions": "1"
+    },
+    {
+      "country": "Panama",
+      "sessions": "1"
+    }
+  ],
+  "chinook_top_pages": [
+    {
+      "page_path": "/",
+      "views": 31
+    },
+    {
+      "page_path": "/archive/",
+      "views": 10
+    },
+    {
+      "page_path": "/daily/2026-08-29/",
+      "views": 7
+    },
+    {
+      "page_path": "/daily/2026-09-05/",
+      "views": 5
+    },
+    {
+      "page_path": "/daily/2026-09-03/",
+      "views": 3
+    },
+    {
+      "page_path": "/daily/2026-08-30/",
+      "views": 2
+    },
+    {
+      "page_path": "/daily/2026-09-04/",
+      "views": 2
+    },
+    {
+      "page_path": "/daily/2026-08-27/",
+      "views": 1
+    },
+    {
+      "page_path": "/daily/2026-08-28/",
+      "views": 1
+    },
+    {
+      "page_path": "/daily/2026-08-31/",
+      "views": 1
+    },
+    {
+      "page_path": "/daily/2026-09-02/",
+      "views": 1
+    },
+    {
+      "page_path": "/daily/2026-09-06/",
+      "views": 1
+    },
+    {
+      "page_path": "/daily/2026-09-07/",
+      "views": 1
+    },
+    {
+      "page_path": "/layer/application/",
+      "views": 1
+    }
+  ]
+}

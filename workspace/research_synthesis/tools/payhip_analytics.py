@@ -55,8 +55,41 @@ def load_cookies(context) -> bool:
     return True
 
 
+def is_cloudflare_challenge(page) -> bool:
+    """True if the current page is a Cloudflare bot-check interstitial, not
+    real Payhip content. Cloudflare serves this at the *same* URL you
+    navigated to rather than redirecting, so a URL check alone (the old
+    is_logged_in did exactly this) reports success while looking at nothing
+    but a challenge page — verified 2026-09-20: two runs of this script,
+    2026-07-05 and today, both printed "done ✓" against byte-identical
+    Cloudflare interstitials with products: [] both times."""
+    title = page.title()
+    if "Just a moment" in title or "security verification" in title.lower():
+        return True
+    try:
+        body_text = page.inner_text("body")
+    except Exception:
+        return False
+    return "Performing security verification" in body_text or "Ray ID:" in body_text
+
+
 def is_logged_in(page) -> bool:
+    if is_cloudflare_challenge(page):
+        return False
     return "payhip.com/account" in page.url or page.query_selector("a[href*='/logout']") is not None
+
+
+def assert_not_challenged(page, step: str) -> None:
+    """Fail loudly instead of silently harvesting a bot-check page as data."""
+    if is_cloudflare_challenge(page):
+        raise RuntimeError(
+            f"[payhip] Cloudflare challenge blocked '{step}' — refusing to report "
+            "success against an interstitial. This container cannot solve the "
+            "challenge headless (verified: stealth + valid session cookies still "
+            "get challenged). Fix requires either a headed run on a real display "
+            "or switching this data source to the webhook "
+            "(tools/payhip_webhook.py -> analytics/sales.json) instead of scraping."
+        )
 
 
 def login(page, email: str, password: str, headed: bool) -> None:
@@ -114,6 +147,7 @@ def scrape_analytics(page) -> dict:
     print("[payhip] loading analytics overview…")
     page.goto("https://payhip.com/account/analytics", wait_until="domcontentloaded", timeout=30000)
     time.sleep(2)
+    assert_not_challenged(page, "analytics overview")
 
     # Total views and sales summary cards
     try:
@@ -139,6 +173,7 @@ def scrape_analytics(page) -> dict:
     print("[payhip] loading products…")
     page.goto("https://payhip.com/account/products", wait_until="domcontentloaded", timeout=30000)
     time.sleep(1)
+    assert_not_challenged(page, "products list")
     try:
         product_rows = page.query_selector_all("tr[data-product-id], .product-row, [class*='product-item']")
         for row in product_rows:
@@ -164,6 +199,7 @@ def scrape_analytics(page) -> dict:
     print("[payhip] loading per-product analytics…")
     page.goto("https://payhip.com/account/analytics/products", wait_until="domcontentloaded", timeout=30000)
     time.sleep(2)
+    assert_not_challenged(page, "per-product analytics")
     try:
         raw = page.inner_text("main, #content, .container, body")
         data["product_analytics_raw"] = raw[:5000]
@@ -174,6 +210,7 @@ def scrape_analytics(page) -> dict:
     print("[payhip] loading referrer analytics…")
     page.goto("https://payhip.com/account/analytics/referrers", wait_until="domcontentloaded", timeout=30000)
     time.sleep(2)
+    assert_not_challenged(page, "referrer analytics")
     try:
         rows = page.query_selector_all("table tr, [class*='referrer-row']")
         for row in rows[1:]:  # skip header
@@ -196,6 +233,7 @@ def scrape_analytics(page) -> dict:
     print("[payhip] loading country analytics…")
     page.goto("https://payhip.com/account/analytics/countries", wait_until="domcontentloaded", timeout=30000)
     time.sleep(2)
+    assert_not_challenged(page, "country analytics")
     try:
         rows = page.query_selector_all("table tr")
         for row in rows[1:]:

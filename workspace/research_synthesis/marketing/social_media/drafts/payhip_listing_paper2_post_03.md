@@ -1,5 +1,1 @@
-If you're a technology or operations leader deploying AI against a workforce, here's a practical implication from our new paper:
-
-The "jagged AI frontier" means AI impact is binary and irregular across task types (Dell'Acqua et al., 2023). Your workers in adjacent roles—logistics coordination, skilled trades—face a Q3 risk today: continuous repricing.
-
-The diagnostic we built helps you make the routing choice *deliberately* (substitution or augmentation) instead of by default. That choice defines worker outcomes.
+If you're deploying AI against a workforce, ask these three questions before momentum locks you in: What is the routing frame (substitution or augmentation)? What is the role destination for affected workers? How will the surplus flow? The research shows these decisions are made in design briefs and contracts, not after deployment. Making them explicit is the first step to deliberate outcomes.

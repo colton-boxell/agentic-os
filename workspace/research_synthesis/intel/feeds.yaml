@@ -15,11 +15,17 @@ keywords:
 feeds:
   - url: "https://aws.amazon.com/blogs/machine-learning/feed/"
     category: "Infrastructure"
-  - url: "https://cloud.google.com/blog/topics/ai-ml/rss"
+  - url: "https://cloudblog.withgoogle.com/rss/"
     category: "Infrastructure"
-  - url: "https://azure.microsoft.com/en-us/blog/topics/artificial-intelligence/feed/"
+  - url: "https://azure.microsoft.com/en-us/blog/category/ai-machine-learning/feed/"
     category: "Infrastructure"
   - url: "https://blog.cloudflare.com/rss/"
+    category: "Infrastructure"
+  - url: "https://developer.nvidia.com/blog/feed"
+    category: "Infrastructure"
+  - url: "https://www.together.ai/blog/rss.xml"
+    category: "Infrastructure"
+  - url: "https://www.databricks.com/feed"
     category: "Infrastructure"
   - url: "https://huggingface.co/blog/feed.xml"
     category: "Open-Source Tooling"
@@ -28,4 +34,17 @@ feeds:
   - url: "https://openai.com/news/rss.xml"
     category: "Frontier Lab"
   - url: "https://deepmind.google/blog/rss.xml"
+    category: "Frontier Lab"
+  # No native RSS/Atom feed exists for these three — they rely on Ren's
+  # crawl4ai HTML-scrape fallback (raw_feed_fetch fails as non-XML, then
+  # firecrawl_scrape fails while Firecrawl billing is down, then crwl runs).
+  # Confirmed working 2026-09-05 only after fixing the watchdog PATH bug
+  # that made crwl invisible to the daemon. If items from these three go to
+  # zero again, check network_coordinator.log for crwl/Firecrawl errors
+  # before assuming the site itself changed.
+  - url: "https://www.anthropic.com/news"
+    category: "Frontier Lab"
+  - url: "https://www.anthropic.com/engineering"
+    category: "Frontier Lab"
+  - url: "https://ai.meta.com/blog/"
     category: "Frontier Lab"

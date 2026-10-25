@@ -41,6 +41,7 @@ CHINOOK_QUEUE_DIR = (OS_ROOT / "workspace" / "research_synthesis" / "marketing"
                      / "social_media" / "queue")
 CHINOOK_APPROVAL_FLAG = OS_ROOT / "data" / "vera" / "chinook_approval_flag"
 CHINOOK_MONTHLY_BUILD_FLAG = OS_ROOT / "data" / "vera" / "chinook_monthly_build_flag"
+MEDIC_REPAIR_BUILD_FLAG = OS_ROOT / "data" / "vera" / "medic_repair_build_flag"
 CHINOOK_DEPLOY_SH = OS_ROOT / "workspace" / "scripts" / "chinook_deploy.sh"
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "6642482228")
 LONGPOLL = 25
@@ -163,6 +164,28 @@ def chinook_approve(payload):
     return True, f"{label}{date_str}".strip()
 
 
+def chinook_discard(payload):
+    """Reject a queued Chinook Brief post ("no chinook" / "discard chinook"):
+    moves its queue files to queue/archive/ so it stops showing as pending.
+    Same payload shape as chinook_approve. Refuses already-approved or posted
+    entries — those are in chinook_publish.sh's hands. Returns (ok, detail)."""
+    import check_chinook_pending_approval as cpa
+    weekly = bool(payload) and payload.startswith("weekly:")
+    date_str = payload.split(":", 1)[1] if weekly else payload
+    date_str = date_str or datetime.now(ZoneInfo("America/Edmonton")).strftime("%Y-%m-%d")
+    prefix = "weekly-" if weekly else ""
+    label = "weekly " if weekly else ""
+    stem = f"{prefix}{date_str}"
+
+    if not (CHINOOK_QUEUE_DIR / f"{stem}.json").exists():
+        return False, f"no queued {label}Chinook post for {date_str}"
+    if (CHINOOK_QUEUE_DIR / f"{stem}.approved").exists() or \
+            (CHINOOK_QUEUE_DIR / f"{stem}.posted").exists():
+        return False, f"{label}{date_str} is already approved — too late to discard"
+    cpa.archive_entry(stem, "discarded")
+    return True, f"{label}{date_str}".strip()
+
+
 def discard_branch(branch):
     """Delete a tg-build/* branch without merging. Returns (ok, detail)."""
     if not _BUILD_BRANCH_RE.match(branch):
@@ -230,7 +253,11 @@ def handle_message(msg, ctx, offset):
                if ok else f"⚠️ {detail}", offset)
         return
     if kind == "chinook_no":
-        _reply(ctx, chat_id, "👍 Skipping today's Chinook Brief — nothing posted.", offset)
+        ok, detail = chinook_discard(payload)
+        log(f"chinook discard '{payload}' -> ok={ok} detail={detail}")
+        _reply(ctx, chat_id,
+               f"🗑️ Chinook Brief {detail} discarded — archived, nothing posted."
+               if ok else f"⚠️ {detail}", offset)
         return
     if kind in ("approve", "no"):
         cmd = f"{kind} {payload}"
@@ -322,7 +349,7 @@ def main():
         log(f"cold start — seeded offset to {offset} (skipped backlog)")
 
     while True:
-        _maybe_start_monthly_build(ctx)
+        _maybe_start_flagged_build(ctx)
         params = {"limit": "20", "timeout": str(LONGPOLL)}
         if offset:
             params["offset"] = str(offset)
@@ -352,17 +379,34 @@ MONTHLY_BUILD_TIMEOUT = 5400  # 90 min
 WORKTREE_ROOT = OS_ROOT / ".claude" / "worktrees"
 
 
-def _maybe_start_monthly_build(ctx):
-    """Picks up chinook_monthly.sh's trigger flag (Session 10). Left in place
-    untouched if a build is already running — plain queue-and-retry, the flag
-    just survives to the next ~25s poll iteration instead of being dropped."""
-    if not CHINOOK_MONTHLY_BUILD_FLAG.exists() or ctx["builder"].is_running():
+# Flag-triggered claude -p builds — a cron/script process drops a plain-text
+# work order at one of these paths, and the next ~25s poll iteration picks
+# it up and runs it through this SAME BuildManager instance so it shares the
+# single worktree/single-flight lock (chinook_monthly.py's Session 10
+# constraint: "reuse BuildManager, don't fork it"). Order matters only in
+# that at most one starts per poll iteration — BuildManager.start() itself
+# refuses a second concurrent build.
+_BUILD_FLAGS = [
+    (CHINOOK_MONTHLY_BUILD_FLAG, MONTHLY_BUILD_TIMEOUT),
+    (MEDIC_REPAIR_BUILD_FLAG, BUILD_TIMEOUT),
+]
+
+
+def _maybe_start_flagged_build(ctx):
+    """Picks up any of _BUILD_FLAGS. Left in place untouched if a build is
+    already running — plain queue-and-retry, the flag just survives to the
+    next poll iteration instead of being dropped."""
+    if ctx["builder"].is_running():
         return
-    request = CHINOOK_MONTHLY_BUILD_FLAG.read_text()
-    CHINOOK_MONTHLY_BUILD_FLAG.unlink()
-    status = ctx["builder"].start(request, TELEGRAM_CHAT_ID, ctx["token"],
-                                  timeout=MONTHLY_BUILD_TIMEOUT)
-    log(f"chinook monthly build triggered: {status}")
+    for flag_path, timeout in _BUILD_FLAGS:
+        if not flag_path.exists():
+            continue
+        request = flag_path.read_text()
+        flag_path.unlink()
+        status = ctx["builder"].start(request, TELEGRAM_CHAT_ID, ctx["token"],
+                                      timeout=timeout)
+        log(f"flagged build triggered ({flag_path.name}): {status}")
+        return
 
 
 class BuildManager:

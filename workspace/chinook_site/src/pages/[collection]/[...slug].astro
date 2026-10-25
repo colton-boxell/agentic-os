@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import LayerBadge from '../../components/LayerBadge.astro';
+import ProductCTA from '../../components/ProductCTA.astro';
 import { COLLECTIONS, publishedIn, byDateAsc, readingTimeMinutes, type BriefEntry } from '../../lib/entries';
 import { pullQuoteOf } from '../../lib/pullquote';
 
@@ -87,6 +88,7 @@ function pathOf(url: string): string {
         </ol>
       </div>
     )}
+    <ProductCTA campaign="cta_article" variant="compact" />
     {(prev || next) && (
       <nav class="entry-nav" aria-label="More briefs">
         {prev ? (

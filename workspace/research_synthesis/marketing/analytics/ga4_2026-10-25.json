@@ -1,0 +1,93 @@
+{
+  "fetched_at": "2026-10-25 08:30 MDT",
+  "period_days": 30,
+  "sessions": "74",
+  "pageviews": "100",
+  "users": "48",
+  "referrers": [
+    {
+      "source": "(direct)",
+      "sessions": "39"
+    },
+    {
+      "source": "linkedin",
+      "sessions": "34"
+    },
+    {
+      "source": "chinook_site",
+      "sessions": "1"
+    }
+  ],
+  "countries": [
+    {
+      "country": "United States",
+      "sessions": "57"
+    },
+    {
+      "country": "Canada",
+      "sessions": "17"
+    }
+  ],
+  "chinook_top_pages": [
+    {
+      "page_path": "/",
+      "views": 25
+    },
+    {
+      "page_path": "/daily/2026-09-09/",
+      "views": 13
+    },
+    {
+      "page_path": "/research/",
+      "views": 13
+    },
+    {
+      "page_path": "/archive/",
+      "views": 7
+    },
+    {
+      "page_path": "/daily/2026-10-01/",
+      "views": 6
+    },
+    {
+      "page_path": "/daily/2026-10-03/",
+      "views": 3
+    },
+    {
+      "page_path": "/daily/2026-10-07/",
+      "views": 3
+    },
+    {
+      "page_path": "/layer/model/",
+      "views": 3
+    },
+    {
+      "page_path": "/layer/off-cycle/",
+      "views": 3
+    },
+    {
+      "page_path": "/daily/2026-09-25/",
+      "views": 2
+    },
+    {
+      "page_path": "/daily/2026-10-08/",
+      "views": 2
+    },
+    {
+      "page_path": "/daily/2026-10-14/",
+      "views": 2
+    },
+    {
+      "page_path": "/weekly/2026-09-27/",
+      "views": 2
+    },
+    {
+      "page_path": "/daily/2026-09-29/",
+      "views": 1
+    },
+    {
+      "page_path": "/daily/2026-09-30/",
+      "views": 1
+    }
+  ]
+}

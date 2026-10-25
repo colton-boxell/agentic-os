@@ -12,6 +12,12 @@ interface Props {
   /** Full-presence ambient background — the homepage only; every other
    * page gets the same field dimmed so reading stays calm. */
   intense?: boolean;
+  /** Keep the masthead pinned while scrolling — only the homepage needs
+   * this, since its full-bleed story stack would otherwise scroll under
+   * (and briefly behind) the header. Everywhere else — archive, layer
+   * pages, and the article itself — the header should scroll away with
+   * the rest of the page so it doesn't sit over the reading experience. */
+  stickyHeader?: boolean;
 }
 
 const {
@@ -22,6 +28,7 @@ const {
   publishedDate,
   collectionFeed,
   intense = false,
+  stickyHeader = false,
 } = Astro.props;
 const gaId = import.meta.env.PUBLIC_GA4_ID;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -81,8 +88,8 @@ const absoluteOgImage = new URL(ogImage, Astro.site);
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <ParticleField intense={intense} />
-  <div class="wrap">
-    <header class="masthead">
+  <header class:list={['masthead', { 'is-sticky': stickyHeader }]}>
+    <div class="masthead-inner">
       <div class="eyebrow">The Chinook Brief</div>
       <a class="wordmark" href="/">
         <svg class="wordmark-mark" viewBox="0 0 100 100" aria-hidden="true">
@@ -95,17 +102,22 @@ const absoluteOgImage = new URL(ogImage, Astro.site);
       <nav class="site-nav" aria-label="Site">
         <a href="/">Latest</a>
         <a href="/archive">Archive</a>
+        <a href="/research">Research</a>
         <a href="/rss.xml">RSS</a>
         <button type="button" id="theme-toggle" class="theme-toggle" hidden>Dark mode</button>
       </nav>
-    </header>
+    </div>
+  </header>
+  <div class="wrap">
     <main id="main">
       <slot />
     </main>
     <footer>
-      <a href="/">The Chinook Brief</a> — independent research synthesis. No sponsors, no affiliate links.
+      <a href="/">The Chinook Brief</a> — independent research synthesis. No sponsors, no affiliate links,
+      no paid placement. The only thing sold here is <a href="/research">our own work</a>.
     </footer>
   </div>
+  <script is:inline src="/js/header.js"></script>
   <script is:inline src="/js/reveal.js"></script>
   <script is:inline src="/js/theme.js"></script>
 </body>

@@ -21,7 +21,7 @@ _MERGE_RE = re.compile(r"^\s*(merge|discard)\s+(tg-build/\S+)\s*$", re.IGNORECAS
 # daily post when absent (Session 9: "approve chinook weekly [date]" targets
 # the weekly longform's own queue/approved files instead).
 _CHINOOK_RE = re.compile(
-    r"^\s*(approve|no)\s+chinook(?:\s+(weekly))?(?:\s+(\d{4}-\d{2}-\d{2}))?\s*$",
+    r"^\s*(approve|no|discard)\s+chinook(?:\s+(weekly))?(?:\s+(\d{4}-\d{2}-\d{2}))?\s*$",
     re.IGNORECASE,
 )
 # Anchored at both ends, same convention as _MERGE_RE/_CHINOOK_RE above.
@@ -72,7 +72,8 @@ def allowed_user_ids():
 
 def classify(text):
     """Return (kind, payload). kind in {build, approve, no, merge, discard,
-    chinook_approve, chinook_no, chat}. For chinook_*, payload is a
+    chinook_approve, chinook_no, chat}. "no chinook" and "discard chinook"
+    both classify as chinook_no (archive the queued post). For chinook_*, payload is a
     YYYY-MM-DD date string, "weekly" + optional ":YYYY-MM-DD", or None
     (caller defaults to today's daily post)."""
     m = _BUILD_RE.match(text)

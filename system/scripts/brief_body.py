@@ -189,11 +189,7 @@ def infra_checks() -> tuple[list[str], list[str], str]:
             actions.append(f"Vector index {age_days:.0f}d old — run ingest_vectors.py")
 
     env_path = Path("/opt/data/.env")
-    # TELEGRAM_BOT_TOKEN deliberately excluded: it lives in
-    # /opt/data/home/.claude/channels/telegram/.env instead (see the
-    # dedicated tg_ok check below), not in this file — see the comment in
-    # /opt/data/.env for why.
-    keys = ["OPENROUTER_API_KEY", "FIRECRAWL_API_KEY"]
+    keys = ["OPENROUTER_API_KEY", "TELEGRAM_BOT_TOKEN", "FIRECRAWL_API_KEY"]
     missing = []
     if env_path.exists():
         content = "\n".join(
@@ -349,7 +345,7 @@ def chinook_section(target_date: str) -> tuple[list[str], list[str]]:
     queue_file = WORKSPACE / "research_synthesis" / "marketing" / "social_media" / "queue" / f"{target_date}.json"
     posted = queue_file.with_suffix(".posted")
     if queue_file.exists() and not posted.exists():
-        needs_you.append('Chinook post queued — reply "approve chinook" to publish')
+        needs_you.append('Chinook post queued — reply "approve chinook" to publish or "discard chinook" to drop it')
 
     ga4_ok = subprocess.run(
         ["python3", str(WORKSPACE / "research_synthesis" / "tools" / "payhip_ga4.py"), "--yesterday"],

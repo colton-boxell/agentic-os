@@ -1,3 +1,5 @@
+> **RETIRED 2026-10-25.** See RETIRED.md. The goals below are historical.
+
 # GOALS — chinook_site
 
 ## Goal

@@ -1,0 +1,61 @@
+{
+  "fetched_at": "2026-08-30 08:30 MDT",
+  "period_days": 30,
+  "sessions": "23",
+  "pageviews": "32",
+  "users": "15",
+  "referrers": [
+    {
+      "source": "(direct)",
+      "sessions": "19"
+    },
+    {
+      "source": "(not set)",
+      "sessions": "8"
+    },
+    {
+      "source": "linkedin",
+      "sessions": "1"
+    },
+    {
+      "source": "linkedin.com",
+      "sessions": "1"
+    }
+  ],
+  "countries": [
+    {
+      "country": "Canada",
+      "sessions": "15"
+    },
+    {
+      "country": "United States",
+      "sessions": "6"
+    },
+    {
+      "country": "(not set)",
+      "sessions": "1"
+    },
+    {
+      "country": "Panama",
+      "sessions": "1"
+    }
+  ],
+  "chinook_top_pages": [
+    {
+      "page_path": "/",
+      "views": 9
+    },
+    {
+      "page_path": "/daily/2026-08-29/",
+      "views": 5
+    },
+    {
+      "page_path": "/archive/",
+      "views": 1
+    },
+    {
+      "page_path": "/daily/2026-08-30/",
+      "views": 1
+    }
+  ]
+}

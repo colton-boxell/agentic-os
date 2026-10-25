@@ -1,1 +1,5 @@
-A common misconception is that Artificial Intelligence (AI)’s impact is smooth and uniform across tasks. In reality, the AI frontier is jagged: tasks just inside the frontier can see up to 40% productivity gains, while similar tasks just outside may lose 19% (Dell'Acqua et al., 2023). This binary, irregular pattern means small differences in task design can lead to wildly different outcomes for workers.
+Common wisdom says AI productivity gains will automatically trickle down to workers over time. The research says: absolutely not.
+
+The distribution of AI's benefits isn't automatic; it's a design choice. Gains flow to whoever controls the *implementation decision* — augmentation or substitution? That decision is made in role design briefs and vendor contracts, long before any model touches a worker. And if you don't make that choice deliberately, the default is substitution.
+
+This isn't an accident of technology. It's a consequence of organizational design.

@@ -23,3 +23,12 @@ exports/
 
 .superpowers/
 .worktrees/
+
+# Agent message bus runtime state (thousands of transient JSON files) and root scratch output
+system/bus/
+/brief.txt
+/output.txt
+/sources.txt
+/social_bodies.txt
+/chinook_brief_*.md
+system/locks/*.lock

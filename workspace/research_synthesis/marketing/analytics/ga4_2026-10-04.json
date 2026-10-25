@@ -1,0 +1,113 @@
+{
+  "fetched_at": "2026-10-04 08:30 MDT",
+  "period_days": 30,
+  "sessions": "124",
+  "pageviews": "263",
+  "users": "79",
+  "referrers": [
+    {
+      "source": "(direct)",
+      "sessions": "60"
+    },
+    {
+      "source": "linkedin",
+      "sessions": "57"
+    },
+    {
+      "source": "(not set)",
+      "sessions": "5"
+    },
+    {
+      "source": "chinook_site",
+      "sessions": "4"
+    },
+    {
+      "source": "bluesky",
+      "sessions": "1"
+    },
+    {
+      "source": "linktr.ee",
+      "sessions": "1"
+    }
+  ],
+  "countries": [
+    {
+      "country": "United States",
+      "sessions": "76"
+    },
+    {
+      "country": "Canada",
+      "sessions": "46"
+    },
+    {
+      "country": "India",
+      "sessions": "1"
+    },
+    {
+      "country": "Israel",
+      "sessions": "1"
+    }
+  ],
+  "chinook_top_pages": [
+    {
+      "page_path": "/",
+      "views": 92
+    },
+    {
+      "page_path": "/archive/",
+      "views": 35
+    },
+    {
+      "page_path": "/daily/2026-09-09/",
+      "views": 26
+    },
+    {
+      "page_path": "/research/",
+      "views": 13
+    },
+    {
+      "page_path": "/daily/2026-09-05/",
+      "views": 8
+    },
+    {
+      "page_path": "/daily/2026-09-08/",
+      "views": 8
+    },
+    {
+      "page_path": "/daily/2026-09-07/",
+      "views": 6
+    },
+    {
+      "page_path": "/daily/2026-10-01/",
+      "views": 6
+    },
+    {
+      "page_path": "/layer/context/",
+      "views": 4
+    },
+    {
+      "page_path": "/daily/2026-09-04/",
+      "views": 3
+    },
+    {
+      "page_path": "/layer/application/",
+      "views": 3
+    },
+    {
+      "page_path": "/layer/deployment/",
+      "views": 3
+    },
+    {
+      "page_path": "/layer/execution/",
+      "views": 3
+    },
+    {
+      "page_path": "/daily/2026-08-28/",
+      "views": 2
+    },
+    {
+      "page_path": "/daily/2026-09-06/",
+      "views": 2
+    }
+  ]
+}

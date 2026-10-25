@@ -1,5 +1,1 @@
-Common misconception: AI primarily leads to worker displacement.
-
-Our research corrects this. For middle-skill workers, the dominant risk isn't outright displacement. It's *frontier-adjacency* (Q3 harm) — where substitution-oriented design continuously reprices adjacent tasks, but classifies no one as displaced. This triggers no support, no reskilling, no safety net.
-
-The true threat isn't being replaced. It's being continuously devalued without ever being "displaced."
+A common misconception about AI and the workforce: the dominant risk for middle-skill workers is outright displacement. The research corrects this. Far more prevalent is "frontier-adjacency harm" (Q3): substitution-oriented design continuously reprices adjacent tasks, classifying no one as displaced, and triggering no support mechanisms. This is entirely determined by implementation design.

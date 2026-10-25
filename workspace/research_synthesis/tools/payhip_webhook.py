@@ -27,6 +27,7 @@ ENV_FILE        = Path("/opt/data/.env")
 OUT_DIR         = Path(f"{OS_ROOT}/workspace/research_synthesis/marketing/analytics")
 SALES_FILE      = OUT_DIR / "sales.json"
 TELEGRAM_SCRIPT = Path("/opt/data/agentic-os-root/system/scripts/send_telegram.sh")
+LEDGER_SCRIPT   = Path(f"{OS_ROOT}/workspace/platform_accounting/scripts/ledger.py")
 PORT            = 9241
 
 app = Flask(__name__)
@@ -58,6 +59,36 @@ def send_telegram(msg: str) -> None:
             pass
 
 
+def record_revenue(sale: dict) -> None:
+    """Post the sale to the platform ledger so streams_pnl.json (and every
+    dashboard/finance view downstream of it) actually moves off $0 — sales.json
+    alone was a dead end nothing else read. Best-effort like send_telegram:
+    a ledger hiccup must never drop the webhook response or the sale record.
+
+    ponytail: amount is recorded as-is with no currency conversion — ledger.py's
+    revenue_ledger.csv column is amount_cad but Payhip sales are often USD.
+    Original currency is preserved in --note so nothing is silently mislabeled;
+    add a real USD->CAD rate lookup if/when this matters (i.e. the first sale
+    that isn't already CAD).
+    """
+    if not LEDGER_SCRIPT.exists():
+        return
+    try:
+        subprocess.run(
+            [
+                "python3", str(LEDGER_SCRIPT), "record-revenue",
+                "--stream", "chinook_brief",
+                "--amount", str(sale["price"] or 0),
+                "--source", "payhip",
+                "--date", sale["received_at"][:10],
+                "--note", f"payhip {sale['purchase_id']} {sale['currency']}",
+            ],
+            timeout=15, check=False,
+        )
+    except Exception:
+        pass
+
+
 @app.route("/payhip/webhook", methods=["POST"])
 def webhook():
     token = load_env("PAYHIP_WEBHOOK_TOKEN")
@@ -83,6 +114,7 @@ def webhook():
     sales = load_sales()
     sales.append(sale)
     save_sales(sales)
+    record_revenue(sale)
 
     price_str   = f"{sale['currency']} ${sale['price']}"
     country_str = f" ({sale['country']})" if sale["country"] else ""

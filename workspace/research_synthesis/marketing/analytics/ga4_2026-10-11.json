@@ -1,0 +1,97 @@
+{
+  "fetched_at": "2026-10-11 08:30 MDT",
+  "period_days": 30,
+  "sessions": "111",
+  "pageviews": "156",
+  "users": "77",
+  "referrers": [
+    {
+      "source": "(direct)",
+      "sessions": "57"
+    },
+    {
+      "source": "linkedin",
+      "sessions": "50"
+    },
+    {
+      "source": "chinook_site",
+      "sessions": "4"
+    }
+  ],
+  "countries": [
+    {
+      "country": "United States",
+      "sessions": "83"
+    },
+    {
+      "country": "Canada",
+      "sessions": "27"
+    },
+    {
+      "country": "India",
+      "sessions": "1"
+    }
+  ],
+  "chinook_top_pages": [
+    {
+      "page_path": "/",
+      "views": 37
+    },
+    {
+      "page_path": "/research/",
+      "views": 18
+    },
+    {
+      "page_path": "/daily/2026-09-09/",
+      "views": 16
+    },
+    {
+      "page_path": "/archive/",
+      "views": 10
+    },
+    {
+      "page_path": "/daily/2026-10-01/",
+      "views": 6
+    },
+    {
+      "page_path": "/daily/2026-10-03/",
+      "views": 3
+    },
+    {
+      "page_path": "/layer/context/",
+      "views": 3
+    },
+    {
+      "page_path": "/layer/deployment/",
+      "views": 3
+    },
+    {
+      "page_path": "/layer/execution/",
+      "views": 3
+    },
+    {
+      "page_path": "/layer/model/",
+      "views": 3
+    },
+    {
+      "page_path": "/layer/physical/",
+      "views": 3
+    },
+    {
+      "page_path": "/daily/2026-09-12/",
+      "views": 2
+    },
+    {
+      "page_path": "/daily/2026-09-13/",
+      "views": 2
+    },
+    {
+      "page_path": "/daily/2026-09-16/",
+      "views": 2
+    },
+    {
+      "page_path": "/daily/2026-09-19/",
+      "views": 2
+    }
+  ]
+}

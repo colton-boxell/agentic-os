@@ -65,6 +65,31 @@ def filter_by_keywords(items: list[dict], keywords: list[str]) -> list[dict]:
     return kept
 
 
+def distribute_across_categories(
+    items: list[dict], category_by_url: dict[str, str], cap: int
+) -> list[dict]:
+    """Round-robin items across their source category so one prolific
+    category (e.g. Infrastructure vendor blogs matching every keyword)
+    can't fill the whole cap before other categories get a turn. Order
+    within each category is preserved; categories rotate in first-seen
+    order."""
+    buckets: dict[str, list[dict]] = {}
+    for item in items:
+        cat = category_by_url.get(item["source_url"], "Infrastructure")
+        buckets.setdefault(cat, []).append(item)
+
+    cat_order = list(buckets.keys())
+    result = []
+    while len(result) < cap and any(buckets[c] for c in cat_order):
+        for cat in cat_order:
+            if not buckets[cat]:
+                continue
+            result.append(buckets[cat].pop(0))
+            if len(result) >= cap:
+                break
+    return result
+
+
 def digest_path(date_str: str, os_root: Path) -> Path:
     return Path(os_root) / "data" / "research" / "orion" / f"{date_str}.md"
 
@@ -270,7 +295,12 @@ def run(os_root: Path) -> None:
         return
 
     items = parse_reply(combined_body)
-    filtered = filter_by_keywords(items, keywords)[:40]  # scale_bound: max 40 digest items/day
+    filtered = filter_by_keywords(items, keywords)
+    # scale_bound: max 40 digest items/day, round-robined across categories
+    # so a prolific category (e.g. Infrastructure vendor blogs, which match
+    # keywords like "inference"/"scaling"/"compute" far more often) can't
+    # crowd out other categories before the cap is reached.
+    filtered = distribute_across_categories(filtered, category_by_url, cap=40)
     if not filtered:
         print("[orion] skip: no items matched keyword filter")
         log_outcome(os_root, "skip", "no items matched keyword filter")

@@ -1,1 +1,5 @@
-Before rolling out Artificial Intelligence (AI), leaders can avoid default substitution by asking three questions: (1) Are we framing AI as a substitution or augmentation tool? (2) What is the intended role destination for affected workers? (3) Where will the productivity surplus flow? Answering these aligns implementation design with desired outcomes, drawing on evidence that long‑run complementarity gains require complementary organizational investments (Brynjolfsson et al., 2021), that the AI frontier is jagged and task‑specific (Dell'Acqua et al., 2023), and that automation decisions have distributional consequences (Acemoglu & Restrepo, 2022).
+If you're leading an AI deployment today, here's a critical question: are you letting your routing choice happen by default?
+
+Most technology leaders are making the technology choice deliberately (which AI, how to integrate), but letting the distributional choice happen by default. The default, for reasons rooted in bounded rationality and institutional isomorphism, is substitution.
+
+This paper delivers a 3-question diagnostic to surface which path your organization is on *before* deployment momentum locks it in. Make the decision deliberately.

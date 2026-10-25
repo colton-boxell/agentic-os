@@ -384,8 +384,20 @@ def parse_platform_variants(raw: str) -> dict[str, str]:
         variants[m.group(1).lower()] = m.group(2).strip()
     missing = {"linkedin", "x", "bluesky"} - variants.keys()
     if missing:
-        raise RuntimeError(f"hermes response missing platform sections: {sorted(missing)}")
+        raise RuntimeError(
+            f"hermes response missing platform sections: {sorted(missing)}: {raw[:300]!r}")
     return variants
+
+
+def call_hermes_and_parse_platform_variants(prompt: str) -> dict[str, str]:
+    """call_hermes + parse_platform_variants, retried once — same rationale as
+    call_hermes_and_parse: free-tier models occasionally return a
+    malformed/truncated response missing the ===LINKEDIN/X/BLUESKY=== markers
+    (crashed chinook_daily outright on 2026-09-14 with no retry here)."""
+    try:
+        return parse_platform_variants(call_hermes(prompt))
+    except RuntimeError:
+        return parse_platform_variants(call_hermes(prompt))
 
 
 def utm_url(url: str, platform: str, campaign: str) -> str:
@@ -428,8 +440,7 @@ def ensure_queue(day: date, title: str, body: str) -> None:
         return
 
     url = f"{SITE_URL}/daily/{day.isoformat()}/"
-    raw = call_hermes(build_platform_prompt(title, body, url))
-    variants = parse_platform_variants(raw)
+    variants = call_hermes_and_parse_platform_variants(build_platform_prompt(title, body, url))
 
     for platform in variants:
         variants[platform] = enforce_limit(variants[platform], url, _LEN_LIMITS.get(platform),

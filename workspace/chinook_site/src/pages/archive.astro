@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import EntryList from '../components/EntryList.astro';
 import LayerBadge from '../components/LayerBadge.astro';
+import ProductCTA from '../components/ProductCTA.astro';
 import { allPublished, allLayers, monthLabel } from '../lib/entries';
 
 const all = await allPublished();
@@ -35,6 +36,8 @@ for (const entry of all) {
     />
     <p id="archive-count" class="archive-count" aria-live="polite" hidden></p>
   </div>
+
+  <ProductCTA campaign="cta_archive" />
 
   {[...months.entries()].map(([month, entries]) => (
     <section class="month-group">

@@ -84,10 +84,25 @@ class TestDispatch(unittest.TestCase):
             td.handle_message(_msg("approve chinook 2026-08-25"), self.ctx, 1)
         self.assertIn("no queued", self.sent[-1][1])
 
-    def test_chinook_no_replies_without_side_effects(self):
-        td.handle_message(_msg("no chinook"), self.ctx, 1)
+    def test_chinook_no_and_discard_route_to_chinook_discard(self):
+        for text, expected in (("no chinook", None),
+                               ("discard chinook 2026-09-22", "2026-09-22"),
+                               ("discard chinook weekly 2026-09-27", "weekly:2026-09-27")):
+            calls = []
+            with unittest.mock.patch.object(td, "chinook_discard",
+                                            lambda p: calls.append(p) or (True, "x")):
+                td.handle_message(_msg(text), self.ctx, 1)
+            self.assertEqual(calls, [expected], text)
+            self.assertIn("discarded", self.sent[-1][1])
+        # must not fall through to the board or the merge/discard-branch paths
         self.assertEqual(self.board_calls, [])
-        self.assertIn("Skipping", self.sent[-1][1])
+
+    def test_chinook_discard_failure_reply(self):
+        with unittest.mock.patch.object(td, "chinook_discard",
+                                        lambda p: (False, "no queued Chinook post for 2026-09-28")):
+            td.handle_message(_msg("no chinook"), self.ctx, 1)
+        self.assertIn("no queued", self.sent[-1][1])
+
 
     def test_discard_routes_to_discard_branch(self):
         calls = []
@@ -128,6 +143,59 @@ class TestDispatch(unittest.TestCase):
         td._write_offset = lambda o: offsets_written.append(o)
         td.handle_message(_msg("hi", uid=999), self.ctx, 7)
         self.assertEqual(offsets_written, [])
+
+
+class TestChinookArchive(unittest.TestCase):
+    def setUp(self):
+        import check_chinook_pending_approval as cpa
+        self.cpa = cpa
+        self.q = Path(tempfile.mkdtemp())
+        p1 = unittest.mock.patch.object(td, "CHINOOK_QUEUE_DIR", self.q)
+        p2 = unittest.mock.patch.object(cpa, "QUEUE_DIR", self.q)
+        p3 = unittest.mock.patch.object(cpa, "ARCHIVE_DIR", self.q / "archive")
+        for p in (p1, p2, p3):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def _queue(self, stem, age_days=0, *siblings):
+        f = self.q / f"{stem}.json"
+        f.write_text("{}")
+        t = datetime.now().timestamp() - age_days * 86400
+        os.utime(f, (t, t))
+        for s in siblings:
+            (self.q / f"{stem}.{s}").touch()
+
+    def test_discard_archives_and_marks(self):
+        self._queue("2026-09-22")
+        self.assertEqual(td.chinook_discard("2026-09-22"), (True, "2026-09-22"))
+        self.assertFalse((self.q / "2026-09-22.json").exists())
+        self.assertTrue((self.q / "archive" / "2026-09-22.json").exists())
+        self.assertTrue((self.q / "archive" / "2026-09-22.discarded").exists())
+
+    def test_discard_weekly_prefix(self):
+        self._queue("weekly-2026-09-27")
+        ok, detail = td.chinook_discard("weekly:2026-09-27")
+        self.assertTrue(ok)
+        self.assertTrue((self.q / "archive" / "weekly-2026-09-27.json").exists())
+
+    def test_discard_refuses_approved_and_missing(self):
+        self._queue("2026-09-20", 0, "approved")
+        ok, detail = td.chinook_discard("2026-09-20")
+        self.assertFalse(ok)
+        self.assertIn("already approved", detail)
+        self.assertTrue((self.q / "2026-09-20.json").exists())
+        self.assertFalse(td.chinook_discard("2026-01-01")[0])
+
+    def test_archive_expired_only_old_unapproved(self):
+        self._queue("old-unapproved", 8)
+        self._queue("recent-unapproved", 3)
+        self._queue("old-approved", 30, "approved")
+        self._queue("old-posted", 30, "approved", "posted")
+        self.assertEqual(self.cpa.archive_expired(), ["old-unapproved"])
+        self.assertTrue((self.q / "archive" / "old-unapproved.expired").exists())
+        for kept in ("recent-unapproved", "old-approved", "old-posted"):
+            self.assertTrue((self.q / f"{kept}.json").exists(), kept)
+
 
 
 class TestSeedOffset(unittest.TestCase):
@@ -192,6 +260,66 @@ class TestBuildManager(unittest.TestCase):
             threading.Event().wait(0.1)
         joined = "\n".join(self.sent)
         self.assertIn("tg-build/", joined)
+
+
+class TestFlaggedBuildDispatch(unittest.TestCase):
+    """_maybe_start_flagged_build — the shared poll-loop hook that both
+    chinook_monthly.py and system_medic.py's runtime sweep drop a
+    claude -p work order through (same BuildManager instance, same
+    single-flight lock)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.monthly_flag = Path(self.tmp.name) / "chinook_monthly_build_flag"
+        self.medic_flag = Path(self.tmp.name) / "medic_repair_build_flag"
+        self._orig_flags = td._BUILD_FLAGS
+        td._BUILD_FLAGS = [(self.monthly_flag, 999), (self.medic_flag, 111)]
+        self.starts = []
+
+        class FakeBuilder:
+            def __init__(self):
+                self.running = False
+
+            def is_running(inner_self):
+                return inner_self.running
+
+            def start(inner_self, request, chat, token, timeout=None):
+                self.starts.append((request, timeout))
+                return "on it"
+
+        self.ctx = {"token": "T", "builder": FakeBuilder()}
+
+    def tearDown(self):
+        td._BUILD_FLAGS = self._orig_flags
+        self.tmp.cleanup()
+
+    def test_no_flags_present_starts_nothing(self):
+        td._maybe_start_flagged_build(self.ctx)
+        self.assertEqual(self.starts, [])
+
+    def test_medic_flag_alone_starts_a_build_and_is_consumed(self):
+        self.medic_flag.write_text("medic repair: fix engineering.chinook_editor")
+        td._maybe_start_flagged_build(self.ctx)
+        self.assertEqual(len(self.starts), 1)
+        self.assertIn("medic repair", self.starts[0][0])
+        self.assertEqual(self.starts[0][1], 111)
+        self.assertFalse(self.medic_flag.exists())
+
+    def test_monthly_flag_takes_priority_and_medic_flag_is_left_for_next_poll(self):
+        self.monthly_flag.write_text("/ars-full monthly brief")
+        self.medic_flag.write_text("medic repair: fix x")
+        td._maybe_start_flagged_build(self.ctx)
+        self.assertEqual(len(self.starts), 1)
+        self.assertIn("ars-full", self.starts[0][0])
+        self.assertFalse(self.monthly_flag.exists())
+        self.assertTrue(self.medic_flag.exists())  # untouched, picked up next iteration
+
+    def test_a_running_build_skips_dispatch_entirely(self):
+        self.medic_flag.write_text("medic repair: fix x")
+        self.ctx["builder"].running = True
+        td._maybe_start_flagged_build(self.ctx)
+        self.assertEqual(self.starts, [])
+        self.assertTrue(self.medic_flag.exists())  # left in place for the next poll
 
 
 class TestMergeDiscardBranch(unittest.TestCase):

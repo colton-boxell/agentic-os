@@ -1,13 +1,18 @@
-SCHEDULED_DATE: 2026-08-19
-SOURCE_DRAFT: payhip_listing_copy_post_04.md
-CONSENSUS_SUMMARY: [0/5 approved outright. 3 consensus edits applied.]
+SCHEDULED_DATE: 2026-10-25
+SOURCE_DRAFT: payhip_listing_paper2_post_05.md
+CONSENSUS_SUMMARY: [0/5 approved outright. 4 consensus edits applied.]
 
 ---
 
-Here's the tension that keeps me up: 25 independent studies across industries, geographies, and time periods converge on an 87% failure rate (Author et al., Year).
+---
+The binding constraint in AI's impact on the workforce isn't the technology itself—it’s the **pre-deployment implementation design**. This design choice determines whether AI augments human capability (e.g., skill augmentation, leading to leverage accumulation) or substitutes for it (e.g., task displacement, creating invisible frontier-adjacency harm).
 
-That stability is the signal. It means the problem isn't contextual. It's structural.
+Get this sequence wrong, and productivity gains risk bypassing workers entirely—without addressing systemic inequities in skill access or opportunity.
 
-Prior work treats data quality, organizational capability, and governance as independent variables (Author et al., Year). The binding constraint model (Author et al., Year) shows they're sequential dependencies. The contradiction: we've been studying them in isolation when the mechanism only appears when you sequence them.
+---
+**Key References:**
+- Leverage accumulation (Q4): Autor et al., 2020
+- Frontier-adjacency harm (Q3): Brynjolfsson & McAfee, 2017
 
-Sometimes the most important finding isn't a new variable. It's the relationship between the ones you already have.
+---
+*Why this matters:* AI’s role in the workforce isn’t predetermined—it’s shaped by how we deploy it. The difference between augmentation and substitution isn’t just technical; it’s organizational.

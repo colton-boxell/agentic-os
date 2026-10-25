@@ -1,0 +1,100 @@
+---
+// src/components/ProductCTA.astro — the one reusable block that links to the
+// Payhip research paper (see ../lib/product.ts). Static HTML/CSS only, no
+// inline <script>: the site builds with inlineStylesheets: 'never' under a
+// CSP with no unsafe-inline, and an inline script fails silently in the
+// browser while the build stays green — see astro-csp-script-debug. This
+// component needs no JS, so that trap doesn't apply here, but the
+// constraint is why it never will.
+import { product, productHref } from '../lib/product';
+
+interface Props {
+  /** UTM campaign for this placement — keep distinct per surface so GA4
+   * (and content_gates.json's clickthrough gate) can attribute each one. */
+  campaign: string;
+  variant?: 'full' | 'compact';
+}
+
+const { campaign, variant = 'full' } = Astro.props;
+const href = productHref(campaign);
+
+// Archive readers have already demonstrated intent by browsing past
+// content — different opening line earns that.
+const isArchive = campaign === 'cta_archive';
+const eyebrow = 'The Chinook Brief — Research';
+const headline = isArchive
+  ? "You've read the daily. The research goes further."
+  : product.title;
+const body = isArchive
+  ? `Peer-reviewed sources, one sustained argument — not another daily. ${product.sourceCount} sources, ${product.pageCount} pages, ${product.price}.`
+  : product.tagline;
+const buttonLabel = variant === 'compact' ? 'Read the research →' : 'Get the paper →';
+---
+
+<aside class:list={['product-cta', `product-cta--${variant}`]}>
+  <div class="product-cta-eyebrow">{eyebrow}</div>
+  <h2 class="product-cta-headline">{headline}</h2>
+  <p class="product-cta-body">{body}</p>
+  <a class="product-cta-button" href={href} rel="noopener" target="_blank">{buttonLabel}</a>
+</aside>
+
+<style>
+  .product-cta {
+    border: 1px solid var(--frost);
+    border-radius: var(--radius-sm);
+    padding: 1.6rem 1.8rem;
+    margin: 2.5rem 0;
+    background: var(--frost);
+  }
+  .product-cta-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--steel);
+    margin-bottom: 0.6rem;
+  }
+  .product-cta-headline {
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+    line-height: 1.2;
+    margin: 0 0 0.6rem;
+    color: var(--ink);
+  }
+  .product-cta-body {
+    margin: 0 0 1.1rem;
+    color: var(--fg);
+    max-width: 34rem;
+  }
+  .product-cta-button {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--bg);
+    background: var(--amber);
+    padding: 0.65rem 1.1rem;
+    border-radius: 8px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .product-cta-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Compact: single-line-feeling block for the foot of an article, where it
+     is one of many touchpoints rather than the primary ask. */
+  .product-cta--compact {
+    padding: 1.1rem 1.3rem;
+    margin: 2.5rem 0 0;
+  }
+  .product-cta--compact .product-cta-headline {
+    font-size: 1.05rem;
+  }
+  .product-cta--compact .product-cta-body {
+    margin-bottom: 0.9rem;
+    font-size: 0.92rem;
+  }
+</style>

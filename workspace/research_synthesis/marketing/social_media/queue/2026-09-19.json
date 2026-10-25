@@ -1,0 +1,7 @@
+{
+  "date": "2026-09-19",
+  "url": "https://chinook.srv1698338.hstgr.cloud/daily/2026-09-19/",
+  "linkedin": "Managed inference services are reshaping AI agent deployment.\nTeams now trade infrastructure complexity for programmable, metered capabilities.\n\nSageMaker\u2019s 2026 releases auto\u2011tune instance types and add tiered KV caching to cut repeat\u2011token costs.\nAgentCore on Bedrock delivers sub\u2011second cold starts with memory reclamation, enabling true scale\u2011to\u2011zero.\nHyperPod\u2019s GPU\u2011aware routing uses live utilization to slash first\u2011token latency by up to 82%.\nAutomated tooling now generates containers, autoscaling, and monitoring for Hugging Face models in a single pipeline.\n\nRead the full Chinook Brief for the complete analysis.\n#AI #Inference #Cloud #AgentDeployment\nhttps://chinook.srv1698338.hstgr.cloud/daily/2026-09-19/?utm_source=linkedin&utm_medium=social&utm_campaign=chinook_daily",
+  "x": "Managed inference services cut latency, simplify scaling, and turn model serving into a configurable commodity. See how SageMaker, AgentCore, and HyperPod\u2026\nhttps://chinook.srv1698338.hstgr.cloud/daily/2026-09-19/?utm_source=x&utm_medium=social&utm_campaign=chinook_daily",
+  "bluesky": "Purpose\u2011built inference services from AWS SageMaker, Bedrock AgentCore, and HyperPod are cutting latency, enabling scale\u2011to\u2011zero, and abstracting away ops overhead\u2014making\u2026\nhttps://chinook.srv1698338.hstgr.cloud/daily/2026-09-19/?utm_source=bluesky&utm_medium=social&utm_campaign=chinook_daily"
+}
