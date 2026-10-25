@@ -3,48 +3,65 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { boltPath, taskState } from '../../src/components/streamnet/traceBolts.ts';
-import { layeredLayout } from '../../src/components/streamnet/layeredLayout.ts';
-import type { StreamNetResponse } from '../../src/components/streamnet/streamNetData.ts';
+import { pipelineLayout } from '../../src/components/streamnet/pipelineLayout.ts';
+import type { StreamNetResponse, PipelineResponse } from '../../src/components/streamnet/streamNetData.ts';
 import {
   advanceElapsed,
   phaseOf,
   HEARTBEAT_MS,
 } from '../../src/components/streamnet/useHeartbeat.ts';
 
-const payload = {
-  inputs: [{ id: 'chinook_brief', net: 10 }, { id: 'consulting', net: 0 }],
-  outputs: [{ id: 'chinook_brief', net: 10 }, { id: 'consulting', net: 0 }],
+const streamnet = {
+  inputs: [], outputs: [],
   agents: [
-    { id: 'chinook.editor', name: 'Editor', stream: 'chinook_brief' },
-    { id: 'sales.rep', name: 'Rep', stream: 'consulting' },
+    { id: 'engineering.orion', name: 'Orion', stream: 'chinook_brief', division: 'engineering' },
+    { id: 'devops.network_coordinator', name: 'Ren', stream: 'platform', division: 'devops' },
+    { id: 'devops.sentinel', name: 'Sentinel', stream: 'platform', division: 'devops' },
   ],
   edges: [],
   crm: null, traffic: null, gates: null, rules: null, freshness: null,
 } as unknown as StreamNetResponse;
 
-const layout = layeredLayout(payload);
+const pipeline: PipelineResponse = {
+  today: '2026-09-03',
+  stages: [
+    { id: 'feeds', label: 'Feeds', agents: [], ok: true, at: null, count: 8, detail: null },
+    { id: 'ren', label: 'Ren', agents: ['devops.network_coordinator'], ok: true, at: null, count: 1, detail: null },
+    { id: 'orion', label: 'Orion', agents: ['engineering.orion'], ok: true, at: null, count: 3, detail: null },
+    { id: 'editor', label: 'Editor', agents: [], ok: true, at: null, count: 2, detail: null },
+    { id: 'brief', label: 'Brief', agents: [], ok: true, at: null, count: 1, detail: null },
+    { id: 'approve', label: 'Approve', agents: [], ok: true, at: null, count: 1, detail: null },
+    { id: 'publish', label: 'Publish', agents: [], ok: true, at: null, count: 1, detail: null },
+    { id: 'views', label: 'Views', agents: [], ok: false, at: null, count: 0, detail: null },
+    { id: 'revenue', label: 'Revenue', agents: [], ok: false, at: null, count: 0, detail: null },
+  ],
+  days: [],
+};
 
-test('boltPath returns input → agent → output for the agent stream', () => {
-  const path = boltPath('chinook.editor', 'chinook_brief', layout);
+const layout = pipelineLayout(streamnet, pipeline);
+
+test('boltPath returns prev-stage → agent → next-stage for a docked agent', () => {
+  const path = boltPath('engineering.orion', 'orion', layout);
   assert.ok(path);
-  assert.equal(path!.length, 3);
-  const [input, agent, output] = path!;
-  assert.deepEqual(input, layout.inputs.find((n) => n.id === 'chinook_brief')!.pos);
-  assert.deepEqual(agent, layout.agents.find((n) => n.id === 'chinook.editor')!.pos);
-  assert.deepEqual(output, layout.outputs.find((n) => n.id === 'chinook_brief')!.pos);
-  // runs left→right through all three columns
-  assert.ok(input[0] < agent[0] && agent[0] < output[0]);
+  const [prev, agent, next] = path!;
+  assert.deepEqual(prev, layout.stages.find((s) => s.id === 'ren')!.pos);
+  assert.deepEqual(agent, layout.agents.find((a) => a.id === 'engineering.orion')!.pos);
+  assert.deepEqual(next, layout.stages.find((s) => s.id === 'editor')!.pos);
+  // runs left→right along the spine
+  assert.ok(prev[0] < agent[0] && agent[0] <= next[0]);
 });
 
-test('boltPath picks the OTHER stream for the other agent', () => {
-  const path = boltPath('sales.rep', 'consulting', layout)!;
-  assert.deepEqual(path[0], layout.inputs.find((n) => n.id === 'consulting')!.pos);
-  assert.deepEqual(path[2], layout.outputs.find((n) => n.id === 'consulting')!.pos);
+test('boltPath clamps at the spine ends instead of going out of range', () => {
+  // 'feeds' is the first stage — there is no stage before it, so `from`
+  // clamps to 'feeds' itself rather than throwing/underflowing.
+  const path = boltPath('devops.network_coordinator', 'feeds', layout);
+  assert.ok(path);
+  assert.deepEqual(path![0], layout.stages[0].pos);
 });
 
-test('boltPath returns null for an unplaced agent or unknown stream', () => {
-  assert.equal(boltPath('nope.agent', 'chinook_brief', layout), null);
-  assert.equal(boltPath('chinook.editor', 'no_such_stream', layout), null);
+test('boltPath returns null for an unplaced agent or unknown stage', () => {
+  assert.equal(boltPath('nope.agent', 'orion', layout), null);
+  assert.equal(boltPath('engineering.orion', 'no_such_stage', layout), null);
 });
 
 test('taskState maps log kinds to token states', () => {

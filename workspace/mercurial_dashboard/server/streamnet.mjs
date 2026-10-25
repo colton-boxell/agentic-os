@@ -14,7 +14,7 @@ import fsp  from 'node:fs/promises';
 import path from 'node:path';
 import YAML from 'yaml';
 import { countUsage } from './usage.mjs';
-import { getFinanceStreams, isFinanceRegenerationFailed } from './finance.mjs';
+import { getFinanceStreams, isFinanceRegenerationFailed, getLatestGa4 } from './finance.mjs';
 import { projectManifestAgent } from './manifest.mjs';
 import { parseEventLine } from './events.mjs';
 
@@ -166,7 +166,11 @@ function buildOutputs(financeReport, traffic) {
 
 async function getTraffic(analyticsDir) {
   return {
-    ga4:        await readJSONOrNull(path.join(analyticsDir, 'ga4_latest.json')),
+    // finance.mjs::getLatestGa4 globs ga4_<date>.json and takes the newest —
+    // payhip_ga4.py never writes a ga4_latest.json, only ga4_latest.md, so a
+    // literal-filename read here was silently always null. One implementation,
+    // shared with /api/finance/product-analytics.
+    ga4:        await getLatestGa4(analyticsDir),
     dailyViews: await readJSONOrNull(path.join(analyticsDir, 'daily_views_latest.json')),
   };
 }
@@ -387,11 +391,17 @@ async function statAge(p, nowMs) {
 }
 
 async function buildFreshness(osRoot, financeReport, financeStale, nowMs) {
-  const [manifestAge, busAge, crmAge, ga4Age] = await Promise.all([
+  const analyticsDir = path.join(osRoot, 'workspace/research_synthesis/marketing/analytics');
+  const [manifestAge, busAge, crmAge, ga4Age, dailyViewsAge] = await Promise.all([
     statAge(path.join(osRoot, 'system/manifest.json'), nowMs),
     statAge(path.join(osRoot, 'system/bus'), nowMs),
     statAge(path.join(osRoot, 'data/crm/pipeline.jsonl'), nowMs),
-    statAge(path.join(osRoot, 'workspace/research_synthesis/marketing/analytics'), nowMs),
+    // ga4_*.json only refreshes on the Sunday 08:30 cron; daily_views_latest.json
+    // refreshes every morning from brief_body.py — two different cadences, so
+    // each gets its own freshness row rather than one shared "analytics dir"
+    // mtime that would call the (correctly) daily-fresh file stale.
+    statAge(path.join(analyticsDir, 'ga4_latest.md'), nowMs),
+    statAge(path.join(analyticsDir, 'daily_views_latest.json'), nowMs),
   ]);
 
   const financeGeneratedAt = financeReport.generated ?? null;
@@ -405,7 +415,8 @@ async function buildFreshness(osRoot, financeReport, financeStale, nowMs) {
     { source: 'bus', ...busAge },
     { source: 'finance', ...financeAge, ...(financeStale ? { stale: true } : {}) },
     { source: 'crm', ...crmAge },
-    { source: 'ga4', ...ga4Age },
+    { source: 'ga4_weekly', ...ga4Age },
+    { source: 'daily_views', ...dailyViewsAge },
   ];
 }
 

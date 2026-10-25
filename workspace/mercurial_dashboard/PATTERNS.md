@@ -223,40 +223,50 @@ Write one test file per helper module under `tests/<domain>/`.
 
 ---
 
-## StreamNet pattern (`src/components/streamnet/`)
+## StreamNet / pipeline-spine pattern (`src/components/streamnet/`)
 
-The hub tab renders StreamNet: a layered 3D "neural net" of OS revenue streams
-(input streams → agents → output streams), fed by one `/api/streamnet` call.
+The hub tab ("neural hub") renders the pipeline spine: the real daily chain
+`feeds -> ren -> orion -> editor -> brief -> approve -> publish -> views ->
+revenue`, fed by two calls — `/api/pipeline` (today's + last-14-days per-stage
+status) and `/api/streamnet` (agents/edges/CRM/traffic/gates/rules/freshness).
+Replaced the earlier stream-column layout (2026-08-29 -> 2026-09-03): 23 of 26
+manifest agents were tagged `stream: platform`, so agents rendered as one blob
+plus empty columns instead of showing the actual flow.
 
 **Files:**
 | File | Purpose |
 |---|---|
-| `StreamNet.tsx` | Entry point + `<Canvas>` mount; fetches the payload, owns the scene-wide heartbeat `PulseGroup` |
-| `streamNetData.ts` | `fetchStreamNet()` + response types; mirrors `server/streamnet.mjs::buildStreamNet` |
-| `layeredLayout.ts` | Pure deterministic layout: inputs/agents/outputs → fixed x-columns (no force relaxation) |
-| `LayerNodes.tsx` | One layer (inputs/agents/outputs) rendered as glow points |
+| `StreamNet.tsx` | Entry point + `<Canvas>` mount; polls both payloads (30s), builds the layout, owns the scene-wide heartbeat `PulseGroup` + Bloom postprocessing |
+| `streamNetData.ts` | `fetchStreamNet()`/`fetchPipeline()` + response types; mirrors `server/streamnet.mjs::buildStreamNet` and `server/pipeline.mjs::buildPipeline` |
+| `pipelineLayout.ts` | Pure deterministic layout: 9 pipeline stages along a spine; each stage's owning agents dock below it; every other agent lands in a dimmed division-clustered "support cloud". Keeps the old `LaidOutNode`/`LayeredLayout`/`INPUT_X`/`OUTPUT_X`/`divisionColor` contract so BusEdges/LayerNodes/BluePaths need no logic changes, only the import path |
+| `Spine.tsx` | The 9 stage markers (clickable, sized by today's count, coloured by whether the stage fired today) + connecting line + ambient traveling pulses |
+| `HubHud.tsx` | DOM overlay outside the Canvas: selected-stage inspector, views sparkline, GA4/CRM/gates/revenue leading indicators, rules traffic-light counts, 14-day×9-stage completion grid |
+| `LayerNodes.tsx` | One layer of nodes (spine agents + support cloud) rendered as glow points |
 | `BusEdges.tsx` | Two-tier agent edges: dim `reports_to` org-tree lines (structural, always on) + bright bus-traffic lines (live) |
-| `bluePaths.ts` | Pure data-shaping for the CRM + GA4-traffic overlay paths (missing-data vs. present-but-zero states) |
+| `bluePaths.ts` | Pure data-shaping for the CRM + GA4-traffic overlay paths (missing-data vs. present-but-zero states); traffic path terminates on the spine's `revenue` stage node |
 | `BluePaths.tsx` | Renders the two blue overlays: solid CRM funnel lane + dashed traffic path with gate-marker ticks |
-| `traceBolts.ts` | Pure geometry: the 3-point path (input → agent → output) a bolt traces when an agent fires |
-| `TraceBolts.tsx` | Directed "electric" bolts driven off the `tasks` ring buffer / `/events` SSE stream |
+| `traceBolts.ts` | Pure geometry: the 3-point path (prev-stage → agent → next-stage along the spine) a bolt traces when an agent fires |
+| `TraceBolts.tsx` | Directed "electric" bolts driven off both the `tasks` ring buffer (vera.log, hourly-ish) and `lastToolCall` (events.jsonl, ~5min — previously unconsumed) |
 | `useHeartbeat.ts` | Phase ramp synced to the bridge's 5s `heartbeat` broadcast |
-| `freshnessBadge.ts` | Pure classification of per-source freshness (fresh/stale/stuck) against source-specific cadence thresholds |
+| `freshnessBadge.ts` | Pure classification of per-source freshness (fresh/stale/stuck) against source-specific cadence thresholds — `ga4_weekly`/`daily_views` are separate sources with separate cadences, not one shared "analytics dir" mtime |
 | `FreshnessBadge.tsx` | Renders the per-source freshness badges, overlaid outside the Canvas |
 | `pointShader.ts` | Shared glow-point shader (also used elsewhere) |
 
-**Data sources (`/api/streamnet` response fields):**
-- `inputs` / `outputs`: one row per `ledger.py` revenue stream
-- `agents`: manifest agents joined against tool/weight data
-- `edges`: bus `{from,to}` pair counts, joined against the manifest
-- `crm`: CRM funnel stages, ordered per `crm.py`'s `STAGE_ORDER`
-- `traffic`: GA4 sessions → pageviews → referrals path
-- `gates`: content gates, plotted as markers along the traffic path
-- `rules`: enriched rule state (priority/reason/light), shared with the automation canvas view
-- `freshness`: one entry per external source, classified fresh/stale/stuck
+**Data sources:**
+- `/api/pipeline`'s `stages`/`days`: file-presence/mtime evidence for each of
+  the 9 stages, e.g. `data/research/orion/<date>.md`,
+  `.../queue/<date>.posted` — see `server/pipeline.mjs`'s header comment for
+  the full per-stage evidence table.
+- `/api/streamnet`'s `agents`/`edges`: manifest agents joined against
+  tool/weight data and bus `{from,to}` traffic.
+- `crm` / `traffic` / `gates` / `rules` / `freshness`: unchanged from the
+  prior design — CRM funnel stages (`crm.py`'s `STAGE_ORDER`), GA4 sessions →
+  pageviews → referrals, content gates, enriched rule traffic-lights, and
+  per-source freshness.
 
 **Layer/colour scheme:**
-- Input, agent, and output layers all render in ember (`palette.ember[500]` for inputs/outputs, `palette.ember[400]` for agents)
+- Stage markers: `stateColor.idle` (arc blue) when the stage fired today, `stateColor.sensing` (volt yellow) when it hasn't yet
+- Docked + support-cloud agents render in ember/volt by division (`divisionColor`, unchanged)
 - Bus-traffic edges are white
 - CRM/GA4-traffic overlay paths are blue, dimmed to a ghost when their source file is missing (vs. full opacity for present-but-zero data)
 - The whole scene breathes in sync with the bridge's 5s heartbeat (`PulseGroup` in `StreamNet.tsx`)

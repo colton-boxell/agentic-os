@@ -94,7 +94,7 @@ the manifest and are rendered here. Do not hand-edit this file — run
 | `devops.archivist` | devops | `/opt/data/agentic-os-root/system/scripts/ingest_vectors.py` | `0 21 * * *` |
 | `devops.medic` | devops | `/opt/data/agentic-os-root/workspace/scripts/system_medic.sh` | `*/30 * * * *` |
 | `devops.registrar` | devops | `/opt/data/agentic-os-root/system/scripts/sync_workspace.py` | `30 21 * * *` |
-| `devops.sentinel` | devops | `/opt/data/agentic-os-root/workspace/scripts/system_health_report.sh` | `30 22 * * *` |
+| `devops.sentinel` | devops | `—` | `—` |
 | `engineering.chinook_editor` | engineering | `/opt/data/agentic-os-root/workspace/scripts/chinook_daily.sh` | `20 6 * * *` |
 | `engineering.orion` | engineering | `/opt/data/agentic-os-root/workspace/scripts/orion_ingest.sh` | `0 6 * * *` |
 | `executive.chief_of_staff` | executive | `/opt/data/agentic-os-root/workspace/scripts/daily_brief.sh` | `0 6 * * *` |

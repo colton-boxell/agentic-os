@@ -671,6 +671,10 @@ def learnings_implementation(state, vera_state: dict, os_root: str, params: dict
 BUS_ROOT = os.path.join(OS_ROOT, "system", "bus")
 SCRIPTS_DIR = os.path.join(OS_ROOT, "system", "scripts")
 MAX_BUS_MESSAGES_PER_PASS = 5
+# Inboxes drained by their own long-running daemon. Vera must never sweep these:
+# it raced Ren's daemon and moved Orion's fetch requests to processed/ with no
+# reply (2026-09-28 Chinook outage).
+DAEMON_OWNED_INBOXES = frozenset({"devops.network_coordinator"})
 RFC_WINDOW_SECONDS = 2 * 10 * 60  # two Vera passes: silence = no objection
 
 
@@ -849,7 +853,7 @@ def bus_routing(state: Any, vera_state: dict, os_root: str, params: dict) -> str
     # 3) Ordinary inboxes: bounded per pass so a flood can't exhaust free-tier inference.
     for inbox in sorted(bus.glob("*/inbox")):
         agent_id = inbox.parent.name
-        if agent_id in ("_open", "board"):
+        if agent_id in ("_open", "board") or agent_id in DAEMON_OWNED_INBOXES:
             continue
         entry = agents.get(agent_id)
         if not entry:

@@ -4,9 +4,9 @@
 //  - CRM path: one node per crm stage, in the order the backend's `crm` object
 //    supplies them (server/streamnet.mjs builds it from crm.py's STAGE_ORDER,
 //    so key order IS stage order — no second copy of that list here).
-//  - Traffic path: sessions → pageviews → referrals, ending ON the
-//    `chinook_brief` output node (the only stream with a live site), with the
-//    content gates as markers spaced along it.
+//  - Traffic path: sessions → pageviews → referrals, ending ON the pipeline
+//    spine's `revenue` stage node, with the content gates as markers spaced
+//    along it.
 //
 // Both paths distinguish two states that must not look alike:
 //   missing = true  → the source file isn't there (ga4_latest.json absent,
@@ -14,7 +14,7 @@
 //   missing = false → data read fine and the numbers are genuinely 0/stalled
 //                     (today: all 87 CRM deals sit at `lead`).
 
-import { INPUT_X, OUTPUT_X, type LaidOutNode } from './layeredLayout';
+import { INPUT_X, OUTPUT_X, type LaidOutNode } from './pipelineLayout';
 
 /** Lanes sit outside the ±6 the layered columns use, so nothing overlaps. */
 export const CRM_LANE_Y = -8.5;
@@ -107,12 +107,13 @@ function referralSessions(referrers: unknown): number | null {
 }
 
 /**
- * The path's last point is the real `chinook_brief` output node when the layout
- * placed one, so the overlay visibly terminates in the output layer rather than
- * floating in its own lane.
+ * The path's last point is the real `revenue` spine stage (pipelineLayout.ts's
+ * single-element `outputs` array) when the layout placed one, so the overlay
+ * visibly terminates on the pipeline's own end rather than floating in its
+ * own lane.
  */
 function trafficPositions(outputs: LaidOutNode[]): [number, number, number][] {
-  const sink = outputs.find((o) => o.id === 'chinook_brief')?.pos ?? [OUTPUT_X, 0, 0];
+  const sink = outputs.find((o) => o.id === 'revenue')?.pos ?? [OUTPUT_X, 0, 0];
   return [
     [INPUT_X, TRAFFIC_LANE_Y, 0],
     [0, TRAFFIC_LANE_Y, 0],

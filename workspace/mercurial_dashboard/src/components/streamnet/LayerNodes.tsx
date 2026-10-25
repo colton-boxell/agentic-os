@@ -1,6 +1,6 @@
 import { memo, useMemo } from 'react';
 import * as THREE from 'three';
-import type { LaidOutNode } from './layeredLayout';
+import type { LaidOutNode } from './pipelineLayout';
 import { makeGlowPointsMaterial } from './pointShader';
 
 /**

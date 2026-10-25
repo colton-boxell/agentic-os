@@ -10,7 +10,7 @@ import {
   CRM_LANE_Y,
   TRAFFIC_LANE_Y,
 } from '../../src/components/streamnet/bluePaths.ts';
-import { INPUT_X, OUTPUT_X, type LaidOutNode } from '../../src/components/streamnet/layeredLayout.ts';
+import { INPUT_X, OUTPUT_X, type LaidOutNode } from '../../src/components/streamnet/pipelineLayout.ts';
 
 // server/streamnet.mjs::getCrmStageCounts output shape, in crm.py STAGE_ORDER.
 const crm = {
@@ -35,8 +35,7 @@ const gates = {
 };
 
 const outputs: LaidOutNode[] = [
-  { id: 'website_leads', label: 'website_leads', pos: [OUTPUT_X, -3, 0] },
-  { id: 'chinook_brief', label: 'chinook_brief', pos: [OUTPUT_X, 2.5, 0.4] },
+  { id: 'revenue', label: 'Revenue', pos: [OUTPUT_X, 2.5, 0.4] },
 ];
 
 test('crm stage counts map to sized nodes in the backend stage order', () => {
@@ -76,7 +75,7 @@ test('null crm is a missing-data state, not an empty funnel', () => {
   assert.equal(zeros.nodes.length, 2);
 });
 
-test('traffic path is sessions → pageviews → referrals, ending on chinook_brief', () => {
+test('traffic path is sessions → pageviews → referrals, ending on the revenue stage', () => {
   const t = trafficPath({ ga4, dailyViews: null }, gates, outputs);
   assert.equal(t.missing, false);
   assert.deepEqual(t.nodes.map((n) => n.value), [10, 15, 3]); // (direct) excluded

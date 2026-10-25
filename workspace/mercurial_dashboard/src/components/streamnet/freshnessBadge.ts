@@ -11,8 +11,11 @@
 //    (no cron backing it) — 1h threshold catches a genuinely quiet system.
 //  - finance, crm: system/scripts/crm.py + the finance ledger regenerate on
 //    the weekly Sun 18:30 MT cron — 14d threshold (2x the 7d cadence).
-//  - ga4: workspace/research_synthesis/marketing/analytics regenerates on the
-//    weekly Sun 08:30 MT cron — same 14d threshold.
+//  - ga4_weekly: ga4_<date>.json snapshots regenerate on the weekly Sun 08:30
+//    MT cron — same 14d threshold.
+//  - daily_views: daily_views_latest.json refreshes every morning from
+//    brief_body.py — 1 day threshold (2x the daily cadence), distinct from
+//    ga4_weekly since the two files update on unrelated schedules.
 //
 // `stale: true` (server/finance.mjs's regenerationFailed latch) is a distinct
 // "stuck" state: the data will never refresh until the bridge process
@@ -38,6 +41,7 @@ const HOUR = 60 * 60;
 const DAY = 24 * HOUR;
 
 const CONTINUOUS_THRESHOLD = 1 * HOUR;
+const DAILY_THRESHOLD = 2 * DAY; // 2x the daily brief_body.py cadence
 const WEEKLY_THRESHOLD = 14 * DAY; // 2x the 7-day Sunday cron cadence
 
 /** Per-source thresholds; sources not listed fall back to the weekly cadence. */
@@ -46,7 +50,8 @@ const THRESHOLDS: Record<string, number> = {
   bus: CONTINUOUS_THRESHOLD,
   finance: WEEKLY_THRESHOLD,
   crm: WEEKLY_THRESHOLD,
-  ga4: WEEKLY_THRESHOLD,
+  ga4_weekly: WEEKLY_THRESHOLD,
+  daily_views: DAILY_THRESHOLD,
 };
 
 export function thresholdFor(source: string): number {

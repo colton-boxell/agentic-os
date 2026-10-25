@@ -84,7 +84,7 @@
     },
     "devops.sentinel": {
       "name": "System Health Sentinel",
-      "role": "Nightly infrastructure & connectivity health check \u2192 Telegram HITL",
+      "role": "Infrastructure & connectivity health checks, folded into the daily brief (executive.chief_of_staff / brief_body.py) since 2026-09-01",
       "project": "system",
       "soul": "/opt/data/agentic-os-root/workspace/orchestrator/health_report/SOUL.md",
       "memory": "/opt/data/agentic-os-root/memory/agents/devops.sentinel.md",
@@ -107,9 +107,10 @@
         "projects/system/health_report/LEARNINGS.md"
       ],
       "automation": {
-        "script": "/opt/data/agentic-os-root/workspace/scripts/system_health_report.sh",
-        "schedule": "30 22 * * *",
-        "log": "system/logs/health_report.log"
+        "script": null,
+        "schedule": null,
+        "log": null,
+        "note": "checks run inside workspace/scripts/daily_brief.sh (06:45) via system/scripts/brief_body.py, not as a standalone job"
       },
       "constraints": [
         "no_external_platform_triggers",
@@ -124,11 +125,11 @@
       "division": "devops",
       "reports_to": "devops.network_coordinator",
       "persona": "System Health Sentinel",
+      "tenet_status": "gaps_open",
+      "stream": "platform",
       "invoke": {
         "script": "/opt/data/agentic-os-root/workspace/scripts/system_health_report.sh"
-      },
-      "tenet_status": "gaps_open",
-      "stream": "platform"
+      }
     },
     "sales.social": {
       "name": "Alex Reyes",
@@ -845,18 +846,6 @@
         "agent": "devops.registrar",
         "schedule": "30 21 * * *",
         "script": "/opt/data/agentic-os-root/system/scripts/sync_workspace.py"
-      },
-      {
-        "id": "pipeline_status",
-        "agent": "devops.sentinel",
-        "schedule": "0 22 * * *",
-        "script": "/opt/data/agentic-os-root/workspace/scripts/pipeline_status.sh"
-      },
-      {
-        "id": "system_health_report",
-        "agent": "devops.sentinel",
-        "schedule": "30 22 * * *",
-        "script": "/opt/data/agentic-os-root/workspace/scripts/system_health_report.sh"
       },
       {
         "id": "vera_active",

@@ -336,3 +336,45 @@
 
 ## [2026-08-28] cross_agent_synthesis
 - Synthesis complete — 3 finding(s), 3 workflow proposal(s) → synthesis_2026-08-28.md
+
+## [2026-09-01] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-09-01] learnings_routing
+- No findings routed
+
+## [2026-09-01] learnings_routing
+- Routed 1 agent(s): trading.counsel
+
+## [2026-09-01] learnings_routing
+- No findings routed
+
+## [2026-09-04] cross_agent_synthesis
+- Synthesis complete — 3 finding(s), 3 workflow proposal(s) → synthesis_2026-09-04.md
+
+## [2026-09-12] cross_agent_synthesis
+- Synthesis complete — 3 finding(s), 3 workflow proposal(s) → synthesis_2026-09-12.md
+
+## [2026-09-19] cross_agent_synthesis
+- Synthesis complete — 3 finding(s), 3 workflow proposal(s) → synthesis_2026-09-19.md
+
+## [2026-09-22] agent_health_report
+- Monthly health report written → data/vera/health_report.md
+
+## [2026-09-26] cross_agent_synthesis
+- Synthesis complete — 3 finding(s), 3 workflow proposal(s) → synthesis_2026-09-26.md
+
+## [2026-10-03] cross_agent_synthesis
+- Synthesis complete — 3 finding(s), 2 workflow proposal(s) → synthesis_2026-10-03.md
+
+## [2026-10-10] cross_agent_synthesis
+- Synthesis complete — 3 finding(s), 3 workflow proposal(s) → synthesis_2026-10-10.md
+
+## [2026-10-17] cross_agent_synthesis
+- Synthesis complete — 3 finding(s), 3 workflow proposal(s) → synthesis_2026-10-17.md
+
+## [2026-10-22] agent_health_report
+- Monthly health report written → data/vera/health_report.md
+
+## [2026-10-24] cross_agent_synthesis
+- Synthesis complete — 3 finding(s), 3 workflow proposal(s) → synthesis_2026-10-24.md

@@ -25,8 +25,8 @@ test('continuous sources (manifest, bus) use a 1h threshold', () => {
   );
 });
 
-test('weekly sources (finance, crm, ga4) use a 14d threshold, not the continuous one', () => {
-  for (const source of ['finance', 'crm', 'ga4']) {
+test('weekly sources (finance, crm, ga4_weekly) use a 14d threshold, not the continuous one', () => {
+  for (const source of ['finance', 'crm', 'ga4_weekly']) {
     assert.equal(thresholdFor(source), 14 * DAY);
     // 6 days old: well within a weekly cadence, must read fresh even though
     // it would be "stale" under the 1h continuous threshold.
@@ -69,8 +69,9 @@ test('classifyFreshnessList classifies each entry against its own source thresho
     { source: 'bus', generatedAt: null, ageSeconds: 3 * HOUR },
     { source: 'finance', generatedAt: null, ageSeconds: 5, stale: true },
     { source: 'crm', generatedAt: null, ageSeconds: 3 * DAY },
-    { source: 'ga4', generatedAt: null, ageSeconds: 30 * DAY },
+    { source: 'ga4_weekly', generatedAt: null, ageSeconds: 30 * DAY },
+    { source: 'daily_views', generatedAt: null, ageSeconds: 12 * HOUR },
   ];
   const states = classifyFreshnessList(entries).map((c) => c.state);
-  assert.deepEqual(states, ['fresh', 'stale', 'stuck', 'fresh', 'stale']);
+  assert.deepEqual(states, ['fresh', 'stale', 'stuck', 'fresh', 'stale', 'fresh']);
 });

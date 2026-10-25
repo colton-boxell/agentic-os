@@ -12,8 +12,11 @@ log: /opt/data/agentic-os-root/system/logs/devops.medic.log
 capabilities:
 - self_modify_propose
 - tenet_gap_repair
+- runtime_failure_triage
 boundaries:
 - repairs_only_flagged_structural_gaps
 - three_attempt_cap_then_escalate
 - no_edits_outside_the_self_modify_gate
+- runtime_repair_builds_capped_at_one_per_day_global
+- runtime_repair_builds_reach_master_only_via_human_merge_reply
 stream: platform

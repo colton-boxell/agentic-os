@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# system_medic.sh — cron wrapper for system_medic.py (tenet-compliance repair).
-# Cron: */30 * * * * /bin/bash $WORKSPACE/scripts/system_medic.sh >> /opt/data/agentic-os-root/system/logs/system_medic.log 2>&1
+# system_medic.sh — cron wrapper for system_medic.py (tenet-compliance repair
+# + runtime-failure sweep, see system_medic.py's module docstring).
+# Cron: */30 * * * * /bin/bash $WORKSPACE/scripts/system_medic.sh >> /opt/data/agentic-os-root/system/logs/devops.medic.log 2>&1
+# (devops.medic.log, not system_medic.log — matches manifest.json's
+# automation.log for devops.medic, so Vera's agent_failure rule can see this
+# agent too.)
 set -euo pipefail
 
 export HERMES_HOME="/opt/data"

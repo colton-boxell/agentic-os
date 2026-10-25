@@ -26,6 +26,7 @@
  *   GET  /api/todos/proposals       pending agent task_proposal bus messages (auth: x-mercurial-token)
  *   POST /api/todos/proposals/decide  approve/reject a proposal (writes TODO.md on approve) (auth: x-mercurial-token)
  *   GET  /api/streamnet             hub "neural net" view: inputs/agents/edges/outputs/crm/traffic/gates/rules/freshness
+ *   GET  /api/pipeline              hub "pipeline spine" view: today's + last-14-days per-stage status, feeds->revenue
  *   POST /api/agents/:id/prompt     Hermes-routed inference, SSE-streamed tokens
  *   POST /api/workflows/stage       write staged canvas graph (validates + rotates)
  *   POST /api/workflows/apply       atomic rules+manifest+cron triple-write with rollback
@@ -52,6 +53,7 @@ import { parseEventLine, parseBusLogLine, RunTracker, buildChainsFromEvents } fr
 import { getFinanceStreams, getProductAnalytics } from './finance.mjs';
 import { projectManifestAgent } from './manifest.mjs';
 import { getEnrichedRules, buildStreamNet } from './streamnet.mjs';
+import { buildPipeline } from './pipeline.mjs';
 import { buildActivity } from './activity.mjs';
 
 const execPromise     = promisify(exec);
@@ -753,6 +755,13 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/streamnet') {
       try {
         return send(res, 200, await buildStreamNet(OS_ROOT));
+      } catch {
+        return send(res, 500, { error: 'unavailable' });
+      }
+    }
+    if (req.method === 'GET' && url.pathname === '/api/pipeline') {
+      try {
+        return send(res, 200, await buildPipeline(OS_ROOT));
       } catch {
         return send(res, 500, { error: 'unavailable' });
       }

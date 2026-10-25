@@ -99,10 +99,13 @@ agents:
     capabilities:
       - self_modify_propose
       - tenet_gap_repair
+      - runtime_failure_triage
     boundaries:
       - repairs_only_flagged_structural_gaps
       - three_attempt_cap_then_escalate
       - no_edits_outside_the_self_modify_gate
+      - runtime_repair_builds_capped_at_one_per_day_global
+      - runtime_repair_builds_reach_master_only_via_human_merge_reply
     authority: autonomous_governed
     idempotency_key: "gap key (project, tenet, check) — one open repair attempt in flight per gap"
     recovery_behavior: retry_safe

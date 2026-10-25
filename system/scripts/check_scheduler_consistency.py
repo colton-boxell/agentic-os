@@ -7,8 +7,8 @@ Compares:
   3. every referenced script path against disk (exists + executable)
   4. each agent automation block against its scheduler job (schedule agreement)
 
-Exit 0 when clean; exit 1 with a line-per-issue report on drift. Designed to be
-run nightly from pipeline_status.sh so drift lands in the Telegram summary.
+Exit 0 when clean; exit 1 with a line-per-issue report on drift. Run from
+brief_body.py so drift lands in the daily Telegram brief.
 """
 from __future__ import annotations
 

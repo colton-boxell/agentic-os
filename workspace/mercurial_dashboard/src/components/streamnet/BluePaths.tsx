@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react';
 import * as THREE from 'three';
 import { Html } from '@react-three/drei';
-import type { LaidOutNode } from './layeredLayout';
+import type { LaidOutNode } from './pipelineLayout';
 import { bluePaths, CRM_LANE_Y, TRAFFIC_LANE_Y, type BluePathsData, type PathNode } from './bluePaths';
 import { makeGlowPointsMaterial } from './pointShader';
 import { palette } from '../../theme/tokens';

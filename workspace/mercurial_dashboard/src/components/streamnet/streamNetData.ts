@@ -48,3 +48,39 @@ export async function fetchStreamNet(): Promise<StreamNetResponse> {
   if (!res.ok) throw new Error(`streamnet fetch failed: ${res.status}`);
   return res.json();
 }
+
+// Mirrors server/pipeline.mjs::buildPipeline's return shape.
+export const PIPELINE_STAGE_IDS = [
+  'feeds', 'ren', 'orion', 'editor', 'brief', 'approve', 'publish', 'views', 'revenue',
+] as const;
+export type PipelineStageId = (typeof PIPELINE_STAGE_IDS)[number];
+
+export interface PipelineStageStatus {
+  ok: boolean;
+  at: string | null;
+  count: number;
+  detail: string | null;
+}
+
+export interface PipelineStage extends PipelineStageStatus {
+  id: PipelineStageId;
+  label: string;
+  agents: string[];
+}
+
+export interface PipelineDay {
+  date: string;
+  stages: Record<PipelineStageId, PipelineStageStatus>;
+}
+
+export interface PipelineResponse {
+  today: string;
+  stages: PipelineStage[];
+  days: PipelineDay[];
+}
+
+export async function fetchPipeline(): Promise<PipelineResponse> {
+  const res = await fetch('/api/pipeline');
+  if (!res.ok) throw new Error(`pipeline fetch failed: ${res.status}`);
+  return res.json();
+}
